@@ -521,6 +521,44 @@ class TestPageNumbersWithoutLeaders:
         # joined by the rule of labels and values or left apart: every number is there once
         assert sorted(number for _, number in values) == sorted(n for line in lines for n in [line.rsplit(" ", 1)[-1]] if n.isdigit())
 
+    def test_line_numbers_in_the_margin_of_a_text_are_not_written_into_its_sentences(self):
+        """A statute or a poem numbered every third line: most of its lines have no number."""
+        prose = ["This agreement is made between the seller and the buyer named below,", "who agree to the sale of the house at the sum named in the same, now",
+                 "and for ever, free of every charge and claim that any other may hold,", "and the seller shall give up the keys of it on the day first written",
+                 "above, when the whole of the sum has been paid into the account named", "by the seller for that end and the deed has been signed by them both,",
+                 "and neither shall afterwards ask anything more of the other for it at", "any time or in any place, whatever may be found in or about the house",
+                 "once the keys are given, save what the law of the land gives to each."]
+
+        def draw(pdf, index):
+            pdf.setFont("Helvetica", 10)
+            for row, line in enumerate(prose):
+                pdf.drawString(60, 720 - row * 15, line)
+                if row % 3 == 2:
+                    pdf.drawRightString(540, 720 - row * 15, str(row + 1))
+
+        text = convert(_korean_pdf(draw), "a.pdf", ConvertOptions(page_markers=False)).text
+
+        assert "named in the same, now\nand for ever" in text and "now 3" not in text and "hold, 6" not in text
+
+    def test_numbers_set_to_the_left_of_their_column_are_joined_too(self):
+        def draw(pdf, index):
+            pdf.setFont("Helvetica", 22)
+            pdf.drawString(60, 780, "Contents")
+            pdf.setFont("Helvetica", 10)
+            for row, (title, number) in enumerate([*self._FRONT, *self._BODY]):
+                pdf.drawString(60, 720 - row * 17, title)
+                pdf.drawString(500, 720 - row * 17, number)
+
+        lines = [line for line in convert(_korean_pdf(draw), "a.pdf", ConvertOptions(page_markers=False)).text.splitlines() if line.strip()]
+
+        for title, number in [*self._FRONT, *self._BODY]:
+            assert f"{title} {number}" in lines
+
+    def test_two_entries_on_one_page_and_capital_numerals(self):
+        lines = self._lines([("Foreword", "IV"), ("Thanks", "IV"), ("Introduction", "1"), ("A first look", "1"), ("A second look", "2")], body=True)
+
+        assert "Foreword IV" in lines and "Thanks IV" in lines and "A first look 1" in lines
+
     def test_roman_numerals_come_before_digits_and_in_their_order(self):
         from opendockit.extractors._pdf_row_joins import _page_of
 
@@ -548,3 +586,12 @@ class TestPageNumbersWithoutLeaders:
         assert _page_number_rows([*rows[:2], row(140, "7", "12")], set()) == []                       # two numbers are no entry
         assert _page_number_rows(rows, {id(rows[1][0])}) == [rows[0], rows[2], rows[3]]               # a line taken before
         assert _page_number_rows([[*rows[0], rows[1][1]], *rows[1:]], set()) == rows[1:]              # three pieces are no pair
+        swapped = [row(100, "v", "Preface"), row(120, "1", "Introduction"), row(140, "12", "Methods")]
+        assert _page_number_rows(swapped, set()) == []                                                # the number stands to the right
+        assert _page_number_rows([*rows[:2], row(140, "Methods", "12345")], set()) == []              # five digits are no page
+        drifting = [row(100 + 20 * step, f"Entry {step}", str(step + 1), edge=520.0 + step * 2.0) for step in range(6)]
+        assert _page_number_rows(drifting, set()) != drifting                                         # one edge, not a slope
+        spread = [rows[0], *([[_Line(top=105.0 + 2 * n, bottom=112.0, x0=60.0, x1=300.0, text="prose", size=10.0)] for n in range(5)]),
+                  rows[1], rows[2]]
+        spread.sort(key=lambda found: found[0].top)
+        assert _page_number_rows(spread, set()) == []                                                 # most rows have no number

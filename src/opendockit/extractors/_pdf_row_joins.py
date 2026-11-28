@@ -233,6 +233,7 @@ def _leader_rows(rows: list[list[_Line]], used: set[int]) -> list[list[_Line]]:
 # The number of a page as a table of contents gives it: digits, or a roman numeral in small or capital letters
 _PAGE_LABEL = re.compile(r"^(?:\d{1,4}|[ivxlc]{1,7}|[IVXLC]{1,7})$")
 _PAGE_LABEL_ROWS = 3
+_PAGE_LABEL_SHARE = 0.4
 _ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
 
 
@@ -251,25 +252,45 @@ def _page_number_rows(rows: list[list[_Line]], used: set[int]) -> list[list[_Lin
     ('Introduction', 'Section 1.1: …' and then 'v', 'vi', '1', '3', '5') and nobody could tell which page an entry is on.
 
     Such rows are joined when `_PAGE_LABEL_ROWS` or more of them, each of an entry and one page number at its size to
-    its right, end at one right edge and their numbers do not fall from one row to the next (roman numerals before
-    digits): what a column of values beside their labels does not do. Rows with leaders are `_leader_rows`'; rows a
+    its right, end at one right edge (or start at one left edge) and their numbers do not fall from one row to the next
+    (roman numerals before digits): what a column of values beside their labels does not do. They must be most of the
+    rows they stand among (`_mostly_numbered`), and all the numbers of their column: with some left out, a page was
+    joined in part and the numbers left over could no longer be matched to their entries by counting. Rows with leaders are `_leader_rows`'; rows a
     line of `used` stands in are left (Pinned by: test_pdf_toc_and_checkboxes.py::TestPageNumbersWithoutLeaders)."""
     pairs = [row for row in rows if len(row) == 2 and not any(id(piece) in used for piece in row)
              and _PAGE_LABEL.match(row[1].text.strip()) and not _PAGE_LABEL.match(row[0].text.strip())
              and row[1].x0 > row[0].x1 and abs(row[0].size - row[1].size) <= 0.5]
-    pairs.sort(key=lambda row: row[1].x1)
     found: list[list[_Line]] = []
-    column: list[list[_Line]] = []
-    for row in [*pairs, None]:
-        if column and (row is None or row[1].x1 - column[0][1].x1 > _TABLE_ROW_TOLERANCE):
-            column.sort(key=lambda row: row[0].top)
-            pages = [_page_of(row[1].text.strip()) for row in column]
-            if len(column) >= _PAGE_LABEL_ROWS and all(before <= after for before, after in zip(pages, pages[1:], strict=False)):
-                found.extend(column)
-            column = []
-        if row is not None:
-            column.append(row)
+    for edge in (lambda row: row[1].x1, lambda row: row[1].x0):   # numbers set to the right, or to the left, of their column
+        left = sorted((row for row in pairs if not any(row is taken for taken in found)), key=edge)
+        column: list[list[_Line]] = []
+        for row in [*left, None]:
+            if column and (row is None or edge(row) - edge(column[0]) > _TABLE_ROW_TOLERANCE):
+                column.sort(key=lambda row: row[0].top)
+                pages = [_page_of(row[1].text.strip()) for row in column]
+                # ... and no other number of the page stands in the column among them: all of a column or none of it
+                first, last = column[0][0].top, column[-1][0].top
+                low, high = min(row[1].x0 for row in column), max(row[1].x1 for row in column)
+                alone = not any(first <= row[0].top <= last and row[1].x0 <= high and low <= row[1].x1
+                                and not any(row is member for member in column) for row in pairs)
+                if (len(column) >= _PAGE_LABEL_ROWS and alone and _mostly_numbered(column, rows, used)
+                        and all(before <= after for before, after in zip(pages, pages[1:], strict=False))):
+                    found.extend(column)
+                column = []
+            if row is not None:
+                column.append(row)
     return found
+
+
+def _mostly_numbered(column: list[list[_Line]], rows: list[list[_Line]], used: set[int]) -> bool:
+    """Whether at least `_PAGE_LABEL_SHARE` of the rows from the first to the last of `column` are rows of it. A table
+    of contents has a number on most of its rows (a part title, the second line of a long entry have none); the lines
+    of a statute or a poem numbered every third or fifth line in the right margin have none on most, and those numbers
+    were written into the running sentences ('…free of every charge and claim, and the 6'). Rows another rule has
+    joined are not counted: the rule of labels and values takes the short entries of such a page first."""
+    top, bottom = column[0][0].top, column[-1][0].top
+    between = sum(1 for row in rows if top <= row[0].top <= bottom and not any(id(piece) in used for piece in row))
+    return len(column) >= between * _PAGE_LABEL_SHARE
 
 
 def _marker_rows(lines: list[_Line], used: set[int]) -> list[list[_Line]]:
