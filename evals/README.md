@@ -126,7 +126,7 @@ Nobody chose the halves: the holdout is the hundred names whose SHA-256 sorts fi
 | Rule from the development half | Development MHS | Holdout MHS |
 |---|---|---|
 | The number of a section set apart from its title joined to it (2026-11-28) | 0.8236 to 0.8280 | 0.7855 to 0.7864 |
-| The page numbers of a contents page without leaders joined to their entries (2026-11-28) | 0.8280 to 0.8298 | 0.7864 to 0.7884 |
+| The page numbers of a contents page without leaders joined to their entries (2026-11-28) | 0.8280 to 0.8302 | 0.7864 to 0.7884 |
 
 **How a change is judged with them.** A rule that came from the development half is kept when the holdout half does
 not fall and, for a rule meant to raise a score, when the holdout rises too; a rule that raises the development half

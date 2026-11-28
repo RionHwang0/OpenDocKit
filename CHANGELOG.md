@@ -20,7 +20,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **PDF: a table of contents without leaders keeps each page number beside its entry.** The numbers stand far to
   the right of the entries and came out in a bunch after them (`Introduction`, `Section 1.1: …`, then `v`, `1`, `3`).
-  Three rows or more whose numbers end at one edge and do not fall are now read `Introduction 1`.
+  A column of three page numbers or more that stand over one another and do not fall is now read row by row,
+  `Introduction 1`; the lines of running text numbered in the margin are left as they were.
 
 - **PDF: the number of a section set apart from its title stays with it.** A book and a paper set the number a tab
   before the title with no mark after it. `12   Conclusion` came out as `12` and `# Conclusion`, `B.4  Instruction

@@ -600,3 +600,103 @@ class TestPageNumbersWithoutLeaders:
                   rows[1], rows[2]]
         spread.sort(key=lambda found: found[0].top)
         assert _page_number_rows(spread, set()) == []                                                 # most rows have no number
+
+    def test_a_column_is_joined_whole_or_not_at_all(self):
+        from opendockit.extractors._pdf_model import _Line
+        from opendockit.extractors._pdf_row_joins import _page_number_rows
+
+        def row(top: float, title: str, number: str, edge: float = 520.0, left: float | None = None, number_size: float = 10.0) -> list:
+            x0 = edge - len(number) * 5 if left is None else left
+            return [_Line(top=top, bottom=top + 10, x0=60.0, x1=60.0 + len(title) * 5, text=title, size=10.0),
+                    _Line(top=top, bottom=top + 10, x0=x0, x1=x0 + len(number) * 5, text=number, size=number_size)]
+
+        def column(numbers: list[str], **how) -> list:
+            return [row(100 + 20 * index, f"Entry {index} of the list", number, **how) for index, number in enumerate(numbers)]
+
+        # numbers of one and of two digits are one column, whichever edge they share: none of them is joined without the others
+        assert _page_number_rows(column(["8", "9", "10", "11", "12", "3"]), set()) == []              # the last falls: none
+        assert _page_number_rows(column(["3", "5", "9", "12", "15", "2", "4"]), set()) == []
+        left = [row(100 + 20 * index, f"Entry {index}", number, left=500.0) for index, number in enumerate(["7", "9", "10", "11", "100"])]
+        assert _page_number_rows(left, set()) == left                                                 # set to the left: all
+        middle = [row(100 + 20 * index, f"Entry {index}", number, left=500.0 - len(number) * 2.5)
+                  for index, number in enumerate(["7", "9", "10", "11", "100"])]
+        assert _page_number_rows(middle, set()) == middle                                             # about one middle
+        # of eight rows one may fall, or stand off the edge: an entry out of its order, the running foot of the page
+        long = column(["3", "10", "17", "24", "31", "38", "45", "52", "7"])
+        assert _page_number_rows(long, set()) == long
+        assert _page_number_rows(column(["3", "10", "17", "24", "31", "38", "45", "9", "7"]), set()) == []   # two falls of nine
+        astray = column(["3", "10", "17", "24", "31", "38", "45", "52"])
+        astray[3] = row(160, "Entry 3 of the list", "24", edge=512.0)
+        assert _page_number_rows(astray, set()) == astray
+        astray[5] = row(200, "Entry 5 of the list", "38", edge=512.0)
+        assert _page_number_rows(astray, set()) == []
+        # a number smaller than its entry belongs to the column; a larger one is no number of it
+        small = column(["3", "10", "17"])
+        small[1] = row(120, "Entry 1 of the list", "10", number_size=8.0)
+        assert _page_number_rows(small, set()) == small
+        small[1] = row(120, "Entry 1 of the list", "10", number_size=5.0)
+        assert _page_number_rows(small, set()) == []
+
+    def test_rows_among_the_numbered_ones(self):
+        from opendockit.extractors._pdf_model import _Line
+        from opendockit.extractors._pdf_row_joins import _page_number_rows
+
+        def line(top: float, text: str, x0: float = 60.0, x1: float | None = None) -> _Line:
+            return _Line(top=top, bottom=top + 10, x0=x0, x1=x0 + len(text) * 5 if x1 is None else x1, text=text, size=10.0)
+
+        def row(top: float, title: str, number: str) -> list:
+            return [line(top, title), line(top, number, x0=520.0 - len(number) * 5)]
+
+        entries = [row(100, "Preface", "v"), row(200, "Introduction", "1"), row(300, "Methods", "12")]
+        plain = [[line(110 + 10 * index, "A line of the description of it")] for index in range(18) if index % 10 != 9]
+        # 3 rows of 19 are too few ...
+        assert _page_number_rows(sorted([*entries, *plain], key=lambda found: found[0].top), set()) == []
+        # ... but not when the rows between are entries read whole, each with its page number at the end in the column,
+        whole = [[line(110 + 10 * index, f"1.{index} A part . . . . . . {index + 1}", x1=520.0)] for index in range(18) if index % 10 != 9]
+        assert _page_number_rows(sorted([*entries, *whole], key=lambda found: found[0].top), set()) == entries
+        # or entries in three pieces; those are left as they are
+        three = [[line(110 + 10 * index, f"1.{index}"), line(110 + 10 * index, "A part", x0=90.0), line(110 + 10 * index, "7", x0=515.0)]
+                 for index in range(18) if index % 10 != 9]
+        assert _page_number_rows(sorted([*entries, *three], key=lambda found: found[0].top), set()) == entries
+        # rows another rule has joined are not counted among the rows
+        taken = {id(found[0]) for found in plain}
+        assert _page_number_rows(sorted([*entries, *plain], key=lambda found: found[0].top), taken) == entries
+        # a date or a sum in the column: a column of another kind
+        for value in ("17-04-2020", "1,250.00"):
+            dated = [*entries, [line(150, "The transfers are not yet done"), line(150, value, x0=480.0)]]
+            assert _page_number_rows(sorted(dated, key=lambda found: found[0].top), set()) == []
+        worded = [*entries, [line(150, "The transfers are"), line(150, "not yet done", x0=480.0)]]
+        assert _page_number_rows(sorted(worded, key=lambda found: found[0].top), set()) == entries
+
+    def test_the_lines_of_running_text_are_no_entries(self):
+        from opendockit.extractors._pdf_model import _Line
+        from opendockit.extractors._pdf_row_joins import _page_number_rows, _running_text
+
+        def row(top: float, text: str, number: str, width: float | None = None) -> list:
+            return [_Line(top=top, bottom=top + 10, x0=60.0, x1=60.0 + (len(text) * 5 if width is None else width), text=text, size=10.0),
+                    _Line(top=top, bottom=top + 10, x0=520.0 - len(number) * 5, x1=520.0, text=number, size=10.0)]
+
+        # a third of the lines start with a small letter
+        sentence = [row(100, "This agreement is made between the", "1"), row(120, "seller and the buyer named below", "2"),
+                    row(140, "Who agree to the sale of the house", "3")]
+        assert _running_text(sentence, sentence) and _page_number_rows(sentence, set()) == []
+        capitals = [row(100, "This agreement is made between the", "1"), row(120, "Seller and the buyer named below", "2"),
+                    row(140, "Who agree to the sale of the house", "3"), row(160, "At the sum named in it", "4")]
+        assert not _running_text(capitals, capitals) and _page_number_rows(capitals, set()) == capitals
+        # long lines of one measure
+        measure = [row(100 + 20 * index, f"Line {index} of the deed says what the party of the first part must do.", str(index + 1), width=340.0 + index)
+                   for index in range(4)]
+        assert _running_text(measure, measure)
+        ragged = [row(100 + 20 * index, f"Line {index} of the deed says what the party of the first part must do.", str(index + 1), width=340.0 - 40 * index)
+                  for index in range(4)]
+        assert not _running_text(ragged, ragged)
+        short = [row(100 + 20 * index, f"Line {index} of the deed", str(index + 1), width=340.0) for index in range(4)]
+        assert not _running_text(short, short)
+        # never entries with their leaders: the second line of a long entry starts with a small letter too
+        leaders = [row(100, "35A Further information or documents to support an application …", "12", width=340.0),
+                   row(120, "licence in certain cases) …", "13", width=340.0), row(140, "under this part . . . .", "14", width=340.0),
+                   row(160, "36 Renewal of a licence that has ended … ..", "15", width=340.0)]
+        assert not _running_text(leaders, leaders) and _page_number_rows(leaders, set()) == leaders
+        stops = [row(100 + 20 * index, f"Line {index} of the deed says what the party of the first part must do.", str(index + 1), width=340.0)
+                 for index in range(4)]
+        assert _running_text(stops, stops)                                                            # a full stop is no leader
