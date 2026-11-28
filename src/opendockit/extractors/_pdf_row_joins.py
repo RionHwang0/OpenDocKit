@@ -300,7 +300,7 @@ def _column_of_page_numbers(column: list[list[_Line]], rows: list[list[_Line]], 
         return False
     apart = max(_TABLE_ROW_TOLERANCE, min(row[1].size for row in column) * _PAGE_LABEL_EDGE)
     astray = len(column) // _PAGE_LABEL_ROWS_A_FALL   # as many rows may stand off the edge as numbers may fall
-    if all(sum(abs(edge - sorted(edges)[len(edges) // 2]) > apart for edge in edges) > astray
+    if all(_off_the_middle(edges, apart) > astray
            for edges in ([row[1].x1 for row in column], [row[1].x0 for row in column],
                          [(row[1].x0 + row[1].x1) / 2 for row in column])):
         return False
@@ -319,6 +319,12 @@ def _column_of_page_numbers(column: list[list[_Line]], rows: list[list[_Line]], 
     # pieces, one read with its page number as one line ('1.1 Scalar fields . . . . 11')
     numbered = len(column) + sum(1 for row in others if _PAGE_LABEL.match(row[-1].text.split()[-1] if row[-1].text.split() else ""))
     return numbered >= len(among) * _PAGE_LABEL_SHARE and not _running_text(column, among)
+
+
+def _off_the_middle(values: list[float], apart: float) -> int:
+    """How many of `values` stand more than `apart` from the middle one of them."""
+    middle = sorted(values)[len(values) // 2]
+    return sum(abs(value - middle) > apart for value in values)
 
 
 def _running_text(column: list[list[_Line]], among: list[list[_Line]]) -> bool:
