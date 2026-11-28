@@ -1,6 +1,6 @@
 # Options and exceptions
 
-This page is the reference for `ConvertOptions` (limits and what to include), the parameters of `OpenAIImageDescriber`, how option values are validated, and the exceptions a conversion can raise together with their `code` values. How the limits behave in a server is explained in [server.md](server.md).
+This page is the reference for `ConvertOptions` (limits and what to include), the parameters of `OpenAIImageDescriber` and the describers of the other providers, how option values are validated, and the exceptions a conversion can raise together with their `code` values. How the limits behave in a server is explained in [server.md](server.md).
 
 ```python
 from opendockit import ConvertOptions, convert
@@ -50,6 +50,21 @@ Requires the optional extra: `pip install "opendockit[openai]"`.
 
 The number of concurrent calls is the `max_concurrency` argument (default 8) of `aconvert`, `IsolatedConverter.convert` and `describe_images`.
 
+## `AnthropicImageDescriber`, `GeminiImageDescriber`
+
+```python
+AnthropicImageDescriber(client=None, *, model_name="claude-opus-5-5", timeout=120.0, max_retries=2)
+GeminiImageDescriber(client=None, *, model_name="gemini-4-hydrogen", timeout=120.0, max_retries=2)
+image_describer(provider="openai", *, model_name=None, **options)
+```
+
+Require `pip install "opendockit[anthropic]"` and `pip install "opendockit[gemini]"`.
+
+- `client`: an `anthropic.AsyncAnthropic` or a `google.genai.Client` built by the caller, used as it is and not closed. When omitted, a client is created for each event loop; it reads `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` from the environment (where `GOOGLE_API_KEY` is set as well, Google's SDK takes that one).
+- `model_name`: the model to call (defaults `describe.DEFAULT_ANTHROPIC_MODEL`, `describe.DEFAULT_GEMINI_MODEL`).
+- `timeout` (seconds) and `max_retries`: used only for the client the describer creates itself.
+- `image_describer` returns the describer of `"openai"`, `"anthropic"` or `"gemini"` with that provider's default model unless `model_name` is given; `options` go to its constructor. Another name raises `ValueError`.
+
 To use a different vision model, implement the `ImageDescriber` protocol; see [images.md](images.md#using-another-vision-model).
 
 ## Environment
@@ -57,6 +72,8 @@ To use a different vision model, implement the `ImageDescriber` protocol; see [i
 | Variable | Effect |
 | --- | --- |
 | `OPENAI_API_KEY`, `OPENAI_BASE_URL` | Read by `OpenAIImageDescriber()` when no model is passed in |
+| `ANTHROPIC_API_KEY` | Read by `AnthropicImageDescriber()` when no client is passed in |
+| `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) | Read by `GeminiImageDescriber()` when no client is passed in |
 | `OPENDOCKIT_SOFFICE` | Path of the LibreOffice program used for `.doc` / `.ppt`. Empty: never start LibreOffice. A path that is not a file also switches the bridge off — there is no fallback to an installed LibreOffice |
 
 ## Option validation

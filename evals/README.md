@@ -559,6 +559,29 @@ rows of ASCII), as text and as HTML, and compares what the reader gives with wha
   Czech sentence in Windows-1250 is a row of Western letters in Windows-1252, and DOS and Macintosh text is hardly
   guessed at all (`docs/decisions/encoding.md`). The numbers say where the reader stands, not what it should reach.
 
+## Pictures read by a vision model (2026-11-29)
+
+The scorecards run offline, with pictures left out (`extract_images=False`). What a vision model adds was measured once on
+the benchmark, with `GeminiImageDescriber` (`gemini-4-hydrogen`) reading the 122 pictures of its 200 documents: the
+documents converted with their pictures described, the output written to a folder, and that folder scored with
+`--predictions` against the offline baselines. It costs money and is not part of any gate.
+
+| Pictures | Overall | NID | TEDS | MHS |
+|---|---|---|---|---|
+| Left out (the baseline) | 0.8828 | 0.9179 | 0.7811 | 0.8182 |
+| Described, as `describe_images` asks (a summary line, a chart as a table of its values) | 0.8366 | 0.8644 | 0.7775 | 0.8026 |
+| Transcribed only (an experiment: the text of the picture, nothing else) | 0.8909 | 0.9263 | 0.7811 | 0.8228 |
+
+The two halves move the same way: described, the development half 0.9053 to 0.8647 and the holdout half 0.8604 to 0.8085;
+transcribed only, 0.9053 to 0.9090 and 0.8604 to 0.8729.
+
+Read this with care. The references hold the letters of a chart as a reader of pixels finds them ('1', '0.8', 'made',
+'putts', 'Putt for par'), and NID counts every word they do not hold against the output. A description says what the
+picture is and writes a chart as a table of its values, which is what a search or a question needs and what the reference
+does not have: the score falls for words that are right. So the fall says nothing against describing pictures, and the
+rise of the transcription says only that the letters in pictures are worth about 0.008 of this benchmark. Neither figure
+is a baseline, and no rule is to be judged by them.
+
 ## What it does not measure yet
 
 - XLSX, PPTX and mail: the twins cover the text formats only. HTML as it is found on the web, with navigation and

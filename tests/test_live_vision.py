@@ -3,7 +3,10 @@
     OPENDOCKIT_LIVE_TESTS=1 OPENAI_API_KEY=... uv run pytest -m live
 
 `OPENAI_BASE_URL` may point at any OpenAI-compatible endpoint (an Azure OpenAI `/openai/v1/` URL works with the Azure key),
-and `OPENDOCKIT_LIVE_MODEL` overrides the model (default: `describe.DEFAULT_MODEL`).
+and `OPENDOCKIT_LIVE_MODEL` overrides the model (default: the provider's).
+
+`OPENDOCKIT_LIVE_PROVIDER=anthropic` or `=gemini` runs the same tests against that provider's describer, with its key
+(`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`) in place of OpenAI's.
 
 Every picture carries a number drawn as pixels. The tests check that the number comes back in the right place of the
 Markdown — between the paragraphs around the picture, inside the table cell, on the slide or sheet it was on.
@@ -26,16 +29,20 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
-from opendockit import OpenAIImageDescriber, aconvert, convert, describe_images
-from opendockit.describe import DEFAULT_MODEL
+from opendockit import aconvert, convert, describe_images, image_describer
+from opendockit.describe import PROVIDERS
 
 
 pytestmark = [
     pytest.mark.live,
-    pytest.mark.skipif(os.environ.get("OPENDOCKIT_LIVE_TESTS") != "1" or not os.environ.get("OPENAI_API_KEY"),
-                       reason="live vision tests need OPENDOCKIT_LIVE_TESTS=1 and OPENAI_API_KEY"),
+    pytest.mark.skipif(os.environ.get("OPENDOCKIT_LIVE_TESTS") != "1" or not os.environ.get(
+        {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}.get(
+            os.environ.get("OPENDOCKIT_LIVE_PROVIDER", "openai"), "")),
+        reason="live vision tests need OPENDOCKIT_LIVE_TESTS=1 and the key of the provider (OPENAI_API_KEY by default)"),
 ]
-MODEL = os.environ.get("OPENDOCKIT_LIVE_MODEL", DEFAULT_MODEL)
+PROVIDER = os.environ.get("OPENDOCKIT_LIVE_PROVIDER", "openai")
+KEY = {"anthropic": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}.get(PROVIDER, "OPENAI_API_KEY")
+MODEL = os.environ.get("OPENDOCKIT_LIVE_MODEL") or PROVIDERS.get(PROVIDER, PROVIDERS["openai"])[1]
 
 
 def _picture(*lines: str, size: tuple[int, int] = (640, 360), image_format: str = "PNG") -> bytes:
@@ -51,7 +58,7 @@ def _picture(*lines: str, size: tuple[int, int] = (640, 360), image_format: str 
 
 def _described(data: bytes, filename: str):
     async def run():
-        describer = OpenAIImageDescriber(model_name=MODEL)
+        describer = image_describer(PROVIDER, model_name=MODEL)
         try:
             return await aconvert(data, filename, describer=describer)
         finally:
@@ -205,17 +212,17 @@ class TestFailures:
 
         async def with_key(key: str | None):
             if key is not None:
-                monkeypatch.setenv("OPENAI_API_KEY", key)
-            describer = OpenAIImageDescriber(model_name=MODEL, max_retries=0)
+                monkeypatch.setenv(KEY, key)
+            describer = image_describer(PROVIDER, model_name=MODEL, max_retries=0)
             try:
                 return await describe_images(offline if key else failed, describer)
             finally:
                 await describer.aclose()
 
-        real_key = os.environ["OPENAI_API_KEY"]
+        real_key = os.environ[KEY]
         failed = asyncio.run(with_key("sk-this-key-is-wrong"))
         assert failed.text == "[Image]" and any("could not be described" in warning for warning in failed.warnings)
 
-        monkeypatch.setenv("OPENAI_API_KEY", real_key)
+        monkeypatch.setenv(KEY, real_key)
         retried = asyncio.run(with_key(None))
         assert "6071" in retried.text and not any("could not be described" in warning for warning in retried.warnings)

@@ -11,6 +11,7 @@ import sys
 import pytest
 
 from opendockit.cli import main
+from opendockit.describe import PROVIDERS
 from tests import builder, file_at_length, held_open
 
 
@@ -188,7 +189,7 @@ def test_describe_closes_the_describer_before_the_event_loop_ends(tmp_path, monk
     path.write_bytes(builder.png_bytes())
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr("sys.argv", ["opendockit", str(path), "--describe"])
-    monkeypatch.setattr("opendockit.cli.OpenAIImageDescriber", FakeDescriber)
+    monkeypatch.setitem(PROVIDERS, "openai", (FakeDescriber, "a-model"))
 
     code = main()
 
@@ -569,7 +570,7 @@ class TestOutputFile:
         (tmp_path / "a.png").write_bytes(builder.png_bytes())
         target = tmp_path / "없는 폴더" / "out.md" if where == "missing folder" else tmp_path
         monkeypatch.chdir(tmp_path)
-        monkeypatch.setattr("opendockit.cli.OpenAIImageDescriber", self._counting_describer(calls))
+        monkeypatch.setitem(PROVIDERS, "openai", (self._counting_describer(calls), "a-model"))
         monkeypatch.setattr("sys.argv", ["opendockit", "a.png", "--describe", "-o", str(target)])
 
         code = main()
@@ -586,7 +587,7 @@ class TestOutputFile:
         (tmp_path / "a.png").write_bytes(builder.png_bytes())
         (tmp_path / "old.md").write_text("이전 내용\n", encoding="utf-8")
         monkeypatch.chdir(tmp_path)
-        monkeypatch.setattr("opendockit.cli.OpenAIImageDescriber", self._counting_describer(calls))
+        monkeypatch.setitem(PROVIDERS, "openai", (self._counting_describer(calls), "a-model"))
         for name in ["new.md", "old.md"]:
             monkeypatch.setattr("sys.argv", ["opendockit", "a.png", "--describe", "-o", name])
 

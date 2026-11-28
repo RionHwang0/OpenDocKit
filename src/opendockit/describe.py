@@ -1,4 +1,5 @@
-"""Image → text (vision model). Describes and OCRs images with LangChain `ChatOpenAI` and fills the result into their place in the body.
+"""Image → text (vision model). Describes and OCRs images with a vision model of OpenAI, Anthropic or Google (`OpenAIImageDescriber`,
+`AnthropicImageDescriber`, `GeminiImageDescriber`; `image_describer` picks one by name) and fills the result into their place in the body.
 
 Conversion (`convert`) is synchronous and offline; this is the only module that uses the network. A description failure is
 not a conversion failure — that image keeps its placeholder text and only a warning is added.
@@ -23,6 +24,11 @@ from opendockit.models import ConversionResult, DocumentImage, ImageKind, image_
 # gpt-4.1-mini and gpt-4o made up characters they could not read (docs/design.md).
 # The SKIP and text-check defenses below were observed with gpt-4o-mini, but they stay regardless of the model.
 DEFAULT_MODEL = "gpt-5.6-terra"
+# The default models of the other two providers: the model Anthropic names as its default and the one Google's guide to
+# reading images uses. `gemini-4-hydrogen` read the pictures of the scorecard's corpus on 2026-11-29; the Anthropic default was
+# not run against the live API when it was added (no key at hand) and is to be checked the same way before it is relied on.
+DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5"
+DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
 
 _COMMON_RULES = """\
 - Transcribe all the text in the image exactly as written, leaving nothing out. Do not translate or summarize it.
@@ -83,6 +89,13 @@ _EMPTY_CLAIM = re.compile(r"비어\s*있|빈\s*(?:이미지|그림|화면|도식
                           re.IGNORECASE)
 _EMPTY_CLAIM_MAX_CHARS = 80
 _MISSING_EXTRA = 'OpenAIImageDescriber needs the optional vision dependencies: pip install "opendockit[openai]"'
+_MISSING_ANTHROPIC_EXTRA = 'AnthropicImageDescriber needs the optional vision dependencies: pip install "opendockit[anthropic]"'
+_MISSING_GEMINI_EXTRA = 'GeminiImageDescriber needs the optional vision dependencies: pip install "opendockit[gemini]"'
+_MISSING_ANTHROPIC_KEY = "No Anthropic credentials were found. Set the ANTHROPIC_API_KEY environment variable."
+_UNKNOWN_PROVIDER = "The vision provider must be one of: openai, anthropic, gemini."
+# The longest answer asked of Anthropic's model for one picture: a dense page is a few thousand tokens, and the request is
+# not streamed, so the answer has to come within the HTTP timeout
+_ANTHROPIC_MAX_TOKENS = 16000
 
 
 class ImageDescriber(Protocol):
@@ -91,7 +104,53 @@ class ImageDescriber(Protocol):
     async def describe(self, image: DocumentImage) -> str: ...
 
 
-class OpenAIImageDescriber:
+class _TwoPassDescriber:
+    """What the describers of every provider share: the prompt of each kind of picture and the second look at a picture
+    the first answer called empty. A provider gives `_ask`, one call with a prompt and the picture (or its tiles)."""
+
+    async def describe(self, image: DocumentImage) -> str:
+        """When a picture is judged "no information" (SKIP, illegible, an empty-claim answer), ask once more with a text-only check.
+
+        Deliberate: the real gpt-4o-mini answered "(판독 불가)" (illegible) about a third of the time even for pictures of sharp
+        text. Trusting the first answer and removing the picture as decoration loses the content. SKIP is returned only when
+        both passes say there is no text (Pinned by: test_image.py::TestNoContentSecondOpinion).
+        The first answer is replaced by the text-check answer only when the first answer did not read the picture (a
+        no-information answer, or an "it is empty" claim sharing no word with the text the check found). If they share words,
+        the first answer is a description that did read the picture, so it is kept, and the found text is appended only when
+        it contains something the first answer lacks (`_merge_second_look`).
+        A blank answer ("", whitespace, code fences only) is not a 'no text' verdict; it is no answer. Decoration (SKIP) is only
+        for when both passes **answered** that there is no text; if the text check is blank, or the first answer is blank and the
+        text check says NONE, a blank answer is returned so that `describe_images` records a failure (calling it again asks
+        again). Previously a blank answer became SKIP through `is_no_content("")` and the picture was removed without a warning
+        (Pinned by: test_image.py::TestNoContentSecondOpinion::test_empty_answer_in_either_pass_is_a_failure_not_a_decoration).
+        """
+        prompt = _PROMPTS[image.kind]
+        if image.kind is ImageKind.FIGURE and image.context:
+            prompt += f"\n\nDocument context for reference (the body text right before the image):\n{image.context}"
+        if image.alt:
+            prompt += f"\n\nAlt text provided by the author: {image.alt}"
+        answer = await self._ask(prompt, image)
+        if image.kind is not ImageKind.FIGURE or not needs_second_look(answer):
+            return answer
+
+        text = await self._ask(TEXT_CHECK_PROMPT, image)
+        if _is_blank(text) or (is_no_content(text) and _is_blank(answer)):
+            return ""
+        return "SKIP" if is_no_content(text) else _merge_second_look(answer, text)
+
+    async def _ask(self, prompt: str, image: DocumentImage) -> str:
+        raise NotImplementedError
+
+
+def _pictures(prompt: str, image: DocumentImage) -> tuple[str, tuple[bytes, ...]]:
+    """The prompt and the pictures to send for `image`: a very tall picture is sent as its tiles, cut in order, instead
+    of the downscaled whole — shrunk whole, the text cannot be read (`DocumentImage.tiles`) — with a note saying so."""
+    if image.tiles:
+        return f"{prompt}\n\n{_TILES_NOTE.format(count=len(image.tiles))}", image.tiles
+    return prompt, (image.data,)
+
+
+class OpenAIImageDescriber(_TwoPassDescriber):
     """Describe images with LangChain `ChatOpenAI` (a vision model).
 
     Pass an already-built LangChain chat model as `model` and its configuration (key, retries, timeout) is used as is (this
@@ -151,47 +210,13 @@ class OpenAIImageDescriber:
         if model is not None:
             await model.http_async_client.aclose()
 
-    async def describe(self, image: DocumentImage) -> str:
-        """When a picture is judged "no information" (SKIP, illegible, an empty-claim answer), ask once more with a text-only check.
-
-        Deliberate: the real gpt-4o-mini answered "(판독 불가)" (illegible) about a third of the time even for pictures of sharp
-        text. Trusting the first answer and removing the picture as decoration loses the content. SKIP is returned only when
-        both passes say there is no text (Pinned by: test_image.py::TestNoContentSecondOpinion).
-        The first answer is replaced by the text-check answer only when the first answer did not read the picture (a
-        no-information answer, or an "it is empty" claim sharing no word with the text the check found). If they share words,
-        the first answer is a description that did read the picture, so it is kept, and the found text is appended only when
-        it contains something the first answer lacks (`_merge_second_look`).
-        A blank answer ("", whitespace, code fences only) is not a 'no text' verdict; it is no answer. Decoration (SKIP) is only
-        for when both passes **answered** that there is no text; if the text check is blank, or the first answer is blank and the
-        text check says NONE, a blank answer is returned so that `describe_images` records a failure (calling it again asks
-        again). Previously a blank answer became SKIP through `is_no_content("")` and the picture was removed without a warning
-        (Pinned by: test_image.py::TestNoContentSecondOpinion::test_empty_answer_in_either_pass_is_a_failure_not_a_decoration).
-        """
-        prompt = _PROMPTS[image.kind]
-        if image.kind is ImageKind.FIGURE and image.context:
-            prompt += f"\n\nDocument context for reference (the body text right before the image):\n{image.context}"
-        if image.alt:
-            prompt += f"\n\nAlt text provided by the author: {image.alt}"
-        answer = await self._ask(prompt, image)
-        if image.kind is not ImageKind.FIGURE or not needs_second_look(answer):
-            return answer
-
-        text = await self._ask(TEXT_CHECK_PROMPT, image)
-        if _is_blank(text) or (is_no_content(text) and _is_blank(answer)):
-            return ""
-        return "SKIP" if is_no_content(text) else _merge_second_look(answer, text)
-
     async def _ask(self, prompt: str, image: DocumentImage) -> str:
         try:
             from langchain_core.messages import HumanMessage
         except ImportError as exc:
             raise ImportError(_MISSING_EXTRA) from exc
 
-        # A very tall picture is sent as its tiles, cut in order, instead of the downscaled whole — shrunk whole, the text cannot
-        # be read (`DocumentImage.tiles`).
-        pictures = image.tiles or (image.data,)
-        if image.tiles:
-            prompt += f"\n\n{_TILES_NOTE.format(count=len(image.tiles))}"
+        prompt, pictures = _pictures(prompt, image)
         message = HumanMessage(content=[
             {"type": "text", "text": prompt},
             *({"type": "image_url", "image_url": {"url": f"data:{image.mime_type};base64,{base64.b64encode(picture).decode()}",
@@ -199,6 +224,151 @@ class OpenAIImageDescriber:
         ])
         response = await self._chat_model().ainvoke([message])
         return response.text
+
+
+class AnthropicImageDescriber(_TwoPassDescriber):
+    """Describe images with a Claude model through Anthropic's own SDK (`pip install "opendockit[anthropic]"`).
+
+    Pass an already-built `anthropic.AsyncAnthropic` (or the client of a cloud platform with the same `messages.create`)
+    as `client` and it is used as is and not closed. Without one, a client is created for each event loop, as
+    `OpenAIImageDescriber` does and for the same reason; it reads `ANTHROPIC_API_KEY` from the environment.
+
+    An answer the model declined to give (`stop_reason` "refusal") is no answer: a blank one, which `describe_images`
+    records as a failure with a warning, never as a picture without content
+    (Pinned by: test_image_providers.py::TestAnthropic::test_a_refusal_is_a_failure_not_a_decoration).
+    """
+
+    def __init__(self, client: Any = None, *, model_name: str = DEFAULT_ANTHROPIC_MODEL, timeout: float = 120.0,
+                 max_retries: int = 2) -> None:
+        self._client = client
+        self._model_name = model_name
+        self._timeout = timeout
+        self._max_retries = max_retries
+        self._per_loop: WeakKeyDictionary[asyncio.AbstractEventLoop, Any] = WeakKeyDictionary()
+
+    def _anthropic(self) -> Any:
+        if self._client is not None:
+            return self._client
+        loop = asyncio.get_running_loop()
+        client = self._per_loop.get(loop)
+        if client is None:
+            try:
+                from anthropic import AsyncAnthropic
+            except ImportError as exc:
+                raise ImportError(_MISSING_ANTHROPIC_EXTRA) from exc
+
+            client = AsyncAnthropic(timeout=self._timeout, max_retries=self._max_retries)
+            self._per_loop[loop] = client
+        return client
+
+    def check(self) -> None:
+        """Build the client now, so a missing `opendockit[anthropic]` extra or key raises here instead of later (see
+        `OpenAIImageDescriber.check`). The SDK itself does not complain of a missing key until the first call; this
+        does, by what the client resolved. A client passed in by the caller is not checked."""
+        client = self._anthropic()
+        # What the SDK resolved for itself: a key, a token, or the credentials of a profile or a workload identity
+        if self._client is None and not any(getattr(client, name, None) for name in ("api_key", "auth_token", "credentials")):
+            raise RuntimeError(_MISSING_ANTHROPIC_KEY)
+
+    async def aclose(self) -> None:
+        """Close the client created here for the current event loop (see `OpenAIImageDescriber.aclose`)."""
+        client = self._per_loop.pop(asyncio.get_running_loop(), None)
+        if client is not None:
+            await client.close()
+
+    async def _ask(self, prompt: str, image: DocumentImage) -> str:
+        prompt, pictures = _pictures(prompt, image)
+        response = await self._anthropic().messages.create(
+            model=self._model_name, max_tokens=_ANTHROPIC_MAX_TOKENS,
+            messages=[{"role": "user", "content": [
+                *({"type": "image", "source": {"type": "base64", "media_type": image.mime_type,
+                                               "data": base64.standard_b64encode(picture).decode()}} for picture in pictures),
+                {"type": "text", "text": prompt},
+            ]}])
+        if response.stop_reason == "refusal":
+            return ""
+        return "".join(block.text for block in response.content if block.type == "text")
+
+
+class GeminiImageDescriber(_TwoPassDescriber):
+    """Describe images with a Gemini model through Google's `google-genai` SDK (`pip install "opendockit[gemini]"`).
+
+    Pass an already-built `google.genai.Client` as `client` and it is used as is and not closed. Without one, a client
+    is created for each event loop, as `OpenAIImageDescriber` does and for the same reason; it reads `GEMINI_API_KEY`
+    (or `GOOGLE_API_KEY`) from the environment.
+
+    An answer without text (a picture the model's filters stopped) is a blank one, which `describe_images` records as a
+    failure with a warning (Pinned by: test_image_providers.py::TestGemini::test_an_answer_without_text_is_a_failure).
+    """
+
+    def __init__(self, client: Any = None, *, model_name: str = DEFAULT_GEMINI_MODEL, timeout: float = 120.0,
+                 max_retries: int = 2) -> None:
+        self._client = client
+        self._model_name = model_name
+        self._timeout = timeout
+        self._max_retries = max_retries
+        self._per_loop: WeakKeyDictionary[asyncio.AbstractEventLoop, Any] = WeakKeyDictionary()
+
+    def _gemini(self) -> Any:
+        if self._client is not None:
+            return self._client
+        loop = asyncio.get_running_loop()
+        client = self._per_loop.get(loop)
+        if client is None:
+            try:
+                from google import genai
+                from google.genai import types
+            except ImportError as exc:
+                raise ImportError(_MISSING_GEMINI_EXTRA) from exc
+
+            # The SDK counts its timeout in milliseconds and its attempts with the first one
+            client = genai.Client(http_options=types.HttpOptions(
+                timeout=int(self._timeout * 1000), retry_options=types.HttpRetryOptions(attempts=self._max_retries + 1)))
+            self._per_loop[loop] = client
+        return client
+
+    def check(self) -> None:
+        """Build the client now, so a missing `opendockit[gemini]` extra or API key raises here instead of later (see
+        `OpenAIImageDescriber.check`). A client passed in by the caller is not checked."""
+        self._gemini()
+
+    async def aclose(self) -> None:
+        """Close the client created here for the current event loop (see `OpenAIImageDescriber.aclose`)."""
+        client = self._per_loop.pop(asyncio.get_running_loop(), None)
+        close = getattr(getattr(client, "aio", None), "aclose", None)   # an older release of the SDK has none
+        if close is not None:
+            await close()
+
+    async def _ask(self, prompt: str, image: DocumentImage) -> str:
+        try:
+            from google.genai import types
+        except ImportError as exc:
+            raise ImportError(_MISSING_GEMINI_EXTRA) from exc
+
+        prompt, pictures = _pictures(prompt, image)
+        response = await self._gemini().aio.models.generate_content(
+            model=self._model_name,
+            contents=[prompt, *(types.Part.from_bytes(data=picture, mime_type=image.mime_type) for picture in pictures)])
+        return response.text or ""
+
+
+# The describers `image_describer` knows by the name of their provider, each with its default model
+PROVIDERS: dict[str, tuple[type, str]] = {
+    "openai": (OpenAIImageDescriber, DEFAULT_MODEL),
+    "anthropic": (AnthropicImageDescriber, DEFAULT_ANTHROPIC_MODEL),
+    "gemini": (GeminiImageDescriber, DEFAULT_GEMINI_MODEL),
+}
+
+
+def image_describer(provider: str = "openai", *, model_name: str | None = None, **options: Any) -> Any:
+    """The describer of a provider by its name ("openai", "anthropic" or "gemini"), with that provider's default model
+    unless `model_name` is given; `options` (`timeout`, `max_retries`, …) go to its constructor. Each needs its own
+    optional extra and reads its own key from the environment (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`).
+    Another name raises ValueError."""
+    if provider not in PROVIDERS:
+        raise ValueError(_UNKNOWN_PROVIDER)
+    describer, default = PROVIDERS[provider]
+    return describer(model_name=model_name or default, **options)
 
 
 async def describe_images(result: ConversionResult, describer: ImageDescriber, *,
