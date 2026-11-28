@@ -77,6 +77,7 @@ def _join_row_fragments(page: _Page) -> None:
       left to right into one line.
     - A page number or amount set apart from the end of the dot leader in a table of contents or price list
       (`_leader_rows`): appended to the leader line.
+    - The page number of an entry of a table of contents set without leaders (`_page_number_rows`): appended to the entry.
     - An equation and the equation number '(1)' set apart to its right (`_equation_number_rows`): appended to the equation.
     - A list number, bullet or footnote number set apart from the item text (`_marker_rows`): prepended to the first
       line of the item starting at the same height, and placed at the position of the item text.
@@ -88,6 +89,7 @@ def _join_row_fragments(page: _Page) -> None:
     joined += _label_value_rows(rows, page.width, page.prose_lines)
     joined += _equation_number_rows(rows, {id(line) for row in joined for line in row})
     joined += _leader_rows(rows, {id(line) for row in joined for line in row})
+    joined += _page_number_rows(rows, {id(line) for row in joined for line in row})
     order = {id(line): index for index, line in enumerate(page.lines)}
     # Where to put each joined line (the position of its fragment that came first in the flow). A group of table-like
     # rows was read scattered column by column, so within a group the positions are handed out from the front in
@@ -226,6 +228,124 @@ def _leader_rows(rows: list[list[_Line]], used: set[int]) -> list[list[_Line]]:
         if start < len(row) - 1 and not any(id(piece) in used for piece in row[start:]):
             pairs.append(row[start:])
     return pairs
+
+
+# The number of a page as a table of contents gives it: digits, or a roman numeral in small or capital letters
+_PAGE_LABEL = re.compile(r"^(?:\d{1,4}(?:[-\u2013]\d{1,4})?|[ivxlc]{1,7}|[IVXLC]{1,7})$")   # '12', '12\u201313', 'xiv'
+_SHORT_WITH_A_DIGIT = re.compile(r"^(?=\S*\d)\S{1,12}$")
+_PAGE_LABEL_ROWS = 3
+_PAGE_LABEL_SHARE = 0.4
+_PAGE_LABEL_ROWS_A_FALL = 8
+_PAGE_LABEL_SMALLEST = 0.6
+_PAGE_LABEL_EDGE = 0.5
+_PROSE_LOWER_SHARE = 0.3
+_PROSE_WIDTH_IN_SIZES = 20.0   # about 40 Latin letters, 20 Korean or Chinese characters: counted in characters, a full line of Korean was short
+_PROSE_WIDTH_SHARE = 0.8
+_ENDS_IN_A_LEADER = re.compile(r"(?:[.\u00b7_-]\s?){2,}$|[\u2026\u2025]\s?\.{0,3}$")   # looser than `_LEADER_END`: two dots are enough
+_ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
+
+
+def _page_of(label: str) -> tuple[int, int]:
+    """(0, n) for a roman numeral and (1, n) for digits: the front matter of a book is numbered in roman numerals and
+    comes before its first page."""
+    if label[0].isdigit():
+        return 1, int(re.split("[-\u2013]", label)[0])   # of a range of pages, the first
+    values = [_ROMAN[letter] for letter in label.lower()]
+    return 0, sum(-value if value < following else value for value, following in zip(values, [*values[1:], 0], strict=True))
+
+
+def _page_number_rows(rows: list[list[_Line]], used: set[int]) -> list[list[_Line]]:
+    """The [entry, page number] rows of a table of contents set without leaders: the number stands far to the right
+    of its entry, and pdfminer reads the numbers as a column of their own, so they came out bunched after the entries
+    ('Introduction', 'Section 1.1: …' and then 'v', 'vi', '1', '3', '5') and nobody could tell which page an entry is on.
+
+    The rows of an entry and one page number to its right, no larger than it, are put into columns: numbers that stand over
+    one another, however far down the page. A column is joined whole or not at all, since with some numbers left out
+    those left over can no longer be matched to their entries even by counting. It is joined when
+
+    - it has `_PAGE_LABEL_ROWS` rows or more, and its numbers all end at one right edge, all start at one left edge
+      or all stand about one middle
+      (within `_PAGE_LABEL_EDGE` of their size: the side bearings of digits differ);
+    - the numbers do not fall from one row to the next, roman numerals before digits (one fall for every
+      `_PAGE_LABEL_ROWS_A_FALL` rows is let pass: an entry out of its order, the running foot of the page);
+    - no date or sum stands in the column among them: a column of values of another kind;
+    - its rows are most of the rows they stand among (`_PAGE_LABEL_SHARE`), and those rows are no running text
+      (`_running_text`): the lines of a statute numbered in the margin are no entries.
+
+    Rows with leaders are `_leader_rows`'; rows a line of `used` stands in are left and not counted (Pinned by:
+    test_pdf_toc_and_checkboxes.py::TestPageNumbersWithoutLeaders)."""
+    pairs = [row for row in rows if len(row) == 2 and not any(id(piece) in used for piece in row)
+             and _PAGE_LABEL.match(row[1].text.strip()) and not _PAGE_LABEL.match(row[0].text.strip())
+             and row[1].x0 > row[0].x1 and row[0].size * _PAGE_LABEL_SMALLEST <= row[1].size <= row[0].size + 0.5]
+    pairs.sort(key=lambda row: row[1].x0)
+    found: list[list[_Line]] = []
+    column: list[list[_Line]] = []
+    reach = 0.0
+    for row in [*pairs, None]:
+        if column and (row is None or row[1].x0 > reach):
+            column.sort(key=lambda row: row[0].top)
+            if _column_of_page_numbers(column, rows, used):
+                found.extend(column)
+            column = []
+        if row is not None:
+            reach = max(reach, row[1].x1) if column else row[1].x1
+            column.append(row)
+    return found
+
+
+def _column_of_page_numbers(column: list[list[_Line]], rows: list[list[_Line]], used: set[int]) -> bool:
+    """Whether the rows of `column`, from the top down, are the entries of a table of contents and their page numbers:
+    the conditions of `_page_number_rows`."""
+    if len(column) < _PAGE_LABEL_ROWS:
+        return False
+    apart = max(_TABLE_ROW_TOLERANCE, min(row[1].size for row in column) * _PAGE_LABEL_EDGE)
+    astray = len(column) // _PAGE_LABEL_ROWS_A_FALL   # as many rows may stand off the edge as numbers may fall
+    if all(_off_the_middle(edges, apart) > astray
+           for edges in ([row[1].x1 for row in column], [row[1].x0 for row in column],
+                         [(row[1].x0 + row[1].x1) / 2 for row in column])):
+        return False
+    pages = [_page_of(row[1].text.strip()) for row in column]
+    if sum(before > after for before, after in zip(pages, pages[1:], strict=False)) > len(column) // _PAGE_LABEL_ROWS_A_FALL:
+        return False
+    top, bottom = column[0][0].top, column[-1][0].top
+    among = [row for row in rows if top <= row[0].top <= bottom and not any(id(piece) in used for piece in row)]
+    low, high = min(row[1].x0 for row in column), max(row[1].x1 for row in column)
+    members = {id(row) for row in column}
+    others = [row for row in among if id(row) not in members and row[-1].x0 <= high and low <= row[-1].x1]
+    if any(len(row) > 1 and _SHORT_WITH_A_DIGIT.match(row[-1].text.strip()) and not _PAGE_LABEL.match(row[-1].text.strip())
+           for row in others):
+        return False   # a date '17-04-2020', a sum '1,250.00': a real report has the numbers of its paragraphs and their dates there
+    # an entry that is no pair is left as it is and is a numbered row: one with its number before it or its leader in
+    # pieces, one read with its page number as one line ('1.1 Scalar fields . . . . 11')
+    numbered = len(column) + sum(1 for row in others if _PAGE_LABEL.match(row[-1].text.split()[-1] if row[-1].text.split() else ""))
+    return numbered >= len(among) * _PAGE_LABEL_SHARE and not _running_text(column, among)
+
+
+def _off_the_middle(values: list[float], apart: float) -> int:
+    """How many of `values` stand more than `apart` from the middle one of them."""
+    middle = sorted(values)[len(values) // 2]
+    return sum(abs(value - middle) > apart for value in values)
+
+
+def _running_text(column: list[list[_Line]], among: list[list[_Line]]) -> bool:
+    """Whether the rows a column of numbers stands beside are the lines of running text and not entries: a statute, a
+    contract or a report with its lines or paragraphs numbered in the margin, whose numbers were written into the
+    sentences ('…free of every charge and claim, and the 6'). Never when most of the numbered lines end in a leader.
+    Else two signs, either enough:
+
+    - `_PROSE_LOWER_SHARE` of the rows start with a small letter: a sentence runs on from the line before, and an
+      entry of a table of contents does not start so;
+    - the numbered lines are long (`_PROSE_WIDTH_IN_SIZES` times their size on average) and all about as wide (the narrowest
+      `_PROSE_WIDTH_SHARE` of the widest), and do not end in a leader: lines set to one measure."""
+    entries = [row[0] for row in column]
+    if sum(bool(_ENDS_IN_A_LEADER.search(entry.text.rstrip())) for entry in entries) * 2 > len(entries):
+        return False   # entries with their leaders: the second line of a long entry starts with a small letter too
+    starts = [row[0].text.lstrip()[:1] for row in among]
+    if sum(start.islower() for start in starts) >= len(starts) * _PROSE_LOWER_SHARE:
+        return True
+    widths = [entry.x1 - entry.x0 for entry in entries]
+    return (sum(widths) >= _PROSE_WIDTH_IN_SIZES * sum(entry.size for entry in entries)
+            and min(widths) >= max(widths) * _PROSE_WIDTH_SHARE)
 
 
 def _marker_rows(lines: list[_Line], used: set[int]) -> list[list[_Line]]:
