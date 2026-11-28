@@ -53,6 +53,7 @@ Tests that call a real vision model are skipped by default because they cost mon
 
 ```bash
 OPENDOCKIT_LIVE_TESTS=1 OPENAI_API_KEY=... uv run pytest -m live     # OPENAI_BASE_URL may point at a compatible endpoint
+OPENDOCKIT_LIVE_TESTS=1 OPENDOCKIT_LIVE_PROVIDER=gemini GEMINI_API_KEY=... uv run pytest -m live   # or anthropic with ANTHROPIC_API_KEY
 ```
 
 `examples/` holds sample documents and their committed outputs; run `uv run python examples/run_examples.py` after a
