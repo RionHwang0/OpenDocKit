@@ -175,7 +175,7 @@ def main(argv: list[str] | None = None) -> int:
 
     run = convert_folders(args.documents)
     if args.save is not None:
-        with gzip.open(args.save, "wt", encoding="utf-8") as handle:
+        with gzip.open(args.save, "wt", encoding="utf-8", newline="\n") as handle:
             json.dump(run, handle, ensure_ascii=False)
         print(f"{len(run['documents'])} documents written to {args.save}")
         return 0

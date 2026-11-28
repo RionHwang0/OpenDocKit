@@ -148,6 +148,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   nineteen scripts and more. They now write UTF-8 with LF line ends, as the command line does. CONTRIBUTING says what
   else a checkout under a path that is not ASCII needs in that code page.
 
+- **`examples/run_examples.py` and the scripts of `evals/` no longer change the line ends of committed files.** The
+  outputs of the samples, the baselines and `korean_pairs.tsv` are committed with LF and have no line-end attribute,
+  and were written with the line ends of the system: on Windows where `core.autocrlf` is false, `git diff
+  examples/output` showed every line of 21 files as changed, with no word of them different. They are now written
+  with the line ends the file has, which is what its checkout gave it, and LF when it is new; the files that are not
+  committed (reports, corpora) are written with LF. Writing the committed files with LF was not taken: where
+  `core.autocrlf` is true, the default of Git for Windows, Git then showed all 21 as modified.
+
 - **Windows: a server or a program without a console no longer opens a window for every document.** A process without
   a console — started with DETACHED_PROCESS, or a desktop program under `pythonw` — gives every console program it
   starts a console of its own, and that console opens a window on the desktop. `IsolatedConverter` starts a worker for

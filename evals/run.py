@@ -20,6 +20,7 @@ from pathlib import Path
 import sys
 import time
 
+from evals import line_ends_of
 from evals.metrics import score
 from opendockit import ConversionError, ConvertOptions, convert
 from opendockit.cli import _write_output_as_utf8_lines
@@ -56,7 +57,7 @@ def _score_document(job: tuple[str, str | None, str | None, str, str | None, boo
     if document is not None:
         text, seconds = _convert(Path(document), plain)
         if out is not None:
-            Path(out, f"{name}.md").write_text(text, encoding="utf-8")
+            Path(out, f"{name}.md").write_text(text, encoding="utf-8", newline="\n")
     else:
         text, seconds = (Path(prediction).read_text(encoding="utf-8") if prediction and Path(prediction).is_file() else ""), 0.0
     reference = Path(gold).read_text(encoding="utf-8") if gold.endswith(".md") else _convert(Path(gold), plain)[0]
@@ -188,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
         mean = card["means"][metric]
         print(f"{metric:8} {'none' if mean['mean'] is None else format(mean['mean'], '.4f'):>7}  over {mean['documents']} documents")
     if args.out is not None:
-        (args.out / "scores.json").write_text(json.dumps(card, indent=1) + "\n", encoding="utf-8")
+        (args.out / "scores.json").write_text(json.dumps(card, indent=1) + "\n", encoding="utf-8", newline="\n")
     if args.baseline is None:
         return 0
     if args.update_baseline:
@@ -200,7 +201,8 @@ def main(argv: list[str] | None = None) -> int:
             shown = ", ".join(dropped[:CHANGED_SHOWN]) + (f" and {len(dropped) - CHANGED_SHOWN} more" if len(dropped) > CHANGED_SHOWN else "")
             print(f"documents of the old baseline not in the new one: {len(dropped)} ({shown})")
         args.baseline.parent.mkdir(parents=True, exist_ok=True)
-        args.baseline.write_text(json.dumps({key: card[key] for key in ("means", "documents", "texts")}, indent=1) + "\n", encoding="utf-8")
+        args.baseline.write_text(json.dumps({key: card[key] for key in ("means", "documents", "texts")}, indent=1) + "\n",
+                                 encoding="utf-8", newline=line_ends_of(args.baseline))
         return 0
     lines, fell = compare(card, json.loads(args.baseline.read_text(encoding="utf-8")), args.tolerance, tuple(args.gate.split(",")))
     print("\n".join(lines))
