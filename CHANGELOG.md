@@ -18,6 +18,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **The message for a .doc or .ppt without LibreOffice names the command for Windows too.** It gave
+  `brew install --cask libreoffice` and `apt install libreoffice`, and now also
+  `winget install TheDocumentFoundation.LibreOffice`, the package winget knows LibreOffice by; the READMEs say the
+  same. It runs LibreOffice's own MSI, which records the install where the bridge already looks it up.
+
 - **PDF: a table of contents without leaders keeps each page number beside its entry.** The numbers stand far to
   the right of the entries and came out in a bunch after them (`Introduction`, `Section 1.1: …`, then `v`, `1`, `3`).
   A column of three page numbers or more that stand over one another and do not fall is now read row by row,

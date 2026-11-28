@@ -89,8 +89,9 @@ On Windows on Arm with an Arm64 Python, with a 32-bit Python on Windows and on a
 for these, and pip would build it from source, which needs Rust and a C toolchain
 ([details](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/limitations.md#platforms)).
 
-Optional: install [LibreOffice](https://www.libreoffice.org/) (`brew install --cask libreoffice`, `apt install libreoffice`)
-to read legacy `.doc` and `.ppt` files. Every other format is read by OpenDocKit itself.
+Optional: install [LibreOffice](https://www.libreoffice.org/) (`brew install --cask libreoffice`, `apt install libreoffice`,
+`winget install TheDocumentFoundation.LibreOffice`) to read legacy `.doc` and `.ppt` files. Every other format is read by
+OpenDocKit itself.
 
 ## Quick start
 
