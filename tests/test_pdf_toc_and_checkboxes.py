@@ -566,6 +566,7 @@ class TestPageNumbersWithoutLeaders:
 
         assert [_page_of(label) for label in labels] == sorted(_page_of(label) for label in labels)
         assert _page_of("xiv") == (0, 14) and _page_of("XL") == (0, 40) and _page_of("7") == (1, 7)
+        assert _page_of("12\u201313") == (1, 12) and _page_of("12-13") == (1, 12)   # of a range of pages, the first
 
     def test_rows_of_one_edge_in_turn_are_found_and_others_are_not(self):
         from opendockit.extractors._pdf_model import _Line
@@ -591,6 +592,10 @@ class TestPageNumbersWithoutLeaders:
         assert _page_number_rows([*rows[:2], row(140, "Methods", "12345")], set()) == []              # five digits are no page
         drifting = [row(100 + 20 * step, f"Entry {step}", str(step + 1), edge=520.0 + step * 2.0) for step in range(6)]
         assert _page_number_rows(drifting, set()) != drifting                                         # one edge, not a slope
+        ranged = [*rows[:3], row(160, "Results", "30\u201334")]
+        assert _page_number_rows(ranged, set()) == ranged                                             # a range of pages is a page
+        dated = [rows[0], row(110, "The transfers are not yet done", "17-04-2020", edge=530.0), rows[1], rows[2], rows[3]]
+        assert _page_number_rows(dated, set()) == []                                                  # a date among the numbers
         spread = [rows[0], *([[_Line(top=105.0 + 2 * n, bottom=112.0, x0=60.0, x1=300.0, text="prose", size=10.0)] for n in range(5)]),
                   rows[1], rows[2]]
         spread.sort(key=lambda found: found[0].top)

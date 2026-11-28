@@ -231,7 +231,8 @@ def _leader_rows(rows: list[list[_Line]], used: set[int]) -> list[list[_Line]]:
 
 
 # The number of a page as a table of contents gives it: digits, or a roman numeral in small or capital letters
-_PAGE_LABEL = re.compile(r"^(?:\d{1,4}|[ivxlc]{1,7}|[IVXLC]{1,7})$")
+_PAGE_LABEL = re.compile(r"^(?:\d{1,4}(?:[-\u2013]\d{1,4})?|[ivxlc]{1,7}|[IVXLC]{1,7})$")   # '12', '12\u201313', 'xiv'
+_SHORT_WITH_A_DIGIT = re.compile(r"^(?=\S*\d)\S{1,12}$")
 _PAGE_LABEL_ROWS = 3
 _PAGE_LABEL_SHARE = 0.4
 _ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
@@ -240,8 +241,8 @@ _ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
 def _page_of(label: str) -> tuple[int, int]:
     """(0, n) for a roman numeral and (1, n) for digits: the front matter of a book is numbered in roman numerals and
     comes before its first page."""
-    if label.isdigit():
-        return 1, int(label)
+    if label[0].isdigit():
+        return 1, int(re.split("[-\u2013]", label)[0])   # of a range of pages, the first
     values = [_ROMAN[letter] for letter in label.lower()]
     return 0, sum(-value if value < following else value for value, following in zip(values, [*values[1:], 0], strict=True))
 
@@ -254,8 +255,9 @@ def _page_number_rows(rows: list[list[_Line]], used: set[int]) -> list[list[_Lin
     Such rows are joined when `_PAGE_LABEL_ROWS` or more of them, each of an entry and one page number at its size to
     its right, end at one right edge (or start at one left edge) and their numbers do not fall from one row to the next
     (roman numerals before digits): what a column of values beside their labels does not do. They must be most of the
-    rows they stand among (`_mostly_numbered`), and all the numbers of their column: with some left out, a page was
-    joined in part and the numbers left over could no longer be matched to their entries by counting. Rows with leaders are `_leader_rows`'; rows a
+    rows they stand among (`_mostly_numbered`), and all that stands in their column: with some numbers left out, a
+    page was joined in part and the numbers left over could no longer be matched to their entries by counting; and a
+    column that holds dates or sums among its numbers is no column of page numbers. Rows with leaders are `_leader_rows`'; rows a
     line of `used` stands in are left (Pinned by: test_pdf_toc_and_checkboxes.py::TestPageNumbersWithoutLeaders)."""
     pairs = [row for row in rows if len(row) == 2 and not any(id(piece) in used for piece in row)
              and _PAGE_LABEL.match(row[1].text.strip()) and not _PAGE_LABEL.match(row[0].text.strip())
@@ -268,11 +270,14 @@ def _page_number_rows(rows: list[list[_Line]], used: set[int]) -> list[list[_Lin
             if column and (row is None or edge(row) - edge(column[0]) > _TABLE_ROW_TOLERANCE):
                 column.sort(key=lambda row: row[0].top)
                 pages = [_page_of(row[1].text.strip()) for row in column]
-                # ... and no other number of the page stands in the column among them: all of a column or none of it
+                # ... and nothing else stands in the column among them — another number, or a date, a sum: all of a column
+                # of page numbers or none of it (a report with the numbers of its paragraphs and their dates down the right)
                 first, last = column[0][0].top, column[-1][0].top
                 low, high = min(row[1].x0 for row in column), max(row[1].x1 for row in column)
-                alone = not any(first <= row[0].top <= last and row[1].x0 <= high and low <= row[1].x1
-                                and not any(row is member for member in column) for row in pairs)
+                alone = not any(len(row) > 1 and first <= row[0].top <= last and row[-1].x0 <= high and low <= row[-1].x1
+                                and not any(id(piece) in used for piece in row) and not any(row is member for member in column)
+                                and (any(row is pair for pair in pairs) or _other_value(row[-1].text.strip()))
+                                for row in rows)
                 if (len(column) >= _PAGE_LABEL_ROWS and alone and _mostly_numbered(column, rows, used)
                         and all(before <= after for before, after in zip(pages, pages[1:], strict=False))):
                     found.extend(column)
@@ -280,6 +285,12 @@ def _page_number_rows(rows: list[list[_Line]], used: set[int]) -> list[list[_Lin
             if row is not None:
                 column.append(row)
     return found
+
+
+def _other_value(text: str) -> bool:
+    """Whether a piece is what stands in a column of values and is no page number: short, with a digit, and not
+    matched by `_PAGE_LABEL` (a date '17-04-2020', a sum '1,250.00')."""
+    return bool(_SHORT_WITH_A_DIGIT.match(text) and not _PAGE_LABEL.match(text))
 
 
 def _mostly_numbered(column: list[list[_Line]], rows: list[list[_Line]], used: set[int]) -> bool:
