@@ -18,6 +18,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **The message for a .doc or .ppt without LibreOffice names the command for Windows too.** It gave
+  `brew install --cask libreoffice` and `apt install libreoffice`, and now also
+  `winget install TheDocumentFoundation.LibreOffice`, the package winget knows LibreOffice by; the READMEs say the
+  same. It runs LibreOffice's own MSI, which records the install where the bridge already looks it up.
+
+- **PDF: a table of contents without leaders keeps each page number beside its entry.** The numbers stand far to
+  the right of the entries and came out in a bunch after them (`Introduction`, `Section 1.1: …`, then `v`, `1`, `3`).
+  A column of three page numbers or more that stand over one another and do not fall is now read row by row,
+  `Introduction 1`; the lines of running text numbered in the margin are left as they were.
+
 - **PDF: the number of a section set apart from its title stays with it.** A book and a paper set the number a tab
   before the title with no mark after it. `12   Conclusion` came out as `12` and `# Conclusion`, `B.4  Instruction
   Tuning` as two headings. A bold number before a bold title at its size is now one heading, `# 12 Conclusion`.
@@ -168,6 +178,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   gave a folder the permissions of the temporary folder above it before Python 3.12.4 (CVE-2024-4030), so under a
   TEMP that others may read, the uploaded document in it could be read by them too. The folder is now made there as
   3.12.4 makes it, open to SYSTEM, the administrators and its owner alone; from 3.12.4 on nothing changes.
+
+- **Windows: the timing tests run on the performance cores of a hybrid CPU.** Windows 11 runs a process in the
+  background, such as a test run whose terminal lost the focus, on the efficiency cores, two to two and a half times
+  slower than a performance core, which takes that much of the margin of every bound in seconds. The processes of a
+  test run now ask Windows not to be throttled. On an Intel Core Ultra 7 155H the timing suite took 26 minutes and now
+  takes 15. No bound was changed.
 
 - **A PDF with a JPEG 2000 picture pdfium cannot draw no longer ends the program converting it.** pdfium stops the
   process, with a check that ends it rather than an error, when a JPEG 2000 picture's colour space asks for more

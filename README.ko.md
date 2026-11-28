@@ -91,7 +91,8 @@ Arm64 Python을 쓰는 Windows on Arm, 32비트 Python을 쓰는 Windows, Intel 
 ([자세히](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/limitations.md#platforms)).
 
 선택 사항: 구형 `.doc`, `.ppt` 파일을 읽으려면 [LibreOffice](https://www.libreoffice.org/)를 설치하세요
-(`brew install --cask libreoffice`, `apt install libreoffice`). 그 밖의 형식은 모두 OpenDocKit이 직접 읽습니다.
+(`brew install --cask libreoffice`, `apt install libreoffice`, `winget install TheDocumentFoundation.LibreOffice`).
+그 밖의 형식은 모두 OpenDocKit이 직접 읽습니다.
 
 ## 빠른 시작
 

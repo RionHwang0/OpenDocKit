@@ -456,3 +456,253 @@ class TestTableOfContentsWithoutLeaders:
         lines = result.text.splitlines()
         for _, title, number in self._ENTRIES:
             assert f"{title} {number}" in lines
+
+
+class TestPageNumbersWithoutLeaders:
+    """A table of contents set without leaders: the number of a page stands far to the right of its entry, pdfminer reads
+    the numbers as a column of their own, and they came out bunched after the entries ('Introduction', 'Section 1.1: …'
+    and then 'v', 'vi', '1', '3', '5'): nobody could tell which page an entry is on."""
+
+    _FRONT = [("Acknowledgment of Country", "v"), ("Accessibility Information", "vi"), ("About the Authors", "viii"),
+              ("Introduction", "1")]
+    _BODY = [("Section 1.1: Data and Types of Statistical Variables", "3"), ("Section 1.2: Descriptive Statistics", "5"),
+             ("Section 1.3: Missing Data", "6"), ("Section 1.4: A Rather Longer Title of a Section of the Book", "10")]
+
+    @staticmethod
+    def _lines(entries: list[tuple[str, str]], *, part: str | None = None, right: float = 520, size: float = 10,
+               number_size: float | None = None, body: bool = False) -> list[str]:
+        def draw(pdf, index):
+            pdf.setFont("Helvetica", 22)
+            pdf.drawString(60, 780, "Contents")
+            y = 720.0
+            if body:
+                pdf.setFont("Helvetica", size)
+                for line in range(4):
+                    pdf.drawString(60, y, f"A paragraph of the page says something on line {line + 1} of it here.")
+                    y -= 15
+                y -= 15
+            for place, (title, number) in enumerate(entries):
+                if part and place == len(entries) // 2:
+                    pdf.setFont("Helvetica", size * 1.2)
+                    pdf.drawString(60, y - 6, part)
+                    y -= 30
+                pdf.setFont("Helvetica", size)
+                pdf.drawString(60, y, title)
+                pdf.setFont("Helvetica", number_size or size)
+                pdf.drawRightString(right, y, number)
+                y -= 17
+
+        text = convert(_korean_pdf(draw), "a.pdf", ConvertOptions(page_markers=False)).text
+        return [line for line in text.splitlines() if line.strip()]
+
+    def test_each_number_stays_on_the_line_of_its_entry(self):
+        lines = self._lines([*self._FRONT, *self._BODY])
+
+        for title, number in [*self._FRONT, *self._BODY]:
+            assert f"{title} {number}" in lines
+        assert not any(line in {number for _, number in [*self._FRONT, *self._BODY]} for line in lines)
+
+    def test_a_line_between_the_groups_of_entries_is_no_hindrance(self):
+        lines = self._lines([*self._FRONT, *self._BODY], part="Part I. Chapter One - Exploring Your Data")
+
+        assert "Introduction 1" in lines and "Section 1.1: Data and Types of Statistical Variables 3" in lines
+
+    def test_two_rows_are_too_few(self):
+        """Three rows and more: two numbers at one edge are what any two lines may have."""
+        assert "Introduction 1" not in self._lines([("Acknowledgments", "v"), ("Introduction", "1")], body=True)
+        assert "Introduction 1" in self._lines([("Acknowledgments", "v"), ("Preface", "ix"), ("Introduction", "1")], body=True)
+
+    def test_numbers_that_fall_are_no_page_numbers(self):
+        """A column of values beside their labels: the pages of a book do not go back."""
+        values = [("Apples of the season sold in the first week", "40"), ("Pears from the south", "12"), ("Plums", "30"),
+                  ("Cherries of the valley", "7")]
+        lines = self._lines(values, body=True)
+
+        # joined by the rule of labels and values or left apart: every number is there once
+        assert sorted(number for _, number in values) == sorted(n for line in lines for n in [line.rsplit(" ", 1)[-1]] if n.isdigit())
+
+    def test_line_numbers_in_the_margin_of_a_text_are_not_written_into_its_sentences(self):
+        """A statute or a poem numbered every third line: most of its lines have no number."""
+        prose = ["This agreement is made between the seller and the buyer named below,", "who agree to the sale of the house at the sum named in the same, now",
+                 "and for ever, free of every charge and claim that any other may hold,", "and the seller shall give up the keys of it on the day first written",
+                 "above, when the whole of the sum has been paid into the account named", "by the seller for that end and the deed has been signed by them both,",
+                 "and neither shall afterwards ask anything more of the other for it at", "any time or in any place, whatever may be found in or about the house",
+                 "once the keys are given, save what the law of the land gives to each."]
+
+        def draw(pdf, index):
+            pdf.setFont("Helvetica", 10)
+            for row, line in enumerate(prose):
+                pdf.drawString(60, 720 - row * 15, line)
+                if row % 3 == 2:
+                    pdf.drawRightString(540, 720 - row * 15, str(row + 1))
+
+        text = convert(_korean_pdf(draw), "a.pdf", ConvertOptions(page_markers=False)).text
+
+        assert "named in the same, now\nand for ever" in text and "now 3" not in text and "hold, 6" not in text
+
+    def test_numbers_set_to_the_left_of_their_column_are_joined_too(self):
+        def draw(pdf, index):
+            pdf.setFont("Helvetica", 22)
+            pdf.drawString(60, 780, "Contents")
+            pdf.setFont("Helvetica", 10)
+            for row, (title, number) in enumerate([*self._FRONT, *self._BODY]):
+                pdf.drawString(60, 720 - row * 17, title)
+                pdf.drawString(500, 720 - row * 17, number)
+
+        lines = [line for line in convert(_korean_pdf(draw), "a.pdf", ConvertOptions(page_markers=False)).text.splitlines() if line.strip()]
+
+        for title, number in [*self._FRONT, *self._BODY]:
+            assert f"{title} {number}" in lines
+
+    def test_two_entries_on_one_page_and_capital_numerals(self):
+        lines = self._lines([("Foreword", "IV"), ("Thanks", "IV"), ("Introduction", "1"), ("A first look", "1"), ("A second look", "2")], body=True)
+
+        assert "Foreword IV" in lines and "Thanks IV" in lines and "A first look 1" in lines
+
+    def test_roman_numerals_come_before_digits_and_in_their_order(self):
+        from opendockit.extractors._pdf_row_joins import _page_of
+
+        labels = ["i", "iv", "v", "ix", "xiv", "XL", "xc", "1", "2", "10", "311"]
+
+        assert [_page_of(label) for label in labels] == sorted(_page_of(label) for label in labels)
+        assert _page_of("xiv") == (0, 14) and _page_of("XL") == (0, 40) and _page_of("7") == (1, 7)
+        assert _page_of("12\u201313") == (1, 12) and _page_of("12-13") == (1, 12)   # of a range of pages, the first
+
+    def test_rows_of_one_edge_in_turn_are_found_and_others_are_not(self):
+        from opendockit.extractors._pdf_model import _Line
+        from opendockit.extractors._pdf_row_joins import _page_number_rows
+
+        def row(top: float, title: str, number: str, edge: float = 520.0, size: float = 10.0, number_size: float | None = None) -> list:
+            return [_Line(top=top, bottom=top + size, x0=60.0, x1=60.0 + len(title) * 5, text=title, size=size),
+                    _Line(top=top, bottom=top + size, x0=edge - len(number) * 5, x1=edge, text=number, size=number_size or size)]
+
+        rows = [row(100, "Preface", "v"), row(120, "Introduction", "1"), row(140, "Methods", "12"), row(160, "Results", "30")]
+
+        assert _page_number_rows(rows, set()) == rows
+        assert _page_number_rows(rows[:2], set()) == []                                               # too few
+        assert _page_number_rows([*rows[:3], row(160, "Results", "9")], set()) == []                  # the pages go back
+        assert _page_number_rows([*rows[:2], row(140, "Methods", "12", edge=480.0)], set()) == []     # another edge
+        assert _page_number_rows([*rows[:2], row(140, "Methods", "12", number_size=14.0)], set()) == []   # another size
+        assert _page_number_rows([*rows[:2], row(140, "Methods", "about 12")], set()) == []           # no page number
+        assert _page_number_rows([*rows[:2], row(140, "7", "12")], set()) == []                       # two numbers are no entry
+        assert _page_number_rows(rows, {id(rows[1][0])}) == [rows[0], rows[2], rows[3]]               # a line taken before
+        assert _page_number_rows([[*rows[0], rows[1][1]], *rows[1:]], set()) == rows[1:]              # three pieces are no pair
+        swapped = [row(100, "v", "Preface"), row(120, "1", "Introduction"), row(140, "12", "Methods")]
+        assert _page_number_rows(swapped, set()) == []                                                # the number stands to the right
+        assert _page_number_rows([*rows[:2], row(140, "Methods", "12345")], set()) == []              # five digits are no page
+        drifting = [row(100 + 20 * step, f"Entry {step}", str(step + 1), edge=520.0 + step * 2.0) for step in range(6)]
+        assert _page_number_rows(drifting, set()) != drifting                                         # one edge, not a slope
+        ranged = [*rows[:3], row(160, "Results", "30\u201334")]
+        assert _page_number_rows(ranged, set()) == ranged                                             # a range of pages is a page
+        dated = [rows[0], row(110, "The transfers are not yet done", "17-04-2020", edge=530.0), rows[1], rows[2], rows[3]]
+        assert _page_number_rows(dated, set()) == []                                                  # a date among the numbers
+        spread = [rows[0], *([[_Line(top=105.0 + 2 * n, bottom=112.0, x0=60.0, x1=300.0, text="prose", size=10.0)] for n in range(5)]),
+                  rows[1], rows[2]]
+        spread.sort(key=lambda found: found[0].top)
+        assert _page_number_rows(spread, set()) == []                                                 # most rows have no number
+
+    def test_a_column_is_joined_whole_or_not_at_all(self):
+        from opendockit.extractors._pdf_model import _Line
+        from opendockit.extractors._pdf_row_joins import _page_number_rows
+
+        def row(top: float, title: str, number: str, edge: float = 520.0, left: float | None = None, number_size: float = 10.0) -> list:
+            x0 = edge - len(number) * 5 if left is None else left
+            return [_Line(top=top, bottom=top + 10, x0=60.0, x1=60.0 + len(title) * 5, text=title, size=10.0),
+                    _Line(top=top, bottom=top + 10, x0=x0, x1=x0 + len(number) * 5, text=number, size=number_size)]
+
+        def column(numbers: list[str], **how) -> list:
+            return [row(100 + 20 * index, f"Entry {index} of the list", number, **how) for index, number in enumerate(numbers)]
+
+        # numbers of one and of two digits are one column, whichever edge they share: none of them is joined without the others
+        assert _page_number_rows(column(["8", "9", "10", "11", "12", "3"]), set()) == []              # the last falls: none
+        assert _page_number_rows(column(["3", "5", "9", "12", "15", "2", "4"]), set()) == []
+        left = [row(100 + 20 * index, f"Entry {index}", number, left=500.0) for index, number in enumerate(["7", "9", "10", "11", "100"])]
+        assert _page_number_rows(left, set()) == left                                                 # set to the left: all
+        middle = [row(100 + 20 * index, f"Entry {index}", number, left=500.0 - len(number) * 2.5)
+                  for index, number in enumerate(["7", "9", "10", "1100", "1101"])]   # left and right edges 7.5pt apart
+        assert _page_number_rows(middle, set()) == middle                                             # about one middle
+        # of eight rows one may fall, or stand off the edge: an entry out of its order, the running foot of the page
+        long = column(["3", "10", "17", "24", "31", "38", "45", "52", "7"])
+        assert _page_number_rows(long, set()) == long
+        assert _page_number_rows(column(["3", "10", "17", "24", "31", "38", "45", "9", "7"]), set()) == []   # two falls of nine
+        astray = column(["3", "10", "17", "24", "31", "38", "45", "52"])
+        astray[3] = row(160, "Entry 3 of the list", "24", edge=512.0)
+        assert _page_number_rows(astray, set()) == astray
+        astray[5] = row(200, "Entry 5 of the list", "38", edge=512.0)
+        assert _page_number_rows(astray, set()) == []
+        # a number smaller than its entry belongs to the column; a larger one is no number of it
+        small = column(["3", "10", "17"])
+        small[1] = row(120, "Entry 1 of the list", "10", number_size=8.0)
+        assert _page_number_rows(small, set()) == small
+        small[1] = row(120, "Entry 1 of the list", "10", number_size=5.0)
+        assert _page_number_rows(small, set()) == []
+
+    def test_rows_among_the_numbered_ones(self):
+        from opendockit.extractors._pdf_model import _Line
+        from opendockit.extractors._pdf_row_joins import _page_number_rows
+
+        def line(top: float, text: str, x0: float = 60.0, x1: float | None = None) -> _Line:
+            return _Line(top=top, bottom=top + 10, x0=x0, x1=x0 + len(text) * 5 if x1 is None else x1, text=text, size=10.0)
+
+        def row(top: float, title: str, number: str) -> list:
+            return [line(top, title), line(top, number, x0=520.0 - len(number) * 5)]
+
+        entries = [row(100, "Preface", "v"), row(200, "Introduction", "1"), row(300, "Methods", "12")]
+        plain = [[line(110 + 10 * index, "A line of the description of it")] for index in range(18) if index % 10 != 9]
+        # 3 rows of 19 are too few ...
+        assert _page_number_rows(sorted([*entries, *plain], key=lambda found: found[0].top), set()) == []
+        some = sorted([*entries, *plain[:5]], key=lambda found: found[0].top)       # 3 of 8 rows are too few, 3 of 7 enough
+        assert _page_number_rows(some, set()) == [] and _page_number_rows(some[:-4] + some[-3:], set()) == entries
+        # ... but not when the rows between are entries read whole, each with its page number at the end in the column,
+        whole = [[line(110 + 10 * index, f"1.{index} A part . . . . . . {index + 1}", x1=520.0)] for index in range(18) if index % 10 != 9]
+        assert _page_number_rows(sorted([*entries, *whole], key=lambda found: found[0].top), set()) == entries
+        # or entries in three pieces; those are left as they are
+        three = [[line(110 + 10 * index, f"1.{index}"), line(110 + 10 * index, "A part", x0=90.0), line(110 + 10 * index, "7", x0=515.0)]
+                 for index in range(18) if index % 10 != 9]
+        assert _page_number_rows(sorted([*entries, *three], key=lambda found: found[0].top), set()) == entries
+        # rows another rule has joined are not counted among the rows
+        taken = {id(found[0]) for found in plain}
+        assert _page_number_rows(sorted([*entries, *plain], key=lambda found: found[0].top), taken) == entries
+        # a date or a sum in the column: a column of another kind
+        for value in ("17-04-2020", "1,250.00"):
+            dated = [*entries, [line(150, "The transfers are not yet done"), line(150, value, x0=480.0)]]
+            assert _page_number_rows(sorted(dated, key=lambda found: found[0].top), set()) == []
+        worded = [*entries, [line(150, "The transfers are"), line(150, "not yet done", x0=480.0)]]
+        assert _page_number_rows(sorted(worded, key=lambda found: found[0].top), set()) == entries
+
+    def test_the_lines_of_running_text_are_no_entries(self):
+        from opendockit.extractors._pdf_model import _Line
+        from opendockit.extractors._pdf_row_joins import _page_number_rows, _running_text
+
+        def row(top: float, text: str, number: str, width: float | None = None) -> list:
+            return [_Line(top=top, bottom=top + 10, x0=60.0, x1=60.0 + (len(text) * 5 if width is None else width), text=text, size=10.0),
+                    _Line(top=top, bottom=top + 10, x0=520.0 - len(number) * 5, x1=520.0, text=number, size=10.0)]
+
+        # a third of the lines start with a small letter
+        sentence = [row(100, "This agreement is made between the", "1"), row(120, "seller and the buyer named below", "2"),
+                    row(140, "Who agree to the sale of the house", "3")]
+        assert _running_text(sentence, sentence) and _page_number_rows(sentence, set()) == []
+        capitals = [row(100, "This agreement is made between the", "1"), row(120, "Seller and the buyer named below", "2"),
+                    row(140, "Who agree to the sale of the house", "3"), row(160, "At the sum named in it", "4")]
+        assert not _running_text(capitals, capitals) and _page_number_rows(capitals, set()) == capitals
+        # long lines of one measure
+        measure = [row(100 + 20 * index, f"Line {index} of the deed says what the party of the first part must do.", str(index + 1), width=340.0 + index)
+                   for index in range(4)]
+        assert _running_text(measure, measure)
+        ragged = [row(100 + 20 * index, f"Line {index} of the deed says what the party of the first part must do.", str(index + 1), width=340.0 - 40 * index)
+                  for index in range(4)]
+        assert not _running_text(ragged, ragged)
+        short = [row(100 + 20 * index, f"Line {index} of the deed", str(index + 1), width=190.0) for index in range(4)]
+        assert not _running_text(short, short)
+        # the length is counted in sizes: a full line of Korean holds few characters
+        korean = [row(100 + 20 * index, "\uc774 \ubc95\uc740 \uad6d\ubbfc\uc758 \uad8c\ub9ac\ub97c \uaddc\uc815\ud568\uc73c\ub85c", str(index + 1), width=400.0)
+                  for index in range(4)]
+        assert _running_text(korean, korean) and _page_number_rows(korean, set()) == []
+        # never entries with their leaders: the second line of a long entry starts with a small letter too
+        leaders = [row(100, "35A Further information or documents to support an application …", "12", width=340.0),
+                   row(120, "licence in certain cases) …", "13", width=340.0), row(140, "under this part . . . .", "14", width=340.0),
+                   row(160, "36 Renewal of a licence that has ended … ..", "15", width=340.0)]
+        assert not _running_text(leaders, leaders) and _page_number_rows(leaders, set()) == leaders
+        stops = [row(100 + 20 * index, f"Line {index} of the deed says what the party of the first part must do.", str(index + 1), width=340.0)
+                 for index in range(4)]
+        assert _running_text(stops, stops)                                                            # a full stop is no leader

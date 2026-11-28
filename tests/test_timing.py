@@ -201,3 +201,61 @@ class TestTimingTestsAreRunAgain:
 
         assert runs["outcomes"] == {"failed": 6, "rerun": 3}, output
         assert sum(runs[f"slow{index}"] for index in range(6)) == 6 + 3
+
+
+class TestFullSpeed:
+    """`run_at_full_speed` of `tests/conftest.py`: the processes of a run ask Windows not to put them on the efficiency cores
+    of a hybrid CPU, where the bounds in seconds of the timing tests do not hold."""
+
+    @staticmethod
+    def _throttling() -> tuple[int, int]:
+        import ctypes
+        from ctypes import wintypes
+
+        class PowerThrottling(ctypes.Structure):
+            _fields_ = [("Version", wintypes.ULONG), ("ControlMask", wintypes.ULONG), ("StateMask", wintypes.ULONG)]
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+        kernel32.GetProcessInformation.restype = wintypes.BOOL
+        kernel32.GetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+        state = PowerThrottling(conftest.POWER_THROTTLING_VERSION, 0, 0)
+        if not kernel32.GetProcessInformation(kernel32.GetCurrentProcess(), conftest.PROCESS_POWER_THROTTLING,
+                                              ctypes.byref(state), ctypes.sizeof(state)):
+            pytest.skip("this Windows does not say how a process is throttled")
+        return state.ControlMask, state.StateMask
+
+    @pytest.mark.skipif(sys.platform != "win32", reason="EcoQoS is Windows'")
+    def test_this_run_is_out_of_ecoqos(self):
+        control, state = self._throttling()
+
+        assert control & conftest.EXECUTION_SPEED
+        assert not state & conftest.EXECUTION_SPEED
+
+    @pytest.mark.skipif(sys.platform != "win32", reason="EcoQoS is Windows'")
+    def test_a_process_it_starts_is_left_to_windows(self):
+        """Nothing is inherited: LibreOffice and the workers of `IsolatedConverter` are placed as they are for a user."""
+        script = ("import sys; sys.path.insert(0, sys.argv[1])\n"
+                  "from tests.test_timing import TestFullSpeed\n"
+                  "print(TestFullSpeed._throttling())\n")
+        done = subprocess.run([sys.executable, "-c", script, str(Path(__file__).parent.parent)], capture_output=True,
+                              text=True, timeout=60, check=False)
+
+        assert done.returncode == 0, done.stderr
+        assert done.stdout.strip() == "(0, 0)"
+
+    def test_nothing_is_done_outside_windows(self, monkeypatch):
+        monkeypatch.setattr(sys, "platform", "linux")
+
+        assert conftest.run_at_full_speed() is False
+
+    def test_a_windows_without_the_call_is_left_as_it_is(self, monkeypatch):
+        import ctypes
+
+        def no_kernel(*args, **kwargs):
+            raise OSError("no kernel32")
+
+        monkeypatch.setattr(sys, "platform", "win32")
+        monkeypatch.setattr(ctypes, "WinDLL", no_kernel, raising=False)
+
+        assert conftest.run_at_full_speed() is False

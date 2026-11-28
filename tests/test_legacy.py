@@ -114,6 +114,7 @@ class TestWithoutLibreOffice:
         message = str(caught.value)
         assert "Legacy Word (.doc)" in message
         assert "LibreOffice" in message and "apt install libreoffice" in message
+        assert "`winget install TheDocumentFoundation.LibreOffice`" in message   # Windows: the id winget knows it by
         assert "save the file as DOCX" in message
         assert "분기" not in message
 
