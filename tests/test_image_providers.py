@@ -38,7 +38,7 @@ class _AnthropicClient:
     async def _create(self, **arguments):
         self.calls.append(arguments)
         text = self._answers.pop(0)
-        blocks = [SimpleNamespace(type="thinking", thinking=""), SimpleNamespace(type="text", text=text)]
+        blocks = [SimpleNamespace(type="thinking", thinking="", text="what the model thought"), SimpleNamespace(type="text", text=text)]
         return SimpleNamespace(stop_reason=self._stop_reason, content=blocks)
 
     async def close(self) -> None:
@@ -105,6 +105,63 @@ class TestAnthropic:
         assert client.calls[0]["model"] == "claude-haiku-5-5"
         assert [block["type"] for block in content] == ["image", "image", "image", "text"] and "3 tile(s)" in content[-1]["text"]
 
+    def test_the_kind_of_the_picture_is_sent_as_it_is(self):
+        client = _AnthropicClient("text")
+        image = DocumentImage(id=1, data=b"jpeg bytes", mime_type="image/jpeg", width=10, height=10, kind=ImageKind.PAGE,
+                              section_kind=SectionKind.PAGE, section_index=1)
+
+        asyncio.run(AnthropicImageDescriber(client).describe(image))
+
+        assert client.calls[0]["messages"][0]["content"][0]["source"]["media_type"] == "image/jpeg"
+
+    def test_the_client_made_here_gets_the_timeout_and_the_retries_and_is_closed(self, monkeypatch):
+        anthropic = pytest.importorskip("anthropic")
+        made = []
+
+        class Client:
+            api_key = "a-key"
+
+            def __init__(self, **options):
+                self.options, self.closed = options, False
+                made.append(self)
+
+            async def close(self):
+                self.closed = True
+
+        monkeypatch.setattr(anthropic, "AsyncAnthropic", Client)
+        describer = AnthropicImageDescriber(timeout=7.0, max_retries=4)
+
+        async def run() -> None:
+            describer.check()
+            assert not made[0].closed
+            await describer.aclose()
+
+        asyncio.run(run())
+
+        assert made[0].options == {"timeout": 7.0, "max_retries": 4} and made[0].closed
+
+    @pytest.mark.parametrize("held", ["api_key", "auth_token", "credentials"])
+    def test_any_credentials_the_client_resolved_pass_the_check(self, monkeypatch, held):
+        anthropic = pytest.importorskip("anthropic")
+
+        class Client:
+            api_key = auth_token = credentials = None
+
+            def __init__(self, **options):
+                setattr(self, held, "resolved")
+
+            async def close(self):
+                pass
+
+        monkeypatch.setattr(anthropic, "AsyncAnthropic", Client)
+        describer = AnthropicImageDescriber()
+
+        async def run() -> None:
+            describer.check()
+            await describer.aclose()
+
+        asyncio.run(run())
+
     def test_a_client_passed_in_is_not_checked_or_closed(self):
         client = _AnthropicClient()
         describer = AnthropicImageDescriber(client)
@@ -119,7 +176,8 @@ class TestAnthropic:
 
     def test_without_a_key_the_check_says_so(self, monkeypatch, tmp_path):
         pytest.importorskip("anthropic")
-        for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
+        for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE", "ANTHROPIC_CONFIG_DIR", "ANTHROPIC_FEDERATION_RULE_ID",
+                     "ANTHROPIC_IDENTITY_TOKEN", "ANTHROPIC_IDENTITY_TOKEN_FILE"):
             monkeypatch.delenv(name, raising=False)
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.setenv("USERPROFILE", str(tmp_path))
@@ -219,6 +277,32 @@ class TestGemini:
 
         assert clients[0] is not clients[1]
 
+    def test_the_client_made_here_gets_the_timeout_in_milliseconds_and_the_attempts_and_is_closed(self, monkeypatch):
+        genai = pytest.importorskip("google.genai")
+        made = []
+
+        class Client:
+            def __init__(self, http_options):
+                self.http_options, self.closed = http_options, False
+                self.aio = SimpleNamespace(aclose=self._aclose)
+                made.append(self)
+
+            async def _aclose(self):
+                self.closed = True
+
+        monkeypatch.setattr(genai, "Client", Client)
+        describer = GeminiImageDescriber(timeout=7.0, max_retries=4)
+
+        async def run() -> None:
+            describer.check()
+            assert not made[0].closed
+            await describer.aclose()
+
+        asyncio.run(run())
+
+        options = made[0].http_options
+        assert options.timeout == 7000 and options.retry_options.attempts == 5 and made[0].closed
+
     def test_a_client_passed_in_is_not_closed(self):
         client = _GeminiClient()
         describer = GeminiImageDescriber(client)
@@ -241,6 +325,8 @@ class TestChoosingAProvider:
             "openai": DEFAULT_MODEL, "anthropic": DEFAULT_ANTHROPIC_MODEL, "gemini": DEFAULT_GEMINI_MODEL}
         assert image_describer("anthropic")._model_name == DEFAULT_ANTHROPIC_MODEL
         assert image_describer("gemini", model_name="gemini-3.8-flash", timeout=5.0)._model_name == "gemini-3.8-flash"
+        assert image_describer("gemini", timeout=5.0, max_retries=0)._timeout == 5.0
+        assert image_describer("anthropic", max_retries=0)._max_retries == 0
 
     def test_another_name_is_refused_in_a_fixed_sentence(self):
         with pytest.raises(ValueError, match="The vision provider must be one of: openai, anthropic, gemini."):

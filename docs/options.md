@@ -60,7 +60,7 @@ image_describer(provider="openai", *, model_name=None, **options)
 
 Require `pip install "opendockit[anthropic]"` and `pip install "opendockit[gemini]"`.
 
-- `client`: an `anthropic.AsyncAnthropic` or a `google.genai.Client` built by the caller, used as it is and not closed. When omitted, a client is created for each event loop; it reads `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` from the environment.
+- `client`: an `anthropic.AsyncAnthropic` or a `google.genai.Client` built by the caller, used as it is and not closed. When omitted, a client is created for each event loop; it reads `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` from the environment (where `GOOGLE_API_KEY` is set as well, Google's SDK takes that one).
 - `model_name`: the model to call (defaults `describe.DEFAULT_ANTHROPIC_MODEL`, `describe.DEFAULT_GEMINI_MODEL`).
 - `timeout` (seconds) and `max_retries`: used only for the client the describer creates itself.
 - `image_describer` returns the describer of `"openai"`, `"anthropic"` or `"gemini"` with that provider's default model unless `model_name` is given; `options` go to its constructor. Another name raises `ValueError`.

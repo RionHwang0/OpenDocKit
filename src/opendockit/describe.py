@@ -9,7 +9,6 @@ import asyncio
 import base64
 from collections import Counter
 from dataclasses import replace
-import os
 import re
 from typing import Any, Protocol
 from weakref import WeakKeyDictionary
@@ -264,12 +263,11 @@ class AnthropicImageDescriber(_TwoPassDescriber):
 
     def check(self) -> None:
         """Build the client now, so a missing `opendockit[anthropic]` extra or key raises here instead of later (see
-        `OpenAIImageDescriber.check`). The SDK itself does not look for a key until the first call; this does, for the
-        two variables it reads and the profile of its command-line tool. A client passed in by the caller is not checked."""
+        `OpenAIImageDescriber.check`). The SDK itself does not complain of a missing key until the first call; this
+        does, by what the client resolved. A client passed in by the caller is not checked."""
         client = self._anthropic()
-        if self._client is None and not (getattr(client, "api_key", None) or getattr(client, "auth_token", None)
-                                         or os.environ.get("ANTHROPIC_PROFILE")
-                                         or os.path.isdir(os.path.expanduser("~/.config/anthropic"))):
+        # What the SDK resolved for itself: a key, a token, or the credentials of a profile or a workload identity
+        if self._client is None and not any(getattr(client, name, None) for name in ("api_key", "auth_token", "credentials")):
             raise RuntimeError(_MISSING_ANTHROPIC_KEY)
 
     async def aclose(self) -> None:
@@ -337,8 +335,9 @@ class GeminiImageDescriber(_TwoPassDescriber):
     async def aclose(self) -> None:
         """Close the client created here for the current event loop (see `OpenAIImageDescriber.aclose`)."""
         client = self._per_loop.pop(asyncio.get_running_loop(), None)
-        if client is not None:
-            await client.aio.aclose()
+        close = getattr(getattr(client, "aio", None), "aclose", None)   # an older release of the SDK has none
+        if close is not None:
+            await close()
 
     async def _ask(self, prompt: str, image: DocumentImage) -> str:
         try:
