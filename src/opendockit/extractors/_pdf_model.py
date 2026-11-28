@@ -205,6 +205,9 @@ class _Line:
     # ends without one, None when it draws none or was built from other lines. A generator that writes the space a line was
     # broken at leaves none where it broke the line inside a word (`_pdf_paragraphs._breaks_inside_a_word`).
     space_at_end: bool | None = None
+    # A line of a table of contents: an entry with its page number or a line among the entries
+    # (`_pdf_row_joins._mark_the_entries`). No heading.
+    among_entries: bool = False
 
     @property
     def height(self) -> float:

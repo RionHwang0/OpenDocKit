@@ -18,6 +18,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **PDF: the lines of a table of contents are no headings.** The titles of parts set in bold among the entries of a
+  contents page, and entries set larger than the body, were written as headings (`## Part I`, `### Introduction 1`),
+  so every title came twice. The lines among the entries of a contents page without leaders are now body lines.
+
 - **The message for a .doc or .ppt without LibreOffice names the command for Windows too.** It gave
   `brew install --cask libreoffice` and `apt install libreoffice`, and now also
   `winget install TheDocumentFoundation.LibreOffice`, the package winget knows LibreOffice by; the READMEs say the

@@ -86,10 +86,20 @@ def _join_row_fragments(page: _Page) -> None:
         return
     rows = _visual_rows(page.lines)
     joined: list[list[_Line]] = [row for row in rows if _is_letter_spaced(row)]
-    joined += _label_value_rows(rows, page.width, page.prose_lines)
+    labelled = _label_value_rows(rows, page.width, page.prose_lines)
+    joined += labelled
     joined += _equation_number_rows(rows, {id(line) for row in joined for line in row})
     joined += _leader_rows(rows, {id(line) for row in joined for line in row})
-    joined += _page_number_rows(rows, {id(line) for row in joined for line in row})
+    columns = _page_number_columns(rows, {id(line) for row in joined for line in row})
+    # The short entries of a contents page are joined as labels and values already: counted in, the column reaches as
+    # far as its entries do for what stands among them (`_mark_the_entries`). Only a column this rule joins a row of: a
+    # menu, a data sheet or a ranking is rows of labels and rising numbers too, and the heads of its groups are headings
+    # (Pinned by: test_pdf_toc_and_checkboxes.py::TestLinesAmongEntriesAreNoHeadings::test_the_heads_of_a_list_of_labels_and_values_stay_headings)
+    labels = {id(line) for row in labelled for line in row}
+    own = {id(row) for column in columns for row in column}
+    entries = [column for column in (_page_number_columns(rows, {id(line) for row in joined for line in row} - labels)
+                                     if labelled and columns else []) if any(id(row) in own for row in column)]
+    joined += [row for column in columns for row in column]
     order = {id(line): index for index, line in enumerate(page.lines)}
     # Where to put each joined line (the position of its fragment that came first in the flow). A group of table-like
     # rows was read scattered column by column, so within a group the positions are handed out from the front in
@@ -132,6 +142,32 @@ def _join_row_fragments(page: _Page) -> None:
                                                 bold=item.bold if item is not None else False,
                                                 space_at_end=item.space_at_end if item is not None else None)
     page.lines = [replaced.get(id(line), line) for line in page.lines if replaced.get(id(line), line) is not None]
+    for column in [*columns, *entries]:
+        _mark_the_entries(column, page.lines)
+
+
+def _mark_the_entries(column: list[list[_Line]], lines: list[_Line]) -> None:
+    """Mark as lines of a table of contents (`_Line.among_entries`) the lines from the first entry of a joined column
+    of page numbers (`_page_number_rows`) to its last, between the left edge of the entries (the title of a part may
+    start `_PART_TITLE_OUTDENT` of the column's width to the left of them) and the right edge of the numbers: the
+    entries, joined by this rule or another, and the lines among them — the title of a part, the second line of a long
+    entry. None of them is a heading of the document (`_pdf_paragraphs._heading_shaped`).
+
+    A line after which the page numbers start again from a lower one is left unmarked: the head of the next list
+    ('List of Figures' under the contents) is a heading.
+
+    Deliberate: a contents page sets the titles of its parts in bold and often its entries larger than the body of the
+    document, and each became a heading ('## Part I. Chapter One', '### Introduction 1'): a reader of the Markdown
+    met every title of the document twice, the first time over nothing but page numbers (Pinned by:
+    test_pdf_toc_and_checkboxes.py::TestLinesAmongEntriesAreNoHeadings)."""
+    top, bottom = column[0][0].top, column[-1][0].top
+    left, right = min(row[0].x0 for row in column), max(row[1].x1 for row in column)
+    pages = [(row[0].top, _page_of(row[1].text.strip())) for row in column]
+    restarts = [(before[0], after[0]) for before, after in zip(pages, pages[1:], strict=False) if before[1] > after[1]]
+    for line in lines:
+        if (top - 1 <= line.top <= bottom + 1 and left - (right - left) * _PART_TITLE_OUTDENT <= line.x0 and line.x1 <= right + 1
+                and not any(above < line.top < below for above, below in restarts)):
+            line.among_entries = True
 
 
 def _equation_number_rows(rows: list[list[_Line]], used: set[int]) -> list[list[_Line]]:
@@ -237,6 +273,7 @@ _PAGE_LABEL_ROWS = 3
 _PAGE_LABEL_SHARE = 0.4
 _PAGE_LABEL_ROWS_A_FALL = 8
 _PAGE_LABEL_SMALLEST = 0.6
+_PART_TITLE_OUTDENT = 0.1
 _PAGE_LABEL_EDGE = 0.5
 _PROSE_LOWER_SHARE = 0.3
 _PROSE_WIDTH_IN_SIZES = 20.0   # about 40 Latin letters, 20 Korean or Chinese characters: counted in characters, a full line of Korean was short
@@ -274,18 +311,23 @@ def _page_number_rows(rows: list[list[_Line]], used: set[int]) -> list[list[_Lin
 
     Rows with leaders are `_leader_rows`'; rows a line of `used` stands in are left and not counted (Pinned by:
     test_pdf_toc_and_checkboxes.py::TestPageNumbersWithoutLeaders)."""
+    return [row for column in _page_number_columns(rows, used) for row in column]
+
+
+def _page_number_columns(rows: list[list[_Line]], used: set[int]) -> list[list[list[_Line]]]:
+    """The columns of `_page_number_rows` that are joined, each from the top down."""
     pairs = [row for row in rows if len(row) == 2 and not any(id(piece) in used for piece in row)
              and _PAGE_LABEL.match(row[1].text.strip()) and not _PAGE_LABEL.match(row[0].text.strip())
              and row[1].x0 > row[0].x1 and row[0].size * _PAGE_LABEL_SMALLEST <= row[1].size <= row[0].size + 0.5]
     pairs.sort(key=lambda row: row[1].x0)
-    found: list[list[_Line]] = []
+    found: list[list[list[_Line]]] = []
     column: list[list[_Line]] = []
     reach = 0.0
     for row in [*pairs, None]:
         if column and (row is None or row[1].x0 > reach):
             column.sort(key=lambda row: row[0].top)
             if _column_of_page_numbers(column, rows, used):
-                found.extend(column)
+                found.append(column)
             column = []
         if row is not None:
             reach = max(reach, row[1].x1) if column else row[1].x1

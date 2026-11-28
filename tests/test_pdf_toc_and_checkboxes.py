@@ -706,3 +706,100 @@ class TestPageNumbersWithoutLeaders:
         stops = [row(100 + 20 * index, f"Line {index} of the deed says what the party of the first part must do.", str(index + 1), width=340.0)
                  for index in range(4)]
         assert _running_text(stops, stops)                                                            # a full stop is no leader
+
+
+class TestLinesAmongEntriesAreNoHeadings:
+    """A contents page sets the titles of its parts in bold and often its entries larger than the body of the document,
+    and each became a heading ('## Part I. Chapter One', '### Introduction 1'): every title of the document twice, the
+    first time over nothing but page numbers."""
+
+    _PARTS = [("Part I. Exploring Your Data", [("Section 1.1: Data and Types of Statistical Variables in a Study", "3"),
+                                               ("Section 1.2: Descriptive Statistics and what they say of a Sample", "5"),
+                                               ("Section 1.3: Missing Data", "6")]),
+              ("Part II. Test Statistics", [("Section 2.1: Values of p", "12"), ("Section 2.2: Significance and what it does not mean at all", "13"),
+                                            ("Section 2.3: Confidence Intervals and the Sizes of Effects", "14")])]
+
+    @staticmethod
+    def _text(parts, *, entry_size: float = 10, part_font: str = "Helvetica-Bold", part_size: float = 10, part_x: float = 60,
+              restart: bool = False, with_body: bool = True) -> str:
+        def draw(pdf, index):
+            if index == 1:
+                pdf.setFont("Helvetica-Bold", 10)
+                pdf.drawString(60, 760, "Part I. Exploring Your Data")
+                pdf.setFont("Helvetica", 10)
+                for row in range(30):
+                    pdf.drawString(60, 740 - row * 14, f"The body of the document says something on line {row + 1} of this page of it.")
+                return
+            pdf.setFont("Helvetica", 22)
+            pdf.drawString(60, 780, "Contents")
+            y = 730.0
+            for place, (part, entries) in enumerate(parts):
+                pdf.setFont(part_font, part_size)
+                pdf.drawString(part_x, y, part)
+                y -= 20
+                for title, number in entries:
+                    pdf.setFont("Helvetica", entry_size)
+                    pdf.drawString(75, y, title)
+                    pdf.drawRightString(520, y, str(int(number) - (11 if restart and place else 0)))
+                    y -= 17
+                y -= 8
+
+        return convert(_korean_pdf(draw, pages=2 if with_body else 1), "a.pdf", ConvertOptions(page_markers=False)).text
+
+    def test_the_bold_title_of_a_part_among_the_entries_is_no_heading(self):
+        lines = self._text(self._PARTS).splitlines()
+
+        assert "# Contents" in lines and "Part II. Test Statistics" in lines
+        assert not any(line.startswith("#") and "Part II" in line for line in lines)
+        assert "Section 2.1: Values of p 12" in lines
+        # the same title over the body of the document is a heading
+        assert any(line.startswith("#") and "Part I. Exploring Your Data" in line for line in lines)
+
+    def test_a_larger_title_of_a_part_and_one_set_to_the_left_are_none_either(self):
+        larger = self._text(self._PARTS, part_font="Helvetica", part_size=13).splitlines()
+        outdent = self._text(self._PARTS, part_x=40).splitlines()
+
+        for lines in (larger, outdent):
+            assert "Part II. Test Statistics" in lines
+
+    def test_entries_set_larger_than_the_body_are_no_headings(self):
+        lines = self._text(self._PARTS, entry_size=13).splitlines()
+
+        assert "Section 1.3: Missing Data 6" in lines and "Section 2.1: Values of p 12" in lines
+        assert [line for line in lines if line.startswith("#") and "Section" in line] == []
+
+    def test_the_head_of_a_list_whose_numbers_start_again_stays_a_heading(self):
+        lists = [("Contents of the Book", [(f"Chapter {index} of the Book and its Title", str(index * 9)) for index in range(1, 9)]),
+                 ("List of Figures", [("Figure 1: The first of them", "12"), ("Figure 2: The second", "13"), ("Figure 3: The third", "14")])]
+
+        lines = self._text(lists, restart=True, part_size=13).splitlines()
+
+        assert "Figure 2: The second 2" in lines
+        assert any(line.startswith("#") and "List of Figures" in line for line in lines)
+
+    def test_the_heads_of_a_list_of_labels_and_values_stay_headings(self):
+        """A menu, a data sheet, a ranking: rows of labels and rising numbers, none joined by the rule of page numbers."""
+        menu = [("STARTERS", [("Soup of the day", "5"), ("Bread and olives", "6"), ("Smoked fish", "7")]),
+                ("MAINS", [("Roast chicken", "12"), ("Grilled trout", "14"), ("Steak and chips", "18")]),
+                ("AFTERS", [("Apple tart", "19"), ("Cheese", "20"), ("Ice cream", "21")])]
+
+        lines = self._text(menu, with_body=False).splitlines()
+
+        assert "Roast chicken 12" in lines
+        assert [line.lstrip("# ") for line in lines if line.startswith("#")][-3:] == ["STARTERS", "MAINS", "AFTERS"]
+
+    def test_a_line_outside_the_column_is_judged_as_before(self):
+        from opendockit.extractors._pdf_model import _Line
+        from opendockit.extractors._pdf_row_joins import _mark_the_entries
+
+        def line(top: float, text: str, x0: float = 75.0, x1: float | None = None) -> _Line:
+            return _Line(top=top, bottom=top + 10, x0=x0, x1=x0 + len(text) * 5 if x1 is None else x1, text=text, size=10.0)
+
+        column = [[line(100 + 20 * index, f"Entry {index}"), line(100 + 20 * index, str(index + 1), x0=510.0)] for index in range(4)]
+        among, before, after = line(110, "Part One"), line(80, "Contents"), line(175, "Notes")
+        left, far_left, right = line(130, "Part Two", x0=40.0), line(130, "A column beside", x0=10.0, x1=28.0), line(150, "Beside", x0=530.0)
+        lines = [among, before, after, left, far_left, right]
+
+        _mark_the_entries(column, lines)
+
+        assert [found.among_entries for found in lines] == [True, False, False, True, False, False]

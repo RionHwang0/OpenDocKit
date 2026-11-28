@@ -678,13 +678,16 @@ def _heading_shaped(paragraph: _Paragraph) -> bool:
     """A paragraph that is short (two lines, 100 characters at most; a line holding only the section number, '3.' or 'III.',
     is not counted), mostly letters and holding one (a large '56%' or '20%↑' of an infographic is a value) or a year alone
     ('2023', '2023–2024', the headings of a timeline; a bold year at the body size is still a value, `_is_bold_heading`),
-    does not start with a bullet, and is not a form row with check boxes ('☐ Yes ☑') or a table-of-contents row with a dot
-    leader ('2.4. Results … 7').
+    does not start with a bullet, and is not a form row with check boxes ('☐ Yes ☑'), a table-of-contents row with a dot
+    leader ('2.4. Results … 7') or a line among the entries of a table of contents without leaders
+    (`_Line.among_entries`).
 
     Deliberate: asked for a letter, a year set large over its part of a timeline was no heading any more (Pinned by:
     test_pdf_headings.py::TestHeadingSizes::test_a_large_year_is_a_heading)."""
     text = " ".join(line.text for line in paragraph.lines)
     if _CHECKBOX_MARK.search(text) or _LEADER_RUN.search(text) or _QUOTED_LINE.fullmatch(text.strip()):
+        return False
+    if any(line.among_entries for line in paragraph.lines):
         return False
     if not _has_letter(text) and not _YEAR.fullmatch(text.strip()):
         return False
