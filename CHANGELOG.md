@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **Pictures can be described by Anthropic's Claude or Google's Gemini as well as by OpenAI.** `AnthropicImageDescriber()`
+  and `GeminiImageDescriber()` stand beside `OpenAIImageDescriber()`, `image_describer("gemini")` picks one by name, and
+  the command line takes `--describe --provider anthropic` or `--provider gemini`. Each needs its optional extra
+  (`opendockit[anthropic]`, `opendockit[gemini]`) and reads its own key (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`). `--model`
+  now defaults to the chosen provider's model.
+
 - **The tests run in code page 949, the default of Korean Windows, on every change** (the `code page 949` job of CI).
   The runners run in 1252, so no run of the suite had the code page most Korean users have. The job runs the suite by
   a copy of the interpreter whose manifest names that code page, which Windows honours whatever its own locale;

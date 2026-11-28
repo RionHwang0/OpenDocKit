@@ -72,7 +72,9 @@ result.warnings    # 건너뛰었거나 근사 처리한 내용을 평이한 문
 
 ```bash
 pip install opendockit                # 변환만 — 네트워크를 전혀 사용하지 않음
-pip install "opendockit[openai]"      # + 비전 모델로 이미지 설명
+pip install "opendockit[openai]"      # + 비전 모델로 이미지 설명 (OpenAI)
+pip install "opendockit[anthropic]"   # + Anthropic의 Claude로 같은 일을
+pip install "opendockit[gemini]"      # + Google의 Gemini로 같은 일을
 pip install "opendockit[heic]"        # + HEIC/HEIF 이미지 (GPL/LGPL 라이선스 코덱 라이브러리가 함께 설치됨)
 pip install "opendockit[langchain]"   # + LangChain 로더
 pip install "opendockit[llamaindex]"  # + LlamaIndex 리더
@@ -121,6 +123,8 @@ result = await aconvert(data, "report.pdf", describer=OpenAIImageDescriber())   
 ```
 
 차트는 데이터 표가 되고, 다이어그램은 목록이 되고, 스캔된 페이지는 글자로 옮겨지며, 장식용 이미지는 빠집니다.
+`AnthropicImageDescriber()`(`ANTHROPIC_API_KEY`를 읽음)와 `GeminiImageDescriber()`(`GEMINI_API_KEY`를 읽음)는 Claude와 Gemini로
+같은 일을 하고, `image_describer("gemini")`는 이름으로 하나를 고릅니다.
 `OpenAIImageDescriber(model)`에는 어떤 LangChain 채팅 모델이든 넣을 수 있고, `async describe(image) -> str`
 메서드만 있으면 무엇이든 설명기로 쓸 수 있습니다. [docs/images.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/images.md)를 참고하세요.
 
@@ -148,6 +152,7 @@ opendockit report.pdf --json          # 섹션, 메타데이터, 경고, 이미�
 opendockit report.pdf --count         # 글자 수만
 opendockit report.pdf -o report.md    # 파일로 바로 저장 (UTF-8, Windows PowerShell에서는 이 방법으로)
 opendockit scan.pdf --describe        # 비전 모델로 이미지 설명 (OPENAI_API_KEY 사용)
+opendockit scan.pdf --describe --provider gemini   # 또는 anthropic: Gemini (GEMINI_API_KEY), Claude (ANTHROPIC_API_KEY)
 ```
 
 ### LangChain, LlamaIndex, MCP

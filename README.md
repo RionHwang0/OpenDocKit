@@ -71,7 +71,9 @@ The numbers behind these claims, and the places where OpenDocKit loses, are in [
 
 ```bash
 pip install opendockit                # conversion only — never touches the network
-pip install "opendockit[openai]"      # + image description with a vision model
+pip install "opendockit[openai]"      # + image description with a vision model (OpenAI)
+pip install "opendockit[anthropic]"   # + the same with Anthropic's Claude
+pip install "opendockit[gemini]"      # + the same with Google's Gemini
 pip install "opendockit[heic]"        # + HEIC/HEIF images (pulls in GPL/LGPL-licensed codec libraries)
 pip install "opendockit[langchain]"   # + LangChain loader
 pip install "opendockit[llamaindex]"  # + LlamaIndex reader
@@ -120,6 +122,8 @@ result = await aconvert(data, "report.pdf", describer=OpenAIImageDescriber())   
 ```
 
 Charts become data tables, diagrams become lists, scanned pages are transcribed, and decorative images are dropped.
+`AnthropicImageDescriber()` (reads `ANTHROPIC_API_KEY`) and `GeminiImageDescriber()` (reads `GEMINI_API_KEY`) do the same
+with Claude and Gemini, and `image_describer("gemini")` picks one by name.
 `OpenAIImageDescriber(model)` accepts any LangChain chat model, and anything with an
 `async describe(image) -> str` method works as a describer. See [docs/images.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/images.md).
 
@@ -146,6 +150,7 @@ opendockit report.pdf --json          # sections, metadata, warnings, images
 opendockit report.pdf --count         # just the character count
 opendockit report.pdf -o report.md    # write it to a file instead (UTF-8; use it in Windows PowerShell)
 opendockit scan.pdf --describe        # describe images with a vision model (uses OPENAI_API_KEY)
+opendockit scan.pdf --describe --provider gemini   # or anthropic: Gemini (GEMINI_API_KEY), Claude (ANTHROPIC_API_KEY)
 ```
 
 ### LangChain, LlamaIndex and MCP

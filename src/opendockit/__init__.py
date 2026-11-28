@@ -16,7 +16,14 @@ the server). With `convert` (synchronous) alone, the images are collected in `re
 from importlib.metadata import PackageNotFoundError, version
 
 from opendockit.converter import aconvert, convert, convert_file, render
-from opendockit.describe import ImageDescriber, OpenAIImageDescriber, describe_images
+from opendockit.describe import (
+    AnthropicImageDescriber,
+    GeminiImageDescriber,
+    ImageDescriber,
+    OpenAIImageDescriber,
+    describe_images,
+    image_describer,
+)
 from opendockit.detect import detect_format
 from opendockit.exceptions import (
     ConversionError,
@@ -43,6 +50,7 @@ except PackageNotFoundError:  # running from a source tree that was never instal
     __version__ = "0.0.0"
 
 __all__ = [
+    "AnthropicImageDescriber",
     "ConversionError",
     "ConversionResult",
     "ConvertOptions",
@@ -51,6 +59,7 @@ __all__ = [
     "DocumentImage",
     "DocumentTooLargeError",
     "EncryptedDocumentError",
+    "GeminiImageDescriber",
     "ImageDescriber",
     "ImageKind",
     "IsolatedConverter",
@@ -65,5 +74,6 @@ __all__ = [
     "convert_file",
     "describe_images",
     "detect_format",
+    "image_describer",
     "render",
 ]

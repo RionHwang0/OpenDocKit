@@ -1,10 +1,12 @@
 """Command-line entry point for trying a conversion.
 
-    opendockit <file> [--count | --json] [--describe [--model NAME]] [-o OUT]
+    opendockit <file> [--count | --json] [--describe [--provider NAME] [--model NAME]] [-o OUT]
     opendockit --version
 
-`--describe` has an OpenAI vision model describe the images (this costs money). The key is read from the `OPENAI_API_KEY`
-environment variable, and `--describe` needs the optional extra: `pip install "opendockit[openai]"`.
+`--describe` has a vision model describe the images (this costs money): OpenAI's by default, Anthropic's or Google's with
+`--provider anthropic` or `--provider gemini`. The key is read from the provider's environment variable (`OPENAI_API_KEY`,
+`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`), and each needs its optional extra: `pip install "opendockit[openai]"`,
+`"opendockit[anthropic]"` or `"opendockit[gemini]"`.
 """
 
 import argparse
@@ -17,17 +19,16 @@ import json
 import os
 from pathlib import Path
 import sys
-from typing import TextIO
+from typing import Any, TextIO
 
 from opendockit import (
     ConversionError,
     ConversionResult,
-    OpenAIImageDescriber,
     __version__,
     convert_file,
     describe_images,
 )
-from opendockit.describe import DEFAULT_MODEL
+from opendockit.describe import PROVIDERS, image_describer
 
 
 if os.name == "nt":
@@ -54,8 +55,12 @@ def main() -> int:
                         help="print only the character count instead of the text ('exceeded' when over the limit). "
                              "Add --describe to also count the text inside pictures")
     parser.add_argument("--describe", action="store_true",
-                        help="describe the images with an OpenAI vision model and fill the descriptions into the text")
-    parser.add_argument("--model", default=DEFAULT_MODEL, help=f"model to use for --describe (default {DEFAULT_MODEL})")
+                        help="describe the images with a vision model and fill the descriptions into the text")
+    parser.add_argument("--provider", choices=sorted(PROVIDERS), default="openai",
+                        help="whose vision model --describe calls (default openai)")
+    parser.add_argument("--model", default=None,
+                        help="model to use for --describe (default: " +
+                             ", ".join(f"{model} for {name}" for name, (_, model) in sorted(PROVIDERS.items())) + ")")
     parser.add_argument("-o", "--output", metavar="FILE",
                         help="write the output to FILE instead of standard output, as UTF-8 with LF line ends whatever the "
                              "shell (Windows PowerShell 5.1 re-encodes what a program prints)")
@@ -84,7 +89,7 @@ def main() -> int:
         if reason is not None:
             _error(f"Could not write the output file ({reason}): {target}")
             return 1
-    describer = OpenAIImageDescriber(model_name=args.model) if args.describe else None
+    describer = image_describer(args.provider, model_name=args.model) if args.describe else None
     try:
         # convert_file refuses a regular file over the limit from its size before reading it, and reads anything else (a
         # pipe, /dev/stdin) only up to the limit, so a file over the limit is never read whole.
@@ -314,10 +319,10 @@ class _DescriberUnavailable(Exception):
     """The vision model could not be set up (missing extra, missing API key)."""
 
 
-async def _describe(result: ConversionResult, describer: OpenAIImageDescriber) -> ConversionResult:
+async def _describe(result: ConversionResult, describer: Any) -> ConversionResult:
     """Close the HTTP client the describer created in this loop before the loop ends.
 
-    The model is built first: without the `openai` extra or an API key every image would otherwise just come back as
+    The model is built first: without the provider's extra or an API key every image would otherwise just come back as
     "could not be described" with exit code 0 (Pinned by: test_cli.py::TestDescribeSetup).
     """
     try:

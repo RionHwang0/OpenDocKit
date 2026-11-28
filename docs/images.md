@@ -21,7 +21,17 @@ result = convert(data, "report.hwp")
 result = await describe_images(result, OpenAIImageDescriber())
 ```
 
-The built-in describer needs the optional extra, `pip install "opendockit[openai]"`. `OpenAIImageDescriber()` reads `OPENAI_API_KEY` from the environment; `OpenAIImageDescriber(model)` accepts any LangChain chat model you have already built. Its parameters are listed in [options.md](options.md#openaiimagedescriber). On the command line, `opendockit file.hwp --describe [--model NAME]` does the same.
+There are three built-in describers, one for each provider; each needs its own optional extra and reads its own key:
+
+| Describer | Extra | Key | Default model |
+| --- | --- | --- | --- |
+| `OpenAIImageDescriber()` | `opendockit[openai]` | `OPENAI_API_KEY` | `gpt-5.6-terra` |
+| `AnthropicImageDescriber()` | `opendockit[anthropic]` | `ANTHROPIC_API_KEY` | `claude-opus-5-5` |
+| `GeminiImageDescriber()` | `opendockit[gemini]` | `GEMINI_API_KEY` | `gemini-4-hydrogen` |
+
+`image_describer("gemini")` gives one by the name of its provider (`"openai"`, `"anthropic"`, `"gemini"`), and all three ask the same
+questions and treat the answers the same way (the second look at a picture called empty, tiles for very long pictures). The
+rest of this paragraph is about the first. It needs the optional extra, `pip install "opendockit[openai]"`. `OpenAIImageDescriber()` reads `OPENAI_API_KEY` from the environment; `OpenAIImageDescriber(model)` accepts any LangChain chat model you have already built. Its parameters are listed in [options.md](options.md#openaiimagedescriber). On the command line, `opendockit file.hwp --describe [--provider NAME] [--model NAME]` does the same.
 
 ## Which images are extracted
 
@@ -95,9 +105,16 @@ Description also respects the character limit: after each image finishes the len
 endpoint with the Azure key works without code changes (that is how the live tests were run); `model_name` is then the Azure
 deployment name. For anything else, build the chat model yourself and pass it in: `OpenAIImageDescriber(model)`.
 
+**Anthropic and Google.** `AnthropicImageDescriber()` calls Claude through Anthropic's own SDK and `GeminiImageDescriber()`
+calls Gemini through Google's `google-genai`; neither goes through LangChain. Each takes a client you built yourself as its
+first argument (`anthropic.AsyncAnthropic`, or the client of a cloud platform with the same `messages.create`;
+`google.genai.Client`) and then uses it as it is and does not close it. An answer Claude declined to give, and an answer of
+Gemini without text, are failures of that picture (a warning, asked again on the next call), not pictures without content.
+
 **Setup problems look like failures too.** Because every failed call is reported as a warning on that image, a missing
 `opendockit[openai]` extra or a missing `OPENAI_API_KEY` also shows up only as "could not be described". Call
-`OpenAIImageDescriber().check()` once at startup (inside a running event loop) to make such a problem raise immediately.
+`OpenAIImageDescriber().check()` once at startup (inside a running event loop) to make such a problem raise immediately;
+the other two describers have the same method.
 The `opendockit --describe` command does this and exits with an error message.
 
 ## Using another vision model
