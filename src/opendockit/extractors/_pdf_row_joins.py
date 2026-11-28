@@ -77,6 +77,7 @@ def _join_row_fragments(page: _Page) -> None:
       left to right into one line.
     - A page number or amount set apart from the end of the dot leader in a table of contents or price list
       (`_leader_rows`): appended to the leader line.
+    - The page number of an entry of a table of contents set without leaders (`_page_number_rows`): appended to the entry.
     - An equation and the equation number '(1)' set apart to its right (`_equation_number_rows`): appended to the equation.
     - A list number, bullet or footnote number set apart from the item text (`_marker_rows`): prepended to the first
       line of the item starting at the same height, and placed at the position of the item text.
@@ -88,6 +89,7 @@ def _join_row_fragments(page: _Page) -> None:
     joined += _label_value_rows(rows, page.width, page.prose_lines)
     joined += _equation_number_rows(rows, {id(line) for row in joined for line in row})
     joined += _leader_rows(rows, {id(line) for row in joined for line in row})
+    joined += _page_number_rows(rows, {id(line) for row in joined for line in row})
     order = {id(line): index for index, line in enumerate(page.lines)}
     # Where to put each joined line (the position of its fragment that came first in the flow). A group of table-like
     # rows was read scattered column by column, so within a group the positions are handed out from the front in
@@ -226,6 +228,48 @@ def _leader_rows(rows: list[list[_Line]], used: set[int]) -> list[list[_Line]]:
         if start < len(row) - 1 and not any(id(piece) in used for piece in row[start:]):
             pairs.append(row[start:])
     return pairs
+
+
+# The number of a page as a table of contents gives it: digits, or a roman numeral in small or capital letters
+_PAGE_LABEL = re.compile(r"^(?:\d{1,4}|[ivxlc]{1,7}|[IVXLC]{1,7})$")
+_PAGE_LABEL_ROWS = 3
+_ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
+
+
+def _page_of(label: str) -> tuple[int, int]:
+    """(0, n) for a roman numeral and (1, n) for digits: the front matter of a book is numbered in roman numerals and
+    comes before its first page."""
+    if label.isdigit():
+        return 1, int(label)
+    values = [_ROMAN[letter] for letter in label.lower()]
+    return 0, sum(-value if value < following else value for value, following in zip(values, [*values[1:], 0], strict=True))
+
+
+def _page_number_rows(rows: list[list[_Line]], used: set[int]) -> list[list[_Line]]:
+    """The [entry, page number] rows of a table of contents set without leaders: the number stands far to the right
+    of its entry, and pdfminer reads the numbers as a column of their own, so they came out bunched after the entries
+    ('Introduction', 'Section 1.1: …' and then 'v', 'vi', '1', '3', '5') and nobody could tell which page an entry is on.
+
+    Such rows are joined when `_PAGE_LABEL_ROWS` or more of them, each of an entry and one page number at its size to
+    its right, end at one right edge and their numbers do not fall from one row to the next (roman numerals before
+    digits): what a column of values beside their labels does not do. Rows with leaders are `_leader_rows`'; rows a
+    line of `used` stands in are left (Pinned by: test_pdf_toc_and_checkboxes.py::TestPageNumbersWithoutLeaders)."""
+    pairs = [row for row in rows if len(row) == 2 and not any(id(piece) in used for piece in row)
+             and _PAGE_LABEL.match(row[1].text.strip()) and not _PAGE_LABEL.match(row[0].text.strip())
+             and row[1].x0 > row[0].x1 and abs(row[0].size - row[1].size) <= 0.5]
+    pairs.sort(key=lambda row: row[1].x1)
+    found: list[list[_Line]] = []
+    column: list[list[_Line]] = []
+    for row in [*pairs, None]:
+        if column and (row is None or row[1].x1 - column[0][1].x1 > _TABLE_ROW_TOLERANCE):
+            column.sort(key=lambda row: row[0].top)
+            pages = [_page_of(row[1].text.strip()) for row in column]
+            if len(column) >= _PAGE_LABEL_ROWS and all(before <= after for before, after in zip(pages, pages[1:], strict=False)):
+                found.extend(column)
+            column = []
+        if row is not None:
+            column.append(row)
+    return found
 
 
 def _marker_rows(lines: list[_Line], used: set[int]) -> list[list[_Line]]:
