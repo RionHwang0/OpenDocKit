@@ -54,8 +54,8 @@ SOFFICE_ENVIRONMENT_VARIABLE = "OPENDOCKIT_SOFFICE"
 CONVERSION_TIMEOUT = 60.0
 
 _NOT_INSTALLED = ("Legacy {name} (.{extension}) documents need LibreOffice to be converted. Install LibreOffice "
-                  "(https://www.libreoffice.org, or `brew install --cask libreoffice` / `apt install libreoffice`), "
-                  "or save the file as {modern} and upload it again.")
+                  "(https://www.libreoffice.org, or `brew install --cask libreoffice` / `apt install libreoffice` / "
+                  "`winget install TheDocumentFoundation.LibreOffice`), or save the file as {modern} and upload it again.")
 _TIMED_OUT = "The document took too long to convert with LibreOffice. It is too large or too complex."
 _NO_OUTPUT = "LibreOffice could not convert the document. The file may be corrupted."
 _NOT_STARTED = "LibreOffice could not be started to convert the document."
