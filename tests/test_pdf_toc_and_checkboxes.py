@@ -713,10 +713,11 @@ class TestLinesAmongEntriesAreNoHeadings:
     and each became a heading ('## Part I. Chapter One', '### Introduction 1'): every title of the document twice, the
     first time over nothing but page numbers."""
 
-    _PARTS = [("Part I. Exploring Your Data", [("Section 1.1: Data and Types of Variables", "3"), ("Section 1.2: Descriptive Statistics", "5"),
+    _PARTS = [("Part I. Exploring Your Data", [("Section 1.1: Data and Types of Statistical Variables in a Study", "3"),
+                                               ("Section 1.2: Descriptive Statistics and what they say of a Sample", "5"),
                                                ("Section 1.3: Missing Data", "6")]),
-              ("Part II. Test Statistics", [("Section 2.1: Values of p", "12"), ("Section 2.2: Significance", "13"),
-                                            ("Section 2.3: Confidence Intervals", "14")])]
+              ("Part II. Test Statistics", [("Section 2.1: Values of p", "12"), ("Section 2.2: Significance and what it does not mean at all", "13"),
+                                            ("Section 2.3: Confidence Intervals and the Sizes of Effects", "14")])]
 
     @staticmethod
     def _text(parts, *, entry_size: float = 10, part_font: str = "Helvetica-Bold", part_size: float = 10, part_x: float = 60,
@@ -764,7 +765,7 @@ class TestLinesAmongEntriesAreNoHeadings:
     def test_entries_set_larger_than_the_body_are_no_headings(self):
         lines = self._text(self._PARTS, entry_size=13).splitlines()
 
-        assert "Section 1.2: Descriptive Statistics 5" in lines and "Section 2.3: Confidence Intervals 14" in lines
+        assert "Section 1.3: Missing Data 6" in lines and "Section 2.1: Values of p 12" in lines
         assert [line for line in lines if line.startswith("#") and "Section" in line] == []
 
     def test_the_head_of_a_list_whose_numbers_start_again_stays_a_heading(self):
@@ -775,6 +776,17 @@ class TestLinesAmongEntriesAreNoHeadings:
 
         assert "Figure 2: The second 2" in lines
         assert any(line.startswith("#") and "List of Figures" in line for line in lines)
+
+    def test_the_heads_of_a_list_of_labels_and_values_stay_headings(self):
+        """A menu, a data sheet, a ranking: rows of labels and rising numbers, none joined by the rule of page numbers."""
+        menu = [("STARTERS", [("Soup of the day", "5"), ("Bread and olives", "6"), ("Smoked fish", "7")]),
+                ("MAINS", [("Roast chicken", "12"), ("Grilled trout", "14"), ("Steak and chips", "18")]),
+                ("AFTERS", [("Apple tart", "19"), ("Cheese", "20"), ("Ice cream", "21")])]
+
+        lines = self._text(menu, with_body=False).splitlines()
+
+        assert "Roast chicken 12" in lines
+        assert [line.lstrip("# ") for line in lines if line.startswith("#")][-3:] == ["STARTERS", "MAINS", "AFTERS"]
 
     def test_a_line_outside_the_column_is_judged_as_before(self):
         from opendockit.extractors._pdf_model import _Line

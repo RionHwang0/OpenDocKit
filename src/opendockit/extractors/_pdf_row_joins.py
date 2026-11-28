@@ -91,10 +91,14 @@ def _join_row_fragments(page: _Page) -> None:
     joined += _equation_number_rows(rows, {id(line) for row in joined for line in row})
     joined += _leader_rows(rows, {id(line) for row in joined for line in row})
     columns = _page_number_columns(rows, {id(line) for row in joined for line in row})
-    # The short entries of a contents page are joined as labels and values already: with them the column is found for
-    # what stands among its entries (`_mark_the_entries`), though no row of it is left to join
+    # The short entries of a contents page are joined as labels and values already: counted in, the column reaches as
+    # far as its entries do for what stands among them (`_mark_the_entries`). Only a column this rule joins a row of: a
+    # menu, a data sheet or a ranking is rows of labels and rising numbers too, and the heads of its groups are headings
+    # (Pinned by: test_pdf_toc_and_checkboxes.py::TestLinesAmongEntriesAreNoHeadings::test_the_heads_of_a_list_of_labels_and_values_stay_headings)
     labels = {id(line) for row in labelled for line in row}
-    entries = _page_number_columns(rows, {id(line) for row in joined for line in row} - labels) if labelled else []
+    own = {id(row) for column in columns for row in column}
+    entries = [column for column in (_page_number_columns(rows, {id(line) for row in joined for line in row} - labels)
+                                     if labelled and columns else []) if any(id(row) in own for row in column)]
     joined += [row for column in columns for row in column]
     order = {id(line): index for index, line in enumerate(page.lines)}
     # Where to put each joined line (the position of its fragment that came first in the flow). A group of table-like
