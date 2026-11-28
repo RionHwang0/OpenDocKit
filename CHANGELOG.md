@@ -155,6 +155,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   TEMP that others may read, the uploaded document in it could be read by them too. The folder is now made there as
   3.12.4 makes it, open to SYSTEM, the administrators and its owner alone; from 3.12.4 on nothing changes.
 
+- **Windows: the timing tests run on the performance cores of a hybrid CPU.** Windows 11 runs a process in the
+  background, such as a test run whose terminal lost the focus, on the efficiency cores, two to two and a half times
+  slower than a performance core, which takes that much of the margin of every bound in seconds. The processes of a
+  test run now ask Windows not to be throttled. On an Intel Core Ultra 7 155H the timing suite took 26 minutes and now
+  takes 15. No bound was changed.
+
 - **A PDF with a JPEG 2000 picture pdfium cannot draw no longer ends the program converting it.** pdfium stops the
   process, with a check that ends it rather than an error, when a JPEG 2000 picture's colour space asks for more
   components than the picture holds (a DeviceN of four colorants over two components), and when an image mask's
