@@ -619,7 +619,7 @@ class TestPageNumbersWithoutLeaders:
         left = [row(100 + 20 * index, f"Entry {index}", number, left=500.0) for index, number in enumerate(["7", "9", "10", "11", "100"])]
         assert _page_number_rows(left, set()) == left                                                 # set to the left: all
         middle = [row(100 + 20 * index, f"Entry {index}", number, left=500.0 - len(number) * 2.5)
-                  for index, number in enumerate(["7", "9", "10", "11", "100"])]
+                  for index, number in enumerate(["7", "9", "10", "1100", "1101"])]   # left and right edges 7.5pt apart
         assert _page_number_rows(middle, set()) == middle                                             # about one middle
         # of eight rows one may fall, or stand off the edge: an entry out of its order, the running foot of the page
         long = column(["3", "10", "17", "24", "31", "38", "45", "52", "7"])
@@ -651,6 +651,8 @@ class TestPageNumbersWithoutLeaders:
         plain = [[line(110 + 10 * index, "A line of the description of it")] for index in range(18) if index % 10 != 9]
         # 3 rows of 19 are too few ...
         assert _page_number_rows(sorted([*entries, *plain], key=lambda found: found[0].top), set()) == []
+        some = sorted([*entries, *plain[:5]], key=lambda found: found[0].top)       # 3 of 8 rows are too few, 3 of 7 enough
+        assert _page_number_rows(some, set()) == [] and _page_number_rows(some[:-4] + some[-3:], set()) == entries
         # ... but not when the rows between are entries read whole, each with its page number at the end in the column,
         whole = [[line(110 + 10 * index, f"1.{index} A part . . . . . . {index + 1}", x1=520.0)] for index in range(18) if index % 10 != 9]
         assert _page_number_rows(sorted([*entries, *whole], key=lambda found: found[0].top), set()) == entries
@@ -690,8 +692,12 @@ class TestPageNumbersWithoutLeaders:
         ragged = [row(100 + 20 * index, f"Line {index} of the deed says what the party of the first part must do.", str(index + 1), width=340.0 - 40 * index)
                   for index in range(4)]
         assert not _running_text(ragged, ragged)
-        short = [row(100 + 20 * index, f"Line {index} of the deed", str(index + 1), width=340.0) for index in range(4)]
+        short = [row(100 + 20 * index, f"Line {index} of the deed", str(index + 1), width=190.0) for index in range(4)]
         assert not _running_text(short, short)
+        # the length is counted in sizes: a full line of Korean holds few characters
+        korean = [row(100 + 20 * index, "\uc774 \ubc95\uc740 \uad6d\ubbfc\uc758 \uad8c\ub9ac\ub97c \uaddc\uc815\ud568\uc73c\ub85c", str(index + 1), width=400.0)
+                  for index in range(4)]
+        assert _running_text(korean, korean) and _page_number_rows(korean, set()) == []
         # never entries with their leaders: the second line of a long entry starts with a small letter too
         leaders = [row(100, "35A Further information or documents to support an application …", "12", width=340.0),
                    row(120, "licence in certain cases) …", "13", width=340.0), row(140, "under this part . . . .", "14", width=340.0),

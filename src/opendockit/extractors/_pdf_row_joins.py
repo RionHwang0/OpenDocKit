@@ -239,7 +239,7 @@ _PAGE_LABEL_ROWS_A_FALL = 8
 _PAGE_LABEL_SMALLEST = 0.6
 _PAGE_LABEL_EDGE = 0.5
 _PROSE_LOWER_SHARE = 0.3
-_PROSE_CHARACTERS = 40
+_PROSE_WIDTH_IN_SIZES = 20.0   # about 40 Latin letters, 20 Korean or Chinese characters: counted in characters, a full line of Korean was short
 _PROSE_WIDTH_SHARE = 0.8
 _ENDS_IN_A_LEADER = re.compile(r"(?:[.\u00b7_-]\s?){2,}$|[\u2026\u2025]\s?\.{0,3}$")   # looser than `_LEADER_END`: two dots are enough
 _ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
@@ -335,7 +335,7 @@ def _running_text(column: list[list[_Line]], among: list[list[_Line]]) -> bool:
 
     - `_PROSE_LOWER_SHARE` of the rows start with a small letter: a sentence runs on from the line before, and an
       entry of a table of contents does not start so;
-    - the numbered lines are long (`_PROSE_CHARACTERS` on average) and all about as wide (the narrowest
+    - the numbered lines are long (`_PROSE_WIDTH_IN_SIZES` times their size on average) and all about as wide (the narrowest
       `_PROSE_WIDTH_SHARE` of the widest), and do not end in a leader: lines set to one measure."""
     entries = [row[0] for row in column]
     if sum(bool(_ENDS_IN_A_LEADER.search(entry.text.rstrip())) for entry in entries) * 2 > len(entries):
@@ -344,7 +344,7 @@ def _running_text(column: list[list[_Line]], among: list[list[_Line]]) -> bool:
     if sum(start.islower() for start in starts) >= len(starts) * _PROSE_LOWER_SHARE:
         return True
     widths = [entry.x1 - entry.x0 for entry in entries]
-    return (sum(len(entry.text.strip()) for entry in entries) >= _PROSE_CHARACTERS * len(entries)
+    return (sum(widths) >= _PROSE_WIDTH_IN_SIZES * sum(entry.size for entry in entries)
             and min(widths) >= max(widths) * _PROSE_WIDTH_SHARE)
 
 
