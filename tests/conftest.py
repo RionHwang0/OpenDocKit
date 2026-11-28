@@ -61,3 +61,53 @@ def pytest_collection_modifyitems(config, items):
     for item in items:
         if item.get_closest_marker("timing") is not None and item.get_closest_marker("no_rerun") is None:
             item.add_marker(pytest.mark.flaky(reruns=TIMING_RERUNS, reruns_delay=TIMING_RERUN_DELAY))
+
+
+def run_at_full_speed() -> bool:
+    """Ask Windows to run this process at the speed it can, out of EcoQoS; True where it was asked.
+
+    Windows 11 gives a process in the background, such as one whose terminal lost the focus or one started by an editor,
+    a low quality of service, and on a hybrid CPU it runs such a process on its efficiency cores. The bounds in seconds of
+    the timing tests hold on a performance core, which is what CI's runners have, and lose that much of their margin
+    there.
+    Measured on an Intel Core Ultra 7 155H, for one case of `test_rtf.py`: 3.3 s on a performance core, 6.6 s on an
+    efficiency core and 8.3 s on a low-power one. Left to the scheduler under VS Code it took 6.5 to 7.3 s, moving between
+    them, and 3.25 s with the process opted out (`PROCESS_POWER_THROTTLING_EXECUTION_SPEED` controlled and off, as Windows
+    documents for a process that is to run at high performance). The whole timing suite took 26 minutes there and 15
+    opted out, both passing; the runs in which five tests failed, by 2% to 43%, took 50 and 90 minutes while other work
+    ran on the machine.
+
+    It is a request about this process only: no core is reserved, nothing it starts inherits it, and on a CPU of one kind
+    of core it changes no placement. It is made in every process of a run, the workers of pytest-xdist too. Elsewhere, and
+    where Windows has no such setting (before Windows 10 1709), nothing is done.
+    """
+    import sys
+
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    from ctypes import wintypes
+
+    class PowerThrottling(ctypes.Structure):
+        _fields_ = [("Version", wintypes.ULONG), ("ControlMask", wintypes.ULONG), ("StateMask", wintypes.ULONG)]
+
+    try:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+        kernel32.SetProcessInformation.restype = wintypes.BOOL
+        kernel32.SetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+        state = PowerThrottling(POWER_THROTTLING_VERSION, EXECUTION_SPEED, 0)   # controlled, and not throttled
+        return bool(kernel32.SetProcessInformation(kernel32.GetCurrentProcess(), PROCESS_POWER_THROTTLING,
+                                                   ctypes.byref(state), ctypes.sizeof(state)))
+    except (OSError, AttributeError):
+        return False
+
+
+PROCESS_POWER_THROTTLING = 4   # PROCESS_INFORMATION_CLASS ProcessPowerThrottling
+POWER_THROTTLING_VERSION = 1
+EXECUTION_SPEED = 0x1          # PROCESS_POWER_THROTTLING_EXECUTION_SPEED
+
+
+def pytest_sessionstart(session):
+    # Before any test is timed (Pinned by: test_timing.py::TestFullSpeed).
+    run_at_full_speed()
