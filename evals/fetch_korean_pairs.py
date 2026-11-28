@@ -67,6 +67,15 @@ def _download(target: Path, news_id: int, hwpx: int, pdf: int) -> bool:
     return True
 
 
+def _line_ends_of(path: Path) -> str:
+    """As `evals.line_ends_of`, which a script run by its path cannot import: the line end `path` has, so that a committed
+    file written again keeps the line ends its checkout gave it, and LF for a file that does not exist yet."""
+    try:
+        return "\r\n" if b"\r\n" in path.read_bytes() else "\n"
+    except OSError:
+        return "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("target", type=Path)
@@ -91,7 +100,8 @@ def main() -> int:
                 print(f"{len(found):3} {news_id}", flush=True)
                 news_id -= args.stride
             news_id -= 1
-        listed.write_text("# release id, HWPX file id, PDF file id (korea.kr)\n" + "".join(f"{a}\t{b}\t{c}\n" for a, b, c in found), encoding="utf-8")
+        listed.write_text("# release id, HWPX file id, PDF file id (korea.kr)\n" + "".join(f"{a}\t{b}\t{c}\n" for a, b, c in found),
+                          encoding="utf-8", newline=_line_ends_of(listed))
         return 0
     missing = 0
     for line in listed.read_text(encoding="utf-8").splitlines():

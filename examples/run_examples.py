@@ -19,11 +19,20 @@ HERE = Path(__file__).parent
 SAMPLES, OUTPUT = HERE / "samples", HERE / "output"
 
 
+def _line_ends_of(path: Path) -> str:
+    """As `evals.line_ends_of`, which a script run by its path cannot import: the line end `path` has, so that a committed
+    file written again keeps the line ends its checkout gave it, and LF for a file that does not exist yet."""
+    try:
+        return "\r\n" if b"\r\n" in path.read_bytes() else "\n"
+    except OSError:
+        return "\n"
+
+
 def write(name: str, result: ConversionResult) -> None:
     text = result.text + "\n"
     if result.warnings:
         text += "\n<!-- warnings:\n" + "\n".join(f"- {warning}" for warning in result.warnings) + "\n-->\n"
-    (OUTPUT / name).write_text(text, encoding="utf-8")
+    (OUTPUT / name).write_text(text, encoding="utf-8", newline=_line_ends_of(OUTPUT / name))
 
 
 async def describe_all(results: dict[str, ConversionResult]) -> None:

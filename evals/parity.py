@@ -25,6 +25,7 @@ import json
 from pathlib import Path
 import sys
 
+from evals import line_ends_of
 from opendockit import ConversionError, convert_file
 from opendockit.cli import _write_output_as_utf8_lines
 
@@ -99,7 +100,8 @@ def main(argv: list[str] | None = None) -> int:
     if arguments.baseline is None:
         return 0
     if arguments.update_baseline:
-        arguments.baseline.write_text(json.dumps(card, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        arguments.baseline.write_text(json.dumps(card, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8",
+                                      newline=line_ends_of(arguments.baseline))
         return 0
     lines, worse = compare(card, json.loads(arguments.baseline.read_text(encoding="utf-8")))
     print(f"{'':<10}{'baseline':>10}{'now':>10}")

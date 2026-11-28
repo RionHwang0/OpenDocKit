@@ -48,7 +48,7 @@ def main() -> int:
             continue
         request = urllib.request.Request(SOURCE.format(code=code), headers={"User-Agent": "document-conversion test corpus"})
         with urllib.request.urlopen(request, timeout=60) as response:
-            path.write_text("\n".join(lines(response.read(_MAX_BYTES))) + "\n", encoding="utf-8")
+            path.write_text("\n".join(lines(response.read(_MAX_BYTES))) + "\n", encoding="utf-8", newline="\n")
         time.sleep(_PAUSE)
     print(f"{len(list(target.glob('*.txt')))} texts in {target}")
     return 0
