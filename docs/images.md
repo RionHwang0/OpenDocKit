@@ -31,7 +31,7 @@ There are three built-in describers, one for each provider; each needs its own o
 
 `image_describer("gemini")` gives one by the name of its provider (`"openai"`, `"anthropic"`, `"gemini"`), and all three ask the same
 questions and treat the answers the same way (the second look at a picture called empty, tiles for very long pictures). The
-rest of this paragraph is about the first. It needs the optional extra, `pip install "opendockit[openai]"`. `OpenAIImageDescriber()` reads `OPENAI_API_KEY` from the environment; `OpenAIImageDescriber(model)` accepts any LangChain chat model you have already built. Its parameters are listed in [options.md](options.md#openaiimagedescriber). On the command line, `opendockit file.hwp --describe [--provider NAME] [--model NAME]` does the same.
+rest of this paragraph is about the first. It needs the optional extra, `pip install "opendockit[openai]"`. `OpenAIImageDescriber()` reads `OPENAI_API_KEY` from the environment; `OpenAIImageDescriber(model)` accepts any LangChain chat model you have already built. Its parameters are listed in [options.md](options.md#openaiimagedescriber). On the command line, `opendockit file.hwp --describe [--provider NAME] [--model NAME]` does the same, and `--transcribe` in place of `--describe` reads only the text ([below](#text-only-transcribe)).
 
 ## Which images are extracted
 
@@ -88,6 +88,33 @@ The instruction depends on the kind of image (`ImageKind`, in `describe.py`).
 - **Standalone image file**: description and text transcription together.
 - **Context**: the 400 characters of body text just before the picture, and the alt text, are sent along as context.
 
+## Text only (`transcribe`)
+
+A describer made with `transcribe=True` (`OpenAIImageDescriber(transcribe=True)`, `image_describer("gemini", transcribe=True)`,
+`opendockit file --transcribe`) asks a different question of a picture inside a document and of an uploaded picture: the
+letters and numbers in it, in reading order, one line of the picture per line, and nothing else.
+
+| | Described (the default) | Transcribed |
+| --- | --- | --- |
+| A chart | A summary line, then its title, axes, legend and values as a table | The letters on it, line by line |
+| A table in a picture | A Markdown table | The text of its cells, line by line |
+| A photo without text | What it shows, in the document's context | Removed, like a decoration (its alt text stays) |
+| A scanned page | Transcribed in its structure | The same |
+| Context and alt text | Sent with the picture | Not sent |
+
+Choose it when the text must hold only what the document itself says: a description adds words that are true of the
+picture and stand nowhere in it. On the benchmark of [evals/README.md](../evals/README.md#pictures-read-by-a-vision-model-2026-11-29)
+the transcription raises the score and the description lowers it for that reason, which says what each is, not which is
+better: a search for what a chart shows needs the description.
+
+- For a picture without text the model is asked to answer with one word no picture holds (`describe.NO_TEXT`), and the picture is taken to be without text only when it answers that word and nothing else twice (one more call for such a picture). The word is never written into the document: an answer that holds it beside other words is no answer. Whether an answer in ordinary words says "no text" or is the text of the picture cannot be told (`NONE` heads a legend, "no text" stands in a form), so it is not guessed.
+- Text read in the second answer is the text. When the two answers disagree otherwise (text or a claim of emptiness in one and no text in the other, or "illegible" twice), the picture is a failed one: its placeholder stays, a warning is added and the next call asks again.
+- A sentence the model writes against the instruction ("The image is blank.") is written as the picture's text when it comes twice. `gemini-4-hydrogen` wrote none for the 122 pictures of the benchmark.
+- An uploaded picture without text is the whole document: it keeps its `[Image]` placeholder and gets the warning of a failed picture.
+- A picture whose whole text is one word of emptiness (`NONE`, `Blank`, `Skip`, `Illegible`) is a failed picture on every call: it is not told from a model's claim, and is not removed on it.
+- A picture whose whole text is marks without a letter or a digit (a tick, an arrow, `?`) is removed as one without content, as it is when described.
+- The output has the same shape as a description (below): `> [Image] first line`, then the other lines.
+
 ## Output shape
 
 - A picture is inserted as a `> [Image] summary` block quote.
@@ -110,6 +137,12 @@ calls Gemini through Google's `google-genai`; neither goes through LangChain. Ea
 first argument (`anthropic.AsyncAnthropic`, or the client of a cloud platform with the same `messages.create`;
 `google.genai.Client`) and then uses it as it is and does not close it. An answer Claude declined to give, and an answer of
 Gemini without text, are failures of that picture (a warning, asked again on the next call), not pictures without content.
+So is a picture the provider refuses for its size: a prepared picture is at most 2048 px on its long side, which is a
+few hundred kilobytes for most, but a PNG with transparency is passed on as it is and can exceed a provider's limit for
+one picture. `max_retries` counts the attempts after an answer of the server (429, 5xx); Google's SDK does not try
+again after a timeout, the other two do. With an Anthropic client of your own left at the SDK's default timeout, the
+SDK refuses to send a request without streaming to a model it limits to 8,192 tokens of answer (`claude-opus-4-0`, and
+Opus 4.1 by its Bedrock and Vertex names): give that client a timeout.
 
 **Setup problems look like failures too.** Because every failed call is reported as a warning on that image, a missing
 `opendockit[openai]` extra or a missing `OPENAI_API_KEY` also shows up only as "could not be described". Call

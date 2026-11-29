@@ -121,7 +121,7 @@ result = await aconvert(data, "report.pdf", describer=OpenAIImageDescriber())   
 
 图表变成数据表，示意图变成列表，扫描页面被转写成文字，装饰性图片则被丢弃。
 `AnthropicImageDescriber()`（读取 `ANTHROPIC_API_KEY`）和 `GeminiImageDescriber()`（读取 `GEMINI_API_KEY`）用 Claude 和 Gemini
-做同样的事，`image_describer("gemini")` 按名称选择其中之一。
+做同样的事，`image_describer("gemini")` 按名称选择其中之一。加上 `transcribe=True`，三者都只读取图片中的文字，不加摘要。
 `OpenAIImageDescriber(model)` 接受任意 LangChain 聊天模型；任何带有 `async describe(image) -> str`
 方法的对象都可以作为描述器。详见 [docs/images.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/images.md)。
 
@@ -150,6 +150,7 @@ opendockit report.pdf --count         # 只输出字符数
 opendockit report.pdf -o report.md    # 直接写入文件（UTF-8；在 Windows PowerShell 中请用这种方式）
 opendockit scan.pdf --describe        # 用视觉模型描述图片（使用 OPENAI_API_KEY）
 opendockit scan.pdf --describe --provider gemini   # 或 anthropic：Gemini（GEMINI_API_KEY）、Claude（ANTHROPIC_API_KEY）
+opendockit scan.pdf --transcribe      # 只读取图片中的文字，不作描述（同样可加 --provider）
 ```
 
 ### LangChain、LlamaIndex 和 MCP

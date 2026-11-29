@@ -56,9 +56,9 @@ def _picture(*lines: str, size: tuple[int, int] = (640, 360), image_format: str 
     return buffer.getvalue()
 
 
-def _described(data: bytes, filename: str):
+def _described(data: bytes, filename: str, **options):
     async def run():
-        describer = image_describer(PROVIDER, model_name=MODEL)
+        describer = image_describer(PROVIDER, model_name=MODEL, **options)
         try:
             return await aconvert(data, filename, describer=describer)
         finally:
@@ -203,6 +203,48 @@ class TestJudgement:
 
         assert "SKIP" not in result.text
         assert "Above the decoration." in result.text and "Below the decoration." in result.text
+
+
+class TestTextOnly:
+    """`transcribe=True`: the letters of a picture and no word about it."""
+
+    def test_a_picture_gives_its_lines_and_nothing_else(self):
+        document = Document()
+        document.add_paragraph("Paragraph before the picture.")
+        document.add_picture(BytesIO(_picture("CODE 5937", "GATE 12")), width=Inches(4))
+        document.add_paragraph("Paragraph after the picture.")
+        saved = BytesIO()
+        document.save(saved)
+
+        text = _described(saved.getvalue(), "a.docx", transcribe=True).text
+
+        assert _between(text, "Paragraph before the picture.", "5937", "Paragraph after the picture.")
+        quoted = [line.removeprefix(">").strip() for line in text.split("\n") if line.startswith(">")]
+        assert [line for line in quoted if line] == ["[Image] CODE 5937", "GATE 12"]
+
+    def test_a_picture_without_text_inside_a_document_is_removed_without_a_failure(self):
+        block = Image.new("RGB", (400, 300), "#d9e2ec")
+        buffer = BytesIO()
+        block.save(buffer, "PNG")
+        document = Document()
+        document.add_paragraph("Above the decoration.")
+        document.add_picture(BytesIO(buffer.getvalue()), width=Inches(3))
+        document.add_paragraph("Below the decoration.")
+        saved = BytesIO()
+        document.save(saved)
+
+        result = _described(saved.getvalue(), "a.docx", transcribe=True)
+
+        assert "[Image]" not in result.text and "NONE" not in result.text and "SKIP" not in result.text
+        assert "Above the decoration." in result.text and "Below the decoration." in result.text
+
+    def test_a_scanned_page_is_still_transcribed(self):
+        buffer = BytesIO()
+        page = canvas.Canvas(buffer, pagesize=A4)
+        page.drawImage(ImageReader(BytesIO(_picture("CODE 2468", size=(1200, 1600)))), 0, 0, width=A4[0], height=A4[1])
+        page.save()
+
+        assert "2468" in _described(buffer.getvalue(), "scan.pdf", transcribe=True).text
 
 
 class TestFailures:

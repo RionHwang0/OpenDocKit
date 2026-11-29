@@ -38,7 +38,7 @@ result = convert(data, "deck.pptx", options)
 ## `OpenAIImageDescriber`
 
 ```python
-OpenAIImageDescriber(model=None, *, model_name="gpt-5.6-terra", detail="high", timeout=120.0, max_retries=2)
+OpenAIImageDescriber(model=None, *, model_name="gpt-5.6-terra", detail="high", timeout=120.0, max_retries=2, transcribe=False)
 ```
 
 Requires the optional extra: `pip install "opendockit[openai]"`.
@@ -47,14 +47,15 @@ Requires the optional extra: `pip install "opendockit[openai]"`.
 - `model_name`: the model to create when `model` is not given (default `describe.DEFAULT_MODEL`, `gpt-5.6-terra`).
 - `detail`: `"low"` is cheaper but cannot read small text or tables.
 - `timeout` (seconds) and `max_retries`: used only for the model the describer creates itself, that is, when `model` is not passed.
+- `transcribe`: `True` asks only for the text in a picture, with no summary and no table of a chart's values; a picture inside a document without text is then removed like a decoration (an uploaded picture without text is a failed one). A scanned page is transcribed either way. See [images.md](images.md#text-only-transcribe).
 
 The number of concurrent calls is the `max_concurrency` argument (default 8) of `aconvert`, `IsolatedConverter.convert` and `describe_images`.
 
 ## `AnthropicImageDescriber`, `GeminiImageDescriber`
 
 ```python
-AnthropicImageDescriber(client=None, *, model_name="claude-opus-5-5", timeout=120.0, max_retries=2)
-GeminiImageDescriber(client=None, *, model_name="gemini-4-hydrogen", timeout=120.0, max_retries=2)
+AnthropicImageDescriber(client=None, *, model_name="claude-opus-5-5", timeout=120.0, max_retries=2, transcribe=False)
+GeminiImageDescriber(client=None, *, model_name="gemini-4-hydrogen", timeout=120.0, max_retries=2, transcribe=False)
 image_describer(provider="openai", *, model_name=None, **options)
 ```
 
@@ -63,6 +64,7 @@ Require `pip install "opendockit[anthropic]"` and `pip install "opendockit[gemin
 - `client`: an `anthropic.AsyncAnthropic` or a `google.genai.Client` built by the caller, used as it is and not closed. When omitted, a client is created for each event loop; it reads `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` from the environment (where `GOOGLE_API_KEY` is set as well, Google's SDK takes that one).
 - `model_name`: the model to call (defaults `describe.DEFAULT_ANTHROPIC_MODEL`, `describe.DEFAULT_GEMINI_MODEL`).
 - `timeout` (seconds) and `max_retries`: used only for the client the describer creates itself.
+- `transcribe`: as for `OpenAIImageDescriber`.
 - `image_describer` returns the describer of `"openai"`, `"anthropic"` or `"gemini"` with that provider's default model unless `model_name` is given; `options` go to its constructor. Another name raises `ValueError`.
 
 To use a different vision model, implement the `ImageDescriber` protocol; see [images.md](images.md#using-another-vision-model).

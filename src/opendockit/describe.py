@@ -68,6 +68,17 @@ Transcribe every letter and number visible in the image exactly as written. Writ
 no description and no preamble.
 If there is no text at all, output the single word NONE and nothing else."""
 
+# What a describer made with `transcribe=True` asks of a picture inside a document or uploaded by itself: its letters and
+# nothing else, as a reader of text gives them. No context and no alt text go with it, which could come back as text read.
+# The answer for a picture without text is a word no picture holds. Deliberate: whether an answer in ordinary words says
+# "no text" or is the text cannot be told ("NONE" heads a legend, "no text" stands in a form), and two attempts at
+# telling it by patterns each removed text a review then showed (docs/decisions/images.md).
+NO_TEXT = "NO_TEXT_IN_IMAGE"
+TRANSCRIBE_PROMPT = f"""\
+Transcribe every letter and number visible in the image exactly as written, in reading order, one line of the image per line. \
+Write only the transcribed text: no description, no translation, no preamble, no Markdown table and no code block. \
+For a value that is unreadable, write nothing. If there is no text at all, output {NO_TEXT} and nothing else."""
+
 # The note attached for a long picture cut into tiles (`DocumentImage.tiles`). Neighboring tiles overlap a little.
 _TILES_NOTE = ("The image is long, so it is sent as {count} tile(s) cut in order along its long side (top → bottom or left → right). "
                "Neighboring tiles overlap slightly at their edges. Treat them as one image and transcribe them continuously, "
@@ -106,7 +117,16 @@ class ImageDescriber(Protocol):
 
 class _TwoPassDescriber:
     """What the describers of every provider share: the prompt of each kind of picture and the second look at a picture
-    the first answer called empty. A provider gives `_ask`, one call with a prompt and the picture (or its tiles)."""
+    the first answer called empty. A provider gives `_ask`, one call with a prompt and the picture (or its tiles).
+
+    Made with `transcribe=True`, a describer asks only for the text in a picture (`TRANSCRIBE_PROMPT`): no summary, no
+    table of a chart's values, no account of a photo. Deliberate, and not the default: a description says what a chart
+    shows and gives a table its rows, and a transcription gives the words of the picture and no others, as a reader of
+    text does (docs/decisions/images.md). A picture without text is then one without content. A scanned page is asked
+    for as ever, its text in its structure (Pinned by: test_image_providers.py::TestTranscribe).
+    """
+
+    _transcribe = False
 
     async def describe(self, image: DocumentImage) -> str:
         """When a picture is judged "no information" (SKIP, illegible, an empty-claim answer), ask once more with a text-only check.
@@ -124,6 +144,8 @@ class _TwoPassDescriber:
         again). Previously a blank answer became SKIP through `is_no_content("")` and the picture was removed without a warning
         (Pinned by: test_image.py::TestNoContentSecondOpinion::test_empty_answer_in_either_pass_is_a_failure_not_a_decoration).
         """
+        if self._transcribe and image.kind is not ImageKind.PAGE:
+            return await self._transcribed(image)
         prompt = _PROMPTS[image.kind]
         if image.kind is ImageKind.FIGURE and image.context:
             prompt += f"\n\nDocument context for reference (the body text right before the image):\n{image.context}"
@@ -137,6 +159,31 @@ class _TwoPassDescriber:
         if _is_blank(text) or (is_no_content(text) and _is_blank(answer)):
             return ""
         return "SKIP" if is_no_content(text) else _merge_second_look(answer, text)
+
+    async def _transcribed(self, image: DocumentImage) -> str:
+        """The text of a picture and nothing else.
+
+        The answer of no text (`NO_TEXT`), and a short answer that reads like a claim of emptiness ("(illegible)",
+        "The image is blank", and "Leave blank", which may be the text), is asked for once more, as the answer of a
+        description is and for the same reason. The picture is one without content (SKIP) only when both answers are
+        `NO_TEXT` and nothing else. Text read in the second answer is the text. Anything else is no answer (one answer
+        `NO_TEXT` and the other not text for certain, the word beside other words, or a second answer that still says
+        only "illegible"): a blank one, a failure with a warning that the next call asks again, never a picture
+        removed on one answer and never the word written into the document
+        (Pinned by: test_image_providers.py::TestTranscribe::test_a_picture_is_without_text_only_when_two_answers_say_so,
+        test_answers_that_disagree_are_no_answer)."""
+        # Judged as `describe_images` will read it: without code fences and characters that cannot be seen
+        answer = clean_text(_strip_code_fence(await self._ask(TRANSCRIBE_PROMPT, image) or ""))
+        if not answer or not (_holds_the_word(answer) or needs_second_look(answer)):
+            return answer
+        again = clean_text(_strip_code_fence(await self._ask(TRANSCRIBE_PROMPT, image) or ""))
+        if not again:
+            return ""
+        if _says_no_text(again):
+            return "SKIP" if _says_no_text(answer) else ""
+        # The word among other words is neither: no picture holds it, and what stands beside it may be the text.
+        # Words that only claim emptiness ("(illegible)", "blank") are no text read; marks alone ("?") may be the text
+        return "" if _holds_the_word(again) or (is_no_content(again) and re.search(r"\w", again)) else again
 
     async def _ask(self, prompt: str, image: DocumentImage) -> str:
         raise NotImplementedError
@@ -165,8 +212,9 @@ class OpenAIImageDescriber(_TwoPassDescriber):
     """
 
     def __init__(self, model: Any = None, *, model_name: str = DEFAULT_MODEL, detail: str = "high",
-                 timeout: float = 120.0, max_retries: int = 2) -> None:
+                 timeout: float = 120.0, max_retries: int = 2, transcribe: bool = False) -> None:
         self._model = model
+        self._transcribe = transcribe
         self._model_name = model_name
         self._timeout = timeout
         self._max_retries = max_retries
@@ -179,6 +227,7 @@ class OpenAIImageDescriber(_TwoPassDescriber):
         loop = asyncio.get_running_loop()
         model = self._per_loop.get(loop)
         if model is None:
+            _forget_closed_loops(self._per_loop, lambda model: model.http_async_client.aclose())
             try:
                 import httpx
                 from langchain_openai import ChatOpenAI
@@ -239,8 +288,9 @@ class AnthropicImageDescriber(_TwoPassDescriber):
     """
 
     def __init__(self, client: Any = None, *, model_name: str = DEFAULT_ANTHROPIC_MODEL, timeout: float = 120.0,
-                 max_retries: int = 2) -> None:
+                 max_retries: int = 2, transcribe: bool = False) -> None:
         self._client = client
+        self._transcribe = transcribe
         self._model_name = model_name
         self._timeout = timeout
         self._max_retries = max_retries
@@ -252,6 +302,7 @@ class AnthropicImageDescriber(_TwoPassDescriber):
         loop = asyncio.get_running_loop()
         client = self._per_loop.get(loop)
         if client is None:
+            _forget_closed_loops(self._per_loop, lambda client: client.close())
             try:
                 from anthropic import AsyncAnthropic
             except ImportError as exc:
@@ -302,8 +353,9 @@ class GeminiImageDescriber(_TwoPassDescriber):
     """
 
     def __init__(self, client: Any = None, *, model_name: str = DEFAULT_GEMINI_MODEL, timeout: float = 120.0,
-                 max_retries: int = 2) -> None:
+                 max_retries: int = 2, transcribe: bool = False) -> None:
         self._client = client
+        self._transcribe = transcribe
         self._model_name = model_name
         self._timeout = timeout
         self._max_retries = max_retries
@@ -315,15 +367,17 @@ class GeminiImageDescriber(_TwoPassDescriber):
         loop = asyncio.get_running_loop()
         client = self._per_loop.get(loop)
         if client is None:
+            _forget_closed_loops(self._per_loop, _close_gemini)
             try:
                 from google import genai
                 from google.genai import types
             except ImportError as exc:
                 raise ImportError(_MISSING_GEMINI_EXTRA) from exc
 
-            # The SDK counts its timeout in milliseconds and its attempts with the first one
+            # The SDK counts its timeout in milliseconds (0 would be none at all) and its attempts with the first one;
+            # it tries again after an answer of the server, not after a timeout
             client = genai.Client(http_options=types.HttpOptions(
-                timeout=int(self._timeout * 1000), retry_options=types.HttpRetryOptions(attempts=self._max_retries + 1)))
+                timeout=max(int(self._timeout * 1000), 1), retry_options=types.HttpRetryOptions(attempts=self._max_retries + 1)))
             self._per_loop[loop] = client
         return client
 
@@ -334,10 +388,7 @@ class GeminiImageDescriber(_TwoPassDescriber):
 
     async def aclose(self) -> None:
         """Close the client created here for the current event loop (see `OpenAIImageDescriber.aclose`)."""
-        client = self._per_loop.pop(asyncio.get_running_loop(), None)
-        close = getattr(getattr(client, "aio", None), "aclose", None)   # an older release of the SDK has none
-        if close is not None:
-            await close()
+        await _close_gemini(self._per_loop.pop(asyncio.get_running_loop(), None))
 
     async def _ask(self, prompt: str, image: DocumentImage) -> str:
         try:
@@ -352,6 +403,12 @@ class GeminiImageDescriber(_TwoPassDescriber):
         return response.text or ""
 
 
+async def _close_gemini(client: Any) -> None:
+    close = getattr(getattr(client, "aio", None), "aclose", None)   # an older release of the SDK has none
+    if close is not None:
+        await close()
+
+
 # The describers `image_describer` knows by the name of their provider, each with its default model
 PROVIDERS: dict[str, tuple[type, str]] = {
     "openai": (OpenAIImageDescriber, DEFAULT_MODEL),
@@ -362,7 +419,7 @@ PROVIDERS: dict[str, tuple[type, str]] = {
 
 def image_describer(provider: str = "openai", *, model_name: str | None = None, **options: Any) -> Any:
     """The describer of a provider by its name ("openai", "anthropic" or "gemini"), with that provider's default model
-    unless `model_name` is given; `options` (`timeout`, `max_retries`, …) go to its constructor. Each needs its own
+    unless `model_name` is given; `options` (`timeout`, `max_retries`, `transcribe`, …) go to its constructor. Each needs its own
     optional extra and reads its own key from the environment (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`).
     Another name raises ValueError."""
     if provider not in PROVIDERS:
@@ -529,6 +586,47 @@ def _floor_length(result: ConversionResult, finished: dict[int, DocumentImage]) 
 def needs_second_look(text: str) -> bool:
     stripped = _strip_code_fence(text or "").strip()
     return is_no_content(stripped) or (len(stripped) <= _EMPTY_CLAIM_MAX_CHARS and bool(_EMPTY_CLAIM.search(stripped)))
+
+
+def _letters(text: str) -> str:
+    return re.sub(r"[\W_]+", "", text).upper()
+
+
+def _says_no_text(text: str) -> bool:
+    """Whether an answer to `TRANSCRIBE_PROMPT` is the word asked for a picture without text and nothing else, however
+    it is dressed (`NO\\_TEXT\\_IN\\_IMAGE`, "<NO_TEXT_IN_IMAGE>", "no text in image")."""
+    return _letters(text) == _letters(NO_TEXT)
+
+
+def _holds_the_word(text: str) -> bool:
+    """Whether the word stands anywhere in an answer: alone, with a remark, or beside text."""
+    return _letters(NO_TEXT) in _letters(text)
+
+
+# The tasks closing clients of ended loops, held until they are done
+_LETTING_GO: set[Any] = set()
+
+
+def _forget_closed_loops(per_loop: "WeakKeyDictionary[asyncio.AbstractEventLoop, Any]", close: Any) -> None:
+    """Drop the clients of event loops that have ended. A client holds its loop, so the entry of a loop ended without
+    `aclose` never left by itself: a describer used by a hundred `asyncio.run` kept a hundred clients and their sockets.
+
+    `close(client)` is tried in the running loop and what it raises is dropped: it cannot succeed without the client's
+    own loop, but a client let go without the attempt tries it by itself when collected, and that failure is written
+    to the log as a task's exception, once for each loop (Pinned by: test_image_providers.py::TestClientsOfEndedLoops)."""
+    for loop in [loop for loop in per_loop if loop.is_closed()]:
+        client = per_loop.pop(loop, None)
+        if client is not None:
+            task = asyncio.ensure_future(_let_go(client, close))
+            _LETTING_GO.add(task)
+            task.add_done_callback(_LETTING_GO.discard)
+
+
+async def _let_go(client: Any, close: Any) -> None:
+    try:
+        await close(client)
+    except Exception:  # noqa: BLE001 - the client's loop is gone; there is nothing to do about it and nobody to tell
+        pass
 
 
 def _merge_second_look(first: str, text: str) -> str:

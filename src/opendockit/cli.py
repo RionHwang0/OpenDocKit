@@ -1,12 +1,12 @@
 """Command-line entry point for trying a conversion.
 
-    opendockit <file> [--count | --json] [--describe [--provider NAME] [--model NAME]] [-o OUT]
+    opendockit <file> [--count | --json] [--describe | --transcribe] [--provider NAME] [--model NAME] [-o OUT]
     opendockit --version
 
 `--describe` has a vision model describe the images (this costs money): OpenAI's by default, Anthropic's or Google's with
 `--provider anthropic` or `--provider gemini`. The key is read from the provider's environment variable (`OPENAI_API_KEY`,
 `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`), and each needs its optional extra: `pip install "opendockit[openai]"`,
-`"opendockit[anthropic]"` or `"opendockit[gemini]"`.
+`"opendockit[anthropic]"` or `"opendockit[gemini]"`. `--transcribe` asks the same model for the text in the images only.
 """
 
 import argparse
@@ -56,6 +56,9 @@ def main() -> int:
                              "Add --describe to also count the text inside pictures")
     parser.add_argument("--describe", action="store_true",
                         help="describe the images with a vision model and fill the descriptions into the text")
+    parser.add_argument("--transcribe", action="store_true",
+                        help="as --describe, but only the text in the images is read: no summary and no account of a "
+                             "picture without text")
     parser.add_argument("--provider", choices=sorted(PROVIDERS), default="openai",
                         help="whose vision model --describe calls (default openai)")
     parser.add_argument("--model", default=None,
@@ -72,6 +75,7 @@ def main() -> int:
     finally:
         _flush_errors()   # argparse's usage error: it ignores a failed write, and the message was flushed only at exit
 
+    args.describe = args.describe or args.transcribe   # --transcribe alone is enough
     path = Path(args.path)
     target = Path(args.output) if args.output is not None else None
     if target is not None and _same_file(path, target):
@@ -89,7 +93,8 @@ def main() -> int:
         if reason is not None:
             _error(f"Could not write the output file ({reason}): {target}")
             return 1
-    describer = image_describer(args.provider, model_name=args.model) if args.describe else None
+    describer = (image_describer(args.provider, model_name=args.model, **({"transcribe": True} if args.transcribe else {}))
+                 if args.describe else None)
     try:
         # convert_file refuses a regular file over the limit from its size before reading it, and reads anything else (a
         # pipe, /dev/stdin) only up to the limit, so a file over the limit is never read whole.
@@ -105,7 +110,7 @@ def main() -> int:
         _error(str(exc))
         return 1
     except _DescriberUnavailable as exc:
-        _error(f"Cannot use --describe: {exc}")
+        _error(f"Cannot use {'--transcribe' if args.transcribe else '--describe'}: {exc}")
         return 1
     except FileNotFoundError:
         _error(f"File not found: {path}")
