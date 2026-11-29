@@ -155,6 +155,14 @@ def _straighten_rules(page: object) -> None:
             line["width"] = 0
 
 
+
+
+# How far (pt) from the start of a letter a space starts that was drawn at the place of that letter
+_SPACE_AT_A_LETTER = 0.05
+# ... and how many letters that start between the last space and this one a space looks at: a letter or two do
+_SPACE_LETTERS_SEEN = 32
+
+
 def _without_unadvanced_spaces(page: object) -> object:
     """Page without the space characters lying under the next character (for ruled-table cell text). `page` itself when there are
     none.
@@ -168,13 +176,87 @@ def _without_unadvanced_spaces(page: object) -> object:
     Measuring by overlapping width removed the normal spaces of a Latin font whose character boxes are wider than the advance (every
     character overlapping by 6pt), turning 'CI / CD' into 'CI /CD', and in right-to-left text, where the next character sits
     separately to the left of the space, the start point is not covered and the space remains. The spacing at a removed position is
-    decided again by the cell character gaps (`_CELL_TEXT`). Body lines are read in drawing order and do not have this problem, so
+    decided again by the cell character gaps (`_CELL_TEXT`).
+
+    A space that starts where a letter of its line starts, whichever was drawn first, lies under that letter all the same: a slide
+    program draws the number of a cell and then the spaces that pad it, the last one at the place of the first digit, and
+    `13.123` read `1 3.123` (Pinned by: test_quality.py::test_pdf_table_cell_space_drawn_at_the_place_of_a_letter_makes_no_gap).
+    A space before a word starts a space before it, and one after a letter at the end of that letter's advance: neither starts
+    within `_SPACE_AT_A_LETTER` of the start of a letter. Where the pad is not a whole number of spaces the last one starts inside
+    the digit (`470.00` read `4 70.00` in every cell of a table of rates): the space that follows, in the characters of its
+    line, a space ending where it starts, and starts inside a letter that starts right of that space, is under it too
+    (Pinned by: ::test_pdf_table_cell_run_of_spaces_that_runs_into_a_number_makes_no_gap). A single space inside the box of a
+    letter is left, as above, and so is any space the next letter of the line stands right after: it is at work between two
+    words, also where a mark without an advance was set at its place (`word` with a raised `1`, then ` next`). The order of
+    `page.chars` is that of the layout's lines, each line in the order it was drawn.
+
+    Body lines are read in drawing order and do not have this problem, so
     this is used only for finding tables.
     """
     chars = page.chars
-    hidden = {id(char) for char, after in zip(chars, chars[1:], strict=False)
-              if char["text"].isspace() and after["text"].strip() and abs(after["top"] - char["top"]) <= 1
-              and after["x0"] < char["x0"] < after["x1"]}
+    # (the spaces are found in one pass and each looked at once: a second pass over every character of a page of 540,000
+    # took as long again as the first)
+    spaces = [place for place, char in enumerate(chars) if char["text"].isspace()]
+    hidden: set[int] = set()
+    # The letters of each line (by its top, to the point) sorted by their start, made when the first space is looked up
+    lines: dict[int, list[tuple[float, float, float]]] = {}
+
+    def letter_at(space: dict, after: float) -> bool:
+        """Whether a letter of the space's line covers its start and starts after `after`."""
+        if not lines:
+            for other in chars:
+                if other["text"].strip() and math.isfinite(other["x0"]) and math.isfinite(other["top"]):
+                    lines.setdefault(math.floor(other["top"]), []).append((other["x0"], other["x1"], other["top"]))
+            for letters in lines.values():
+                letters.sort()
+        start, top = space["x0"], space["top"]
+        for near in (math.floor(top) - 1, math.floor(top), math.floor(top) + 1):
+            letters = lines.get(near, ())
+            first = bisect_right(letters, (after, math.inf))
+            # (a space looks at `_SPACE_LETTERS_SEEN` letters at most: thousands of letters set on one spot under a run of
+            # thousands of spaces were the square of their number)
+            for index in range(first, min(len(letters), first + _SPACE_LETTERS_SEEN)):
+                x0, x1, letter_top = letters[index]
+                if x0 > start + _SPACE_AT_A_LETTER:
+                    break
+                if x1 > start + _SPACE_AT_A_LETTER and abs(letter_top - top) <= 1:
+                    return True
+        return False
+
+    def on_line(other: dict | None, top: float) -> bool:
+        return other is not None and abs(other["top"] - top) <= 1
+
+    last = len(chars) - 1
+    for place in spaces:
+        char = chars[place]
+        before, after = chars[place - 1] if place else None, chars[place + 1] if place < last else None
+        # The space of running text stands after a letter that starts left of it and is followed by one that starts right
+        # of its start, and is passed over here: the letters of a page of 540,000 characters were sorted for nothing
+        # (Pinned by: test_pdf_cell_spaces.py::TestSpacesOfRunningText)
+        if (before is not None and before["x0"] < char["x0"] - _SPACE_AT_A_LETTER and abs(before["top"] - char["top"]) <= 1
+                and before["text"].strip() and (after is None or after["x0"] > char["x0"] + _SPACE_AT_A_LETTER
+                                                or abs(after["top"] - char["top"]) > 1 or not after["text"].strip())):
+            continue
+        if after is not None and after["text"].strip() and abs(after["top"] - char["top"]) <= 1 and after["x0"] < char["x0"] < after["x1"]:
+            hidden.add(id(char))  # under the next character
+        elif math.isfinite(char["x0"]) and math.isfinite(char["top"]):
+            start, top = char["x0"], char["top"]
+            # A space the next letter of the line stands right after is a space at work, whatever lies under it: a mark
+            # set over the end of a word without an advance, and then the space and the next word
+            # (Pinned by: test_pdf_cell_spaces.py::TestSpacesAtWork)
+            # (one that has a width: a space without an advance at the start of the next letter separates nothing that
+            # can be seen, and Thai text is drawn with one before the vowel of a syllable)
+            at_work = (on_line(after, top) and bool(after["text"].strip()) and char["x1"] > start
+                       and abs(after["x0"] - char["x1"]) <= _SPACE_AT_A_LETTER)
+            # The next of a run of spaces: the one before it in the line's characters is a space that ends within its own
+            # width of where this one starts (the last space of a pad was set 0.1 to 0.6pt after the one before it)
+            run = (on_line(before, top) and before["text"].isspace()
+                   and before["x0"] < start <= before["x1"] + (before["x1"] - before["x0"]))
+            if not at_work:
+                if letter_at(char, before["x0"] if run else start - _SPACE_AT_A_LETTER):
+                    hidden.add(id(char))
+                elif not lines:
+                    break
     if not hidden:
         return page
     return page.filter(lambda obj: obj.get("object_type") != "char" or id(obj) not in hidden)

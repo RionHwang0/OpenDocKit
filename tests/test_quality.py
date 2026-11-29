@@ -260,6 +260,132 @@ def test_pdf_table_cell_space_drawn_under_the_next_letter_does_not_split_the_wor
     assert "| 방식 | 가) 새로운 제품 |" in result.text
 
 
+def _cell_with_padding_spaces(first_space: float, step: float, count: int, *, number_at: float = 250, space_y: float = 200) -> bytes:
+    """A ruled table of two columns whose second cell holds `13.123` at `number_at`, drawn first, and then `count` spaces drawn
+    one by one from `first_space`, `step` apart."""
+    from reportlab.pdfgen import canvas
+
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=(420, 300))
+    for index in range(3):
+        pdf.line(40, 240 - index * 24, 380, 240 - index * 24)
+    for x in (40, 180, 380):
+        pdf.line(x, 240, x, 192)
+    pdf.setFont("Helvetica", 10)
+    pdf.drawString(48, 224, "Place")
+    pdf.drawString(188, 224, "Area lost")
+    pdf.drawString(48, 200, "Cartagena")
+    pdf.drawString(number_at, 200, "13.123")
+    for index in range(count):
+        pdf.drawString(first_space + index * step, space_y, " ")
+    pdf.save()
+    return buffer.getvalue()
+
+
+def test_pdf_table_cell_space_drawn_at_the_place_of_a_letter_makes_no_gap():
+    """A slide program draws the number of a cell and then the spaces that pad it, the last one at the place of the first
+    digit. In x order that space stood after the digit: `13.123` read `1 3.123` in every row of a real table."""
+    result = convert(_cell_with_padding_spaces(250 - 18 * 2.25, 2.25, 19), "a.pdf")
+
+    assert "| Cartagena | 13.123 |" in result.text
+
+
+def test_pdf_table_cell_run_of_spaces_that_runs_into_a_number_makes_no_gap():
+    """Where the pad is not a whole number of spaces the last one starts inside the first digit: `470.00` read `4 70.00`
+    in every cell of a real table of rates."""
+    result = convert(_cell_with_padding_spaces(250.5 - 18 * 2.25, 2.25, 19), "a.pdf")
+
+    assert "| Cartagena | 13.123 |" in result.text
+
+
+def test_a_single_space_inside_the_box_of_a_letter_stays():
+    """A font that declares its letters wider than it draws them has the space after a letter inside that letter's box: it
+    is a space. Only the next of a run of spaces that came from the left of the letter is under it."""
+    import pdfplumber
+
+    from opendockit.extractors._pdf_table_filters import _without_unadvanced_spaces
+
+    with pdfplumber.open(BytesIO(_cell_with_padding_spaces(250.5, 2.25, 1))) as pdf:
+        page = pdf.pages[0]
+        assert _without_unadvanced_spaces(page) is page
+    with pdfplumber.open(BytesIO(_cell_with_padding_spaces(250.5, 2.25, 2))) as pdf:  # two spaces, both right of its start
+        page = pdf.pages[0]
+        assert _without_unadvanced_spaces(page) is page
+
+
+def test_a_space_looks_at_a_bounded_number_of_letters(monkeypatch):
+    """The letters a space looks at are bounded: with none allowed, no space is found under a letter."""
+    import pdfplumber
+
+    from opendockit.extractors import _pdf_table_filters
+
+    monkeypatch.setattr(_pdf_table_filters, "_SPACE_LETTERS_SEEN", 0)
+    with pdfplumber.open(BytesIO(_cell_with_padding_spaces(250 - 18 * 2.25, 2.25, 19))) as pdf:
+        page = pdf.pages[0]
+        assert _pdf_table_filters._without_unadvanced_spaces(page) is page
+
+
+def test_the_spaces_of_running_text_are_not_looked_up(monkeypatch):
+    """A space after the letter drawn before it and before the letter drawn after it is the space of running text: the
+    letters of the page are not sorted for it."""
+    import pdfplumber
+    from reportlab.pdfgen import canvas
+
+    from opendockit.extractors import _pdf_table_filters
+
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=(420, 300))
+    pdf.setFont("Helvetica", 10)
+    pdf.drawString(40, 250, "A line of words and a number, 13.123, in running text.")
+    pdf.drawString(40, 230, "The line after it.")
+    pdf.save()
+    monkeypatch.setattr(_pdf_table_filters, "bisect_right", None)  # what a lookup calls
+    with pdfplumber.open(BytesIO(buffer.getvalue())) as opened:
+        page = opened.pages[0]
+        assert _pdf_table_filters._without_unadvanced_spaces(page) is page
+
+
+def test_pdf_table_cell_space_between_two_words_stays():
+    """A space drawn apart from the letters, between two words that stand a gap apart, starts at the place of no letter."""
+    from reportlab.pdfgen import canvas
+
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=(420, 300))
+    for index in range(3):
+        pdf.line(40, 240 - index * 24, 380, 240 - index * 24)
+    for x in (40, 180, 380):
+        pdf.line(x, 240, x, 192)
+    pdf.setFont("Helvetica", 10)
+    pdf.drawString(48, 224, "Place")
+    pdf.drawString(188, 224, "Area lost")
+    pdf.drawString(48, 200, "Cartagena")
+    pdf.drawString(188, 200, "CI")
+    width = pdf.stringWidth("CI", "Helvetica", 10)
+    pdf.drawString(188 + width + pdf.stringWidth(" ", "Helvetica", 10), 200, "CD")
+    pdf.drawString(188 + width, 200, " ")
+    pdf.save()
+
+    assert "| Cartagena | CI CD |" in convert(buffer.getvalue(), "a.pdf").text
+
+
+def test_a_space_a_tenth_of_a_point_from_a_letter_stays():
+    """The place of a letter is its start within 0.05pt: a space that starts a tenth of a point before it is a space."""
+    import pdfplumber
+
+    from opendockit.extractors._pdf_table_filters import _without_unadvanced_spaces
+
+    with pdfplumber.open(BytesIO(_cell_with_padding_spaces(249.9, 2.25, 1))) as pdf:
+        page = pdf.pages[0]
+        assert _without_unadvanced_spaces(page) is page
+    for space, number in ((250.03, 250), (250.06, 250.04), (250.04, 250.06)):
+        with pdfplumber.open(BytesIO(_cell_with_padding_spaces(space, 2.25, 1, number_at=number))) as pdf:
+            page = pdf.pages[0]
+            assert len(_without_unadvanced_spaces(page).chars) == len(page.chars) - 1
+    with pdfplumber.open(BytesIO(_cell_with_padding_spaces(250, 2.25, 1, space_y=212))) as pdf:  # a line above the letter
+        page = pdf.pages[0]
+        assert _without_unadvanced_spaces(page) is page
+
+
 def test_pdf_table_cell_space_overlapped_by_a_letter_that_still_advances_is_kept():
     """In a Latin font whose glyph boxes are wider than the advance, every character overlaps the next one. The space too is
     covered by more than half by the next character, but the next character starts after the start of the space (a space

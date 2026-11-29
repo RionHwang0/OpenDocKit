@@ -107,6 +107,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: a number in a table cell is no longer cut after its first digit by a space drawn on it.** Slide and
+  spreadsheet programs draw a number set to the right and then the spaces that pad it, the last one on the first digit:
+  `13.123` read `1 3.123`, `$ 160.00` read `$ 1 60.00`. A space at the place of a letter, and the last of a run of
+  spaces that runs into one, is left out of the text of ruled cells; Thai words written with a space of no width
+  before a vowel are whole too.
 - **PDF: the table of a slide whose rules are off their axis by a rounding is found.** A slide program writes its
   coordinates in units of its own under a matrix, and a horizontal rule then ends 0.00008pt higher than it starts;
   such a rule was read as a vertical one, the table came out as pieces of its aligned text, and the text of its cells
