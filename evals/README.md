@@ -129,6 +129,7 @@ Nobody chose the halves: the holdout is the hundred names whose SHA-256 sorts fi
 | The page numbers of a contents page without leaders joined to their entries (2026-11-28) | 0.8280 to 0.8302 | 0.7864 to 0.7884 |
 | No line among the entries of a contents page a heading (2026-11-28) | 0.8302 to 0.8444 | 0.7884 to 0.7884 |
 | The rules of a slide off their axis by a rounding read as drawn, bars holding their values no cells, and the title over a table that fills its page a heading (2026-11-29) | 0.8444 to 0.8475 (TEDS 0.8103 to 0.8598) | 0.7884 to 0.7891 (TEDS 0.7569 to 0.7569) |
+| The title of a cover in three large lines a heading, and a bold question in capitals (2026-11-29) | 0.8475 to 0.8638 | 0.7891 to 0.7891 |
 
 **How a change is judged with them.** A rule that came from the development half is kept when the holdout half does
 not fall and, for a rule meant to raise a score, when the holdout rises too; a rule that raises the development half

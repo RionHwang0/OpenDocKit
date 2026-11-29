@@ -64,6 +64,9 @@ _HEADING_MIN_RATIO = 1.2
 # `_HEADING_MIN_RATIO`, which the reading-order rules use to tell a title from the column body: a subheading set 12.5pt over a
 # 10.5pt body (1.19) is a heading too. Pinned by: test_pdf_headings.py::TestHeadingSizes.
 _HEADING_SIZE_RATIO = 1.15
+# From this ratio of the body size a heading may be three lines (`_heading_shaped`): the title of a cover
+# (Pinned by: test_pdf_headings.py::TestTitlesOfThreeLines)
+_TITLE_SIZE_RATIO = 2.0
 # A heading set in a bold face at about the body size (`_is_bold_heading`): its size is at least this ratio of the body size (a
 # smaller bold line is a caption or a table label, not a heading).
 _BOLD_HEADING_MIN_RATIO = 0.97

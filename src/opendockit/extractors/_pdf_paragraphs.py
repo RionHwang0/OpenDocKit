@@ -20,6 +20,7 @@ from opendockit.extractors._pdf_model import (
     _HEADING_SIZE_RATIO,
     _LONE_BULLET,
     _TABLE_ROW_TOLERANCE,
+    _TITLE_SIZE_RATIO,
     _has_letter,
     _Line,
     _Page,
@@ -662,6 +663,12 @@ def _heading_size(paragraph: _Paragraph) -> float:
     return round(max(line.size for line in paragraph.lines) * 2) / 2
 
 
+# Share of digits among the characters of a three-line title at most (`_title_text`)
+_TITLE_DIGITS_MAX = 0.2
+# ... and what it does not end in: '!', '?', an ellipsis, and the wide full stop, comma, '!' and '?' and the ideographic comma
+_TITLE_NEVER_ENDS = ("!", "?", "\u2026", "\u3002", "\u3001", "\uff0c", "\uff01", "\uff1f")
+
+
 # A heading level key: (heading size in 0.5pt steps, whether it is a bold heading at about the body size).
 _HeadingKey = tuple[float, bool]
 
@@ -674,8 +681,9 @@ _HeadingKey = tuple[float, bool]
 _QUOTED_LINE = re.compile(r"""["“'‘].*["”'’]""", re.DOTALL)
 
 
-def _heading_shaped(paragraph: _Paragraph) -> bool:
-    """A paragraph that is short (two lines, 100 characters at most; a line holding only the section number, '3.' or 'III.',
+def _heading_shaped(paragraph: _Paragraph, body_size: float = 0.0) -> bool:
+    """A paragraph that is short (two lines, three for a large title, see below; 100 characters at most; a line holding
+    only the section number, '3.' or 'III.',
     is not counted), mostly letters and holding one (a large '56%' or '20%↑' of an infographic is a value) or a year alone
     ('2023', '2023–2024', the headings of a timeline; a bold year at the body size is still a value, `_is_bold_heading`),
     does not start with a bullet, and is not a form row with check boxes ('☐ Yes ☑'), a table-of-contents row with a dot
@@ -683,7 +691,12 @@ def _heading_shaped(paragraph: _Paragraph) -> bool:
     (`_Line.among_entries`).
 
     Deliberate: asked for a letter, a year set large over its part of a timeline was no heading any more (Pinned by:
-    test_pdf_headings.py::TestHeadingSizes::test_a_large_year_is_a_heading)."""
+    test_pdf_headings.py::TestHeadingSizes::test_a_large_year_is_a_heading).
+
+    A paragraph at least `_TITLE_SIZE_RATIO` times the body size (`body_size`, where the caller knows it) may be three
+    lines: the title on the cover of a report, set large in a narrow measure ('Restrictions on Land Ownership / by
+    Foreigners in Selected / Jurisdictions' at 26pt over a 10.5pt body), was body text and the date under it the only
+    heading of the page (Pinned by: test_pdf_headings.py::TestTitlesOfThreeLines)."""
     text = " ".join(line.text for line in paragraph.lines)
     if _CHECKBOX_MARK.search(text) or _LEADER_RUN.search(text) or _QUOTED_LINE.fullmatch(text.strip()):
         return False
@@ -692,16 +705,30 @@ def _heading_shaped(paragraph: _Paragraph) -> bool:
     if not _has_letter(text) and not _YEAR.fullmatch(text.strip()):
         return False
     counted = [line for line in paragraph.lines if not _LONE_SECTION_NUMBER.match(line.text.strip())]
-    if not counted or not max(line.size for line in paragraph.lines) or len(counted) > 2 or len(text) > 100 or _BULLET_START.match(text):
+    largest = max(line.size for line in paragraph.lines)
+    lines_max = 3 if body_size and largest >= body_size * _TITLE_SIZE_RATIO and _title_text(text.strip()) else 2
+    if not counted or not largest or len(counted) > lines_max or len(text) > 100 or _BULLET_START.match(text):
         return False
     word_chars = _word_chars(text)
     return word_chars >= 2 and word_chars >= len(text.replace(" ", "")) * 0.5
 
 
+def _title_text(text: str) -> bool:
+    """Whether a text set large in three lines can be a title: it is no sentence (`_ends_like_a_sentence`, or any text
+    ending in a mark of `_TITLE_NEVER_ENDS`), no line of values (`_is_value_text`), and under
+    `_TITLE_DIGITS_MAX` of its characters are digits. Of the three-line texts at twice the body size of 3,258 real PDFs
+    the notice of a parish, the slogans of a hoarding, a meeting's number and passcode and the telephone lines of a
+    poster were none (Pinned by: test_pdf_headings.py::TestTitlesOfThreeLines)."""
+    if _is_value_text(text) or _ends_like_a_sentence(text) or text.endswith(_TITLE_NEVER_ENDS):
+        return False
+    solid = text.replace(" ", "")
+    return sum(char.isdigit() for char in solid) < len(solid) * _TITLE_DIGITS_MAX
+
+
 def _is_heading(paragraph: _Paragraph, body_size: float, side_by_side: frozenset[int] = frozenset()) -> bool:
     """A heading-shaped paragraph (`_heading_shaped`) at least `_HEADING_SIZE_RATIO` times the body size, not a header cell
     of a table (`_header_cells`) and not a sentence set a little larger (`_slightly_larger_text`)."""
-    return (_heading_shaped(paragraph) and bool(body_size) and not any(id(line) in side_by_side for line in paragraph.lines)
+    return (_heading_shaped(paragraph, body_size) and bool(body_size) and not any(id(line) in side_by_side for line in paragraph.lines)
             and max(line.size for line in paragraph.lines) / body_size >= _HEADING_SIZE_RATIO
             and not _slightly_larger_text(paragraph, body_size) and not _is_numbered_caption(paragraph))
 
@@ -754,7 +781,7 @@ def _is_bold_heading(paragraph: _Paragraph, body_size: float, side_by_side: froz
         return False
     if previous is not None and previous.lines[-1].text.rstrip().endswith(","):
         return False
-    return _has_letter(text) and not _ends_like_a_sentence(text) and not _is_value_text(text)
+    return _has_letter(text) and not _ends_like_a_sentence(text, capitals=True) and not _is_value_text(text)
 
 
 def _is_value_text(text: str) -> bool:
@@ -770,7 +797,7 @@ def _is_value_text(text: str) -> bool:
     return (text.count(",") >= 2 and any(char.isdigit() for char in text)) or bool(_CONTACT.search(text))
 
 
-def _ends_like_a_sentence(text: str) -> bool:
+def _ends_like_a_sentence(text: str, *, capitals: bool = False) -> bool:
     """Whether a short bold text is a sentence rather than a title: it ends in ',' or ';'; in '.' unless the whole text is
     a numbered label (`_NUMBERED_LABEL`); in '!' or '?' after `_SENTENCE_MIN_WORDS` words or more, or in ':' after
     `_LEAD_IN_MIN_WORDS`, a leading section number not counted, unless it is set in title case ('The applicant must
@@ -778,7 +805,8 @@ def _ends_like_a_sentence(text: str) -> bool:
     is held to its sentence endings alone);
     it holds a '!' or '?' with more text after it ('Questions? Call 1-800-555-0100'); or it ends like a Korean sentence
     without its full stop (`_hangul.korean_sentence_end`, the rule the Hangul readers tell sentences from titles by:
-    `…합니다`, `…할 수 없다`) or like a Korean notice (`_korean_notice_end`).
+    `…합니다`, `…할 수 없다`) or like a Korean notice (`_korean_notice_end`). With `capitals` (a line that is bold and a
+    paragraph of its own, `_is_bold_heading`), a question whose every letter is a capital is a title however long.
 
     Deliberate: with only ',', ';' and '.' looked at, bold notices and lead-ins at the body size became headings ('# Do not
     discard this notice!', '# The following documents must be attached:', '# 을은 갑의 사전 동의 없이 업무를 위탁할 수
@@ -791,7 +819,12 @@ def _ends_like_a_sentence(text: str) -> bool:
     if _INNER_SENTENCE_END.search(text):
         return True
     if text.endswith(("!", "?")) and len(text.split()) >= _SENTENCE_MIN_WORDS:
-        return True
+        # A question whose letters are all capitals is the title of a section ('ARE CIGARETTE SMOKERS HYPERBOLIC TIME
+        # DISCOUNTERS?' in a textbook), asked only of a bold paragraph of its own; a notice in capitals ends in '!'. A
+        # letter without a case is no capital: a Korean question holding 'KTX' is a sentence
+        # (Pinned by: test_pdf_headings.py::TestQuestionsInCapitals)
+        if not (capitals and text.endswith("?") and all(char.isupper() for char in text if char.isalpha())):
+            return True
     if text.endswith(":") and not _HANGUL.search(text):
         words = _SECTION_LEAD.sub("", text).split()
         if len(words) >= _LEAD_IN_MIN_WORDS and not _title_case(words):
@@ -1147,7 +1180,7 @@ def _heading_key(paragraph: _Paragraph, heading_levels: dict[_HeadingKey, int], 
                  side_by_side: frozenset[int] = frozenset(), previous: _Paragraph | None = None) -> _HeadingKey | None:
     """The level key of a paragraph that is a heading: its size when that is a heading size of the document, otherwise
     (size, True) when the document has bold headings at about the body size and the paragraph is one. None for body text."""
-    if not _heading_shaped(paragraph) or any(id(line) in side_by_side for line in paragraph.lines) or _is_numbered_caption(paragraph):
+    if not _heading_shaped(paragraph, body_size) or any(id(line) in side_by_side for line in paragraph.lines) or _is_numbered_caption(paragraph):
         return None
     size = _heading_size(paragraph)
     if (size, False) in heading_levels:
