@@ -721,3 +721,110 @@ class TestSectionNumberSetApart:
         text = convert(_pdf_at(lines), "a.pdf").sections[0].text
 
         assert "\u2022 IV" in text and "\u2022 XL" in text and "# IV" not in text
+
+
+class TestQuestionsInCapitals:
+    def test_a_bold_question_set_in_capitals_is_a_heading(self):
+        """The title of a section of a textbook, a question of seven words in capitals: it ended in '?' after five words
+        or more and was a sentence."""
+        text = _text([*_body(80), (140, "ARE CIGARETTE SMOKERS HYPERBOLIC TIME DISCOUNTERS?", 10, "Times-Bold"), *_body(156)])
+
+        assert "# ARE CIGARETTE SMOKERS HYPERBOLIC TIME DISCOUNTERS?\n\nThe next step" in text
+
+    @pytest.mark.parametrize("line", ["Are cigarette smokers hyperbolic time discounters?", "DO NOT DISCARD THIS NOTICE AT ALL!",
+                                      "Did the applicant attach every document asked for?",
+                                      "ARE cigarette smokers hyperbolic time discounters?"])
+    def test_a_question_in_small_letters_and_a_notice_in_capitals_are_sentences(self, line):
+        text = _text([*_body(80), (140, line, 10, "Times-Bold"), *_body(156)])
+
+        assert "#" not in text and line in text
+
+
+    def test_a_question_in_capitals_inside_a_paragraph_stays_in_it(self):
+        """Asked only of a bold paragraph of its own: the question that closes a paragraph is not cut out of it."""
+        body = _body(80)
+        text = _text([*body, (body[-1][0] + 12.5, "DO YOU HAVE ANY ALLERGIES TO MEDICINE?", 10, "Times-Bold")])
+
+        assert "#" not in text and "DO YOU HAVE ANY ALLERGIES TO MEDICINE?" in text
+
+    def test_a_question_in_capitals_a_little_larger_than_the_body_is_a_sentence(self):
+        text = _text([*_body(80), (140, "ARE YOU SURE YOU WANT TO LEAVE NOW?", 11.8, "Times-Roman"), *_body(160)])
+
+        assert "#" not in text
+
+    @pytest.mark.parametrize("text", ["AI 는 우리 삶을 어떻게 바꿀 것인가?", "PDF と は 何 です か?"])
+    def test_letters_without_a_case_are_no_capitals(self, text):
+        from opendockit.extractors._pdf_paragraphs import _ends_like_a_sentence
+
+        assert _ends_like_a_sentence(text, capitals=True)
+        assert not _ends_like_a_sentence("ARE CIGARETTE SMOKERS HYPERBOLIC TIME DISCOUNTERS?", capitals=True)
+        assert _ends_like_a_sentence("ARE CIGARETTE SMOKERS HYPERBOLIC TIME DISCOUNTERS?")
+
+
+class TestTitlesOfThreeLines:
+    @staticmethod
+    def _cover(size: float, lines: list[str]) -> str:
+        return _text([*[(200 + index * size * 1.2, line, size, "Times-Bold") for index, line in enumerate(lines)],
+                      *_body(420, size=10.5), *_body(500, size=10.5)])
+
+    def test_the_title_of_a_cover_set_large_in_three_lines_is_a_heading(self):
+        """26pt over a 10.5pt body: the title was body text, being three lines."""
+        text = self._cover(26, ["Restrictions on Land Ownership", "by Foreigners in Selected", "Jurisdictions"])
+
+        assert "# Restrictions on Land Ownership by Foreigners in Selected Jurisdictions\n" in text
+
+    def test_three_lines_under_twice_the_body_size_are_body_text(self):
+        text = self._cover(18, ["Restrictions on Land Ownership", "by Foreigners in Selected", "Jurisdictions"])
+
+        assert "#" not in text
+
+    def test_four_large_lines_are_body_text(self):
+        text = self._cover(26, ["Restrictions on Land", "Ownership by Foreigners", "in Selected", "Jurisdictions"])
+
+        assert "#" not in text
+
+    @pytest.mark.parametrize("lines", [
+        ["All Masses including Weekday", "Masses are suspended and the", "Church is closed until further notice."],
+        ["Meeting ID: 895 6660 7648", "Passcode: 1111", "Dial In: 646 558 8656"],
+        ["We are here for you all day", "1-844-626-4673", "www.example.org"],
+        ["Hate is on the rise", "How will we respond", "to it this year?"],
+        ["Ready", "for the", "summer?"],
+        ["Write to the office", "of the registrar", "registrar@example.org"],
+    ], ids=["a notice", "numbers of a meeting", "a telephone line", "a question", "a short question", "an address"])
+    def test_a_sentence_and_lines_of_values_set_large_are_no_title(self, lines):
+        assert "#" not in self._cover(26, lines)
+
+    @pytest.mark.parametrize(("size", "heading"), [(21, True), (20.5, False)])
+    def test_from_twice_the_body_size_on(self, size, heading):
+        text = self._cover(size, ["Restrictions on Land Ownership", "by Foreigners in Selected", "Jurisdictions"])
+
+        assert ("# Restrictions on Land Ownership" in text) is heading
+
+    def test_three_bold_lines_at_the_body_size_are_body_text(self):
+        text = _text([*_body(80), (150, "Restrictions on Land Ownership", 10, "Times-Bold"), (162.5, "by Foreigners in Selected", 10, "Times-Bold"),
+                      (175, "Jurisdictions", 10, "Times-Bold"), *_body(200)])
+
+        assert "#" not in text
+
+    @pytest.mark.parametrize("end", ["!", "\u2026", "\u3002", "\u3001", "\uff0c", "\uff01", "\uff1f"])
+    def test_what_a_title_does_not_end_in(self, end):
+        from opendockit.extractors._pdf_paragraphs import _title_text
+
+        assert _title_text("Welcome to the summer fair") and not _title_text("Welcome to the summer fair" + end)
+
+    def test_a_fifth_of_digits_is_a_line_of_values(self):
+        from opendockit.extractors._pdf_paragraphs import _title_text
+
+        assert _title_text("Plan 2030 of the whole region") and not _title_text("Room 12345")
+        assert not _title_text("Plan 12 of it") and _title_text("Plan 12 of its")  # 2 of 10 characters, 2 of 11
+
+    def test_three_lines_are_a_title_only_where_the_body_size_is_known(self):
+        """The bold heading at the body size asks without a body size, and keeps its two lines."""
+        from opendockit.extractors._pdf_model import _Line, _Paragraph
+        from opendockit.extractors._pdf_paragraphs import _heading_shaped
+
+        lines = [_Line(top=100 + index * 30, bottom=126 + index * 30, x0=72, x1=400, text=text, size=26.0, bold=True)
+                 for index, text in enumerate(["Restrictions on Land Ownership", "by Foreigners in Selected", "Jurisdictions"])]
+
+        assert _heading_shaped(_Paragraph(lines), 10.5) and not _heading_shaped(_Paragraph(lines))
+        assert not _heading_shaped(_Paragraph(lines), 13.5) and _heading_shaped(_Paragraph(lines[:2]))

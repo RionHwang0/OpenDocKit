@@ -107,6 +107,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: the title of a cover set in three large lines is a heading**, and so is a bold section title that is a
+  question in capitals. A title of three lines at twice the body size or more was body text, since a heading had two
+  lines at most; a question of five words or more in a bold line was a sentence.
 - **PDF: a number in a table cell is no longer cut after its first digit by a space drawn on it.** Slide and
   spreadsheet programs draw a number set to the right and then the spaces that pad it, the last one on the first digit:
   `13.123` read `1 3.123`, `$ 160.00` read `$ 1 60.00`. A space at the place of a letter, and the last of a run of
