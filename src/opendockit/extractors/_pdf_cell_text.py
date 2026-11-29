@@ -3,12 +3,14 @@ merged cell, and cells whose text is drawn sideways.
 """
 
 from bisect import bisect_left, bisect_right
+from operator import itemgetter
 import re
+import unicodedata
 
-from pdfplumber.utils import extract_text
+from pdfplumber.utils import cluster_objects, extract_text
 
 from opendockit.extractors._pdf_artifacts import _is_sideways, _sideways_paragraphs
-from opendockit.extractors._pdf_chars import _text_from_chars
+from opendockit.extractors._pdf_chars import _SPACING_TOLERANCE, _glyph_gaps, _letter_spaced_text, _letter_spacings, _text_from_chars
 from opendockit.extractors._pdf_model import (
     _BULLET_START,
     _SPACED_CHAR,
@@ -288,9 +290,111 @@ def _extracted(table: object) -> list[list[str | None]]:
                 texts.append(None)
                 continue
             cell_chars = [char for char in row_chars if in_box(char, cell)]
-            texts.append(extract_text(cell_chars, **_CELL_TEXT) if cell_chars else "")
+            text = extract_text(cell_chars, **_CELL_TEXT) if cell_chars else ""
+            texts.append(_closed_up(cell_chars, text) if _SPELLED_OUT.search(text) else text)
         rows.append(texts)
     return rows
+
+
+# Three characters or more of a cell text each set apart from the next, as words of one character: the text may be
+# letter-spaced (`_closed_up`). (Not the 'a' of 'is a big': asked without the ends of the words around it, every cell of
+# running English text was looked at line by line)
+_SPELLED_OUT = re.compile(r"(?<!\S)\S(?: \S){2}(?!\S)")
+# A character of the scripts written without spaces between the characters of a word: Hangul, Han and the kana
+_UNSPACED_SCRIPT = re.compile(r"[\uac00-\ud7a3\u4e00-\u9fff\u3040-\u30ff]")
+# A line spread over the width of its cell is mostly such characters (the rest are digits and marks: '議 第 １ 号'), and its
+# characters stand at most this many character sizes apart (3.0 on a real sheet)
+_SPREAD_SCRIPT_SHARE = 2 / 3
+_SPREAD_GAP_MAX = 4.0
+# A line of a script that has spaces is letter-spaced words from this many letters on; fewer are items ('A B C D')
+_SPACED_WORD_LETTERS = 6
+# The width of the space of a font of these scripts, in character sizes, and how near it a gap is a space that was typed
+_TYPED_SPACE, _TYPED_SPACE_TOLERANCE = 0.5, 0.03
+
+
+def _closed_up(chars: list[dict], text: str) -> str:
+    """The text of a cell (`text`, of its characters `chars`) with its letter-spaced lines closed up; `text` itself when
+    it has none.
+
+    pdfplumber puts a space where two characters stand further apart than a tenth of their size, so a line set with widened
+    character spacing, or spread over the width of its cell, was spelled out: '채 용 담 당 부 서', 'マ ー ケ テ ィ ン グ 特 論'
+    (the body lines were closed up, the cells were the gap recorded with them).
+    A line of the cell (its upright characters at one height) is closed up when
+
+    - it is spread (`_spread_text`): mostly characters of a script written without spaces (`_UNSPACED_SCRIPT`), no space
+      character among them, two gaps or more, all of one width (`_SPACING_TOLERANCE`, or a tenth of the gap) and at most
+      `_SPREAD_GAP_MAX` character sizes. Text spread to the width of a cell stands as far apart as the cell asks, up to
+      three sizes on a real sheet, which the rule of the body lines cannot tell from word gaps; or
+    - it is letter-spaced by the rule of the body lines (`_letter_spacings`, asked of the line alone: every gap over the
+      word gap, three or more of them and 60% at the narrowest, under half the character size), a wider gap staying a
+      space ('채용담당 부서'), and it is a line of words (`_spaced_words`).
+
+    A gap of half the character size (`_TYPED_SPACE`) is a space that was typed, by either rule: Hangul writes no glyph
+    for a space, so '기 관 장' typed with a space after each syllable stands exactly like a spread line, half a size
+    apart. The readers of the Hangul formats leave such a line as typed (`_hangul.unspaced_label` closes up only a label
+    typed with two spaces or more), and the PDF of the same document reads the same: closed up, one document of the
+    Korean holdout moved away from its HWPX twin.
+
+    Deliberate: a line holding a digit or a sign, and a line of fewer than `_SPACED_WORD_LETTERS` letters of a script that
+    has spaces, is never closed up. A cell judged by itself has no page to say what its spacing is, and '0 1 0 0 1' (the
+    counts of twelve months in one cell of a real report), 'A B C D', 'O X O X' and '○ ○ ○' at even gaps are items: two
+    numbers read as one are worse than a label spelled out. Known accepted gaps: two characters ('구 분') are left apart;
+    single-character items of the unspaced scripts at even gaps in one cell are joined ('월 화 수 목 금' reads '월화수목금');
+    six letters or more that are items ('O X O X O X') are joined; a font whose space is not half its size.
+    Pinned by: test_pdf_cell_letter_spacing.py."""
+    lines = cluster_objects(chars, itemgetter("top"), 3)  # by height, as `extract_text` groups the words of the cell
+    parts, closed = [], False
+    for line in lines:
+        if not any(char["text"].strip() for char in line):
+            continue  # a space drawn at a height of its own is no line
+        joined = _line_closed_up(line)
+        closed = closed or joined is not None
+        parts.append(joined if joined is not None else extract_text(line, **_CELL_TEXT))
+    return "\n".join(parts) if closed else text
+
+
+def _line_closed_up(line: list[dict]) -> str | None:
+    """The text of a letter-spaced or spread line of a cell (`_closed_up`); None for any other line."""
+    ordered, gaps = _glyph_gaps(line)
+    solid = [char for char in ordered if char["text"].strip()]
+    size = max((char["size"] for char in solid), default=0.0)
+    if not gaps or size <= 0 or not all(char.get("upright", True) for char in solid):
+        return None
+    if abs(min(gaps) / size - _TYPED_SPACE) <= _TYPED_SPACE_TOLERANCE:
+        return None
+    spread = _spread_text(ordered, solid, gaps, size)
+    if spread is not None:
+        return spread
+    return _letter_spaced_text(line, _letter_spacings([line])) if _spaced_words(solid) else None
+
+
+def _spaced_words(solid: list[dict]) -> bool:
+    """Whether the characters of a line can be the letters of words set apart, not items: letters and the marks of
+    writing only (no digit, no sign), and of a script that has spaces at least `_SPACED_WORD_LETTERS` letters."""
+    letters = 0
+    for char in solid:
+        for letter in char["text"]:
+            kind = unicodedata.category(letter)[0]
+            if kind not in "LMP":
+                return False
+            letters += kind == "L"
+    unspaced = sum(1 for char in solid if _UNSPACED_SCRIPT.match(char["text"]))
+    return unspaced >= len(solid) * _SPREAD_SCRIPT_SHARE or letters >= _SPACED_WORD_LETTERS
+
+
+def _spread_text(ordered: list[dict], solid: list[dict], gaps: list[float], size: float) -> str | None:
+    """The text of a line spread over the width of its cell, without the gaps (`_closed_up`); None for any other line.
+    `ordered` are its characters from left to right, `solid` those that are no spaces, `gaps` the gaps between two
+    neighbours of them and `size` their size."""
+    if len(gaps) < 2 or len(gaps) != len(solid) - 1 or len(solid) != len(ordered):
+        return None
+    narrowest, widest = min(gaps), max(gaps)
+    if (narrowest <= _LAPARAMS["word_margin"] * size or widest > _SPREAD_GAP_MAX * size
+            or widest - narrowest > max(_SPACING_TOLERANCE, narrowest * 0.1)):
+        return None
+    if sum(1 for char in solid if _UNSPACED_SCRIPT.match(char["text"])) < len(solid) * _SPREAD_SCRIPT_SHARE:
+        return None
+    return "".join(char["text"] for char in solid)
 
 
 def _chars_by_middle(page: object) -> tuple[list[float], list[tuple[int, dict]]]:
