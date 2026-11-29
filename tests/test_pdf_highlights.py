@@ -695,6 +695,203 @@ class TestBarCharts:
     def test_a_bar_holding_its_value_is_still_a_bar(self):
         assert "|" not in convert(_bar_chart([120, 80, 150, 60], labelled=True), "a.pdf").text
 
+    @staticmethod
+    def _bars_with_values_in_boxes(labels: list[str]) -> bytes:
+        """A bar chart with a value label in a white box inside every bar, an axis under it and gridlines across it."""
+        from io import BytesIO
+
+        from reportlab.pdfgen import canvas
+
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer, pagesize=(595, 842))
+        pdf.setFont("Helvetica", 9)
+        pdf.drawString(72, 760, "Figure 1. Remittances by year, with the share of the region in each bar.")
+        pdf.setStrokeColorRGB(0.6, 0.6, 0.6)
+        for step in range(6):
+            pdf.line(90, 500 + 30 * step, 90 + 60 * len(labels), 500 + 30 * step)
+        for index, label in enumerate(labels):
+            x, height = 100 + index * 60, 80 + 14 * index
+            pdf.setFillColorRGB(0.9, 0.2, 0.2)
+            pdf.rect(x, 500, 30, height, stroke=0, fill=1)
+            pdf.setFillColorRGB(1, 1, 1)
+            pdf.setStrokeColorRGB(0.1, 0.3, 0.6)
+            pdf.rect(x + 5, 500 + height - 30, 20, 14, stroke=1, fill=1)
+            pdf.setFillColorRGB(0, 0, 0)
+            pdf.drawString(x + 9, 500 + height - 26, label)
+            pdf.drawString(x + 4, 486, str(2014 + index))
+        pdf.save()
+        return buffer.getvalue()
+
+    def test_bars_holding_their_values(self):
+        """A number in a bar is its value, in every bar too: the chart read as a table with each label on every row its
+        box crossed."""
+        text = convert(self._bars_with_values_in_boxes(["61", "63", "66", "69", "75"]), "a.pdf").text
+
+        assert "|" not in text and "<table" not in text
+        assert all(text.count(label) == 1 for label in ("61", "63", "66", "69", "75"))
+
+    def test_shaded_number_cells_of_every_other_row_are_no_bars(self):
+        """The cells of every other row of a statement are shaded, hold numbers, share their left edge, stand apart by
+        the rows between them and differ in width; each lies on one band with the cell of its label, which a bar does
+        not: taken for bars lying down, the table came out as lines."""
+        from io import BytesIO
+
+        import pdfplumber
+        from reportlab.pdfgen import canvas
+
+        from opendockit.extractors._pdf_table_filters import _without_chart_bars
+
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer, pagesize=(595, 842))
+        pdf.setFont("Helvetica", 9)
+        rows = [("Net loss", "(25,800)", "(35,202)"), ("Unrealized gains", "(172)", "370"), ("Translation", "5", "0"),
+                ("Other loss", "(167)", "370"), ("Comprehensive loss", "(25,967)", "(34,832)"), ("Shares", "1,204", "1,150")]
+        for index, (label, first, second) in enumerate(rows):
+            y = 700 - index * 14
+            if index % 2 == 0:
+                pdf.setFillColorRGB(0.8, 0.93, 1.0)
+                pdf.rect(40, y - 4, 360, 14, stroke=0, fill=1)                      # the cell of the label
+                pdf.rect(400, y - 4, 60 + 6 * index, 14, stroke=0, fill=1)          # the cell of the number, in two pieces
+                pdf.rect(460 + 6 * index, y - 4, 90 - 6 * index, 14, stroke=0, fill=1)
+            pdf.setFillColorRGB(0, 0, 0)
+            pdf.drawString(44, y, label)
+            pdf.drawRightString(455, y, first)
+            pdf.drawRightString(545, y, second)
+        pdf.save()
+
+        with pdfplumber.open(BytesIO(buffer.getvalue())) as opened:
+            page = opened.pages[0]
+            assert _without_chart_bars(page) is page
+
+    @staticmethod
+    def _fills_behind_numbers(boxes: list[tuple[float, float, float, float, str]]) -> bytes:
+        """A page of white fills (left, bottom, width, height) each behind the one number written in it."""
+        from io import BytesIO
+
+        from reportlab.pdfgen import canvas
+
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer, pagesize=(842, 595))
+        pdf.setFont("Helvetica", 8)
+        pdf.drawString(72, 560, "Results of the year by company, in euros.")
+        for x, y, width, height, number in boxes:
+            pdf.setFillColorRGB(1, 1, 1)
+            pdf.rect(x, y, width, height, stroke=0, fill=1)
+            pdf.setFillColorRGB(0, 0, 0)
+            pdf.drawRightString(x + width - 2, y + 2, number)
+        pdf.save()
+        return buffer.getvalue()
+
+    @pytest.mark.parametrize("boxes", [
+        # the numbers of one column, each fill cut to the same cell: 38.40 and 38.52 points long
+        [(364 - (0.12 if row == 2 else 0), 400 - 12.5 * row, 38.4 + (0.12 if row == 2 else 0), 8.76, number)
+         for row, number in enumerate(["2.375.481", "5.117", "2.380.598", "-", "2.380.598", "-", "19.035"])],
+        # the totals of one row, the first fill 9.84 points tall and the others 9.12
+        [(x, 300, width, 9.84 if index == 0 else 9.12, number) for index, (x, width, number) in enumerate(
+            [(305.5, 48.7, "(11.551.027)"), (362.4, 43.4, "(13.972.041)"), (424.1, 39.8, "(25.523.068)"),
+             (487.4, 35.8, "(1.173.823)"), (537.4, 41.8, "(26.953.171)"), (590.4, 42.0, "-"), (642.2, 41.3, "(26.696.891)")])],
+        # the numbers of one column set to the right, each fill as long as its number
+        [(402 - width, 400 - 12.5 * row, width, 8.76, number)
+         for row, (width, number) in enumerate([(40, "2.375.481"), (24, "5.117"), (40, "2.380.598"), (32, "19.035")])],
+        # the numbers of one column, one fill three points longer than the others: less than a character of the numbers
+        [(364 - (3 if row == 2 else 0), 400 - 12.5 * row, 38.4 + (3 if row == 2 else 0), 8.76, number)
+         for row, number in enumerate(["2.375.481", "5.117", "2.380.598", "-", "2.380.598", "-", "19.035"])],
+    ], ids=["one column, lengths a rounding apart", "one row, heights a rounding apart", "fills as long as their numbers",
+            "one column, lengths less than a character apart"])
+    def test_fills_behind_the_numbers_of_a_table_are_no_bars(self, boxes):
+        """The white fills behind the numbers of a statement are as long as their cell or their text asks: two lengths
+        that differ by a rounding made them bars, the column they bounded was lost and an empty one came in its place.
+        Bars differ by more than a character of their values, and one of them is longer than its value."""
+        from io import BytesIO
+
+        import pdfplumber
+
+        from opendockit.extractors._pdf_table_filters import _without_chart_bars
+
+        with pdfplumber.open(BytesIO(self._fills_behind_numbers(boxes))) as opened:
+            page = opened.pages[0]
+            assert _without_chart_bars(page) is page
+
+    def test_shaded_heads_of_columns_of_years_are_no_bars(self):
+        """The heads of the columns of a table without rules, shaded, apart by a gap, `2021` to `2024`, two of them two
+        rows tall beside a head over the others: numbers in fills of two lengths, but a head is no longer for a later
+        year by the scale of a chart. Taken for bars, the head over two columns fell out of the table."""
+        from io import BytesIO
+
+        import pdfplumber
+        from reportlab.pdfgen import canvas
+
+        from opendockit.extractors._pdf_table_filters import _without_chart_bars
+
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer, pagesize=(595, 842))
+        pdf.setFont("Helvetica-Bold", 9)
+        for column, head in enumerate(["Item", "2021", "2022", "2023", "2024"]):
+            x = 60 if column == 0 else 90 + column * 90
+            pdf.setFillColorRGB(0.8, 0.9, 1.0)
+            pdf.rect(x, 660, 118 if column == 0 else 88, 38 if column >= 3 else 18, stroke=0, fill=1)
+            pdf.setFillColorRGB(0, 0, 0)
+            pdf.drawString(x + 4, 666, head)
+        pdf.setFont("Helvetica", 9)
+        for row, cells in enumerate([("Revenue", "120", "135", "150", "171"), ("Cost", "80", "85", "97", "101")]):
+            for column, cell in enumerate(cells):
+                pdf.drawString((60 if column == 0 else 90 + column * 90) + 4, 646 - row * 18, cell)
+        pdf.save()
+
+        with pdfplumber.open(BytesIO(buffer.getvalue())) as opened:
+            page = opened.pages[0]
+            assert _without_chart_bars(page) is page
+
+    @pytest.mark.parametrize(("text", "number"), [
+        ("61", 61.0), ("-87%", 87.0), ("1,714", 1714.0), ("3,8 %", 3.8), ("(11.551.027)", 11551027.0), ("0.85%", 0.85),
+        ("-", None), ("n/a", None), (".5", 0.5), ("12.", 12.0), ("1.234,5", 1234.5)])
+    def test_the_number_a_bar_holds(self, text, number):
+        from opendockit.extractors._pdf_table_filters import _number_written
+
+        assert _number_written(text) == number
+
+    def test_shaded_rows_of_a_triangle_of_numbers_are_no_bars(self):
+        """The rows of a table of correlations, each shaded as far as its numbers go: one left edge, widths of their
+        own, each alone on its band, numbers only, and a number for every column, which the value of a bar is not."""
+        from io import BytesIO
+
+        import pdfplumber
+        from reportlab.pdfgen import canvas
+
+        from opendockit.extractors._pdf_table_filters import _without_chart_bars
+
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer, pagesize=(595, 842))
+        pdf.setFont("Helvetica", 9)
+        for row in range(6):
+            y = 700 - row * 16
+            pdf.setFillColorRGB(0.85, 0.9, 1.0)
+            pdf.rect(150, y - 4, 50 * (row + 1), 14, stroke=0, fill=1)
+            pdf.setFillColorRGB(0, 0, 0)
+            pdf.drawString(60, y, f"({row + 1}) Name")
+            for column in range(row + 1):
+                pdf.drawString(160 + 50 * column, y, "1.00" if column == row else f"0.{17 + 13 * column + row}")
+        pdf.save()
+
+        with pdfplumber.open(BytesIO(buffer.getvalue())) as opened:
+            page = opened.pages[0]
+            assert _without_chart_bars(page) is page
+
+    def test_bars_holding_words_are_left_as_they_were(self):
+        """A word in every bar may be the text of a cell: those rectangles are not taken for bars (the known gap)."""
+        from io import BytesIO
+
+        import pdfplumber
+
+        from opendockit.extractors._pdf_table_filters import _without_chart_bars
+
+        with pdfplumber.open(BytesIO(self._bars_with_values_in_boxes(["low", "mid", "high", "top", "max"]))) as pdf:
+            page = pdf.pages[0]
+            assert _without_chart_bars(page) is page
+        with pdfplumber.open(BytesIO(self._bars_with_values_in_boxes(["61", "63", "66", "69", "75"]))) as pdf:
+            page = pdf.pages[0]
+            assert _without_chart_bars(page) is not page
+
     def test_a_chart_labelled_above_its_bars_at_the_left_margin_is_read(self):
         """The characters of a bar's own width were looked up in a list whose name the loop after it took for 'width':
         a chart at the left margin with its values above the bars failed the whole PDF as corrupted."""

@@ -128,6 +128,7 @@ Nobody chose the halves: the holdout is the hundred names whose SHA-256 sorts fi
 | The number of a section set apart from its title joined to it (2026-11-28) | 0.8236 to 0.8280 | 0.7855 to 0.7864 |
 | The page numbers of a contents page without leaders joined to their entries (2026-11-28) | 0.8280 to 0.8302 | 0.7864 to 0.7884 |
 | No line among the entries of a contents page a heading (2026-11-28) | 0.8302 to 0.8444 | 0.7884 to 0.7884 |
+| The rules of a slide off their axis by a rounding read as drawn, bars holding their values no cells, and the title over a table that fills its page a heading (2026-11-29) | 0.8444 to 0.8475 (TEDS 0.8103 to 0.8598) | 0.7884 to 0.7891 (TEDS 0.7569 to 0.7569) |
 
 **How a change is judged with them.** A rule that came from the development half is kept when the holdout half does
 not fall and, for a rule meant to raise a score, when the holdout rises too; a rule that raises the development half
@@ -568,7 +569,7 @@ documents converted with their pictures described or transcribed, the output wri
 
 | Pictures | Overall | NID | TEDS | MHS |
 |---|---|---|---|---|
-| Left out (the baseline) | 0.8828 | 0.9179 | 0.7811 | 0.8182 |
+| Left out (the baseline of that day) | 0.8828 | 0.9179 | 0.7811 | 0.8182 |
 | Described, as `describe_images` asks (a summary line, a chart as a table of its values) | 0.8366 | 0.8644 | 0.7775 | 0.8026 |
 | Transcribed (`transcribe=True`: the text of the picture, nothing else) | 0.8915 | 0.9269 | 0.7811 | 0.8227 |
 
