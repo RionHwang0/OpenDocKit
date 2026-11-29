@@ -151,6 +151,7 @@ from opendockit.extractors._pdf_row_joins import _join_row_fragments
 from opendockit.extractors._pdf_ruled_tables import _real_tables, _ruled_table, _TableLookups, _with_open_below
 from opendockit.extractors._pdf_shaded_tables import _shade_bands, _thin_rules
 from opendockit.extractors._pdf_table_filters import (
+    _straighten_rules,
     _without_chart_bars,
     _without_glyph_outlines,
     _without_highlights,
@@ -1218,6 +1219,7 @@ def _read_page(page: object, placement_fit: tuple[float, float] | None = None) -
     layout_page = page  # the layout of a derived page (FilteredPage) redoes layout analysis from scratch, so read from the original page
     unmeasured = _unmeasured(page.chars)
     _PAGE_READING.set(_page_reading(page.chars, _LAPARAMS["word_margin"], _made_by_word(page)))
+    _straighten_rules(page)
     page, dropped = _without_drawing_artifacts(page)
     clipped_chars = getattr(getattr(page, "root_page", page).layout, _CLIPPED, 0)  # drawn outside their clip (`_outside_its_clip`)
     hidden_chars = sum(1 for char in dropped if char["text"].strip()) + clipped_chars
@@ -1392,6 +1394,8 @@ def _read_page(page: object, placement_fit: tuple[float, float] | None = None) -
                  has_outlines=outline_points >= _OUTLINE_MIN_POINTS,
                  placement_fit=placement_fit, placement_pending=placement_pending, sideways=sideways_text, tilted=tilted_text,
                  text_view=text_view[0] if text_view else None,
+                 cell_sizes=dict(Counter(round(char["size"] * 2) / 2 for char in cell_chars
+                                         if char["text"].strip() and char.get("size"))),
                  form_values=_form_values(layout_page, lines, _FORM_POSITIONS.get()),
                  hidden_chars=hidden_chars if not lines and not tables and not sideways_text else 0,
                  clipped_chars=clipped_chars,

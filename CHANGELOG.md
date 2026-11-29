@@ -107,6 +107,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: the table of a slide whose rules are off their axis by a rounding is found.** A slide program writes its
+  coordinates in units of its own under a matrix, and a horizontal rule then ends 0.00008pt higher than it starts;
+  such a rule was read as a vertical one, the table came out as pieces of its aligned text, and the text of its cells
+  could be spelled out a letter at a time (`R e d w i n e`). Rules that are off together, and characters turned by
+  the same error, are read as drawn.
+- **PDF: a bar chart with its values written inside the bars is no longer a table of those values.** Bars holding a
+  number each are bars; shaded cells, the rows of a table of numbers and the fills behind the figures of a statement
+  are not.
+- **PDF: the title over a table that fills its page is a heading.** Where the largest print of a document is also its
+  commonest and the cells of its tables are smaller, a title of one or two lines over a table is no longer taken for
+  body text.
+
 - **A describer used by one `asyncio.run` after another without `aclose` no longer keeps the client of every loop.**
   Each client held its event loop, so the entry of an ended loop never left: a worker that described a hundred
   documents held a hundred clients and two hundred open sockets, and failed at the limit of open files (256 on macOS).

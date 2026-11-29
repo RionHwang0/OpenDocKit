@@ -334,6 +334,8 @@ class _Page:
     # Visible area against which the margins of repeated lines are measured (_text_view). None means the whole page (rotated
     # pages, simple-extraction pages).
     text_view: tuple[float, float, float, float] | None = None
+    # The characters in the cells of the page's ruled tables, counted by their size in half points (`_body_font_size`)
+    cell_sizes: dict[float, int] = field(default_factory=dict)
     # Number of characters removed as hidden text (outside the visible area, size 0, copies, watermarks) on a page without a single
     # line. Decides whether to swap in pdfium's simple extraction.
     hidden_chars: int = 0

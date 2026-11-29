@@ -3,6 +3,7 @@ advance, highlights drawn behind text, and rows of cells that are a tiled backgr
 """
 
 from bisect import bisect_left, bisect_right
+from collections import Counter
 from collections.abc import Callable
 from itertools import accumulate, islice, pairwise
 import math
@@ -31,6 +32,12 @@ _CHART_BARS_MIN, _BAR_SLACK = 3, 0.5
 _BAR_WIDTH_RATIO = 1.5
 # ... and how thick (pt) a bar is at least: Word draws the rules of a table as filled rectangles 0.5–1pt thick, in pieces per row
 _BAR_MIN_THICKNESS = 2.0
+# ... and how far apart (in character heights) two characters of the value a bar holds stand at most: further is another cell
+_BAR_VALUE_GAP = 1.5
+# ... and by how many character heights one of them at least is longer than the value it holds: a fill cut to its number is no bar
+_BAR_ROOM = 2
+# ... and how far the length of one may lie off the line through their values and lengths, as a share of the range of the lengths
+_BAR_OFF_SCALE = 0.1
 
 
 # Glyph outline curve (_without_glyph_outlines): a curve smaller than this size (pt) both horizontally and vertically, and thicker
@@ -75,6 +82,77 @@ def _without_glyph_outlines(page: object) -> object:
     if not outlines:
         return page
     return page.filter(lambda obj: id(obj) not in outlines)
+
+
+# How far (pt) the two ends of a rule may lie apart across its direction and the rule still be straight: far under what
+# any viewer draws apart (a device pixel at 1,400 dpi), far over the rounding of a transformed coordinate (0.0001)
+_RULE_OFF_AXIS = 0.05
+# A rule is at least this many times longer than it is off its axis: a slope of a thousandth, ten times the error seen on a
+# rule of a point. A short stroke of a curve drawn in pieces rises by more
+_RULE_LENGTH_FOR_OFF_AXIS = 1000
+# How far a character may be turned and still be upright, as the share of its size its baseline rises over its width: a
+# thousand times the error seen (0.0000001), and a hundredth of a degree
+_CHAR_OFF_AXIS = 0.0001
+# How many lines of one direction and one length are off their axis where one is set straight: the rules of a table are
+# drawn by one matrix and are off together (3 to 14 of one length on the slides seen); a single one is a line of a drawing
+_RULES_OFF_AXIS_MIN = 2
+
+
+def _straighten_rules(page: object) -> None:
+    """Sets the two ends of a line that is horizontal or vertical but for a rounding error on one axis, in place.
+
+    A slide program writes its coordinates in units of its own and a matrix that scales them to points; a horizontal rule
+    then ends 0.00008pt higher than it starts. pdfplumber calls a line horizontal only when its two ends are at exactly
+    the same height and vertical otherwise, so every horizontal rule of such a page was a vertical one at the place of
+    its left end: no table was found from its rules, and a table of three ruled rows came out as three tables of its
+    aligned lines with the first column and the wrapped lines between them
+    (Pinned by: test_pdf_rules_off_axis.py::TestRulesOffTheirAxisByARoundingError). A line off its axis by more than
+    `_RULE_OFF_AXIS`, or not `_RULE_LENGTH_FOR_OFF_AXIS` times as long, is left as it is, and so is one with no other
+    of its direction and length off its axis on the page (`_RULES_OFF_AXIS_MIN`): the one dashed line across a chart of
+    falling and rising bars was off by 0.0001pt, and set straight it closed the bars and their labels into a table of
+    one cell written three times (Pinned by: ::test_a_single_line_off_its_axis_is_left).
+
+    The characters of such a page are turned by the same error (a matrix of `1.3256 -0.00000012 -0.00000004 1.3257`).
+    pdfminer calls a character upright when the product of those two middle numbers is not above 0, which holds for a
+    true turn and for none, and fails for two errors of one sign: the text of a cell was then laid out as text set down
+    the page, a space after every letter (`R e d w i n e`, `8 8 %`). A character that is not upright for that reason
+    alone, the two numbers under `_CHAR_OFF_AXIS` of its size, is upright
+    (Pinned by: ::test_the_text_of_a_cell_is_not_spelled_out). Nothing else is touched: text mirrored or scaled by a
+    negative number stays as pdfminer has it.
+
+    The lines are set before anything asks for the page's edges, which pdfplumber makes from them once and keeps; the
+    kept ones are dropped all the same, for a caller that asked first."""
+    for char in page.objects.get("char", ()):
+        if not char.get("upright"):
+            matrix = char.get("matrix") or ()
+            if (len(matrix) >= 4 and matrix[0] > 0 and matrix[3] > 0 and matrix[1] * matrix[2] > 0
+                    and abs(matrix[1]) <= matrix[0] * _CHAR_OFF_AXIS and abs(matrix[2]) <= matrix[3] * _CHAR_OFF_AXIS):
+                char["upright"] = True
+    page.__dict__.pop("_edges", None)
+    # The lines off their axis by their direction and the two ends of their length, rounded to the point: a rule of a table
+    # has another of its length beside it
+    off_axis: list[tuple[dict, tuple[str, int, int]]] = []
+    for line in page.objects.get("line", ()):
+        # (a line that runs to infinity under a huge matrix has no place to round: it failed the whole document; Pinned
+        # by: ::test_a_line_that_runs_to_infinity_is_left)
+        if not all(math.isfinite(line[side]) for side in ("x0", "x1", "top", "bottom")):
+            continue
+        width, height = line["x1"] - line["x0"], line["bottom"] - line["top"]
+        if 0 < height <= _RULE_OFF_AXIS and width >= height * _RULE_LENGTH_FOR_OFF_AXIS:
+            off_axis.append((line, ("x0", round(line["x0"]), round(line["x1"]))))
+        elif 0 < width <= _RULE_OFF_AXIS and height >= width * _RULE_LENGTH_FOR_OFF_AXIS:
+            off_axis.append((line, ("top", round(line["top"]), round(line["bottom"]))))
+    spans = Counter(span for _, span in off_axis)
+    for line, (start, first, second) in off_axis:
+        if sum(spans[start, first + a, second + b] for a in (-1, 0, 1) for b in (-1, 0, 1)) < _RULES_OFF_AXIS_MIN:
+            continue
+        if start == "x0":
+            line["bottom"] = line["top"]
+            line["y0"] = line["y1"]
+            line["height"] = 0
+        else:
+            line["x1"] = line["x0"]
+            line["width"] = 0
 
 
 def _without_unadvanced_spaces(page: object) -> object:
@@ -245,12 +323,29 @@ def _without_chart_bars(page: object) -> object:
     -4.4% |'; 11 of 200 pages of a pdf corpus held such a table, Pinned by: test_pdf_highlights.py::TestBarCharts). Bars
     are `_CHART_BARS_MIN` or more rectangles of one fill colour that share one edge (bottom or top; left or right for bars drawn
     sideways), at least `_BAR_MIN_THICKNESS` thick, about as wide (tall) as each other (`_BAR_WIDTH_RATIO`), more than
-    `_BAR_SLACK` apart, not all of one length, and holding no text (one may) — the cells of a shaded table row share both
+    `_BAR_SLACK` apart, not all of one length, and holding no words (one may) — the cells of a shaded table row share both
     edges and are all as tall, the cells of a column touch, shaded cells hold their text, and the rules Word draws as thin
     filled rectangles are thinner, so none of them are bars. The
     segments stacked on a bar (same left and right edges, touching or overlapping it; for a bar drawn sideways, the same top
-    and bottom) go with it. Known accepted gap: a chart with a value label inside every bar is not taken for bars and
-    still reads as a table of its labels, as before this check.
+    and bottom) go with it.
+
+    A number in a bar is its value and does not make it a cell: a chart with a value label inside every bar (`61`, `63`,
+    `66` in boxes on the bars of a report's remittance chart) was not taken for bars, and read as a table of eight rows
+    with each label written on every row its box crossed (Pinned by: TestBarCharts::test_bars_holding_their_values).
+    Such bars must each be alone on their band: no other fill of their colour has the same left and right edges (the
+    same top and bottom for bars drawn sideways). The shaded cells of every other row of a statement hold numbers too,
+    share their left edge, stand apart by the rows between them and differ in width where a cell is drawn in pieces, and
+    the first form of this took them for bars lying down: the table of a company's comprehensive loss came out as lines
+    (a real filing). The cells of a shaded row lie side by side on one band, the label's beside the numbers'
+    (Pinned by: TestBarCharts::test_shaded_number_cells_of_every_other_row_are_no_bars). And the text each holds is one
+    piece on one line: the rows of a table of correlations, each shaded as far as its numbers go, share their left edge,
+    differ in width and are alone on their bands, and hold a number for every column
+    (Pinned by: TestBarCharts::test_shaded_rows_of_a_triangle_of_numbers_are_no_bars). And they are bars by their
+    lengths (`uneven`): the white fills behind the numbers of a statement, each cut to its cell or to its number, were
+    two lengths by a rounding (Pinned by: TestBarCharts::test_fills_behind_the_numbers_of_a_table_are_no_bars), and
+    their lengths follow their values (`as_long_as_its_value`,
+    Pinned by: TestBarCharts::test_shaded_heads_of_columns_of_years_are_no_bars).
+    Known accepted gap: bars each labelled with a word inside still read as a table of their labels.
     """
     fills = [rect for rect in page.rects if rect.get("fill") and not rect.get("stroke")
              and min(rect["width"], rect["height"]) >= _BAR_MIN_THICKNESS]
@@ -260,28 +355,112 @@ def _without_chart_bars(page: object) -> object:
     # height, whichever are fewer. Looking at the characters of the height bands it covers, a tall bar went through all the
     # characters of the page: 4,000 bars over 40,000 characters took 4.7 seconds (Pinned by:
     # test_pdf_highlights.py::TestBarCharts::test_tall_bars_over_many_characters_take_linear_time)
-    centres = [((char["x0"] + char["x1"]) / 2, (char["top"] + char["bottom"]) / 2) for char in page.chars if char["text"].strip()]
-    # (named apart from the `across` of the loop below: holding the same name, the closure read that loop's 'width' or
-    # 'height' instead, and a chart with a label above a bar near the left margin failed the whole PDF; Pinned by:
-    # test_pdf_highlights.py::TestBarCharts::test_a_chart_labelled_above_its_bars_at_the_left_margin_is_read)
-    by_x = sorted((x, y) for x, y in centres if math.isfinite(x) and math.isfinite(y))
-    by_y = sorted((y, x) for x, y in by_x)
-    xs, ys = [x for x, _ in by_x], [y for y, _ in by_y]
-    held: dict[int, bool] = {}
+    def holder(letters_only: bool) -> tuple[Callable[[dict], bool], Callable[[dict], list[tuple[float, float, float, str]]]]:
+        """Two lookups over the characters of the page (over its letters, with `letters_only`): whether a rectangle holds
+        the centre of one, answered once for each rectangle, and the centres it holds as (x, y, height, text). The characters
+        are sorted when the first rectangle asks: most pages have no group that asks for the letters."""
+        index: list = []
+        held: dict[int, bool] = {}
 
-    def holds_text(rect: dict) -> bool:
-        if id(rect) not in held:
+        def within(rect: dict) -> tuple[list, list, float, float, float, float] | None:
+            if not index:
+                centres = [((char["x0"] + char["x1"]) / 2, (char["top"] + char["bottom"]) / 2, char["bottom"] - char["top"],
+                            char["text"]) for char in page.chars
+                           if (any(letter.isalpha() for letter in char["text"]) if letters_only else char["text"].strip())]
+                # (named apart from the `across` of the loop below: holding the same name, the closure read that loop's
+                # 'width' or 'height' instead, and a chart with a label above a bar near the left margin failed the whole
+                # PDF; Pinned by: test_pdf_highlights.py::TestBarCharts::test_a_chart_labelled_above_its_bars_at_the_left_margin_is_read)
+                by_x = sorted(centre for centre in centres if math.isfinite(centre[0]) and math.isfinite(centre[1]))
+                by_y = sorted(by_x, key=lambda centre: centre[1])
+                index.extend((by_x, by_y, [centre[0] for centre in by_x], [centre[1] for centre in by_y]))
+            by_x, by_y, xs, ys = index
             x0, top, x1, bottom = rect["x0"], rect["top"], rect["x1"], rect["bottom"]
             if not all(math.isfinite(value) for value in (x0, top, x1, bottom)):
-                held[id(rect)] = False
-            else:
-                left, right, low, high = bisect_left(xs, x0), bisect_right(xs, x1), bisect_left(ys, top), bisect_right(ys, bottom)
-                held[id(rect)] = (any(top <= y <= bottom for _, y in by_x[left:right]) if right - left <= high - low
-                                  else any(x0 <= x <= x1 for _, x in by_y[low:high]))
-        return held[id(rect)]
+                return None
+            left, right, low, high = bisect_left(xs, x0), bisect_right(xs, x1), bisect_left(ys, top), bisect_right(ys, bottom)
+            return ((by_x[left:right], [], x0, top, x1, bottom) if right - left <= high - low
+                    else ([], by_y[low:high], x0, top, x1, bottom))
 
-    def at_most_one_holds_text(group: list[dict]) -> bool:
-        return sum(1 for _ in islice((rect for rect in group if holds_text(rect)), 2)) <= 1
+        def holds(rect: dict) -> bool:
+            if id(rect) not in held:
+                found = within(rect)
+                held[id(rect)] = found is not None and (any(found[3] <= centre[1] <= found[5] for centre in found[0])
+                                                        or any(found[2] <= centre[0] <= found[4] for centre in found[1]))
+            return held[id(rect)]
+
+        def centres_in(rect: dict) -> list[tuple[float, float, float, str]]:
+            found = within(rect)
+            if found is None:
+                return []
+            return ([centre for centre in found[0] if found[3] <= centre[1] <= found[5]]
+                    + [centre for centre in found[1] if found[2] <= centre[0] <= found[4]])
+
+        return holds, centres_in
+
+    (holds_text, text_in), (holds_letters, _) = holder(False), holder(True)
+
+    def at_most_one(group: list[dict], holds: Callable[[dict], bool]) -> bool:
+        return sum(1 for _ in islice((rect for rect in group if holds(rect)), 2)) <= 1
+
+    # The fills of each colour by the two edges across a bar standing up, and across one lying down: a bar holding its
+    # value is alone on its band (`alone`)
+    bands: dict[tuple[object, str, int, int], int] = Counter()
+
+    def alone(group: list[dict], start: str, end: str) -> bool:
+        if not bands:  # counted when the first group asks: most pages have none that does
+            for rect in fills:
+                if all(math.isfinite(rect[side]) for side in ("x0", "x1", "top", "bottom")):
+                    bands[_colour(rect), "x0", round(rect["x0"]), round(rect["x1"])] += 1
+                    bands[_colour(rect), "top", round(rect["top"]), round(rect["bottom"])] += 1
+        return all(math.isfinite(rect[start]) and math.isfinite(rect[end])
+                   and bands[_colour(rect), start, round(rect[start]), round(rect[end])] == 1 for rect in group)
+
+    def uneven(group: list[dict], across: str) -> bool:
+        """Whether the rectangles are bars by their lengths: they differ by more than a character of the text they hold, and
+        one of them is longer than its value by `_BAR_ROOM` characters. The fills behind the numbers of a column, each cut
+        to the same cell, were 38.40 and 38.52 points long and counted as two lengths, and those behind the totals of a
+        row were 9.12 and 9.84 points tall: both are as long as their text asks, and bars are as long as their value says."""
+        lengths = [rect["height" if across == "width" else "width"] for rect in group]
+        axis = 1 if across == "width" else 0
+        size, roomy = 0.0, False
+        for rect, length in zip(group, lengths, strict=True):
+            centres = text_in(rect)
+            if centres:
+                height = max(centre[2] for centre in centres)
+                along = [centre[axis] for centre in centres]
+                size = max(size, height)
+                roomy = roomy or length - (max(along) - min(along) + height) > height * _BAR_ROOM
+        return roomy and max(lengths) - min(lengths) > size
+
+    def as_long_as_its_value(group: list[dict], across: str) -> bool:
+        """Whether the lengths of the rectangles follow the numbers they hold, as the bars of a chart do: on one straight
+        line (the scale of the chart, which need not start at 0) within `_BAR_OFF_SCALE` of the range of the lengths.
+        The shaded heads of the columns of a table, `2021` to `2024` with two of them two rows tall, differ in length
+        too and are no longer for a later year."""
+        points = []
+        for rect in group:
+            number = _number_written("".join(centre[3] for centre in sorted(text_in(rect))))
+            if number is not None:
+                points.append((number, rect["height" if across == "width" else "width"]))
+        if len(points) < _CHART_BARS_MIN:
+            return False
+        mean_value, mean_length = sum(value for value, _ in points) / len(points), sum(length for _, length in points) / len(points)
+        spread = sum((value - mean_value) ** 2 for value, _ in points)
+        if not spread:
+            return False
+        slope = sum((value - mean_value) * (length - mean_length) for value, length in points) / spread
+        lengths = [length for _, length in points]
+        off_scale = max(_BAR_SLACK * 2, (max(lengths) - min(lengths)) * _BAR_OFF_SCALE)
+        return slope > 0 and all(abs(length - mean_length - slope * (value - mean_value)) <= off_scale for value, length in points)
+
+    def one_value_each(group: list[dict]) -> bool:
+        """Whether the text each rectangle holds is one piece on one line: the value of a bar, not the cells of a row."""
+        for rect in group:
+            centres = sorted(text_in(rect))
+            if any(after[0] - before[0] > before[2] * _BAR_VALUE_GAP or abs(after[1] - before[1]) > before[2] / 2
+                   for before, after in pairwise(centres)):
+                return False
+        return True
 
     bars: set[int] = set()
     for along, across, start, end in (("bottom", "width", "x0", "x1"), ("top", "width", "x0", "x1"),
@@ -297,7 +476,9 @@ def _without_chart_bars(page: object) -> object:
             ordered = sorted(group, key=lambda rect: rect[start])
             apart = all(after[start] > before[end] + _BAR_SLACK for before, after in pairwise(ordered))
             if (thickness[-1] <= max(thickness[0] * _BAR_WIDTH_RATIO, thickness[0] + _BAR_SLACK) and len(lengths) > 1 and apart
-                    and at_most_one_holds_text(group)):
+                    and (at_most_one(group, holds_text)
+                         or at_most_one(group, holds_letters) and alone(group, start, end) and uneven(group, across)
+                         and one_value_each(group) and as_long_as_its_value(group, across))):
                 bars.update(id(rect) for rect in group)
     if not bars:
         return page
@@ -323,6 +504,22 @@ def _without_chart_bars(page: object) -> object:
         for bar in near(sideways, rect["top"], rect["bottom"])))}
     dropped = bars | stacked
     return page.filter(lambda obj: id(obj) not in dropped)
+
+
+def _number_written(text: str) -> float | None:
+    """The size of the number a text writes (`61`, `-87%`, `1,714`, `3,8 %`, `(11.551)`), without its sign; None when it
+    writes none. A mark with three digits after it and digits before it groups thousands; any other last mark is the
+    decimal one."""
+    digits = "".join(letter for letter in text if letter.isdigit() or letter in ".,")
+    if not any(letter.isdigit() for letter in digits):
+        return None
+    place = max(digits.rfind("."), digits.rfind(","))
+    whole, rest = (digits[:place], digits[place + 1:]) if place >= 0 else (digits, "")
+    whole = whole.replace(".", "").replace(",", "")
+    try:
+        return float(whole + rest) if len(rest) == 3 and whole else float((whole or "0") + "." + (rest or "0"))
+    except ValueError:
+        return None
 
 
 def _colour(rect: dict) -> object:

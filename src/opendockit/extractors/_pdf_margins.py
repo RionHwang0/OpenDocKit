@@ -84,14 +84,43 @@ _TOKEN = re.compile(r"\S+")
 _DATA_REPEATS = 2
 
 
+# The lines of a title that is all the text a document has outside its ruled tables (`_body_font_size`)
+_TITLE_LINES_MAX = 2
+
+
 def _body_font_size(pages: list[_Page]) -> float:
-    """Body font size of the document = the most frequent size weighted by character count (0.5pt steps)."""
+    """Body font size of the document = the most frequent size of its lines weighted by character count (0.5pt steps).
+
+    The lines are the text outside ruled tables. Where the most frequent size of the lines is also their largest, is the
+    size of no more than `_TITLE_LINES_MAX` lines of the whole document, each standing over a ruled table of its page,
+    and the cells of the ruled tables hold more characters in their most frequent size, a smaller one, than those lines
+    do, that smaller size is the body: on a slide, a form or a list whose text stands in a ruled table the lines left
+    are its title, which was the body by this count and so no heading.
+
+    Deliberate: the cells do not count otherwise. Counted always, a report whose tables hold more characters than its
+    paragraphs took the size of its tables for the body and its paragraphs' short lines for headings (the heading score
+    of the Korean development documents fell from 0.84 to 0.80). Counted wherever the lines have nothing larger than
+    their body, a report with bold headings at the size of its text, a letter and an invoice, each with tables in
+    smaller print, got a heading for every short line, and a page number or a source note that was the only line under a
+    table became one (an independent review; docs/decisions/pdf.md.
+    Pinned by: test_pdf_rules_off_axis.py::TestBodySizeOfAPageThatIsATable)."""
     weights: Counter[float] = Counter()
+    cells: Counter[float] = Counter()
     for page in pages:
+        cells.update(page.cell_sizes)
         for line in page.lines:
             if line.size:
                 weights[round(line.size * 2) / 2] += len(line.text)
-    return weights.most_common(1)[0][0] if weights else 0.0
+    if not weights:
+        return 0.0
+    body, count = weights.most_common(1)[0]
+    if body >= max(weights) and cells:
+        size, held = cells.most_common(1)[0]
+        titles = [(page, line) for page in pages for line in page.lines if line.size and round(line.size * 2) / 2 == body]
+        if (size < body and held > count and len(titles) <= _TITLE_LINES_MAX
+                and all(any(table.top >= line.bottom - 1 for table in page.tables) for page, line in titles)):
+            return size
+    return body
 
 
 def _typical_line_gap(pages: list[_Page]) -> float:
