@@ -107,6 +107,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: a label spread over the width of its table cell is no longer spelled out.** `채 용 담 당 부 서` and
+  `マ ー ケ テ ィ ン グ 特 論`, the labels of Korean and Japanese forms set to fill their cells, read `채용담당부서`
+  and `マーケティング特論`, and a head in letter-spaced capitals reads as its word. Digits, signs and short runs of
+  Latin letters at even gaps are left as they are: they are the items of a row, not a word.
 - **PDF: the title of a cover set in three large lines is a heading**, and so is a bold section title that is a
   question in capitals. A title of three lines at twice the body size or more was body text, since a heading had two
   lines at most; a question of five words or more in a bold line was a sentence.

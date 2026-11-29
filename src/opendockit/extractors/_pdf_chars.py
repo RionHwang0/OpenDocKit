@@ -312,7 +312,7 @@ def _letter_spaced_text(chars: list[dict], spacings: list[float]) -> str | None:
     Deliberate: when the character spacing exceeds 10% of the character size pdfminer puts a space after every character, giving
     '총 사 업 비 는 1 , 2 3 4'. Only space characters and gaps wider than the character spacing + the word-gap criterion remain as
     word spacing. Pieces drawn one character at a time, as in a letter-spaced heading (`_is_letter_spaced`), are separate lines and
-    do not come here. Known limitation: text in ruled-table cells (pdfplumber extraction) is not fixed
+    do not come here. The lines of ruled-table cells are asked one by one (`_pdf_cell_text._closed_up`)
     (Pinned by: test_pdf_character_spacing.py::TestWideCharacterSpacing)."""
     ordered, gaps = _glyph_gaps(chars)
     size = max((char["size"] for char in chars), default=0.0)
