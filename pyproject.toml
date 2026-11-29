@@ -85,7 +85,7 @@ anthropic = [
     "anthropic>=1.0",
 ]
 gemini = [
-    "google-genai>=1.30"  # the first release looked at that has the retry options the describer sets,
+    "google-genai>=1.30"  # the first release looked at that has the retry options the describer sets
 ]
 
 [project.scripts]

@@ -123,7 +123,8 @@ result = await aconvert(data, "report.pdf", describer=OpenAIImageDescriber())   
 
 Charts become data tables, diagrams become lists, scanned pages are transcribed, and decorative images are dropped.
 `AnthropicImageDescriber()` (reads `ANTHROPIC_API_KEY`) and `GeminiImageDescriber()` (reads `GEMINI_API_KEY`) do the same
-with Claude and Gemini, and `image_describer("gemini")` picks one by name.
+with Claude and Gemini, and `image_describer("gemini")` picks one by name. With `transcribe=True` any of them reads only
+the text in a picture, with no summary added.
 `OpenAIImageDescriber(model)` accepts any LangChain chat model, and anything with an
 `async describe(image) -> str` method works as a describer. See [docs/images.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/images.md).
 
@@ -151,6 +152,7 @@ opendockit report.pdf --count         # just the character count
 opendockit report.pdf -o report.md    # write it to a file instead (UTF-8; use it in Windows PowerShell)
 opendockit scan.pdf --describe        # describe images with a vision model (uses OPENAI_API_KEY)
 opendockit scan.pdf --describe --provider gemini   # or anthropic: Gemini (GEMINI_API_KEY), Claude (ANTHROPIC_API_KEY)
+opendockit scan.pdf --transcribe      # only the text in the images, no description (takes --provider too)
 ```
 
 ### LangChain, LlamaIndex and MCP

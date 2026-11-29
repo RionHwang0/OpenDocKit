@@ -124,7 +124,8 @@ result = await aconvert(data, "report.pdf", describer=OpenAIImageDescriber())   
 
 차트는 데이터 표가 되고, 다이어그램은 목록이 되고, 스캔된 페이지는 글자로 옮겨지며, 장식용 이미지는 빠집니다.
 `AnthropicImageDescriber()`(`ANTHROPIC_API_KEY`를 읽음)와 `GeminiImageDescriber()`(`GEMINI_API_KEY`를 읽음)는 Claude와 Gemini로
-같은 일을 하고, `image_describer("gemini")`는 이름으로 하나를 고릅니다.
+같은 일을 하고, `image_describer("gemini")`는 이름으로 하나를 고릅니다. `transcribe=True`를 주면 셋 모두 요약 없이
+그림 속 글자만 읽습니다.
 `OpenAIImageDescriber(model)`에는 어떤 LangChain 채팅 모델이든 넣을 수 있고, `async describe(image) -> str`
 메서드만 있으면 무엇이든 설명기로 쓸 수 있습니다. [docs/images.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/images.md)를 참고하세요.
 
@@ -153,6 +154,7 @@ opendockit report.pdf --count         # 글자 수만
 opendockit report.pdf -o report.md    # 파일로 바로 저장 (UTF-8, Windows PowerShell에서는 이 방법으로)
 opendockit scan.pdf --describe        # 비전 모델로 이미지 설명 (OPENAI_API_KEY 사용)
 opendockit scan.pdf --describe --provider gemini   # 또는 anthropic: Gemini (GEMINI_API_KEY), Claude (ANTHROPIC_API_KEY)
+opendockit scan.pdf --transcribe      # 설명 없이 이미지 속 글자만 (--provider도 함께 쓸 수 있음)
 ```
 
 ### LangChain, LlamaIndex, MCP

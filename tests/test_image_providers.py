@@ -7,14 +7,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from opendockit import AnthropicImageDescriber, GeminiImageDescriber, OpenAIImageDescriber, image_describer
+from opendockit import AnthropicImageDescriber, GeminiImageDescriber, OpenAIImageDescriber, convert, image_describer
 from opendockit.describe import (
     DEFAULT_ANTHROPIC_MODEL,
     DEFAULT_GEMINI_MODEL,
     DEFAULT_MODEL,
     FIGURE_PROMPT,
+    NO_TEXT,
+    PAGE_PROMPT,
     PROVIDERS,
     TEXT_CHECK_PROMPT,
+    TRANSCRIBE_PROMPT,
+    _TwoPassDescriber,
+    describe_images,
 )
 from opendockit.models import DocumentImage, ImageKind, SectionKind
 from tests import builder
@@ -371,3 +376,394 @@ class TestChoosingAProvider:
         with pytest.raises(SystemExit):
             main()
         assert "invalid choice" in capsys.readouterr().err
+
+
+class _ChatModel:
+    """Stands for a LangChain chat model: `ainvoke` records the text it was sent and answers in turn."""
+
+    def __init__(self, *answers) -> None:
+        self.prompts: list[str] = []
+        self._answers = list(answers)
+
+    async def ainvoke(self, messages):
+        self.prompts.append(messages[0].content[0]["text"])
+        return SimpleNamespace(text=self._answers.pop(0))
+
+
+def _transcriber(provider: str, *answers):
+    """A describer of `provider` that reads text only, and a function giving the prompts it has sent."""
+    if provider == "openai":
+        pytest.importorskip("langchain_core")
+        model = _ChatModel(*answers)
+        return OpenAIImageDescriber(model, transcribe=True), lambda: model.prompts
+    if provider == "anthropic":
+        client = _AnthropicClient(*answers)
+        return (AnthropicImageDescriber(client, transcribe=True),
+                lambda: [call["messages"][0]["content"][-1]["text"] for call in client.calls])
+    pytest.importorskip("google.genai")
+    client = _GeminiClient(*answers)
+    return GeminiImageDescriber(client, transcribe=True), lambda: [call["contents"][0] for call in client.calls]
+
+
+@pytest.mark.parametrize("provider", ["openai", "anthropic", "gemini"])
+class TestTranscribe:
+    """`transcribe=True`: the text of a picture and nothing else, from any provider."""
+
+    def test_a_picture_is_asked_for_its_text_alone_without_context_or_alt_text(self, provider):
+        describer, prompts = _transcriber(provider, "Sales\n2024 120")
+        image = _image()
+        image.context = "the paragraph before the picture"
+        image.alt = "what the author wrote"
+
+        assert asyncio.run(describer.describe(image)) == "Sales\n2024 120"
+        assert prompts() == [TRANSCRIBE_PROMPT]
+
+    def test_a_picture_is_without_text_only_when_two_answers_say_so(self, provider):
+        describer, prompts = _transcriber(provider, NO_TEXT, NO_TEXT)
+        assert asyncio.run(describer.describe(_image())) == "SKIP"
+        assert prompts() == [TRANSCRIBE_PROMPT, TRANSCRIBE_PROMPT]
+
+    @pytest.mark.parametrize("dressed", [
+        f"`{NO_TEXT}`", NO_TEXT.lower(), NO_TEXT.replace("_", "\\_"), f"<{NO_TEXT}>", NO_TEXT.replace("_", " "),
+        f"```\n{NO_TEXT}\n```", f"\u200b{NO_TEXT}.",
+    ])
+    def test_the_word_is_the_word_however_it_is_dressed(self, provider, dressed):
+        describer, prompts = _transcriber(provider, dressed, NO_TEXT)
+
+        assert asyncio.run(describer.describe(_image())) == "SKIP" and len(prompts()) == 2
+
+    @pytest.mark.parametrize("answer", [
+        f"{NO_TEXT}\nTotal 42", f"Total 42\n{NO_TEXT}", f"Answer: {NO_TEXT}", f"{NO_TEXT} (the image contains no text)",
+    ])
+    def test_the_word_beside_other_words_is_never_written_and_never_removes_the_picture(self, provider, answer):
+        describer, prompts = _transcriber(provider, answer, answer)
+        assert asyncio.run(describer.describe(_image())) == "" and len(prompts()) == 2
+
+        describer, prompts = _transcriber(provider, answer, "Total 42")
+        assert asyncio.run(describer.describe(_image())) == "Total 42"
+
+    def test_an_answer_is_judged_as_it_will_be_read(self, provider):
+        """`describe_images` drops what cannot be seen before it reads an answer: "bl<U+200B>ank" is "blank" there."""
+        describer, prompts = _transcriber(provider, "bl\u200bank", "bl\u200bank")
+
+        assert asyncio.run(describer.describe(_image())) == "" and len(prompts()) == 2
+
+    @pytest.mark.parametrize("first, second", [
+        (NO_TEXT, "Total 42"),
+        ("(illegible)", "Total 42"),
+        (NO_TEXT, "Leave blank"),
+        ("Leave blank", "Leave blank"),
+        ("?", "?"),                         # marks alone may be the text of the picture
+    ])
+    def test_text_read_the_second_time_is_the_text(self, provider, first, second):
+        describer, prompts = _transcriber(provider, first, second)
+
+        assert asyncio.run(describer.describe(_image())) == second and len(prompts()) == 2
+
+    @pytest.mark.parametrize("first, second", [
+        ("Leave blank", NO_TEXT),           # the first may be the text: one answer of none does not remove it
+        ("Total 42 (illegible)", NO_TEXT),
+        (NO_TEXT, "(illegible)"),           # text is there and was not read: not a picture without text
+        ("(illegible)", "unreadable"),
+        ("(illegible)", "\ud310\ub3c5 \ubd88\uac00"),
+        ("NONE", "NONE"),                   # not the word asked for: a model that answers so is not believed
+        ("Leave blank", ""),
+        (NO_TEXT, "```\n```"),
+    ])
+    def test_answers_that_disagree_are_no_answer(self, provider, first, second):
+        describer, prompts = _transcriber(provider, first, second)
+
+        assert asyncio.run(describer.describe(_image())) == "" and len(prompts()) == 2
+
+    @pytest.mark.parametrize("text", [
+        "None of the above", "NONE (0)\nMILD (1)\nSEVERE (3)", "NONE\nSOME\nALL", "This field has no text limit",
+        "\ube44\ubc00\ubc88\ud638\ub294 \ud2b9\uc218\ubb38\uc790 \uc5c6\uc774 8\uc790 \uc774\uc0c1",
+        "\uae00\uc790 \uc5c6\ub294 \uadf8\ub9bc\ucc45", "Allergies: NONE", "N/A", "0",
+        ("no text " * 40).strip(),
+    ])
+    def test_text_that_speaks_of_none_or_of_no_text_is_text(self, provider, text):
+        """What a review showed removed when "no text" was told by patterns: a legend headed NONE, a form's own words."""
+        describer, prompts = _transcriber(provider, text, text)
+
+        assert asyncio.run(describer.describe(_image())) == text
+
+    def test_a_blank_answer_is_no_answer_and_is_not_asked_for_again_here(self, provider):
+        describer, prompts = _transcriber(provider, "")
+        assert asyncio.run(describer.describe(_image())) == ""
+        assert len(prompts()) == 1   # the next call of describe_images asks again
+
+    def test_a_scanned_page_is_asked_for_as_ever(self, provider):
+        describer, prompts = _transcriber(provider, "# A page")
+
+        assert asyncio.run(describer.describe(_image(ImageKind.PAGE))) == "# A page"
+        assert prompts() == [PAGE_PROMPT]
+
+    def test_an_uploaded_picture_is_asked_for_its_text_alone(self, provider):
+        describer, prompts = _transcriber(provider, "EXIT")
+
+        assert asyncio.run(describer.describe(_image(ImageKind.STANDALONE))) == "EXIT"
+        assert prompts() == [TRANSCRIBE_PROMPT]
+
+    def test_a_tall_picture_goes_as_its_tiles_with_the_note(self, provider):
+        describer, prompts = _transcriber(provider, "text")
+
+        asyncio.run(describer.describe(_image(tiles=(builder.png_bytes(), builder.png_bytes()))))
+
+        (prompt,) = prompts()
+        assert prompt.startswith(TRANSCRIBE_PROMPT) and "2 tile(s)" in prompt
+
+    def test_the_question_asks_for_the_text_alone_and_for_one_word_when_there_is_none(self, provider):
+        assert "no description, no translation, no preamble" in TRANSCRIBE_PROMPT
+        assert f"If there is no text at all, output {NO_TEXT} and nothing else." in TRANSCRIBE_PROMPT and "_" in NO_TEXT
+        assert _TwoPassDescriber._transcribe is False
+
+    def test_without_the_option_a_picture_is_described_as_before(self, provider):
+        describer, prompts = _transcriber(provider, "A bar chart")
+        describer._transcribe = False
+
+        asyncio.run(describer.describe(_image()))
+
+        assert prompts() == [FIGURE_PROMPT]
+
+    def test_the_text_stands_where_the_picture_stood_and_a_picture_without_text_is_removed(self, provider):
+        result = convert(builder.png_bytes(), "a.png")
+        (uploaded,) = result.images
+
+        describer, _ = _transcriber(provider, "EXIT\nGate 4")
+        read = asyncio.run(describe_images(result, describer))
+        assert read.text.strip() == "> [Image] EXIT\n> Gate 4" and not read.warnings
+
+        # An uploaded picture is the whole document: without text it stays as its placeholder, with a warning
+        describer, _ = _transcriber(provider, NO_TEXT, NO_TEXT)
+        unread = asyncio.run(describe_images(result, describer))
+        assert unread.images[0].failed and unread.warnings and uploaded.kind is ImageKind.STANDALONE
+
+
+class TestTranscribeIsChosen:
+    def test_by_name_and_from_the_command_line(self, tmp_path, monkeypatch, capsys):
+        from opendockit.cli import main
+
+        assert image_describer("gemini", transcribe=True)._transcribe is True
+        assert image_describer("anthropic")._transcribe is False and OpenAIImageDescriber()._transcribe is False
+
+        made = []
+
+        class Fake:
+            def __init__(self, model_name, **options):
+                made.append(options)
+
+            def check(self):
+                pass
+
+            async def describe(self, image):
+                return "EXIT"
+
+            async def aclose(self):
+                pass
+
+        (tmp_path / "a.png").write_bytes(builder.png_bytes())
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setitem(PROVIDERS, "openai", (Fake, "a-model"))
+
+        for arguments in (["--transcribe"], ["--describe", "--transcribe"], ["--describe"]):
+            monkeypatch.setattr("sys.argv", ["opendockit", "a.png", *arguments])
+            assert main() == 0 and "EXIT" in capsys.readouterr().out
+
+        # --transcribe alone is enough, and without it a describer is made as it was (no new argument)
+        assert made == [{"transcribe": True}, {"transcribe": True}, {}]
+
+    def test_the_command_line_treats_it_as_describing(self, tmp_path, monkeypatch, capsys):
+        """--transcribe alone counts the text in the pictures, and names itself when the model cannot be set up."""
+        from opendockit.cli import main
+
+        class Fake:
+            def __init__(self, model_name, **options):
+                pass
+
+            def check(self):
+                pass
+
+            async def describe(self, image):
+                return "EXIT"
+
+            async def aclose(self):
+                pass
+
+        class Unavailable(Fake):
+            def check(self):
+                raise RuntimeError("No key.")
+
+        (tmp_path / "a.png").write_bytes(builder.png_bytes())
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setitem(PROVIDERS, "openai", (Fake, "a-model"))
+        monkeypatch.setattr("sys.argv", ["opendockit", "a.png", "--transcribe", "--count"])
+        assert main() == 0
+        assert "not counted" not in capsys.readouterr().err
+
+        monkeypatch.setitem(PROVIDERS, "openai", (Unavailable, "a-model"))
+        monkeypatch.setattr("sys.argv", ["opendockit", "a.png", "--transcribe"])
+        assert main() == 1 and capsys.readouterr().err.strip() == "Cannot use --transcribe: No key."
+        monkeypatch.setattr("sys.argv", ["opendockit", "a.png", "--describe"])
+        assert main() == 1 and capsys.readouterr().err.strip() == "Cannot use --describe: No key."
+
+
+class TestEachTileIsSent:
+    """The tiles of a tall picture go as they are, each once and in order, whoever is asked and whatever for."""
+
+    TILES = (builder.png_bytes(), builder.png_bytes() + b"second", builder.png_bytes() + b"third")
+
+    @pytest.mark.parametrize("transcribe", [False, True])
+    def test_to_anthropic(self, transcribe):
+        client = _AnthropicClient("text")
+
+        asyncio.run(AnthropicImageDescriber(client, transcribe=transcribe).describe(_image(tiles=self.TILES)))
+
+        blocks = client.calls[0]["messages"][0]["content"][:-1]
+        assert [base64.standard_b64decode(block["source"]["data"]) for block in blocks] == list(self.TILES)
+
+    @pytest.mark.parametrize("transcribe", [False, True])
+    def test_to_gemini(self, transcribe):
+        pytest.importorskip("google.genai")
+        client = _GeminiClient("text")
+
+        asyncio.run(GeminiImageDescriber(client, transcribe=transcribe).describe(_image(tiles=self.TILES)))
+
+        assert [part.inline_data.data for part in client.calls[0]["contents"][1:]] == list(self.TILES)
+
+    def test_to_openai_when_transcribing(self):
+        pytest.importorskip("langchain_core")
+        sent = []
+
+        class Model:
+            async def ainvoke(self, messages):
+                sent.extend(part["image_url"]["url"] for part in messages[0].content[1:])
+                return SimpleNamespace(text="text")
+
+        asyncio.run(OpenAIImageDescriber(Model(), transcribe=True).describe(_image(tiles=self.TILES)))
+
+        assert [base64.b64decode(url.split(",", 1)[1]) for url in sent] == list(self.TILES)
+
+    def test_gemini_is_told_the_format_of_the_picture(self):
+        pytest.importorskip("google.genai")
+        client = _GeminiClient("text")
+        image = _image()
+        image.mime_type = "image/jpeg"
+
+        asyncio.run(GeminiImageDescriber(client).describe(image))
+
+        assert client.calls[0]["contents"][1].inline_data.mime_type == "image/jpeg"
+
+
+class TestClientsOfEndedLoops:
+    """A describer used by one `asyncio.run` after another without `aclose` does not keep the client of every loop."""
+
+    @staticmethod
+    def _describers():
+        yield AnthropicImageDescriber(), "_anthropic"
+        yield OpenAIImageDescriber(), "_chat_model"
+        try:
+            import google.genai  # noqa: F401
+        except ImportError:
+            return
+        yield GeminiImageDescriber(), "_gemini"
+
+    @pytest.fixture(autouse=True)
+    def _keys(self, monkeypatch):
+        for name in ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY"):
+            monkeypatch.setenv(name, "a-key")
+
+    def test_are_dropped_when_the_next_loop_makes_its_client(self):
+        held = []   # a client that has sent a request holds its loop, as this list does
+
+        async def made(describer, make):
+            held.append(asyncio.get_running_loop())
+            getattr(describer, make)()
+            await asyncio.sleep(0)   # the attempt to close the clients let go runs, and raises nothing here
+
+        for describer, make in self._describers():
+            for _ in range(5):
+                asyncio.run(made(describer, make))
+            assert len(describer._per_loop) == 1, make
+
+    def test_the_client_of_a_loop_still_open_is_kept(self):
+        for describer, make in self._describers():
+            open_loop = asyncio.new_event_loop()
+            try:
+                async def made():
+                    return getattr(describer, make)()
+
+                first = open_loop.run_until_complete(made())
+                asyncio.run(made())   # another loop makes its client and ends
+                asyncio.run(made())
+                assert open_loop.run_until_complete(made()) is first, make
+            finally:
+                open_loop.close()
+
+    def test_each_provider_closes_the_client_it_lets_go_in_its_own_way(self):
+        closed = []
+
+        async def close():
+            closed.append(True)
+
+        clients = {"_anthropic": SimpleNamespace(close=close),
+                   "_chat_model": SimpleNamespace(http_async_client=SimpleNamespace(aclose=close)),
+                   "_gemini": SimpleNamespace(aio=SimpleNamespace(aclose=close))}
+        made = 0
+        for describer, make in self._describers():
+            ended = asyncio.new_event_loop()
+            ended.close()
+            describer._per_loop[ended] = clients[make]
+
+            async def run():
+                getattr(describer, make)()
+                await asyncio.sleep(0)
+                await describer.aclose()
+                assert not describer._per_loop, make
+
+            asyncio.run(run())
+            made += 1
+            assert len(closed) == made, make
+
+    def test_a_client_let_go_is_closed_and_a_failure_to_close_it_is_not_raised(self):
+        from weakref import WeakKeyDictionary
+
+        from opendockit.describe import _forget_closed_loops
+
+        closed = []
+
+        async def close(client):
+            closed.append(client)
+            raise RuntimeError("Event loop is closed")
+
+        class Client:
+            pass
+
+        ended = asyncio.new_event_loop()
+        ended.close()
+        per_loop = WeakKeyDictionary({ended: Client()})
+
+        async def run():
+            _forget_closed_loops(per_loop, close)
+            await asyncio.sleep(0)
+
+        asyncio.run(run())
+
+        assert len(closed) == 1 and not per_loop
+
+
+class TestGeminiTimeout:
+    def test_is_never_no_timeout_at_all(self, monkeypatch):
+        """The SDK counts in whole milliseconds and takes 0 for none: a timeout under a millisecond is one millisecond."""
+        pytest.importorskip("google.genai")
+        monkeypatch.setenv("GEMINI_API_KEY", "a-key")
+        made = []
+
+        async def run():
+            from google import genai
+
+            monkeypatch.setattr(genai, "Client", lambda **options: made.append(options) or SimpleNamespace())
+            GeminiImageDescriber(timeout=0.0004)._gemini()
+
+        asyncio.run(run())
+
+        assert made[0]["http_options"].timeout == 1

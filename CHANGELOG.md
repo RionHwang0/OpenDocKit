@@ -13,6 +13,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   the command line takes `--describe --provider anthropic` or `--provider gemini`. Each needs its optional extra
   (`opendockit[anthropic]`, `opendockit[gemini]`) and reads its own key (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`). `--model`
   now defaults to the chosen provider's model.
+- **A vision model can be asked for the text in a picture and nothing else.** `transcribe=True` on any of the three
+  describers (`image_describer("gemini", transcribe=True)`) and `--transcribe` on the command line ask for the letters
+  of a picture in reading order, with no summary, no table of a chart's values and no account of a photo; a picture
+  inside a document without text is removed like a decoration. The default is unchanged: pictures are described.
 
 - **The tests run in code page 949, the default of Korean Windows, on every change** (the `code page 949` job of CI).
   The runners run in 1252, so no run of the suite had the code page most Korean users have. The job runs the suite by
@@ -102,6 +106,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   states: table structure rises from 0.8464 to 0.8673 on the tagged PDF twins.
 
 ### Fixed
+
+- **A describer used by one `asyncio.run` after another without `aclose` no longer keeps the client of every loop.**
+  Each client held its event loop, so the entry of an ended loop never left: a worker that described a hundred
+  documents held a hundred clients and two hundred open sockets, and failed at the limit of open files (256 on macOS).
+  The clients of ended loops are now let go when the next one is made. `aclose` before the loop ends is still the
+  clean way.
 
 - **Windows: a server killed outright no longer leaves an uploaded .doc or .ppt on disk.** The guard that removes the
   folder of a LibreOffice conversion was started by the worker, and so was in the job of `IsolatedConverter`'s workers,
