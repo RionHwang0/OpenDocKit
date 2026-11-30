@@ -93,9 +93,9 @@ from opendockit.markdown import (
     CellHeading,
     TableGrid,
     clean_characters,
+    copy_below,
     escape_block_marks,
     join_blocks,
-    merged_copy,
     solid_length,
 )
 from opendockit.models import ConvertOptions, Extraction, Section, SectionKind, renumber_image_markers
@@ -850,7 +850,7 @@ class _DocxRenderer:
         """Once `budget` says the limit is exceeded, the remaining cells are not read — the document is over the limit anyway, so the
         character-count verdict is the same."""
         continuing = {(row, col): span for row, col, span, is_continuation, _ in cells if is_continuation}
-        # (row, column) → text shown in that cell (merged_copy). A continuation cell has that of the cell right above
+        # (row, column) → text shown in that cell (copy_below). A continuation cell has that of the cell right above
         shown: dict[tuple[int, int], str] = {}
         # Row → the start columns, end columns and shown texts of its cells read so far, in column order (`_text_above`)
         placed: dict[int, tuple[list[int], list[int], list[str]]] = {}
@@ -870,7 +870,7 @@ class _DocxRenderer:
 
             text = self._cell_text(cell)
             row_span = 1
-            shown[row, col] = merged_copy(text)
+            shown[row, col] = copy_below(text)
             _note_placed(placed, row, col, span, shown[row, col])
             while continuing.get((row + row_span, col)) == span:
                 shown[row + row_span, col] = shown[row, col]

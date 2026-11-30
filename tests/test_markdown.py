@@ -374,6 +374,21 @@ class TestTableGrid:
 
         assert [row[0] for row in rows] == ["분류 ⟦IMG:ab:1⟧", "분류", "분류"]
 
+    @pytest.mark.parametrize(("length", "below"), [(100, True), (101, False)])
+    def test_a_long_merged_value_is_written_once(self, length, below):
+        """A value repeated down its rows is their label; a paragraph is not, and a note of 626 characters beside 144 rows
+        was written 144 times. Up to 100 characters a value is repeated, a longer one stands in its first row."""
+        value = "가" * length
+        grid = TableGrid()
+        grid.place(0, 0, value, row_span=3)
+        for row in range(3):
+            grid.place(row, 1, f"값 {row}")
+
+        rows = grid.rows()
+
+        assert [row[0] for row in rows] == [value, value if below else "", value if below else ""]
+        assert grid.render().count(value) == (3 if below else 1)
+
     def test_horizontally_filled_header_keeps_image_placeholder_only_in_first_cell(self):
         grid = TableGrid()
         grid.place(0, 0, "⟦IMG:ab:1⟧ 머리글", col_span=2, fill_horizontal=True)

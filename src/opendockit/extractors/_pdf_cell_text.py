@@ -22,6 +22,7 @@ from opendockit.extractors._pdf_model import (
     _text_by_middle,
 )
 from opendockit.extractors._pdf_pdfminer import _LAPARAMS
+from opendockit.markdown import MERGED_REPEAT_MAX_CHARS
 
 
 # Tolerance for grouping the characters of a table cell into words. The pdfplumber default (a fixed 3pt) is larger than the word
@@ -36,9 +37,11 @@ _CELL_TEXT = {"x_tolerance_ratio": _LAPARAMS["word_margin"]}
 _BARE_LIST_NUMBER = re.compile(r"^(?:\(?(?:\d{1,3}|[가나다라마바사아자차카타파하])[.)]|\((?:\d{1,3}|[가나다라마바사아자차카타파하])\)|[①-⑳])")
 
 
+
 def _cell_rows(table: object) -> list[list[str | None]]:
     """The cell text of a table. The value of a vertically merged cell is repeated on the rows below too (same rule as
-    markdown.TableGrid: repeat vertically, first cell only horizontally).
+    markdown.TableGrid: repeat vertically, first cell only horizontally), unless it is longer than
+    `markdown.MERGED_REPEAT_MAX_CHARS`.
 
     pdfplumber gives None for positions hidden by a merge. A cell box spanning several rows is a vertical merge, so the None
     values on the lower rows of that column are filled with the first row's value. None values produced by a horizontal merge
@@ -88,9 +91,12 @@ def _cell_rows(table: object) -> list[list[str | None]]:
             rows[spanned[0]][column] = _text_outside(table.page.chars, cell, inner)
             containers.append(spanned[0])
             continue
+        value = rows[spanned[0]][column]
+        # (a value past `markdown.MERGED_REPEAT_MAX_CHARS` is written once, as wherever a table is drawn: see there)
+        below = value if len(value.strip()) <= MERGED_REPEAT_MAX_CHARS else ""
         for index in spanned[1:]:
             if rows[index][column] is None:
-                rows[index][column] = rows[spanned[0]][column]
+                rows[index][column] = below
 
     return [row for index, row in enumerate(rows) if index not in containers or not _repeated_below(rows, index)]
 

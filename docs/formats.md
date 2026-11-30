@@ -37,7 +37,7 @@ Text flow:
 
 Tables:
 
-- Ruled tables, including tables without left and right borders, dotted cell boundaries, vertically merged values repeated on every row, tables that fill the whole page, and text written rotated inside a cell.
+- Ruled tables, including tables without left and right borders, dotted cell boundaries, vertically merged values repeated on every row (a value over 100 characters is written once), tables that fill the whole page, and text written rotated inside a cell.
 - A ruled table with a cell over several columns is written as HTML with `colspan` and `rowspan`, as the other formats write merged cells. A two-level header is written with its spans too; where they cannot be written, it is combined into one row (`문의 1월 | 문의 2월`). Not for a table given the header of the table on the previous page or one read from right to left: those stay Markdown, the merged text in one of the columns it covers.
 - Borderless tables, including splitting two cells that touch because the gap between them is narrow, and tables
   drawn with horizontal rules only (a rule above, under the header and below, as papers set them).
@@ -402,7 +402,7 @@ Design notes: [decisions/detect.md](decisions/detect.md).
 
 ### Tables
 
-- Tables are Markdown. **A vertically merged value is repeated on every row**, so each row states by itself which category it belongs to.
+- Tables are Markdown. **A vertically merged value is repeated on every row**, so each row states by itself which category it belongs to. A value longer than 100 characters is a paragraph, not a category: it is written in its first row and the cells below it are empty. (Sheets repeat a merged value whatever its length.)
 - A table that has horizontally spanning cells (HWP, HWPX, DOCX, PPTX, HTML, ODT, ODP, RTF, EPUB) is written as an **HTML table** (`<table>`, `rowspan`, `colspan`). A Markdown table cannot draw a horizontal merge, so the meaning of the empty cells would be lost. Because the output is LLM input, cell text is left as is; only table tags that could be confused with cell and row boundaries (`<td>`, `</tr>` and so on) are escaped with `&lt;`.
 - PDF, Excel and CSV tables are always Markdown, because merge information is spread into the cells while reading. A horizontal merge in Excel is repeated in each spanned column only in data rows; a merge in a table title or header row, or one that extends over unnamed empty columns, keeps its value in the first cell only.
 - A one-cell title row at the top of a table becomes a paragraph above the table. A one-column table (a layout box) is unfolded into paragraphs.
