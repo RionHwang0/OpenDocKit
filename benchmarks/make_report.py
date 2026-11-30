@@ -32,6 +32,7 @@ RUNTIME = {"opendockit": "Python", "markitdown": "Python", "kreuzberg": "Rust co
 # figures: 0.965 by default, 0.939 with OCR off). Unstructured's default takes its fast, model-free path for a PDF with
 # a text layer, and Kreuzberg calls Tesseract only for a page without text.
 PDF_MODELS = {"docling", "kordoc"}
+PAIRS_MIN = 30  # the publisher's site may close the connection to a runner abroad after a few files: too few say nothing
 TWIN_HIGH = 0.95  # a format twin read without loss scores near 1; under this, something the format states was lost
 WORDS = {4: "four", 5: "five", 6: "six", 7: "seven"}
 MARK = {"pass": "✅", "partial": "🟡", "fail": "❌", "missing": "·"}
@@ -194,7 +195,7 @@ def main() -> None:
 
     pairs = summary.get("pairs") or {}
     pairs_section = ""
-    if pairs.get("words"):
+    if pairs.get("words") and pairs["documents"] >= PAIRS_MIN:
         word_rows = [["Returned text for", *[str(pairs["words"][tool]["read"]) if tool in pairs["words"] else "·" for tool in tools]],
                      ["Words of the HWPX missing from the PDF reading", *[
                          f"{pairs['words'][tool]['missing']:,} of {pairs['words'][tool]['words']:,}" if pairs["words"].get(tool, {}).get("read") else "reads none"
