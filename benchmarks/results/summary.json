@@ -1,11 +1,11 @@
 {
  "tools": {
-  "opendockit": "0.3.15",
+  "opendockit": "0.3.16",
   "markitdown": "0.1.9",
   "kreuzberg": "4.10.4",
-  "unstructured": "0.27.37",
-  "docling": "2.151.1",
-  "kordoc": "4.25.3"
+  "unstructured": "0.27.38",
+  "docling": "2.154.0",
+  "kordoc": "4.25.33"
  },
  "coverage": {
   "report.docx": {
@@ -792,7 +792,7 @@
    },
    "kordoc": {
     "status": "fail",
-    "why": "HEIC·HEIF 이미지를 읽으려면 optional dependency 'libheif-js' 가 필요합니다. `npm install libheif-js` 후 다시 실행하세요. 원인: Cannot find package 'libheif-js' imported from /venvs/kordoc/node_modules/kordoc/dist/chunk-PEN2SUJQ.js"
+    "why": "HEIC·HEIF 이미지를 읽으려면 optional dependency 'libheif-js' 가 필요합니다. `npm install libheif-js` 후 다시 실행하세요. 원인: Cannot find package 'libheif-js' imported from /venvs/kordoc/node_modules/kordoc/dist/chunk-SCZ2LXU7.js"
    }
   },
   "html-table-named.xls": {
@@ -1218,9 +1218,9 @@
  },
  "ordinary": {
   "opendockit": {
-   "version": "0.3.15",
-   "import_seconds": 0.03,
-   "wall_seconds": 76.7,
+   "version": "0.3.16",
+   "import_seconds": 0.02,
+   "wall_seconds": 60.6,
    "formats": {
     "DOC": {
      "files": 100,
@@ -1230,10 +1230,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 181,
-     "total_seconds": 52.4,
-     "median_seconds": 0.383,
-     "max_seconds": 9.2
+     "peak_rss_mb": 195,
+     "total_seconds": 52.0,
+     "median_seconds": 0.425,
+     "max_seconds": 8.4
     },
     "DOCX": {
      "files": 100,
@@ -1243,10 +1243,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 291,
-     "total_seconds": 3.6,
-     "median_seconds": 0.003,
-     "max_seconds": 2.4
+     "peak_rss_mb": 299,
+     "total_seconds": 2.9,
+     "median_seconds": 0.002,
+     "max_seconds": 2.0
     },
     "HWP": {
      "files": 44,
@@ -1256,10 +1256,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 216,
-     "total_seconds": 2.3,
+     "peak_rss_mb": 238,
+     "total_seconds": 1.6,
      "median_seconds": 0.001,
-     "max_seconds": 2.2
+     "max_seconds": 1.5
     },
     "HWPX": {
      "files": 49,
@@ -1269,10 +1269,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 291,
-     "total_seconds": 2.0,
-     "median_seconds": 0.004,
-     "max_seconds": 0.9
+     "peak_rss_mb": 299,
+     "total_seconds": 1.7,
+     "median_seconds": 0.003,
+     "max_seconds": 0.8
     },
     "PDF": {
      "files": 66,
@@ -1282,10 +1282,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 386,
-     "total_seconds": 59.4,
-     "median_seconds": 0.144,
-     "max_seconds": 16.2
+     "peak_rss_mb": 368,
+     "total_seconds": 53.8,
+     "median_seconds": 0.146,
+     "max_seconds": 13.9
     },
     "PPT": {
      "files": 100,
@@ -1295,10 +1295,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 386,
-     "total_seconds": 70.9,
-     "median_seconds": 0.376,
-     "max_seconds": 20.4
+     "peak_rss_mb": 368,
+     "total_seconds": 51.3,
+     "median_seconds": 0.38,
+     "max_seconds": 6.0
     },
     "PPTX": {
      "files": 84,
@@ -1308,8 +1308,8 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 386,
-     "total_seconds": 2.2,
+     "peak_rss_mb": 368,
+     "total_seconds": 2.1,
      "median_seconds": 0.005,
      "max_seconds": 0.5
     },
@@ -1321,10 +1321,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 386,
-     "total_seconds": 3.5,
+     "peak_rss_mb": 368,
+     "total_seconds": 3.9,
      "median_seconds": 0.003,
-     "max_seconds": 1.6
+     "max_seconds": 1.4
     },
     "XLSX": {
      "files": 100,
@@ -1334,17 +1334,17 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 386,
-     "total_seconds": 6.2,
-     "median_seconds": 0.005,
-     "max_seconds": 4.5
+     "peak_rss_mb": 379,
+     "total_seconds": 5.6,
+     "median_seconds": 0.004,
+     "max_seconds": 3.8
     }
    }
   },
   "markitdown": {
    "version": "0.1.9",
-   "import_seconds": 0.03,
-   "wall_seconds": 41.1,
+   "import_seconds": 0.02,
+   "wall_seconds": 35.3,
    "formats": {
     "DOC": {
      "files": 100,
@@ -1354,10 +1354,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 167,
-     "total_seconds": 3.2,
-     "median_seconds": 0.009,
-     "max_seconds": 0.8
+     "peak_rss_mb": 166,
+     "total_seconds": 2.5,
+     "median_seconds": 0.006,
+     "max_seconds": 0.7
     },
     "DOCX": {
      "files": 100,
@@ -1367,10 +1367,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 828,
-     "total_seconds": 32.6,
-     "median_seconds": 0.024,
-     "max_seconds": 24.2
+     "peak_rss_mb": 805,
+     "total_seconds": 25.7,
+     "median_seconds": 0.017,
+     "max_seconds": 18.7
     },
     "HWP": {
      "files": 44,
@@ -1380,9 +1380,9 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 205,
-     "total_seconds": 0.3,
-     "median_seconds": 0.006,
+     "peak_rss_mb": 235,
+     "total_seconds": 0.2,
+     "median_seconds": 0.005,
      "max_seconds": 0.0
     },
     "HWPX": {
@@ -1393,7 +1393,7 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 243,
+     "peak_rss_mb": 235,
      "total_seconds": 0.3,
      "median_seconds": 0.005,
      "max_seconds": 0.0
@@ -1406,10 +1406,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 614,
-     "total_seconds": 38.4,
-     "median_seconds": 0.106,
-     "max_seconds": 13.3
+     "peak_rss_mb": 615,
+     "total_seconds": 35.3,
+     "median_seconds": 0.088,
+     "max_seconds": 11.6
     },
     "PPT": {
      "files": 100,
@@ -1419,9 +1419,9 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 243,
-     "total_seconds": 0.5,
-     "median_seconds": 0.005,
+     "peak_rss_mb": 235,
+     "total_seconds": 0.3,
+     "median_seconds": 0.003,
      "max_seconds": 0.0
     },
     "PPTX": {
@@ -1432,10 +1432,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 330,
-     "total_seconds": 3.5,
-     "median_seconds": 0.011,
-     "max_seconds": 0.7
+     "peak_rss_mb": 334,
+     "total_seconds": 2.4,
+     "median_seconds": 0.009,
+     "max_seconds": 0.5
     },
     "XLS": {
      "files": 100,
@@ -1445,10 +1445,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 828,
-     "total_seconds": 26.9,
-     "median_seconds": 0.012,
-     "max_seconds": 7.2
+     "peak_rss_mb": 805,
+     "total_seconds": 25.1,
+     "median_seconds": 0.01,
+     "max_seconds": 7.3
     },
     "XLSX": {
      "files": 100,
@@ -1458,17 +1458,17 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 828,
-     "total_seconds": 13.1,
-     "median_seconds": 0.018,
-     "max_seconds": 3.0
+     "peak_rss_mb": 805,
+     "total_seconds": 10.2,
+     "median_seconds": 0.011,
+     "max_seconds": 2.6
     }
    }
   },
   "kreuzberg": {
    "version": "4.10.4",
    "import_seconds": 0.03,
-   "wall_seconds": 2.2,
+   "wall_seconds": 1.9,
    "formats": {
     "DOC": {
      "files": 100,
@@ -1481,7 +1481,7 @@
      "peak_rss_mb": 58,
      "total_seconds": 0.3,
      "median_seconds": 0.001,
-     "max_seconds": 0.1
+     "max_seconds": 0.0
     },
     "DOCX": {
      "files": 100,
@@ -1491,10 +1491,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 112,
-     "total_seconds": 0.7,
-     "median_seconds": 0.002,
-     "max_seconds": 0.5
+     "peak_rss_mb": 113,
+     "total_seconds": 0.6,
+     "median_seconds": 0.001,
+     "max_seconds": 0.4
     },
     "HWP": {
      "files": 44,
@@ -1517,7 +1517,7 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 61,
+     "peak_rss_mb": 60,
      "total_seconds": 0.0,
      "median_seconds": 0.0,
      "max_seconds": 0.0
@@ -1530,10 +1530,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 148,
-     "total_seconds": 4.1,
-     "median_seconds": 0.017,
-     "max_seconds": 0.5
+     "peak_rss_mb": 151,
+     "total_seconds": 3.4,
+     "median_seconds": 0.014,
+     "max_seconds": 0.4
     },
     "PPT": {
      "files": 100,
@@ -1543,8 +1543,8 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 150,
-     "total_seconds": 0.2,
+     "peak_rss_mb": 153,
+     "total_seconds": 0.1,
      "median_seconds": 0.001,
      "max_seconds": 0.0
     },
@@ -1556,9 +1556,9 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 150,
-     "total_seconds": 0.3,
-     "median_seconds": 0.002,
+     "peak_rss_mb": 153,
+     "total_seconds": 0.2,
+     "median_seconds": 0.001,
      "max_seconds": 0.1
     },
     "XLS": {
@@ -1569,9 +1569,9 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 150,
+     "peak_rss_mb": 155,
      "total_seconds": 0.4,
-     "median_seconds": 0.002,
+     "median_seconds": 0.001,
      "max_seconds": 0.1
     },
     "XLSX": {
@@ -1582,30 +1582,30 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 150,
+     "peak_rss_mb": 155,
      "total_seconds": 0.3,
-     "median_seconds": 0.002,
-     "max_seconds": 0.0
+     "median_seconds": 0.001,
+     "max_seconds": 0.1
     }
    }
   },
   "unstructured": {
-   "version": "0.27.37",
+   "version": "0.27.38",
    "import_seconds": 0.03,
-   "wall_seconds": 164.4,
+   "wall_seconds": 141.8,
    "formats": {
     "DOC": {
      "files": 100,
      "ok": 89,
-     "empty": 7,
-     "error": 4,
+     "empty": 8,
+     "error": 3,
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 856,
-     "total_seconds": 158.6,
-     "median_seconds": 0.351,
-     "max_seconds": 16.2
+     "peak_rss_mb": 884,
+     "total_seconds": 117.8,
+     "median_seconds": 0.32,
+     "max_seconds": 15.1
     },
     "DOCX": {
      "files": 100,
@@ -1615,10 +1615,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1047,
-     "total_seconds": 22.1,
-     "median_seconds": 0.009,
-     "max_seconds": 14.4
+     "peak_rss_mb": 1110,
+     "total_seconds": 20.6,
+     "median_seconds": 0.008,
+     "max_seconds": 14.5
     },
     "HWP": {
      "files": 44,
@@ -1628,9 +1628,9 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1062,
-     "total_seconds": 0.1,
-     "median_seconds": 0.001,
+     "peak_rss_mb": 1125,
+     "total_seconds": 0.0,
+     "median_seconds": 0.0,
      "max_seconds": 0.0
     },
     "HWPX": {
@@ -1641,9 +1641,9 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1063,
-     "total_seconds": 0.1,
-     "median_seconds": 0.001,
+     "peak_rss_mb": 1126,
+     "total_seconds": 0.0,
+     "median_seconds": 0.0,
      "max_seconds": 0.0
     },
     "PDF": {
@@ -1654,23 +1654,23 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1596,
-     "total_seconds": 59.4,
-     "median_seconds": 0.158,
-     "max_seconds": 12.8
+     "peak_rss_mb": 1372,
+     "total_seconds": 50.5,
+     "median_seconds": 0.117,
+     "max_seconds": 13.1
     },
     "PPT": {
      "files": 100,
      "ok": 82,
-     "empty": 9,
-     "error": 9,
+     "empty": 8,
+     "error": 10,
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1596,
-     "total_seconds": 229.1,
-     "median_seconds": 0.441,
-     "max_seconds": 20.2
+     "peak_rss_mb": 1420,
+     "total_seconds": 217.0,
+     "median_seconds": 0.382,
+     "max_seconds": 13.3
     },
     "PPTX": {
      "files": 84,
@@ -1680,10 +1680,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1596,
-     "total_seconds": 6.0,
-     "median_seconds": 0.011,
-     "max_seconds": 0.6
+     "peak_rss_mb": 1420,
+     "total_seconds": 4.7,
+     "median_seconds": 0.009,
+     "max_seconds": 0.5
     },
     "XLS": {
      "files": 100,
@@ -1693,10 +1693,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1596,
-     "total_seconds": 8.6,
-     "median_seconds": 0.013,
-     "max_seconds": 1.5
+     "peak_rss_mb": 1440,
+     "total_seconds": 6.5,
+     "median_seconds": 0.011,
+     "max_seconds": 1.0
     },
     "XLSX": {
      "files": 100,
@@ -1706,17 +1706,17 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1596,
-     "total_seconds": 7.4,
-     "median_seconds": 0.017,
-     "max_seconds": 2.3
+     "peak_rss_mb": 1440,
+     "total_seconds": 6.2,
+     "median_seconds": 0.012,
+     "max_seconds": 2.0
     }
    }
   },
   "docling": {
-   "version": "2.151.1",
-   "import_seconds": 0.04,
-   "wall_seconds": 855.3,
+   "version": "2.154.0",
+   "import_seconds": 0.03,
+   "wall_seconds": 746.4,
    "formats": {
     "DOC": {
      "files": 100,
@@ -1726,10 +1726,10 @@
      "timeout": 1,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 753,
-     "total_seconds": 213.5,
-     "median_seconds": 0.43,
-     "max_seconds": 120.2
+     "peak_rss_mb": 805,
+     "total_seconds": 205.8,
+     "median_seconds": 0.424,
+     "max_seconds": 120.3
     },
     "DOCX": {
      "files": 100,
@@ -1739,10 +1739,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1118,
-     "total_seconds": 30.3,
-     "median_seconds": 0.008,
-     "max_seconds": 13.4
+     "peak_rss_mb": 1189,
+     "total_seconds": 24.6,
+     "median_seconds": 0.005,
+     "max_seconds": 10.4
     },
     "HWP": {
      "files": 44,
@@ -1752,7 +1752,7 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 760,
+     "peak_rss_mb": 842,
      "total_seconds": 0.1,
      "median_seconds": 0.002,
      "max_seconds": 0.0
@@ -1765,49 +1765,49 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 760,
-     "total_seconds": 0.1,
+     "peak_rss_mb": 842,
+     "total_seconds": 0.0,
      "median_seconds": 0.001,
      "max_seconds": 0.0
     },
     "PDF": {
      "files": 66,
-     "ok": 55,
+     "ok": 57,
      "empty": 1,
      "error": 2,
-     "timeout": 8,
+     "timeout": 6,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 3275,
-     "total_seconds": 2144.7,
-     "median_seconds": 14.827,
+     "peak_rss_mb": 3403,
+     "total_seconds": 1848.1,
+     "median_seconds": 11.516,
      "max_seconds": 120.5
     },
     "PPT": {
      "files": 100,
-     "ok": 83,
-     "empty": 8,
+     "ok": 82,
+     "empty": 9,
      "error": 9,
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 2703,
-     "total_seconds": 83.2,
-     "median_seconds": 0.393,
-     "max_seconds": 20.4
+     "peak_rss_mb": 3007,
+     "total_seconds": 62.7,
+     "median_seconds": 0.428,
+     "max_seconds": 6.7
     },
     "PPTX": {
      "files": 84,
-     "ok": 71,
-     "empty": 12,
+     "ok": 72,
+     "empty": 11,
      "error": 1,
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 2703,
+     "peak_rss_mb": 3007,
      "total_seconds": 9.5,
-     "median_seconds": 0.009,
-     "max_seconds": 2.3
+     "median_seconds": 0.007,
+     "max_seconds": 2.6
     },
     "XLS": {
      "files": 100,
@@ -1817,10 +1817,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 3220,
-     "total_seconds": 64.0,
-     "median_seconds": 0.33,
-     "max_seconds": 12.6
+     "peak_rss_mb": 3327,
+     "total_seconds": 72.0,
+     "median_seconds": 0.39,
+     "max_seconds": 14.4
     },
     "XLSX": {
      "files": 100,
@@ -1830,17 +1830,17 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 3220,
-     "total_seconds": 11.7,
-     "median_seconds": 0.008,
-     "max_seconds": 5.7
+     "peak_rss_mb": 3327,
+     "total_seconds": 10.8,
+     "median_seconds": 0.006,
+     "max_seconds": 5.1
     }
    }
   },
   "kordoc": {
-   "version": "4.25.3",
-   "import_seconds": 0.26,
-   "wall_seconds": 123.7,
+   "version": "4.25.33",
+   "import_seconds": 0.25,
+   "wall_seconds": 109.3,
    "formats": {
     "DOC": {
      "files": 100,
@@ -1850,9 +1850,9 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 122,
-     "total_seconds": 0.2,
-     "median_seconds": 0.001,
+     "peak_rss_mb": 125,
+     "total_seconds": 0.1,
+     "median_seconds": 0.0,
      "max_seconds": 0.0
     },
     "DOCX": {
@@ -1863,10 +1863,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 517,
-     "total_seconds": 3.5,
-     "median_seconds": 0.006,
-     "max_seconds": 1.4
+     "peak_rss_mb": 525,
+     "total_seconds": 3.8,
+     "median_seconds": 0.005,
+     "max_seconds": 1.8
     },
     "HWP": {
      "files": 44,
@@ -1877,9 +1877,9 @@
      "crash": 0,
      "memory": 0,
      "peak_rss_mb": 508,
-     "total_seconds": 1.7,
+     "total_seconds": 1.6,
      "median_seconds": 0.002,
-     "max_seconds": 1.6
+     "max_seconds": 1.5
     },
     "HWPX": {
      "files": 49,
@@ -1889,23 +1889,23 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 531,
-     "total_seconds": 1.5,
-     "median_seconds": 0.006,
-     "max_seconds": 0.7
+     "peak_rss_mb": 536,
+     "total_seconds": 1.6,
+     "median_seconds": 0.005,
+     "max_seconds": 0.8
     },
     "PDF": {
      "files": 66,
-     "ok": 60,
+     "ok": 61,
      "empty": 2,
      "error": 3,
-     "timeout": 1,
+     "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1449,
-     "total_seconds": 309.8,
-     "median_seconds": 0.113,
-     "max_seconds": 120.3
+     "peak_rss_mb": 1369,
+     "total_seconds": 226.3,
+     "median_seconds": 0.08,
+     "max_seconds": 105.4
     },
     "PPT": {
      "files": 100,
@@ -1915,7 +1915,7 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1449,
+     "peak_rss_mb": 1324,
      "total_seconds": 0.1,
      "median_seconds": 0.0,
      "max_seconds": 0.0
@@ -1928,10 +1928,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1449,
-     "total_seconds": 1.4,
+     "peak_rss_mb": 1324,
+     "total_seconds": 1.3,
      "median_seconds": 0.004,
-     "max_seconds": 0.4
+     "max_seconds": 0.3
     },
     "XLS": {
      "files": 100,
@@ -1941,10 +1941,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1449,
-     "total_seconds": 2.3,
+     "peak_rss_mb": 1324,
+     "total_seconds": 2.2,
      "median_seconds": 0.001,
-     "max_seconds": 1.1
+     "max_seconds": 0.9
     },
     "XLSX": {
      "files": 100,
@@ -1954,7 +1954,7 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1449,
+     "peak_rss_mb": 1324,
      "total_seconds": 2.1,
      "median_seconds": 0.002,
      "max_seconds": 0.6
@@ -1964,9 +1964,9 @@
  },
  "hostile": {
   "opendockit": {
-   "version": "0.3.15",
+   "version": "0.3.16",
    "import_seconds": 0.02,
-   "wall_seconds": 10.2,
+   "wall_seconds": 10.0,
    "formats": {
     "PDF": {
      "files": 19,
@@ -1976,9 +1976,9 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 66,
-     "total_seconds": 3.4,
-     "median_seconds": 0.193,
+     "peak_rss_mb": 68,
+     "total_seconds": 3.1,
+     "median_seconds": 0.174,
      "max_seconds": 0.2
     },
     "DOCX": {
@@ -1991,7 +1991,7 @@
      "memory": 0,
      "peak_rss_mb": 55,
      "total_seconds": 1.1,
-     "median_seconds": 0.086,
+     "median_seconds": 0.079,
      "max_seconds": 0.1
     },
     "DOC": {
@@ -2002,9 +2002,9 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 66,
-     "total_seconds": 7.5,
-     "median_seconds": 0.585,
+     "peak_rss_mb": 67,
+     "total_seconds": 7.7,
+     "median_seconds": 0.587,
      "max_seconds": 1.0
     },
     "PPT": {
@@ -2016,9 +2016,9 @@
      "crash": 0,
      "memory": 0,
      "peak_rss_mb": 72,
-     "total_seconds": 7.0,
-     "median_seconds": 0.444,
-     "max_seconds": 0.8
+     "total_seconds": 7.2,
+     "median_seconds": 0.424,
+     "max_seconds": 0.7
     },
     "PPTX": {
      "files": 11,
@@ -2029,9 +2029,9 @@
      "crash": 0,
      "memory": 0,
      "peak_rss_mb": 57,
-     "total_seconds": 1.0,
-     "median_seconds": 0.089,
-     "max_seconds": 0.2
+     "total_seconds": 0.8,
+     "median_seconds": 0.079,
+     "max_seconds": 0.1
     },
     "XLSX": {
      "files": 20,
@@ -2042,8 +2042,8 @@
      "crash": 0,
      "memory": 0,
      "peak_rss_mb": 97,
-     "total_seconds": 2.4,
-     "median_seconds": 0.089,
+     "total_seconds": 2.2,
+     "median_seconds": 0.082,
      "max_seconds": 0.4
     },
     "XLS": {
@@ -2054,9 +2054,9 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 59,
-     "total_seconds": 2.3,
-     "median_seconds": 0.148,
+     "peak_rss_mb": 60,
+     "total_seconds": 2.2,
+     "median_seconds": 0.145,
      "max_seconds": 0.2
     }
    }
@@ -2064,7 +2064,7 @@
   "markitdown": {
    "version": "0.1.9",
    "import_seconds": 0.03,
-   "wall_seconds": 53.5,
+   "wall_seconds": 48.2,
    "formats": {
     "PDF": {
      "files": 19,
@@ -2075,8 +2075,8 @@
      "crash": 0,
      "memory": 0,
      "peak_rss_mb": 167,
-     "total_seconds": 14.3,
-     "median_seconds": 0.756,
+     "total_seconds": 14.1,
+     "median_seconds": 0.758,
      "max_seconds": 0.9
     },
     "DOC": {
@@ -2088,8 +2088,8 @@
      "crash": 0,
      "memory": 0,
      "peak_rss_mb": 166,
-     "total_seconds": 8.9,
-     "median_seconds": 0.753,
+     "total_seconds": 8.4,
+     "median_seconds": 0.7,
      "max_seconds": 0.8
     },
     "DOCX": {
@@ -2100,10 +2100,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 241,
-     "total_seconds": 26.6,
-     "median_seconds": 0.715,
-     "max_seconds": 17.4
+     "peak_rss_mb": 240,
+     "total_seconds": 23.1,
+     "median_seconds": 0.745,
+     "max_seconds": 13.7
     },
     "PPT": {
      "files": 20,
@@ -2114,8 +2114,8 @@
      "crash": 0,
      "memory": 0,
      "peak_rss_mb": 166,
-     "total_seconds": 14.2,
-     "median_seconds": 0.736,
+     "total_seconds": 13.9,
+     "median_seconds": 0.698,
      "max_seconds": 0.8
     },
     "PPTX": {
@@ -2128,20 +2128,7 @@
      "memory": 0,
      "peak_rss_mb": 166,
      "total_seconds": 7.7,
-     "median_seconds": 0.716,
-     "max_seconds": 0.8
-    },
-    "XLS": {
-     "files": 17,
-     "ok": 4,
-     "empty": 0,
-     "error": 13,
-     "timeout": 0,
-     "crash": 0,
-     "memory": 0,
-     "peak_rss_mb": 170,
-     "total_seconds": 12.0,
-     "median_seconds": 0.737,
+     "median_seconds": 0.689,
      "max_seconds": 0.8
     },
     "XLSX": {
@@ -2153,16 +2140,29 @@
      "crash": 0,
      "memory": 1,
      "peak_rss_mb": 6000,
-     "total_seconds": 33.2,
-     "median_seconds": 0.731,
-     "max_seconds": 19.5
+     "total_seconds": 28.9,
+     "median_seconds": 0.697,
+     "max_seconds": 15.8
+    },
+    "XLS": {
+     "files": 17,
+     "ok": 4,
+     "empty": 0,
+     "error": 13,
+     "timeout": 0,
+     "crash": 0,
+     "memory": 0,
+     "peak_rss_mb": 170,
+     "total_seconds": 11.8,
+     "median_seconds": 0.682,
+     "max_seconds": 0.8
     }
    }
   },
   "kreuzberg": {
    "version": "4.10.4",
    "import_seconds": 0.03,
-   "wall_seconds": 2.6,
+   "wall_seconds": 2.5,
    "formats": {
     "PDF": {
      "files": 19,
@@ -2173,7 +2173,7 @@
      "crash": 0,
      "memory": 0,
      "peak_rss_mb": 54,
-     "total_seconds": 0.3,
+     "total_seconds": 0.4,
      "median_seconds": 0.018,
      "max_seconds": 0.0
     },
@@ -2185,9 +2185,9 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 49,
+     "peak_rss_mb": 47,
      "total_seconds": 0.2,
-     "median_seconds": 0.016,
+     "median_seconds": 0.015,
      "max_seconds": 0.0
     },
     "DOCX": {
@@ -2198,23 +2198,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 59,
+     "peak_rss_mb": 58,
      "total_seconds": 0.3,
-     "median_seconds": 0.016,
+     "median_seconds": 0.017,
      "max_seconds": 0.1
-    },
-    "PPTX": {
-     "files": 11,
-     "ok": 1,
-     "empty": 0,
-     "error": 10,
-     "timeout": 0,
-     "crash": 0,
-     "memory": 0,
-     "peak_rss_mb": 49,
-     "total_seconds": 0.2,
-     "median_seconds": 0.016,
-     "max_seconds": 0.0
     },
     "PPT": {
      "files": 20,
@@ -2224,9 +2211,22 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 49,
+     "peak_rss_mb": 47,
      "total_seconds": 0.3,
-     "median_seconds": 0.016,
+     "median_seconds": 0.015,
+     "max_seconds": 0.0
+    },
+    "PPTX": {
+     "files": 11,
+     "ok": 1,
+     "empty": 0,
+     "error": 10,
+     "timeout": 0,
+     "crash": 0,
+     "memory": 0,
+     "peak_rss_mb": 47,
+     "total_seconds": 0.2,
+     "median_seconds": 0.017,
      "max_seconds": 0.0
     },
     "XLSX": {
@@ -2237,9 +2237,9 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 51,
+     "peak_rss_mb": 49,
      "total_seconds": 0.3,
-     "median_seconds": 0.015,
+     "median_seconds": 0.017,
      "max_seconds": 0.0
     },
     "XLS": {
@@ -2250,7 +2250,7 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 49,
+     "peak_rss_mb": 47,
      "total_seconds": 0.3,
      "median_seconds": 0.016,
      "max_seconds": 0.0
@@ -2258,9 +2258,9 @@
    }
   },
   "unstructured": {
-   "version": "0.27.37",
+   "version": "0.27.38",
    "import_seconds": 0.02,
-   "wall_seconds": 206.0,
+   "wall_seconds": 213.1,
    "formats": {
     "PDF": {
      "files": 19,
@@ -2270,10 +2270,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 983,
-     "total_seconds": 80.5,
-     "median_seconds": 4.025,
-     "max_seconds": 7.7
+     "peak_rss_mb": 984,
+     "total_seconds": 81.7,
+     "median_seconds": 4.086,
+     "max_seconds": 6.6
     },
     "DOC": {
      "files": 12,
@@ -2284,9 +2284,9 @@
      "crash": 0,
      "memory": 0,
      "peak_rss_mb": 767,
-     "total_seconds": 101.8,
-     "median_seconds": 4.273,
-     "max_seconds": 20.1
+     "total_seconds": 115.5,
+     "median_seconds": 4.752,
+     "max_seconds": 23.1
     },
     "DOCX": {
      "files": 14,
@@ -2296,10 +2296,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 645,
-     "total_seconds": 22.5,
-     "median_seconds": 2.303,
-     "max_seconds": 2.6
+     "peak_rss_mb": 646,
+     "total_seconds": 24.9,
+     "median_seconds": 2.537,
+     "max_seconds": 2.9
     },
     "PPT": {
      "files": 20,
@@ -2309,10 +2309,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 775,
-     "total_seconds": 244.8,
-     "median_seconds": 13.706,
-     "max_seconds": 18.8
+     "peak_rss_mb": 776,
+     "total_seconds": 258.4,
+     "median_seconds": 15.203,
+     "max_seconds": 21.5
     },
     "PPTX": {
      "files": 11,
@@ -2323,9 +2323,9 @@
      "crash": 0,
      "memory": 0,
      "peak_rss_mb": 651,
-     "total_seconds": 14.6,
-     "median_seconds": 0.488,
-     "max_seconds": 2.6
+     "total_seconds": 15.7,
+     "median_seconds": 0.496,
+     "max_seconds": 2.8
     },
     "XLSX": {
      "files": 20,
@@ -2336,9 +2336,9 @@
      "crash": 0,
      "memory": 1,
      "peak_rss_mb": 6000,
-     "total_seconds": 59.8,
-     "median_seconds": 2.394,
-     "max_seconds": 27.0
+     "total_seconds": 55.7,
+     "median_seconds": 2.593,
+     "max_seconds": 21.3
     },
     "XLS": {
      "files": 17,
@@ -2348,17 +2348,17 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 781,
-     "total_seconds": 42.1,
-     "median_seconds": 2.54,
-     "max_seconds": 3.6
+     "peak_rss_mb": 782,
+     "total_seconds": 45.8,
+     "median_seconds": 2.788,
+     "max_seconds": 4.0
     }
    }
   },
   "docling": {
-   "version": "2.151.1",
+   "version": "2.154.0",
    "import_seconds": 0.03,
-   "wall_seconds": 136.3,
+   "wall_seconds": 149.7,
    "formats": {
     "PDF": {
      "files": 19,
@@ -2368,10 +2368,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 1624,
-     "total_seconds": 99.8,
-     "median_seconds": 3.235,
-     "max_seconds": 10.2
+     "peak_rss_mb": 1631,
+     "total_seconds": 106.6,
+     "median_seconds": 3.413,
+     "max_seconds": 11.0
     },
     "DOC": {
      "files": 12,
@@ -2381,10 +2381,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 710,
-     "total_seconds": 45.5,
-     "median_seconds": 3.481,
-     "max_seconds": 6.2
+     "peak_rss_mb": 739,
+     "total_seconds": 49.0,
+     "median_seconds": 3.76,
+     "max_seconds": 6.6
     },
     "DOCX": {
      "files": 14,
@@ -2394,23 +2394,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 676,
-     "total_seconds": 41.2,
-     "median_seconds": 3.049,
-     "max_seconds": 3.3
-    },
-    "PPT": {
-     "files": 20,
-     "ok": 2,
-     "empty": 2,
-     "error": 16,
-     "timeout": 0,
-     "crash": 0,
-     "memory": 0,
-     "peak_rss_mb": 686,
-     "total_seconds": 63.5,
-     "median_seconds": 3.133,
-     "max_seconds": 3.8
+     "peak_rss_mb": 682,
+     "total_seconds": 44.5,
+     "median_seconds": 3.159,
+     "max_seconds": 3.6
     },
     "PPTX": {
      "files": 11,
@@ -2420,10 +2407,23 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 674,
-     "total_seconds": 31.4,
-     "median_seconds": 2.79,
-     "max_seconds": 3.3
+     "peak_rss_mb": 680,
+     "total_seconds": 34.1,
+     "median_seconds": 3.132,
+     "max_seconds": 3.5
+    },
+    "PPT": {
+     "files": 20,
+     "ok": 2,
+     "empty": 2,
+     "error": 16,
+     "timeout": 0,
+     "crash": 0,
+     "memory": 0,
+     "peak_rss_mb": 693,
+     "total_seconds": 71.5,
+     "median_seconds": 3.643,
+     "max_seconds": 4.2
     },
     "XLSX": {
      "files": 20,
@@ -2433,10 +2433,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 683,
-     "total_seconds": 57.2,
-     "median_seconds": 2.834,
-     "max_seconds": 3.3
+     "peak_rss_mb": 690,
+     "total_seconds": 62.8,
+     "median_seconds": 3.204,
+     "max_seconds": 3.5
     },
     "XLS": {
      "files": 17,
@@ -2446,17 +2446,17 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 702,
-     "total_seconds": 55.8,
-     "median_seconds": 3.32,
-     "max_seconds": 3.9
+     "peak_rss_mb": 708,
+     "total_seconds": 61.7,
+     "median_seconds": 3.742,
+     "max_seconds": 4.2
     }
    }
   },
   "kordoc": {
-   "version": "4.25.3",
-   "import_seconds": 0.17,
-   "wall_seconds": 72.6,
+   "version": "4.25.33",
+   "import_seconds": 0.22,
+   "wall_seconds": 72.9,
    "formats": {
     "PDF": {
      "files": 19,
@@ -2466,10 +2466,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 413,
-     "total_seconds": 6.1,
-     "median_seconds": 0.128,
-     "max_seconds": 1.3
+     "peak_rss_mb": 410,
+     "total_seconds": 5.3,
+     "median_seconds": 0.159,
+     "max_seconds": 1.0
     },
     "DOC": {
      "files": 12,
@@ -2479,7 +2479,7 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 114,
+     "peak_rss_mb": 116,
      "total_seconds": 0.2,
      "median_seconds": 0.016,
      "max_seconds": 0.0
@@ -2492,23 +2492,10 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 145,
+     "peak_rss_mb": 148,
      "total_seconds": 0.4,
-     "median_seconds": 0.015,
-     "max_seconds": 0.1
-    },
-    "PPTX": {
-     "files": 11,
-     "ok": 0,
-     "empty": 1,
-     "error": 10,
-     "timeout": 0,
-     "crash": 0,
-     "memory": 0,
-     "peak_rss_mb": 116,
-     "total_seconds": 0.2,
-     "median_seconds": 0.017,
-     "max_seconds": 0.0
+     "median_seconds": 0.014,
+     "max_seconds": 0.2
     },
     "PPT": {
      "files": 20,
@@ -2518,9 +2505,22 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 114,
+     "peak_rss_mb": 117,
      "total_seconds": 0.3,
      "median_seconds": 0.014,
+     "max_seconds": 0.0
+    },
+    "PPTX": {
+     "files": 11,
+     "ok": 0,
+     "empty": 1,
+     "error": 10,
+     "timeout": 0,
+     "crash": 0,
+     "memory": 0,
+     "peak_rss_mb": 117,
+     "total_seconds": 0.2,
+     "median_seconds": 0.018,
      "max_seconds": 0.0
     },
     "XLSX": {
@@ -2531,10 +2531,10 @@
      "timeout": 1,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 129,
-     "total_seconds": 60.8,
+     "peak_rss_mb": 131,
+     "total_seconds": 61.0,
      "median_seconds": 0.017,
-     "max_seconds": 60.2
+     "max_seconds": 60.3
     },
     "XLS": {
      "files": 17,
@@ -2544,7 +2544,7 @@
      "timeout": 0,
      "crash": 0,
      "memory": 0,
-     "peak_rss_mb": 114,
+     "peak_rss_mb": 115,
      "total_seconds": 0.3,
      "median_seconds": 0.014,
      "max_seconds": 0.0
@@ -2554,46 +2554,56 @@
  },
  "pdfbench": {
   "opendockit": {
-   "version": "0.3.15",
+   "version": "0.3.16",
    "means": {
     "overall": {
-     "mean": 0.8771,
+     "mean": 0.8891,
      "documents": 200
     },
     "nid": {
-     "mean": 0.9144,
+     "mean": 0.9214,
      "documents": 200
     },
     "nid_s": {
-     "mean": 0.9236,
+     "mean": 0.9275,
      "documents": 200
     },
     "teds": {
-     "mean": 0.7761,
+     "mean": 0.8034,
      "documents": 42
     },
     "teds_s": {
-     "mean": 0.7853,
+     "mean": 0.8097,
      "documents": 42
     },
     "mhs": {
-     "mean": 0.8053,
+     "mean": 0.8289,
      "documents": 107
     },
     "mhs_s": {
-     "mean": 0.883,
+     "mean": 0.8977,
      "documents": 107
     },
     "words": {
-     "mean": 0.9538,
+     "mean": 0.9553,
      "documents": 200
     }
    },
    "outcomes": {
     "ok": 200
    },
-   "total_seconds": 36.7,
-   "peak_rss_mb": 222
+   "halves": {
+    "holdout": {
+     "mean": 0.8614,
+     "documents": 100
+    },
+    "open": {
+     "mean": 0.9168,
+     "documents": 100
+    }
+   },
+   "total_seconds": 36.3,
+   "peak_rss_mb": 221
   },
   "markitdown": {
    "version": "0.1.9",
@@ -2634,7 +2644,17 @@
    "outcomes": {
     "ok": 200
    },
-   "total_seconds": 37.6,
+   "halves": {
+    "holdout": {
+     "mean": 0.5701,
+     "documents": 100
+    },
+    "open": {
+     "mean": 0.6069,
+     "documents": 100
+    }
+   },
+   "total_seconds": 33.0,
    "peak_rss_mb": 310
   },
   "kreuzberg": {
@@ -2676,11 +2696,21 @@
    "outcomes": {
     "ok": 200
    },
+   "halves": {
+    "holdout": {
+     "mean": 0.6773,
+     "documents": 100
+    },
+    "open": {
+     "mean": 0.7009,
+     "documents": 100
+    }
+   },
    "total_seconds": 3.5,
-   "peak_rss_mb": 82
+   "peak_rss_mb": 80
   },
   "unstructured": {
-   "version": "0.27.37",
+   "version": "0.27.38",
    "means": {
     "overall": {
      "mean": 0.6968,
@@ -2718,11 +2748,21 @@
    "outcomes": {
     "ok": 200
    },
-   "total_seconds": 51.6,
-   "peak_rss_mb": 2127
+   "halves": {
+    "holdout": {
+     "mean": 0.6848,
+     "documents": 100
+    },
+    "open": {
+     "mean": 0.7087,
+     "documents": 100
+    }
+   },
+   "total_seconds": 51.7,
+   "peak_rss_mb": 2129
   },
   "docling": {
-   "version": "2.151.1",
+   "version": "2.154.0",
    "means": {
     "overall": {
      "mean": 0.8916,
@@ -2760,11 +2800,21 @@
    "outcomes": {
     "ok": 200
    },
-   "total_seconds": 1514.5,
-   "peak_rss_mb": 3023
+   "halves": {
+    "holdout": {
+     "mean": 0.8705,
+     "documents": 100
+    },
+    "open": {
+     "mean": 0.9126,
+     "documents": 100
+    }
+   },
+   "total_seconds": 1063.0,
+   "peak_rss_mb": 3184
   },
   "kordoc": {
-   "version": "4.25.3",
+   "version": "4.25.33",
    "means": {
     "overall": {
      "mean": 0.965,
@@ -2779,7 +2829,7 @@
      "documents": 200
     },
     "teds": {
-     "mean": 0.9805,
+     "mean": 0.9807,
      "documents": 42
     },
     "teds_s": {
@@ -2802,10 +2852,1033 @@
    "outcomes": {
     "ok": 200
    },
-   "total_seconds": 588.6,
-   "peak_rss_mb": 1309
+   "halves": {
+    "holdout": {
+     "mean": 0.9651,
+     "documents": 100
+    },
+    "open": {
+     "mean": 0.9649,
+     "documents": 100
+    }
+   },
+   "total_seconds": 386.9,
+   "peak_rss_mb": 1235
   }
  },
+ "twins": {
+  "docx": {
+   "docling": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 12.0,
+    "means": {
+     "overall": {
+      "mean": 0.9896,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9873,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9957,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9928,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9959,
+      "documents": 200
+     }
+    }
+   },
+   "kordoc": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 1.9,
+    "means": {
+     "overall": {
+      "mean": 0.9904,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9889,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9951,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9741,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9762,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9936,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9974,
+      "documents": 200
+     }
+    }
+   },
+   "kreuzberg": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 0.4,
+    "means": {
+     "overall": {
+      "mean": 0.9896,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9883,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9973,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9673,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9913,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 0.9988,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9872,
+      "documents": 200
+     }
+    }
+   },
+   "markitdown": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 12.5,
+    "means": {
+     "overall": {
+      "mean": 0.9918,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9899,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9989,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9684,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9957,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9963,
+      "documents": 200
+     }
+    }
+   },
+   "opendockit": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 1.7,
+    "means": {
+     "overall": {
+      "mean": 0.9915,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9909,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9982,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9666,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9666,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9946,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 0.999,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9995,
+      "documents": 200
+     }
+    }
+   },
+   "unstructured": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 22.1,
+    "means": {
+     "overall": {
+      "mean": 0.9956,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.992,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9993,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 1.0,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 1.0,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9969,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9998,
+      "documents": 200
+     }
+    }
+   }
+  },
+  "odt": {
+   "docling": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 11.6,
+    "means": {
+     "overall": {
+      "mean": 0.9895,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9872,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9956,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9927,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9957,
+      "documents": 200
+     }
+    }
+   },
+   "kordoc": {
+    "documents": 200,
+    "read": 0,
+    "total_seconds": 0.5
+   },
+   "kreuzberg": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 0.4,
+    "means": {
+     "overall": {
+      "mean": 0.9884,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9872,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9948,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9676,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9893,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 0.9988,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9946,
+      "documents": 200
+     }
+    }
+   },
+   "markitdown": {
+    "documents": 200,
+    "read": 0,
+    "total_seconds": 3.4
+   },
+   "opendockit": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 0.9,
+    "means": {
+     "overall": {
+      "mean": 0.992,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9909,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9983,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9666,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9666,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9965,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9995,
+      "documents": 200
+     }
+    }
+   },
+   "unstructured": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 45.7,
+    "means": {
+     "overall": {
+      "mean": 0.9956,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.992,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9993,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 1.0,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 1.0,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9969,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9998,
+      "documents": 200
+     }
+    }
+   }
+  },
+  "rtf": {
+   "docling": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 95.9,
+    "means": {
+     "overall": {
+      "mean": 0.9878,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9863,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9956,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9571,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9571,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9927,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9947,
+      "documents": 200
+     }
+    }
+   },
+   "kordoc": {
+    "documents": 200,
+    "read": 0,
+    "total_seconds": 0.1
+   },
+   "kreuzberg": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 0.4,
+    "means": {
+     "overall": {
+      "mean": 0.7405,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9893,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9977,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9676,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.0,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 0.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9985,
+      "documents": 200
+     }
+    }
+   },
+   "markitdown": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 3.8,
+    "means": {
+     "overall": {
+      "mean": 0.1678,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.2455,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.231,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.0,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.0,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.0,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 0.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.2744,
+      "documents": 200
+     }
+    }
+   },
+   "opendockit": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 0.9,
+    "means": {
+     "overall": {
+      "mean": 0.9915,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9909,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9982,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9666,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9666,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9946,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 0.999,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9995,
+      "documents": 200
+     }
+    }
+   },
+   "unstructured": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 35.5,
+    "means": {
+     "overall": {
+      "mean": 0.7399,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9877,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9972,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.969,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9715,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.0,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 0.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9967,
+      "documents": 200
+     }
+    }
+   }
+  },
+  "html": {
+   "docling": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 10.5,
+    "means": {
+     "overall": {
+      "mean": 0.9092,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.916,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9267,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.7626,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.7626,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.8638,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 0.8676,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9249,
+      "documents": 200
+     }
+    }
+   },
+   "kordoc": {
+    "documents": 200,
+    "read": 0,
+    "total_seconds": 0.1
+   },
+   "kreuzberg": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 0.1,
+    "means": {
+     "overall": {
+      "mean": 0.8881,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9508,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9406,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9684,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.6881,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 0.6917,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9612,
+      "documents": 200
+     }
+    }
+   },
+   "markitdown": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 4.1,
+    "means": {
+     "overall": {
+      "mean": 0.992,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9901,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9991,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9684,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9958,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9971,
+      "documents": 200
+     }
+    }
+   },
+   "opendockit": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 1.0,
+    "means": {
+     "overall": {
+      "mean": 0.9898,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9884,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.993,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9666,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9666,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9965,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9984,
+      "documents": 200
+     }
+    }
+   },
+   "unstructured": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 20.4,
+    "means": {
+     "overall": {
+      "mean": 0.9922,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9886,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.998,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9853,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9875,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9945,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9968,
+      "documents": 200
+     }
+    }
+   }
+  },
+  "epub": {
+   "docling": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 10.7,
+    "means": {
+     "overall": {
+      "mean": 0.9632,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9872,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9951,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.8863,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 0.8914,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9961,
+      "documents": 200
+     }
+    }
+   },
+   "kordoc": {
+    "documents": 200,
+    "read": 0,
+    "total_seconds": 0.2
+   },
+   "kreuzberg": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 0.2,
+    "means": {
+     "overall": {
+      "mean": 0.9925,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9909,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9995,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9684,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9964,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9973,
+      "documents": 200
+     }
+    }
+   },
+   "markitdown": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 4.4,
+    "means": {
+     "overall": {
+      "mean": 0.9384,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9542,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9457,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9684,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9696,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.8799,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 0.9247,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.963,
+      "documents": 200
+     }
+    }
+   },
+   "opendockit": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 1.2,
+    "means": {
+     "overall": {
+      "mean": 0.9921,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.991,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.9984,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9666,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9666,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9965,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9995,
+      "documents": 200
+     }
+    }
+   },
+   "unstructured": {
+    "documents": 200,
+    "read": 200,
+    "total_seconds": 30.5,
+    "means": {
+     "overall": {
+      "mean": 0.9922,
+      "documents": 200
+     },
+     "nid": {
+      "mean": 0.9886,
+      "documents": 200
+     },
+     "nid_s": {
+      "mean": 0.998,
+      "documents": 200
+     },
+     "teds": {
+      "mean": 0.9853,
+      "documents": 42
+     },
+     "teds_s": {
+      "mean": 0.9875,
+      "documents": 42
+     },
+     "mhs": {
+      "mean": 0.9945,
+      "documents": 107
+     },
+     "mhs_s": {
+      "mean": 1.0,
+      "documents": 107
+     },
+     "words": {
+      "mean": 0.9968,
+      "documents": 200
+     }
+    }
+   }
+  }
+ },
+ "pairs": {},
  "recall": {
   "docling": {
    "DOCX": {
@@ -2843,7 +3916,7 @@
    },
    "PPTX": {
     "documents": 83,
-    "read": 71,
+    "read": 72,
     "words": 23459,
     "missing": 1545,
     "joined": 0,
@@ -2871,17 +3944,16 @@
     "documents": 97,
     "read": 90,
     "words": 84476,
-    "missing": 16,
+    "missing": 13,
     "joined": 9,
     "where": {
      "comments comment/p/r/t": 5,
-     "endnotes endnote/p/r/t": 2,
      "footer sdtContent/p/r/t": 2,
      "document p/hyperlink/r/t": 2,
      "footer ftr/p/r/t": 1,
      "footer tc/p/r/t": 1,
-     "endnotes sdt/sdtContent/r/t": 1,
-     "footer p/fldSimple/r/t": 1
+     "footer p/fldSimple/r/t": 1,
+     "footnotes footnote/p/r/t": 1
     }
    },
    "HWP": {
@@ -3164,7 +4236,7 @@
  },
  "install": {
   "opendockit": {
-   "megabytes": 103,
+   "megabytes": 104,
    "packages": 21
   },
   "markitdown": {
@@ -3176,26 +4248,25 @@
    "packages": 46
   },
   "unstructured": {
-   "megabytes": 6746,
+   "megabytes": 6752,
    "packages": 156
   },
   "docling": {
-   "megabytes": 5987,
-   "packages": 123
+   "megabytes": 5989,
+   "packages": 126
   },
   "kordoc": {
    "megabytes": 670,
-   "packages": 139
+   "packages": 138
   }
  },
  "caches": {
+  ".cache/Microsoft": 1,
   ".cache/docling": 1373,
-  ".cache/gstreamer-1.0": 1,
-  ".cache/kreuzberg": 1,
-  ".cache/matplotlib": 1,
-  ".cache/huggingface": 823,
-  ".cache/uv": 7411,
   ".cache/kordoc": 18,
-  ".cache/Microsoft": 1
+  ".cache/huggingface": 823,
+  ".cache/uv": 7415,
+  ".cache/matplotlib": 1,
+  ".cache/kreuzberg": 1
  }
 }

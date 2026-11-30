@@ -1,903 +1,903 @@
 {
  "tool": "markitdown",
  "version": "0.1.9",
- "import_seconds": 0.03470934999995734,
- "wall_seconds": 53.52116351199993,
+ "import_seconds": 0.029621986000165634,
+ "wall_seconds": 48.19330412799991,
  "results": {
   "0001.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4646567755972608.pdf",
    "ok": true,
    "chars": 0,
-   "seconds": 0.7741057260000161,
-   "peak_rss_mb": 165.91796875,
+   "seconds": 0.8133425809999153,
+   "peak_rss_mb": 166.19921875,
    "outcome": "empty"
-  },
-  "0000.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4591020179783680.pdf",
-   "ok": true,
-   "chars": 16,
-   "seconds": 0.8321135390001473,
-   "peak_rss_mb": 164.48046875,
-   "outcome": "ok"
   },
   "0002.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4652594248613888.pdf",
    "ok": true,
    "chars": 82,
-   "seconds": 0.8584189079997486,
-   "peak_rss_mb": 164.49609375,
+   "seconds": 0.8483354980000968,
+   "peak_rss_mb": 165.78515625,
+   "outcome": "ok"
+  },
+  "0000.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4591020179783680.pdf",
+   "ok": true,
+   "chars": 16,
+   "seconds": 0.8649140970001099,
+   "peak_rss_mb": 165.38671875,
    "outcome": "ok"
   },
   "0005.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4736668896133120.pdf",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PdfConverter threw PSSyntaxError with message: Invalid dictionary construct: [/'Type', /'PF', /b'ages', /'Count', 1, /'Kids', [3, 0, /b'R']]\n",
-   "seconds": 0.6308865609998975,
-   "peak_rss_mb": 165.9140625,
+   "seconds": 0.5933710179999707,
+   "peak_rss_mb": 165.9296875,
    "outcome": "error"
-  },
-  "0003.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4691742750474240.pdf",
-   "ok": true,
-   "chars": 0,
-   "seconds": 0.8146623339998769,
-   "peak_rss_mb": 165.8203125,
-   "outcome": "empty"
   },
   "0004.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4715311080734720.pdf",
    "ok": true,
    "chars": 14,
-   "seconds": 0.8614337869998963,
-   "peak_rss_mb": 165.71484375,
+   "seconds": 0.7110249190000104,
+   "peak_rss_mb": 166.1640625,
    "outcome": "ok"
+  },
+  "0003.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4691742750474240.pdf",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.7575753680000616,
+   "peak_rss_mb": 165.53125,
+   "outcome": "empty"
   },
   "0006.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4833695495684096.pdf",
    "ok": true,
    "chars": 45,
-   "seconds": 0.6437133509998603,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.780649356999902,
+   "peak_rss_mb": 166.171875,
    "outcome": "ok"
   },
   "0007.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4927662560968704.pdf",
    "ok": true,
    "chars": 0,
-   "seconds": 0.7576593769999818,
-   "peak_rss_mb": 165.7109375,
+   "seconds": 0.6106091350000042,
+   "peak_rss_mb": 165.765625,
    "outcome": "empty"
   },
   "0008.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5177159198507008.pdf",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PdfConverter threw TypeError with message: unhashable type: 'dict'\n",
-   "seconds": 0.7799435410001934,
-   "peak_rss_mb": 166.0703125,
+   "seconds": 0.8114582059999975,
+   "peak_rss_mb": 165.69921875,
    "outcome": "error"
-  },
-  "0009.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5317294594523136.pdf",
-   "ok": true,
-   "chars": 14,
-   "seconds": 0.8134831140000642,
-   "peak_rss_mb": 165.37890625,
-   "outcome": "ok"
   },
   "0010.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5452007745323008.pdf",
    "ok": true,
    "chars": 57,
-   "seconds": 0.6904390119998425,
-   "peak_rss_mb": 165.55859375,
+   "seconds": 0.6363754750000226,
+   "peak_rss_mb": 166.03125,
+   "outcome": "ok"
+  },
+  "0009.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5317294594523136.pdf",
+   "ok": true,
+   "chars": 14,
+   "seconds": 0.7658005270000103,
+   "peak_rss_mb": 165.9453125,
    "outcome": "ok"
   },
   "0011.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5592736912179200.pdf",
    "ok": true,
    "chars": 14,
-   "seconds": 0.7532993680001709,
-   "peak_rss_mb": 165.7109375,
+   "seconds": 0.7177529230000346,
+   "peak_rss_mb": 166.04296875,
    "outcome": "ok"
   },
   "0012.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5809779695484928.pdf",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PdfConverter threw AssertionError with message: Invalid octal b'477' (319)\n",
-   "seconds": 0.707145522999781,
-   "peak_rss_mb": 165.90234375,
+   "seconds": 0.8361658359999637,
+   "peak_rss_mb": 165.9609375,
    "outcome": "error"
   },
   "0013.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5903429863538688.pdf",
    "ok": true,
    "chars": 16,
-   "seconds": 0.7117433690000325,
-   "peak_rss_mb": 165.6796875,
+   "seconds": 0.7029592259998481,
+   "peak_rss_mb": 166.04296875,
    "outcome": "ok"
   },
   "0014.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5914823472250880.pdf",
    "ok": true,
    "chars": 0,
-   "seconds": 0.7560823680000794,
-   "peak_rss_mb": 165.49609375,
+   "seconds": 0.6740534489999845,
+   "peak_rss_mb": 165.86328125,
    "outcome": "empty"
   },
   "0015.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6013812888633344.pdf",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PdfConverter threw PDFSyntaxError with message: No /Root object! - Is this really a PDF?\n",
-   "seconds": 0.6476973869998801,
-   "peak_rss_mb": 165.96484375,
+   "seconds": 0.6831493049999153,
+   "peak_rss_mb": 165.765625,
    "outcome": "error"
   },
   "0016.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6085913544818688.pdf",
    "ok": true,
    "chars": 0,
-   "seconds": 0.701818946000003,
-   "peak_rss_mb": 165.609375,
+   "seconds": 0.7800660539999171,
+   "peak_rss_mb": 165.76171875,
    "outcome": "empty"
   },
   "0017.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6400141380878336.pdf",
    "ok": true,
    "chars": 0,
-   "seconds": 0.7805957559999115,
-   "peak_rss_mb": 166.5234375,
+   "seconds": 0.8365685740000117,
+   "peak_rss_mb": 166.6484375,
    "outcome": "empty"
   },
   "0018.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6515565732102144.pdf",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PdfConverter threw KeyError with message: 'DescendantFonts'\n",
-   "seconds": 0.7448955840000053,
-   "peak_rss_mb": 165.73828125,
+   "seconds": 0.7040242739999485,
+   "peak_rss_mb": 165.6953125,
    "outcome": "error"
   },
   "0019.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Fuzzed.doc",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7163507559998834,
-   "peak_rss_mb": 165.78515625,
+   "seconds": 0.7991878220000217,
+   "peak_rss_mb": 165.953125,
    "outcome": "error"
   },
   "0020.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-POIHWPFFuzzer-5696094627495936.doc",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7566174100002172,
-   "peak_rss_mb": 166.08203125,
+   "seconds": 0.7355629380001574,
+   "peak_rss_mb": 165.78515625,
    "outcome": "error"
   },
   "0021.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIFuzzer-6709287337197568.docx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.6577965910000785,
-   "peak_rss_mb": 165.47265625,
+   "seconds": 0.7523750519999339,
+   "peak_rss_mb": 165.69921875,
    "outcome": "error"
   },
   "0022.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4892412469968896.doc",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.8292198129997814,
-   "peak_rss_mb": 165.8359375,
+   "seconds": 0.639839246000065,
+   "peak_rss_mb": 165.7890625,
    "outcome": "error"
   },
   "0023.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4947285593948160.doc",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.749196505999862,
-   "peak_rss_mb": 165.8125,
+   "seconds": 0.7096752249999554,
+   "peak_rss_mb": 165.94140625,
    "outcome": "error"
   },
   "0024.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4951943183990784.doc",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7371597900000779,
-   "peak_rss_mb": 165.87109375,
+   "seconds": 0.6819129959999373,
+   "peak_rss_mb": 165.7421875,
    "outcome": "error"
   },
   "0025.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5050208641482752.doc",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7907167389998904,
-   "peak_rss_mb": 165.703125,
+   "seconds": 0.7175357789999453,
+   "peak_rss_mb": 166.328125,
    "outcome": "error"
   },
   "0026.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5074346559012864.doc",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7010410980001325,
-   "peak_rss_mb": 165.57421875,
+   "seconds": 0.7636754899999687,
+   "peak_rss_mb": 165.671875,
    "outcome": "error"
   },
   "0027.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5195207308541952.doc",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.6441617880000194,
-   "peak_rss_mb": 165.91796875,
-   "outcome": "error"
-  },
-  "0029.doc": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5440721166139392.doc",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.5936254479997842,
-   "peak_rss_mb": 165.91015625,
+   "seconds": 0.6291209390001313,
+   "peak_rss_mb": 165.609375,
    "outcome": "error"
   },
   "0028.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5418937293340672.doc",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.8445933210000476,
-   "peak_rss_mb": 165.79296875,
+   "seconds": 0.6903411370001322,
+   "peak_rss_mb": 166.0390625,
+   "outcome": "error"
+  },
+  "0029.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5440721166139392.doc",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.6775342329999603,
+   "peak_rss_mb": 166.09765625,
    "outcome": "error"
   },
   "0030.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5832867957309440.doc",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.8023084100000233,
-   "peak_rss_mb": 165.5078125,
-   "outcome": "error"
-  },
-  "0032.docx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4791943399604224.docx",
-   "ok": false,
-   "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.6063487050000731,
-   "peak_rss_mb": 165.8203125,
+   "seconds": 0.7203757739998764,
+   "peak_rss_mb": 166.00390625,
    "outcome": "error"
   },
   "0031.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-6610789829836800.doc",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7687711319999835,
-   "peak_rss_mb": 165.52734375,
+   "seconds": 0.6311120069999561,
+   "peak_rss_mb": 166.05078125,
+   "outcome": "error"
+  },
+  "0032.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4791943399604224.docx",
+   "ok": false,
+   "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw BadZipFile with message: Bad magic number for central directory\n",
+   "seconds": 0.724191952999945,
+   "peak_rss_mb": 166.0234375,
    "outcome": "error"
   },
   "0033.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4959857092198400.docx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.7220586910002567,
-   "peak_rss_mb": 165.98828125,
+   "seconds": 0.6603735779999624,
+   "peak_rss_mb": 166.0,
    "outcome": "error"
   },
   "0034.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4961551840247808.docx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.791710031999628,
-   "peak_rss_mb": 165.84375,
+   "seconds": 0.6928294750000532,
+   "peak_rss_mb": 166.01953125,
    "outcome": "error"
   },
   "0035.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5166796835258368.docx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.7722326809998776,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.7806594490000407,
+   "peak_rss_mb": 165.91796875,
    "outcome": "error"
   },
   "0036.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5313273089884160.docx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.6886935119996451,
-   "peak_rss_mb": 165.9375,
+   "seconds": 0.6406991559999824,
+   "peak_rss_mb": 165.95703125,
    "outcome": "error"
   },
   "0037.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5564805011079168.docx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 2 attempts:\n - DocxConverter threw BadZipFile with message: File is not a zip file\n - PptxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.6227865280002334,
-   "peak_rss_mb": 165.75390625,
+   "seconds": 0.7560448860001543,
+   "peak_rss_mb": 165.89453125,
    "outcome": "error"
   },
   "0038.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5569740188549120.docx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.7053178529999968,
-   "peak_rss_mb": 165.56640625,
+   "seconds": 0.7472936269998627,
+   "peak_rss_mb": 166.046875,
    "outcome": "error"
   },
   "0039.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6061520554164224.docx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.7926722130000599,
-   "peak_rss_mb": 165.9453125,
+   "seconds": 0.6645010989998354,
+   "peak_rss_mb": 165.8046875,
    "outcome": "error"
   },
   "0040.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6120975439364096.docx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.7216857570001594,
-   "peak_rss_mb": 165.703125,
+   "seconds": 0.7659388469999158,
+   "peak_rss_mb": 165.9375,
    "outcome": "error"
   },
   "0041.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6442791109263360.docx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.6883888889997252,
-   "peak_rss_mb": 165.7109375,
+   "seconds": 0.7693917760000204,
+   "peak_rss_mb": 165.109375,
    "outcome": "error"
   },
   "0042.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6733884933668864.docx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw BadZipFile with message: Bad CRC-32 for file 'word/theme/theme1.xml'\n",
-   "seconds": 0.72972751899988,
-   "peak_rss_mb": 165.74609375,
+   "seconds": 0.7228408839998792,
+   "peak_rss_mb": 165.32421875,
    "outcome": "error"
   },
   "0043.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/crash-517626e815e0afa9decd0ebb6d1dee63fb9907dd.docx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.707982109999648,
-   "peak_rss_mb": 165.96875,
+   "seconds": 0.7432311119998758,
+   "peak_rss_mb": 166.12890625,
    "outcome": "error"
   },
   "0045.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFileHandlerFuzzer-5802475696488448.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7291337580004438,
-   "peak_rss_mb": 165.85546875,
+   "seconds": 0.7347183770000356,
+   "peak_rss_mb": 165.5625,
    "outcome": "error"
   },
   "0046.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5205835528404992.pptx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PptxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.6806380389998594,
-   "peak_rss_mb": 166.0,
+   "seconds": 0.6732657489999383,
+   "peak_rss_mb": 165.76171875,
    "outcome": "error"
   },
   "0047.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5429732352851968.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7749467369999365,
-   "peak_rss_mb": 165.93359375,
+   "seconds": 0.6495513519998894,
+   "peak_rss_mb": 166.09765625,
    "outcome": "error"
   },
   "0048.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5681320547975168.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7423464749999766,
-   "peak_rss_mb": 166.0,
+   "seconds": 0.7262319440001193,
+   "peak_rss_mb": 165.90234375,
    "outcome": "error"
   },
   "0049.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-6411649193738240.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.6196854310001072,
-   "peak_rss_mb": 165.953125,
+   "seconds": 0.6571688310000354,
+   "peak_rss_mb": 165.921875,
    "outcome": "error"
   },
   "0050.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4624961081573376.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.6805269569999837,
-   "peak_rss_mb": 165.3828125,
+   "seconds": 0.7554305050000494,
+   "peak_rss_mb": 165.9375,
    "outcome": "error"
   },
   "0051.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4630915954114560.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.6140577020000819,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.6568617469999936,
+   "peak_rss_mb": 165.8125,
    "outcome": "error"
   },
   "0052.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4838893004128256.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.6418523500001356,
-   "peak_rss_mb": 165.67578125,
+   "seconds": 0.6691734639998685,
+   "peak_rss_mb": 166.07421875,
    "outcome": "error"
   },
   "0053.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4983252485210112.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.785945776999597,
-   "peak_rss_mb": 165.66015625,
+   "seconds": 0.7353049309999733,
+   "peak_rss_mb": 165.93359375,
    "outcome": "error"
   },
   "0054.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5018229722382336.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.6343781519999538,
-   "peak_rss_mb": 165.75,
+   "seconds": 0.6897577370000363,
+   "peak_rss_mb": 165.7578125,
    "outcome": "error"
   },
   "0055.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5231088823566336.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7740988010000365,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.6837183200000254,
+   "peak_rss_mb": 165.81640625,
    "outcome": "error"
   },
   "0056.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5306877435838464.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7904375630000686,
-   "peak_rss_mb": 165.796875,
+   "seconds": 0.6376929769999151,
+   "peak_rss_mb": 165.67578125,
    "outcome": "error"
   },
   "0057.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5962760801091584.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.637585541000135,
-   "peak_rss_mb": 165.9609375,
+   "seconds": 0.7873272470001211,
+   "peak_rss_mb": 165.70703125,
    "outcome": "error"
   },
   "0058.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6028723156746240.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7428059960002429,
-   "peak_rss_mb": 165.7890625,
-   "outcome": "error"
-  },
-  "0059.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6032591399288832.ppt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.6651755140001114,
-   "peak_rss_mb": 165.875,
+   "seconds": 0.6219129520000024,
+   "peak_rss_mb": 165.78125,
    "outcome": "error"
   },
   "0060.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6192650357112832.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7720698699999957,
-   "peak_rss_mb": 165.83203125,
+   "seconds": 0.540998350000109,
+   "peak_rss_mb": 166.02734375,
+   "outcome": "error"
+  },
+  "0059.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6032591399288832.ppt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.770110005999868,
+   "peak_rss_mb": 166.0078125,
    "outcome": "error"
   },
   "0061.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6360479850954752.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.811326949999966,
-   "peak_rss_mb": 165.890625,
+   "seconds": 0.7331349950000003,
+   "peak_rss_mb": 165.93359375,
    "outcome": "error"
   },
   "0062.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6416153805979648.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.674458235000202,
-   "peak_rss_mb": 165.78125,
-   "outcome": "error"
-  },
-  "0063.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6614960949821440.ppt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.8075719800003753,
-   "peak_rss_mb": 165.5859375,
+   "seconds": 0.7530821749999177,
+   "peak_rss_mb": 165.97265625,
    "outcome": "error"
   },
   "0064.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6710128412590080.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7444766179996805,
-   "peak_rss_mb": 165.86328125,
+   "seconds": 0.5656897860001209,
+   "peak_rss_mb": 165.9765625,
+   "outcome": "error"
+  },
+  "0063.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6614960949821440.ppt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.7070481429998381,
+   "peak_rss_mb": 166.01953125,
    "outcome": "error"
   },
   "0065.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-4838644450394112.pptx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PptxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.7162833090001186,
-   "peak_rss_mb": 165.859375,
+   "seconds": 0.779518564,
+   "peak_rss_mb": 165.8671875,
    "outcome": "error"
   },
   "0066.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-4986044400861184.pptx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PptxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.7063639359998888,
-   "peak_rss_mb": 165.671875,
-   "outcome": "error"
-  },
-  "0067.pptx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5463285576892416.pptx",
-   "ok": false,
-   "error": "FileConversionException: File conversion failed after 1 attempts:\n - PptxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.6587264720001258,
-   "peak_rss_mb": 165.76171875,
+   "seconds": 0.7389752349999981,
+   "peak_rss_mb": 166.12890625,
    "outcome": "error"
   },
   "0068.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5471515212382208.pptx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PptxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.7800155680001808,
-   "peak_rss_mb": 165.9765625,
+   "seconds": 0.6276588250000259,
+   "peak_rss_mb": 166.02734375,
+   "outcome": "error"
+  },
+  "0067.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5463285576892416.pptx",
+   "ok": false,
+   "error": "FileConversionException: File conversion failed after 1 attempts:\n - PptxConverter threw BadZipFile with message: Bad magic number for central directory\n",
+   "seconds": 0.793607153000039,
+   "peak_rss_mb": 166.046875,
    "outcome": "error"
   },
   "0069.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5611274456596480.pptx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PptxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.6125700879997567,
-   "peak_rss_mb": 165.90625,
+   "seconds": 0.6143725429999449,
+   "peak_rss_mb": 165.87109375,
    "outcome": "error"
   },
   "0070.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6071540680032256.pptx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PptxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.7189948809996167,
-   "peak_rss_mb": 165.89453125,
+   "seconds": 0.7185859799999434,
+   "peak_rss_mb": 166.22265625,
    "outcome": "error"
   },
   "0071.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6254434927378432.pptx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PptxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.5781380099997477,
-   "peak_rss_mb": 165.9609375,
+   "seconds": 0.670984535000116,
+   "peak_rss_mb": 166.01953125,
    "outcome": "error"
   },
   "0072.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6372932378820608.pptx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PptxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.7403166899998723,
-   "peak_rss_mb": 165.8203125,
+   "seconds": 0.7052499940000416,
+   "peak_rss_mb": 165.78125,
    "outcome": "error"
   },
   "0073.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6435650376957952.pptx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PptxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.7181924799997432,
-   "peak_rss_mb": 165.83984375,
-   "outcome": "error"
-  },
-  "0075.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/crash-74c33084f66628ba85e4ab8e71374d39915db381.ppt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.5615697959997306,
-   "peak_rss_mb": 165.76171875,
+   "seconds": 0.6885737980001068,
+   "peak_rss_mb": 166.11328125,
    "outcome": "error"
   },
   "0074.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/crash-57308ca363f5b71763c489d1b432aff009d4bc4f.pptx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - PptxConverter threw BadZipFile with message: Bad CRC-32 for file 'ppt/slideMasters/slideMaster1.xml'\n",
-   "seconds": 0.8208721730002253,
-   "peak_rss_mb": 165.80078125,
-   "outcome": "error"
-  },
-  "0077.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4651309315719168.xls",
-   "ok": false,
-   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT: invalid sector id: -8\n",
-   "seconds": 0.5906800389998352,
-   "peak_rss_mb": 166.0078125,
+   "seconds": 0.6431676879999486,
+   "peak_rss_mb": 165.79296875,
    "outcome": "error"
   },
   "0076.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIFuzzer-5040805309710336.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 2 attempts:\n - XlsxConverter threw OSError with message: File contains no valid workbook part\n - DocxConverter threw BadZipFile with message: Bad magic number for file header\n",
-   "seconds": 0.7218851770003312,
-   "peak_rss_mb": 165.87890625,
+   "seconds": 0.5542867359999946,
+   "peak_rss_mb": 166.15625,
+   "outcome": "error"
+  },
+  "0075.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/crash-74c33084f66628ba85e4ab8e71374d39915db381.ppt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.794500040999992,
+   "peak_rss_mb": 165.66796875,
+   "outcome": "error"
+  },
+  "0077.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4651309315719168.xls",
+   "ok": false,
+   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT: invalid sector id: -8\n",
+   "seconds": 0.6821162960000038,
+   "peak_rss_mb": 165.80078125,
    "outcome": "error"
   },
   "0078.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4657005060816896.xls",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw XLRDError with message: Unsupported format, or corrupt file: Expected BOF record; found b'\\x00\\x00\\t\\x08\\x10\\x00\\x00\\x06'\n",
-   "seconds": 0.773041381999974,
-   "peak_rss_mb": 165.94921875,
+   "seconds": 0.662807918999988,
+   "peak_rss_mb": 166.0,
    "outcome": "error"
   },
   "0079.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4734163573080064.xls",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT: invalid sector id: -6619392\n",
-   "seconds": 0.7628621269996074,
-   "peak_rss_mb": 166.04296875,
-   "outcome": "error"
-  },
-  "0081.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4977868385681408.xls",
-   "ok": true,
-   "chars": 189,
-   "seconds": 0.5861452950002786,
-   "peak_rss_mb": 166.78125,
-   "outcome": "ok"
-  },
-  "0080.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4819588401201152.xls",
-   "ok": false,
-   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT extension corruption: seen[0] == 2\n",
-   "seconds": 0.8193768000001,
-   "peak_rss_mb": 165.82421875,
-   "outcome": "error"
-  },
-  "0082.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5175219985448960.xls",
-   "ok": false,
-   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw UnicodeDecodeError with message: 'utf-16-le' codec can't decode byte 0x3b in position 32: truncated data\nThe charset may have been automatically guessed incorrectly. If you didn't specify the charset, please retr",
-   "seconds": 0.7594409149996864,
-   "peak_rss_mb": 165.5625,
-   "outcome": "error"
-  },
-  "0083.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5285517825277952.xls",
-   "ok": true,
-   "chars": 189,
-   "seconds": 0.5734768990000703,
-   "peak_rss_mb": 166.73828125,
-   "outcome": "ok"
-  },
-  "0084.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5436547081830400.xls",
-   "ok": false,
-   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT: invalid sector id: -22\n",
-   "seconds": 0.7431211829998574,
-   "peak_rss_mb": 165.97265625,
-   "outcome": "error"
-  },
-  "0085.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5786329142919168.xls",
-   "ok": false,
-   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT: invalid sector id: -16748000\n",
-   "seconds": 0.7573768659999587,
-   "peak_rss_mb": 165.828125,
-   "outcome": "error"
-  },
-  "0087.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5889658057523200.xls",
-   "ok": false,
-   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT: invalid sector id: -16777216\n",
-   "seconds": 0.620760017000066,
-   "peak_rss_mb": 165.90234375,
-   "outcome": "error"
-  },
-  "0086.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5816431116615680.xls",
-   "ok": false,
-   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw error with message: unpack requires a buffer of 16 bytes\n",
-   "seconds": 0.7525211219999619,
-   "peak_rss_mb": 166.00390625,
+   "seconds": 0.5906984329999432,
+   "peak_rss_mb": 165.83984375,
    "outcome": "error"
   },
   "0044.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/deep-table-cell.docx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - DocxConverter threw RecursionError with message: maximum recursion depth exceeded\n",
-   "seconds": 17.380403579999893,
-   "peak_rss_mb": 240.7421875,
+   "seconds": 13.69903191200001,
+   "peak_rss_mb": 240.1796875,
+   "outcome": "error"
+  },
+  "0080.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4819588401201152.xls",
+   "ok": false,
+   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT extension corruption: seen[0] == 2\n",
+   "seconds": 0.7522032790000139,
+   "peak_rss_mb": 166.0703125,
+   "outcome": "error"
+  },
+  "0082.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5175219985448960.xls",
+   "ok": false,
+   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw UnicodeDecodeError with message: 'utf-16-le' codec can't decode byte 0x3b in position 32: truncated data\nThe charset may have been automatically guessed incorrectly. If you didn't specify the charset, please retr",
+   "seconds": 0.6017658050000136,
+   "peak_rss_mb": 165.98046875,
+   "outcome": "error"
+  },
+  "0081.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4977868385681408.xls",
+   "ok": true,
+   "chars": 189,
+   "seconds": 0.7783358199999384,
+   "peak_rss_mb": 166.796875,
+   "outcome": "ok"
+  },
+  "0083.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5285517825277952.xls",
+   "ok": true,
+   "chars": 189,
+   "seconds": 0.7857383590001064,
+   "peak_rss_mb": 166.76953125,
+   "outcome": "ok"
+  },
+  "0085.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5786329142919168.xls",
+   "ok": false,
+   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT: invalid sector id: -16748000\n",
+   "seconds": 0.6106473129998449,
+   "peak_rss_mb": 166.11328125,
+   "outcome": "error"
+  },
+  "0084.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5436547081830400.xls",
+   "ok": false,
+   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT: invalid sector id: -22\n",
+   "seconds": 0.7348287719999007,
+   "peak_rss_mb": 165.91015625,
+   "outcome": "error"
+  },
+  "0086.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5816431116615680.xls",
+   "ok": false,
+   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw error with message: unpack requires a buffer of 16 bytes\n",
+   "seconds": 0.7360150690001319,
+   "peak_rss_mb": 165.91015625,
+   "outcome": "error"
+  },
+  "0087.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5889658057523200.xls",
+   "ok": false,
+   "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT: invalid sector id: -16777216\n",
+   "seconds": 0.6336958910001158,
+   "peak_rss_mb": 165.7265625,
    "outcome": "error"
   },
   "0088.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6137883240824832.xls",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT: invalid sector id: -16252928\n",
-   "seconds": 0.695242664000034,
-   "peak_rss_mb": 165.75,
+   "seconds": 0.6487475270000687,
+   "peak_rss_mb": 165.7109375,
    "outcome": "error"
   },
   "0089.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6322470200934400.xls",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT: invalid sector id: -1281\n",
-   "seconds": 0.7624049279997962,
-   "peak_rss_mb": 165.7890625,
+   "seconds": 0.797538718999931,
+   "peak_rss_mb": 165.96484375,
    "outcome": "error"
   },
   "0090.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6483562584932352.xls",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT: invalid sector id: -97\n",
-   "seconds": 0.736989943000026,
-   "peak_rss_mb": 165.7578125,
+   "seconds": 0.7519660500001919,
+   "peak_rss_mb": 165.75,
    "outcome": "error"
   },
   "0091.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6537773940867072.xls",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsConverter threw CompDocError with message: MSAT: invalid sector id: -65\n",
-   "seconds": 0.7069155999997747,
-   "peak_rss_mb": 165.8046875,
+   "seconds": 0.6663360959998954,
+   "peak_rss_mb": 165.73046875,
    "outcome": "error"
   },
   "0092.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-4828727001088000.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.7243412759999046,
-   "peak_rss_mb": 165.796875,
+   "seconds": 0.6878755099999125,
+   "peak_rss_mb": 166.09375,
    "outcome": "error"
   },
   "0093.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5089447305609216.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.7746256209998137,
-   "peak_rss_mb": 165.890625,
+   "seconds": 0.7385870069999783,
+   "peak_rss_mb": 166.05859375,
    "outcome": "error"
   },
   "0094.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5185049589579776.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.6180638260002524,
-   "peak_rss_mb": 165.9140625,
+   "seconds": 0.736438168000177,
+   "peak_rss_mb": 166.015625,
    "outcome": "error"
   },
   "0095.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5265527465181184.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: Bad CRC-32 for file 'xl/drawings/drawing1.xml'\n",
-   "seconds": 0.741962482999952,
-   "peak_rss_mb": 165.8984375,
+   "seconds": 0.683028922999938,
+   "peak_rss_mb": 165.86328125,
    "outcome": "error"
   },
   "0096.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5937385319563264.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: Bad CRC-32 for file 'xl/worksheets/sheet8.xml'\n",
-   "seconds": 0.7057049039999583,
-   "peak_rss_mb": 167.3828125,
+   "seconds": 0.6920861330002026,
+   "peak_rss_mb": 167.546875,
    "outcome": "error"
   },
   "0097.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6123461607817216.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.7456037890001426,
-   "peak_rss_mb": 165.87890625,
+   "seconds": 0.7245533980001255,
+   "peak_rss_mb": 165.8671875,
    "outcome": "error"
   },
   "0098.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6419366255919104.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.7370810399997936,
-   "peak_rss_mb": 165.8671875,
+   "seconds": 0.6844075019998854,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "0099.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6448258963341312.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.6703039320000244,
-   "peak_rss_mb": 165.859375,
+   "seconds": 0.7124339580000196,
+   "peak_rss_mb": 165.8125,
    "outcome": "error"
   },
   "0100.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5025401116950528.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.682144469999912,
-   "peak_rss_mb": 165.88671875,
+   "seconds": 0.6828335349998724,
+   "peak_rss_mb": 165.83984375,
    "outcome": "error"
   },
   "0101.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5542865479270400.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.683489708000252,
-   "peak_rss_mb": 165.76953125,
+   "seconds": 0.6032912819998728,
+   "peak_rss_mb": 165.97265625,
    "outcome": "error"
   },
   "0102.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5636439151607808.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.738884508999945,
-   "peak_rss_mb": 165.82421875,
+   "seconds": 0.7042104259999178,
+   "peak_rss_mb": 166.0,
    "outcome": "error"
   },
   "0103.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-6504225896792064.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.7610140840001804,
-   "peak_rss_mb": 165.74609375,
+   "seconds": 0.6957448069999828,
+   "peak_rss_mb": 165.73828125,
    "outcome": "error"
   },
   "0104.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-6594557414080512.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.7583996349999325,
-   "peak_rss_mb": 165.765625,
+   "seconds": 0.7326117740001337,
+   "peak_rss_mb": 165.83984375,
    "outcome": "error"
   },
   "0105.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-274d6342e4842d61be0fb48eaadad6208ae767ae.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: Bad magic number for central directory\n",
-   "seconds": 0.7165277300000525,
-   "peak_rss_mb": 165.640625,
+   "seconds": 0.6874107940000158,
+   "peak_rss_mb": 165.72265625,
    "outcome": "error"
   },
   "0106.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-9bf3cd4bd6f50a8a9339d363c2c7af14b536865c.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.7033864150002955,
-   "peak_rss_mb": 165.71875,
+   "seconds": 0.7586163739999847,
+   "peak_rss_mb": 165.91796875,
    "outcome": "error"
   },
   "0107.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-e329fca9087fe21bca4a80c8bc472a661c98d860.xls",
    "ok": true,
    "chars": 10219,
-   "seconds": 0.7198587240000052,
-   "peak_rss_mb": 169.89453125,
+   "seconds": 0.807643022999855,
+   "peak_rss_mb": 169.5234375,
    "outcome": "ok"
   },
   "0108.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/deep-data.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw BadZipFile with message: File is not a zip file\n",
-   "seconds": 0.7442727930001638,
-   "peak_rss_mb": 165.90625,
+   "seconds": 0.6510838140000033,
+   "peak_rss_mb": 165.87890625,
    "outcome": "error"
   },
   "0110.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb-empty.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw ValueError with message: Unable to read workbook: could not read strings from /home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb-empty.xlsx.\nThis is most probably because the workbook source fi",
-   "seconds": 0.6646682620003048,
-   "peak_rss_mb": 165.72265625,
+   "seconds": 0.7415946770001938,
+   "peak_rss_mb": 165.9765625,
    "outcome": "error"
   },
   "0111.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb.xlsx",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - XlsxConverter threw ValueError with message: Unable to read workbook: could not read strings from /home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb.xlsx.\nThis is most probably because the workbook source files co",
-   "seconds": 0.8395144549999713,
-   "peak_rss_mb": 165.80859375,
+   "seconds": 0.6988188749999154,
+   "peak_rss_mb": 166.05859375,
    "outcome": "error"
   },
   "0112.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poi-fuzz.xls",
    "ok": true,
    "chars": 93,
-   "seconds": 0.6766641310000523,
-   "peak_rss_mb": 168.1171875,
+   "seconds": 0.5684230540000499,
+   "peak_rss_mb": 167.984375,
    "outcome": "ok"
   },
   "0109.xlsx": {
@@ -905,7 +905,7 @@
    "ok": false,
    "outcome": "memory",
    "error": "stopped above 6000 MB",
-   "seconds": 19.513520409000193,
+   "seconds": 15.757271576999983,
    "peak_rss_mb": 6000
   }
  }

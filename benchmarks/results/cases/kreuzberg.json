@@ -1,279 +1,279 @@
 {
  "tool": "kreuzberg",
  "version": "4.10.4",
- "import_seconds": 0.02262997799994082,
- "wall_seconds": 2.4045458389999794,
+ "import_seconds": 0.0184688500000334,
+ "wall_seconds": 1.7738010169999825,
  "results": {
   "analysis.ipynb": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/analysis.ipynb",
    "ok": true,
    "chars": 123,
-   "seconds": 0.08250110400001631,
-   "peak_rss_mb": 47.21484375,
+   "seconds": 0.07475750700001527,
+   "peak_rss_mb": 45.06640625,
    "outcome": "ok"
   },
   "article.html": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/article.html",
    "ok": true,
    "chars": 1053,
-   "seconds": 0.009981529000015144,
-   "peak_rss_mb": 48.65234375,
+   "seconds": 0.010120900000003985,
+   "peak_rss_mb": 46.5078125,
    "outcome": "ok"
   },
   "branch-sales-cp949.csv": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/branch-sales-cp949.csv",
    "ok": true,
    "chars": 232,
-   "seconds": 0.003732816999900024,
-   "peak_rss_mb": 49.4609375,
+   "seconds": 0.003336183999977038,
+   "peak_rss_mb": 47.31640625,
    "outcome": "ok"
   },
   "dashboard.mht": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/dashboard.mht",
    "ok": true,
    "chars": 119,
-   "seconds": 0.06359024599998975,
-   "peak_rss_mb": 70.22265625,
+   "seconds": 0.05757443699997111,
+   "peak_rss_mb": 68.1015625,
    "outcome": "ok"
   },
   "deck.odp": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/deck.odp",
    "ok": false,
    "error": "ValidationError: ValidationError: application/vnd.oasis.opendocument.presentation",
-   "seconds": 0.0005530739999812795,
-   "peak_rss_mb": 70.22265625,
+   "seconds": 0.00071481700001641,
+   "peak_rss_mb": 68.1015625,
    "outcome": "error"
   },
   "deck.pptx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/deck.pptx",
    "ok": true,
    "chars": 408,
-   "seconds": 0.0035023120000232666,
-   "peak_rss_mb": 70.22265625,
+   "seconds": 0.0034819830000287766,
+   "peak_rss_mb": 68.24609375,
    "outcome": "ok"
   },
   "fax.tiff": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/fax.tiff",
    "ok": true,
    "chars": 23,
-   "seconds": 0.7000788789999888,
-   "peak_rss_mb": 274.046875,
+   "seconds": 0.4992009000000053,
+   "peak_rss_mb": 274.03515625,
    "outcome": "ok"
   },
   "html-table-named.xls": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/html-table-named.xls",
    "ok": false,
    "error": "ParsingError: ParsingError: Failed to parse Excel file: Xls error: Cfb error: Invalid OLE (379 bytes is too small, signature \\x3c\\x68\\x74\\x6d\\x6c\\x3e\\x3c\\x68 invalid, not an office document?)",
-   "seconds": 0.0006571820000544903,
-   "peak_rss_mb": 274.046875,
+   "seconds": 0.0006376399999794558,
+   "peak_rss_mb": 274.03515625,
    "outcome": "error"
   },
   "inventory-2003.xml": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/inventory-2003.xml",
    "ok": true,
    "chars": 361,
-   "seconds": 0.001986791000035737,
-   "peak_rss_mb": 274.046875,
+   "seconds": 0.0020420149999722526,
+   "peak_rss_mb": 274.03515625,
    "outcome": "ok"
   },
   "invoice.png": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/invoice.png",
    "ok": true,
    "chars": 87,
-   "seconds": 0.6944773320000195,
-   "peak_rss_mb": 296.171875,
+   "seconds": 0.4891180079999913,
+   "peak_rss_mb": 296.21875,
    "outcome": "ok"
   },
   "legacy-deck.ppt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-deck.ppt",
    "ok": true,
    "chars": 424,
-   "seconds": 0.0021207589999221454,
-   "peak_rss_mb": 296.171875,
+   "seconds": 0.002089866999995138,
+   "peak_rss_mb": 296.21875,
    "outcome": "ok"
   },
   "legacy-report.doc": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-report.doc",
    "ok": true,
    "chars": 823,
-   "seconds": 0.001559446999976899,
-   "peak_rss_mb": 296.171875,
+   "seconds": 0.0013836339999784286,
+   "peak_rss_mb": 296.21875,
    "outcome": "ok"
   },
   "legacy-sales.xls": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-sales.xls",
    "ok": true,
    "chars": 681,
-   "seconds": 0.0013668710000729334,
-   "peak_rss_mb": 296.171875,
+   "seconds": 0.0013158209999915016,
+   "peak_rss_mb": 296.21875,
    "outcome": "ok"
   },
   "mailbox.mbox": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/mailbox.mbox",
    "ok": false,
    "error": "ValidationError: ValidationError: application/mbox",
-   "seconds": 0.0002679720000742236,
-   "peak_rss_mb": 296.171875,
+   "seconds": 0.00027404200000091805,
+   "peak_rss_mb": 296.21875,
    "outcome": "error"
   },
   "meeting.eml": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/meeting.eml",
    "ok": true,
    "chars": 307,
-   "seconds": 0.02259421199994449,
-   "peak_rss_mb": 296.171875,
+   "seconds": 0.020548742000016773,
+   "peak_rss_mb": 296.21875,
    "outcome": "ok"
   },
   "notes.txt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/notes.txt",
    "ok": true,
    "chars": 82,
-   "seconds": 0.0010679130000426085,
-   "peak_rss_mb": 296.171875,
+   "seconds": 0.001138665000041783,
+   "peak_rss_mb": 296.21875,
    "outcome": "ok"
   },
   "notice-cp949.txt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/notice-cp949.txt",
    "ok": true,
    "chars": 59,
-   "seconds": 0.00107795399992483,
-   "peak_rss_mb": 296.171875,
+   "seconds": 0.0011002260000054775,
+   "peak_rss_mb": 296.21875,
    "outcome": "ok"
   },
   "numbered-outline.hwpx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/numbered-outline.hwpx",
    "ok": false,
    "error": "ValidationError: ValidationError: application/haansofthwpx",
-   "seconds": 0.00022737500000857835,
-   "peak_rss_mb": 296.171875,
+   "seconds": 0.00026468900000509166,
+   "peak_rss_mb": 296.21875,
    "outcome": "error"
   },
   "orders.csv": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/orders.csv",
    "ok": true,
    "chars": 112,
-   "seconds": 0.0010914170001115053,
-   "peak_rss_mb": 296.171875,
+   "seconds": 0.0009974419999707607,
+   "peak_rss_mb": 296.21875,
    "outcome": "ok"
   },
   "receipt.jpg": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/receipt.jpg",
    "ok": true,
    "chars": 31,
-   "seconds": 0.6820597490000182,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.4908774749999907,
+   "peak_rss_mb": 309.59765625,
    "outcome": "ok"
   },
   "release-notes.epub": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/release-notes.epub",
    "ok": true,
    "chars": 393,
-   "seconds": 0.0014738870000883253,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.0017065300000354,
+   "peak_rss_mb": 309.59765625,
    "outcome": "ok"
   },
   "release-notes.md": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/release-notes.md",
    "ok": true,
    "chars": 305,
-   "seconds": 0.0015820689999372917,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.0016793790000519948,
+   "peak_rss_mb": 309.59765625,
    "outcome": "ok"
   },
   "report.docx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.docx",
    "ok": true,
    "chars": 922,
-   "seconds": 0.004800432999900295,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.004579955999986396,
+   "peak_rss_mb": 309.59765625,
    "outcome": "ok"
   },
   "report.odt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.odt",
    "ok": true,
    "chars": 877,
-   "seconds": 0.0017141690000244125,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.001458786999990025,
+   "peak_rss_mb": 309.59765625,
    "outcome": "ok"
   },
   "report.rtf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.rtf",
    "ok": true,
    "chars": 866,
-   "seconds": 0.03776817699997537,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.027525116999981947,
+   "peak_rss_mb": 309.59765625,
    "outcome": "ok"
   },
   "rich-text.docx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/rich-text.docx",
    "ok": true,
    "chars": 242,
-   "seconds": 0.0030278159999852505,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.0026541060000226935,
+   "peak_rss_mb": 309.59765625,
    "outcome": "ok"
   },
   "rich-text.html": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/rich-text.html",
    "ok": true,
    "chars": 309,
-   "seconds": 0.0003435370000488547,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.00043527500002937813,
+   "peak_rss_mb": 309.59765625,
    "outcome": "ok"
   },
   "sales.ods": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/sales.ods",
    "ok": true,
    "chars": 651,
-   "seconds": 0.0018544519999750264,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.0020593009999743117,
+   "peak_rss_mb": 309.59765625,
    "outcome": "ok"
   },
   "sales.xlsx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/sales.xlsx",
    "ok": true,
    "chars": 681,
-   "seconds": 0.0015305820001003667,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.0014172539999890432,
+   "peak_rss_mb": 309.59765625,
    "outcome": "ok"
   },
   "scanned-notice.pdf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/scanned-notice.pdf",
    "ok": true,
    "chars": 0,
-   "seconds": 0.00561368000001039,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.005333772000028603,
+   "peak_rss_mb": 309.59765625,
    "outcome": "empty"
   },
   "score-table.hwpx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/score-table.hwpx",
    "ok": false,
    "error": "ValidationError: ValidationError: application/haansofthwpx",
-   "seconds": 0.0002897079999684138,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.0002461999999923137,
+   "peak_rss_mb": 309.59765625,
    "outcome": "error"
   },
   "service-report.pdf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/service-report.pdf",
    "ok": true,
    "chars": 7136,
-   "seconds": 0.021198185000002923,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.01778888499995901,
+   "peak_rss_mb": 309.59765625,
    "outcome": "ok"
   },
   "table.hwp": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/table.hwp",
    "ok": true,
    "chars": 0,
-   "seconds": 0.0001381960000799154,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.00012332599999353988,
+   "peak_rss_mb": 309.59765625,
    "outcome": "empty"
   },
   "ticket.heic": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/ticket.heic",
    "ok": false,
    "error": "ValidationError: ValidationError: image/heic",
-   "seconds": 0.00021843000001808832,
-   "peak_rss_mb": 309.68359375,
+   "seconds": 0.00022853400002986746,
+   "peak_rss_mb": 309.59765625,
    "outcome": "error"
   }
  }

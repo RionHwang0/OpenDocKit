@@ -7,7 +7,9 @@
 
 <p align="center">
   <b>把任何文档转换成干净、可直接交给 LLM 的 Markdown。</b><br>
-  PDF · DOCX · PPTX · XLSX · HWP/HWPX · ODF · RTF · EPUB · HTML · 电子邮件 · 图片 —— 一个函数，无需 GPU，MIT 许可证。
+  PDF · DOCX · PPTX · XLSX · HWP/HWPX · ODF · RTF · EPUB · HTML · 电子邮件 · 图片<br>
+  一个 Python 函数。无需 GPU，无需下载模型，MIT 许可证。<br>
+  图片和扫描件可交给 OpenAI、Claude 或 Gemini · LangChain · LlamaIndex · LightRAG · MCP · Dify · Open WebUI
 </p>
 
 <p align="center">
@@ -48,7 +50,7 @@ result.warnings    # 被跳过或近似处理的内容，用平实的句子说�
 
 大多数转换工具只照顾理想情况。OpenDocKit 面向的是人们实际上传的文件。
 
-- **保留结构，而不只是文字。** 合并单元格、多栏 PDF、无边框表格、嵌套列表、脚注和演讲者备注都会保留；
+- **结构原样保留。** 合并单元格、多栏 PDF、无边框表格、嵌套列表、脚注和演讲者备注都会保留；
   原生图表转成数据表，SmartArt 转成嵌套列表，Word / PowerPoint / Hancom（韩文办公软件）的公式转成 LaTeX，
   链接和粗体 / 斜体转成 Markdown。
 - **对韩文文档提供一流支持。** 从零实现的 HWP 5.x 解析器、HWPX、CP949 编码检测、NFC 规范化，
@@ -57,9 +59,12 @@ result.warnings    # 被跳过或近似处理的内容，用平实的句子说�
   都会按其真实格式读取，并给出一条警告告诉你。
 - **可以安全处理不可信的上传文件。** 压缩炸弹、失控的合并单元格数量、递归的 PDF 对象以及数 GB 的图片都有上限。
   `IsolatedConverter` 让每个文件都在一次性的工作进程中转换，并带有内存和时间限制。
-- **图片留在原位。** 图片、图表和扫描页面会被提取并筛选；接入视觉模型后，描述会写在它们在文档中原来的位置。
+- **图片由你选的模型来读。** 图片、图表和扫描页面会被提取并筛选。接入 OpenAI、Claude 或 Gemini 后，
+  每张图都会在它原来的位置得到描述，或者只转写其中的文字。
 - **严格的字符预算。** `max_chars` 是让转换*停下来*，而不是转换完再截断，
   所以一个注定会被拒绝的文件既不会耗费解析时间，也不会产生视觉模型调用费用。
+- **融入 Python 生态。** 一次 `pip install`，一个函数。提供 LangChain、LlamaIndex 和 LightRAG 的加载器、
+  面向智能体的 MCP 服务器、Open WebUI 的文档加载器，以及 Dify、Hermes Agent 和 Claude Code 的插件。
 - **默认只依赖宽松许可证。** 采用 MIT 许可证；`pip install opendockit` 带来的所有依赖都是 MIT / BSD / Apache
   一类的许可证（没有 PyMuPDF，没有 pyhwp），不含机器学习模型，也不需要 GPU。唯一的 copyleft 代码在可选的
   `heic` 附加组件中。
@@ -114,14 +119,16 @@ print(result.char_count, result.exceeded)        # 输出的大小，以及是�
 ### 用视觉模型描述图片
 
 ```python
-from opendockit import OpenAIImageDescriber, aconvert
+from opendockit import AnthropicImageDescriber, GeminiImageDescriber, OpenAIImageDescriber, aconvert
 
-result = await aconvert(data, "report.pdf", describer=OpenAIImageDescriber())   # 读取 OPENAI_API_KEY
+result = await aconvert(data, "report.pdf", describer=OpenAIImageDescriber())      # 读取 OPENAI_API_KEY
+result = await aconvert(data, "report.pdf", describer=AnthropicImageDescriber())   # 读取 ANTHROPIC_API_KEY
+result = await aconvert(data, "report.pdf", describer=GeminiImageDescriber())      # 读取 GEMINI_API_KEY
 ```
 
 图表变成数据表，示意图变成列表，扫描页面被转写成文字，装饰性图片则被丢弃。
-`AnthropicImageDescriber()`（读取 `ANTHROPIC_API_KEY`）和 `GeminiImageDescriber()`（读取 `GEMINI_API_KEY`）用 Claude 和 Gemini
-做同样的事，`image_describer("gemini")` 按名称选择其中之一。加上 `transcribe=True`，三者都只读取图片中的文字，不加摘要。
+三者分别用 GPT、Claude 和 Gemini 做同样的事；只需安装你所用那一家的附加组件，`image_describer("gemini")`
+按名称选择其中之一。加上 `transcribe=True`，三者都只读取图片中的文字，不加摘要。
 `OpenAIImageDescriber(model)` 接受任意 LangChain 聊天模型；任何带有 `async describe(image) -> str`
 方法的对象都可以作为描述器。详见 [docs/images.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/images.md)。
 
@@ -272,40 +279,52 @@ opendockit-open-webui --host 0.0.0.0     # then in Open WebUI: Documents → Ext
 
 ## 与其他工具的比较
 
+六个转换器、同样的文件、一台标准 GitHub runner：4 核，无 GPU，无 API 密钥。
+测量方法、全部原始结果和重跑方式见[完整报告](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/README.md)。
+
 <p align="center">
-  <img alt="通过的结构检查：OpenDocKit 49 项中的 49 项，Docling 37，MarkItDown 31，Kreuzberg 29，kordoc 22，Unstructured 12"
-       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/structure-checks.svg" width="720">
+  <img alt="同样的 200 份文档以 DOCX、ODT、RTF、HTML、EPUB 读取并与参考答案比对的得分：OpenDocKit 五种格式均为 0.99，其他工具都有一种格式读不了或低于 0.95"
+       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/formats-scored.svg" width="720">
 </p>
 
-我们在没有 GPU 的 4 核标准 GitHub runner 上，用同一批文件运行了 OpenDocKit、MarkItDown、Kreuzberg、Unstructured、
-Docling 和 kordoc。测试方法、全部原始结果以及重新运行的步骤都在[完整报告](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/README.md)里。
+**唯一把每种格式都读好的工具。** 把一个公开基准的 200 份文档写成 DOCX、ODT、RTF、HTML 和 EPUB，并用该基准自己的答案评分。
+OpenDocKit 在五种格式上都是 0.99。其他每个工具都有一种格式完全读不了，或在一种格式上低于 0.95。
 
 |  | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| 能读取的格式（共 31 种） | **26** | 19 | 22 | 24 | 22 | 11 |
+| **范围** | | | | | | |
+| 可读格式数，共 31 种 | **26** | 19 | 22 | 24 | 22 | 11 |
 | HWP 和 HWPX | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| 通过的结构检查（共 49 项，由我们编写） | **49** | 31 | 29 | 12 | 37 | 22 |
-| PDF 基准得分（200 个文件，非我们编写） | 0.877 | 0.589 | 0.689 | 0.697 | 0.892 | **0.965** |
-| 转换这 200 个 PDF 的秒数 | 37 | 38 | **4** | 52 | 1,514 | 589 |
-| 期间的内存峰值（MB） | 222 | 310 | **82** | 2,127 | 3,023 | 1,309 |
-| 安装体积（MB） | **103** | 337 | 5,792 | 6,746 | 5,987 | 670 |
+| **质量** | | | | | | |
+| 达到 0.95 的格式数，上述 5 种中 | **5** | 2 | 3 | 4 | 4 | 1 |
+| 通过的结构检查，共 49 项（我们编写） | **49** | 31 | 29 | 12 | 37 | 22 |
+| 49 个真实 HWPX 文件中丢失的词 | **40** | 不能读 | 不能读 | 不能读 | 不能读 | 915 |
+| PDF 基准得分，200 个文件（非我们编写） | 0.889 | 0.589 | 0.689 | 0.697 | 0.892 | **0.965** |
+| **成本** | | | | | | |
+| 读这些 PDF 时是否运行模型 | 否 | 否 | 否 | 否 | 是 | 是 |
+| 这 200 个 PDF 的耗时（秒） | 36 | 33 | **4** | 52 | 1,063 | 387 |
+| 期间的峰值内存，MB | 221 | 310 | **80** | 2,129 | 3,184 | 1,235 |
+| 安装体积，MB | **104** | 337 | 5,792 | 6,752 | 5,989 | 670 |
 
-- **不用模型，读得最广。** 在测试的 31 种格式中，OpenDocKit 只靠 CPU 就能读取 26 种，比其他工具都多，并且通过了
-  全部 49 项结构检查，例如“合并单元格是否仍然属于它所在的行”。这些检查是我们自己写的，报告里说明了应当如何看待这一点。
-- **PDF 上接近使用模型的工具，而耗时只是它们的零头。** opendataloader-bench 不是我们编写的基准，在它的 200 个 PDF
-  上 OpenDocKit 得 0.877 分。kordoc（0.965）和 Docling（0.892）更高，但它们靠运行模型得到这个分数：处理这 200 个文件
-  分别需要 589 秒和 1,514 秒，OpenDocKit 需要 37 秒。
-- **HWP 和 HWPX。** 只有 OpenDocKit 和 kordoc 能读。kordoc 在 PDF 上领先，还能在本机识别扫描件；OpenDocKit 则在
-  Python 里用同一个函数读取其余格式。
-- **为接收陌生人上传的文件而设计。** 面对 113 个模糊测试发现的文件和攻击文件，它没有崩溃也没有卡死，进程占用的内存
-  最高为 97 MB。其中一个文件让另外 2 个工具的内存超过了 6 GB。
-- **不足之处。** 它没有 OCR：扫描件和图片需要视觉模型，而 Docling、Unstructured 和 kordoc 可以在本机读取。表格是它在
-  PDF 上最弱的一项（0.776，kordoc 为 0.981）。Kreuzberg 在各方面都快得多，旧版 `.doc` / `.ppt` 需要经过 LibreOffice。
+- **结构得以保留。** 像“合并单元格是否仍属于它所在的行”这样的 49 项检查，OpenDocKit 全部通过，下一个工具通过 37 项。
+  这些检查是我们写的，报告里说明了这意味着什么。
+- **不用模型，PDF 与运行模型的工具同一水平。** 在并非我们编写的基准 opendataloader-bench 的 200 个 PDF 上，
+  OpenDocKit 得分 0.889，Docling 0.892。OpenDocKit 用 36 秒和 221 MB，Docling 用 1,063 秒和 3,184 MB。
+  其余未运行模型的工具中最高分为 0.697。
+- **韩文办公文档，以及其余格式。** 只有 OpenDocKit 和 kordoc 能读 HWP 和 HWPX。在 49 个真实 HWPX 文件的 32,166 个词中，
+  OpenDocKit 丢失 40 个，kordoc 丢失 915 个；OpenDocKit 可读 26 种格式，kordoc 可读 11 种。
+- **为陌生人上传的文件而设计。** 在 113 个模糊测试发现的文件和攻击文件上，它既未崩溃也未卡死，最大的进程为 97 MB。
+  其中一个文件让另外 2 个工具的内存超过 6 GB。
+- **104 MB，无模型，无 GPU。** 其他工具的安装体积在 337 MB 到 6,752 MB 之间。
+- **落后之处。** PDF 基准上得分最高的是 kordoc（0.965）。它运行 OCR 模型，而且这 200 个文件属于它
+  [自己的回归测试集](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md)；OpenDocKit 只用其中 100 个编写规则，另外 100 个只运行不查看。表格是 OpenDocKit
+  最弱的 PDF 得分（0.803，对比 0.981）。它没有 OCR：扫描件和图片需要你接入的视觉模型（OpenAI、Claude 或 Gemini）。Kreuzberg 快得多，
+  Unstructured 在 DOCX 和 ODT 上得分 0.996，OpenDocKit 为 0.992；旧版 `.doc` / `.ppt` 要经过 LibreOffice。
 
 <p align="center">
-  <img alt="opendataloader-bench 200 个 PDF 的得分：kordoc 0.965，Docling 0.892，OpenDocKit 0.877，Unstructured 0.697，Kreuzberg 0.689，MarkItDown 0.589"
-       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/pdf-benchmark.svg" width="720">
-  <img alt="转换这 200 个 PDF 所需的秒数：Kreuzberg 4，OpenDocKit 37，MarkItDown 38，Unstructured 52，kordoc 589，Docling 1,514"
+  <img alt="通过的结构检查：OpenDocKit 49 项中通过 49，Docling 37，MarkItDown 31，Kreuzberg 29，kordoc 22，Unstructured 12"
+       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/structure-checks.svg" width="720">
+  <img alt="转换 200 个 PDF 的耗时（秒）：Kreuzberg 4，MarkItDown 33，OpenDocKit 36，Unstructured 52，kordoc 387，Docling 1,063"
        src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/pdf-time.svg" width="720">
 </p>
 

@@ -35,7 +35,7 @@
   },
   "PPTX": {
    "documents": 83,
-   "read": 71,
+   "read": 72,
    "words": 23459,
    "missing": 1545,
    "joined": 0,
@@ -63,17 +63,16 @@
    "documents": 97,
    "read": 90,
    "words": 84476,
-   "missing": 16,
+   "missing": 13,
    "joined": 9,
    "where": {
     "comments comment/p/r/t": 5,
-    "endnotes endnote/p/r/t": 2,
     "footer sdtContent/p/r/t": 2,
     "document p/hyperlink/r/t": 2,
     "footer ftr/p/r/t": 1,
     "footer tc/p/r/t": 1,
-    "endnotes sdt/sdtContent/r/t": 1,
-    "footer p/fldSimple/r/t": 1
+    "footer p/fldSimple/r/t": 1,
+    "footnotes footnote/p/r/t": 1
    }
   },
   "HWP": {

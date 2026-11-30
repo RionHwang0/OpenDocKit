@@ -1,10 +1,10 @@
 {
- "cpu": "Intel(R) Xeon(R) 6975P-C",
+ "cpu": "AMD EPYC 9V45 96-Core Processor",
  "cores": 4,
- "memory_mb": 15700,
- "platform": "Linux-7.0.0-1016-aws-x86_64-with-glibc2.43",
+ "memory_mb": 15983,
+ "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
  "python": "3.14.4",
  "runner": "ubuntu26",
- "commit": "c3b09d784da1ab3d5cc16c61e26f7118533ec8b4",
+ "commit": "93fd89c4408009b6af64b963cb836fb2c2343f44",
  "opendockit": "checkout"
 }

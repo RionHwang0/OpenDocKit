@@ -1,903 +1,903 @@
 {
  "tool": "unstructured",
- "version": "0.27.37",
- "import_seconds": 0.024483726999733335,
- "wall_seconds": 206.03743591500006,
+ "version": "0.27.38",
+ "import_seconds": 0.02425937200041517,
+ "wall_seconds": 213.12438088900012,
  "results": {
-  "0001.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4646567755972608.pdf",
-   "ok": false,
-   "error": "PDFPageCountError: Unable to get page count.\nSyntax Error (105): Dictionary key must be a name object\nSyntax Error (107): Dictionary key must be a name object\nSyntax Error (111): Dictionary key must be a name object\nInternal Error: xref num 1 not found but needed, try to reconstruct\nSyntax Error (94",
-   "seconds": 3.94395378299987,
-   "peak_rss_mb": 856.23046875,
-   "outcome": "error"
+  "0002.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4652594248613888.pdf",
+   "ok": true,
+   "chars": 82,
+   "seconds": 4.3192822659998455,
+   "peak_rss_mb": 831.88671875,
+   "outcome": "ok"
   },
   "0000.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4591020179783680.pdf",
    "ok": true,
    "chars": 19,
-   "seconds": 4.1858494340003745,
-   "peak_rss_mb": 831.921875,
+   "seconds": 4.419562456999984,
+   "peak_rss_mb": 832.21875,
    "outcome": "ok"
   },
-  "0002.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4652594248613888.pdf",
-   "ok": true,
-   "chars": 82,
-   "seconds": 4.227513626000018,
-   "peak_rss_mb": 831.9609375,
-   "outcome": "ok"
+  "0001.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4646567755972608.pdf",
+   "ok": false,
+   "error": "PDFPageCountError: Unable to get page count.\nSyntax Error (105): Dictionary key must be a name object\nSyntax Error (107): Dictionary key must be a name object\nSyntax Error (111): Dictionary key must be a name object\nInternal Error: xref num 1 not found but needed, try to reconstruct\nSyntax Error (94",
+   "seconds": 4.6162315560000025,
+   "peak_rss_mb": 857.6640625,
+   "outcome": "error"
   },
   "0003.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4691742750474240.pdf",
    "ok": false,
    "error": "PDFPageCountError: Unable to get page count.\nSyntax Error (664): Illegal character ')'\nSyntax Error (1469): Illegal character '>'\nSyntax Error (1470): Dictionary key must be a name object\nSyntax Error (1471): Illegal character '>'\nSyntax Error (1471): Dictionary key must be a name object\nSyntax Erro",
-   "seconds": 3.4681305399999474,
-   "peak_rss_mb": 856.69921875,
+   "seconds": 3.4511489970000184,
+   "peak_rss_mb": 858.05859375,
    "outcome": "error"
   },
   "0004.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4715311080734720.pdf",
    "ok": true,
    "chars": 16,
-   "seconds": 4.028237382999578,
-   "peak_rss_mb": 832.03515625,
+   "seconds": 4.273356519000117,
+   "peak_rss_mb": 832.375,
    "outcome": "ok"
   },
   "0005.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4736668896133120.pdf",
    "ok": false,
    "error": "PDFPageCountError: Unable to get page count.\nSyntax Warning: No valid XRef size in trailer\nSyntax Error (2070): Illegal character '}'\nSyntax Error: Catalog dictionary does not contain a valid \"Pages\" entry\nCommand Line Error: Wrong page range given: the first page (1) can not be after the last page ",
-   "seconds": 4.025146706000214,
-   "peak_rss_mb": 857.05859375,
+   "seconds": 4.377113807999876,
+   "peak_rss_mb": 857.64453125,
    "outcome": "error"
   },
   "0006.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4833695495684096.pdf",
    "ok": true,
    "chars": 46,
-   "seconds": 4.1178545810003016,
-   "peak_rss_mb": 901.3515625,
+   "seconds": 3.9485046199999942,
+   "peak_rss_mb": 903.45703125,
    "outcome": "ok"
-  },
-  "0008.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5177159198507008.pdf",
-   "ok": false,
-   "error": "PDFPageCountError: Unable to get page count.\nSyntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't read xref table\n",
-   "seconds": 3.727059547999943,
-   "peak_rss_mb": 856.703125,
-   "outcome": "error"
   },
   "0007.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4927662560968704.pdf",
    "ok": false,
    "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
-   "seconds": 4.169628973000272,
-   "peak_rss_mb": 860.6015625,
+   "seconds": 3.966320585000176,
+   "peak_rss_mb": 861.44921875,
    "outcome": "error"
   },
-  "0011.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5592736912179200.pdf",
-   "ok": true,
-   "chars": 16,
-   "seconds": 3.244776602999991,
-   "peak_rss_mb": 831.9140625,
-   "outcome": "ok"
+  "0008.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5177159198507008.pdf",
+   "ok": false,
+   "error": "PDFPageCountError: Unable to get page count.\nSyntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't find trailer dictionary\nSyntax Error: Couldn't read xref table\n",
+   "seconds": 4.3008343349999905,
+   "peak_rss_mb": 858.00390625,
+   "outcome": "error"
   },
   "0009.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5317294594523136.pdf",
    "ok": true,
    "chars": 16,
-   "seconds": 4.170522768999945,
-   "peak_rss_mb": 831.98828125,
+   "seconds": 4.0862797590000355,
+   "peak_rss_mb": 832.40234375,
    "outcome": "ok"
   },
   "0010.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5452007745323008.pdf",
    "ok": true,
    "chars": 58,
-   "seconds": 4.195981210999889,
-   "peak_rss_mb": 892.79296875,
+   "seconds": 4.222224299000118,
+   "peak_rss_mb": 895.18359375,
    "outcome": "ok"
   },
-  "0013.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5903429863538688.pdf",
+  "0011.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5592736912179200.pdf",
    "ok": true,
-   "chars": 18,
-   "seconds": 3.2997076940000625,
-   "peak_rss_mb": 832.16796875,
+   "chars": 16,
+   "seconds": 3.714278748999959,
+   "peak_rss_mb": 832.3984375,
    "outcome": "ok"
   },
   "0012.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5809779695484928.pdf",
    "ok": false,
    "error": "PDFPageCountError: Unable to get page count.\nSyntax Error: Invalid XRef entry 117\nInternal Error: xref num 117 not found but needed, try to reconstruct\nSyntax Error: Invalid XRef entry 117\nSyntax Error: Top-level pages object is wrong type (null)\nCommand Line Error: Wrong page range given: the first",
-   "seconds": 3.943696863000241,
-   "peak_rss_mb": 856.83984375,
+   "seconds": 4.072180829999979,
+   "peak_rss_mb": 858.1796875,
    "outcome": "error"
   },
-  "0015.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6013812888633344.pdf",
-   "ok": false,
-   "error": "PDFPageCountError: Unable to get page count.\nSyntax Error (533): Dictionary key must be a name object\nSyntax Error (593): Dictionary key must be a name object\nSyntax Error (913): Illegal character <ff> in hex string\nSyntax Error (914): Illegal character <ff> in hex string\nSyntax Error (915): Illegal",
-   "seconds": 3.6259881510000014,
-   "peak_rss_mb": 856.82421875,
-   "outcome": "error"
-  },
-  "0016.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6085913544818688.pdf",
+  "0013.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5903429863538688.pdf",
    "ok": true,
-   "chars": 581,
-   "seconds": 3.464494459999969,
-   "peak_rss_mb": 770.90234375,
+   "chars": 18,
+   "seconds": 3.885878380999884,
+   "peak_rss_mb": 832.3828125,
    "outcome": "ok"
   },
   "0014.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5914823472250880.pdf",
    "ok": true,
    "chars": 0,
-   "seconds": 7.691028972999902,
-   "peak_rss_mb": 982.63671875,
+   "seconds": 6.646100417000071,
+   "peak_rss_mb": 983.80078125,
    "outcome": "empty"
+  },
+  "0015.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6013812888633344.pdf",
+   "ok": false,
+   "error": "PDFPageCountError: Unable to get page count.\nSyntax Error (533): Dictionary key must be a name object\nSyntax Error (593): Dictionary key must be a name object\nSyntax Error (913): Illegal character <ff> in hex string\nSyntax Error (914): Illegal character <ff> in hex string\nSyntax Error (915): Illegal",
+   "seconds": 3.8959356339998976,
+   "peak_rss_mb": 858.015625,
+   "outcome": "error"
+  },
+  "0016.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6085913544818688.pdf",
+   "ok": true,
+   "chars": 581,
+   "seconds": 3.5245088389999637,
+   "peak_rss_mb": 770.5234375,
+   "outcome": "ok"
   },
   "0017.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6400141380878336.pdf",
    "ok": false,
    "error": "PDFPageCountError: Unable to get page count.\nSyntax Warning: May not be a PDF file (continuing anyway)\nToo large XRef size\nSyntax Error: Invalid 'obj' parameters\nToo large XRef size\nSyntax Error: Invalid 'obj' parameters\nSyntax Error: Couldn't read xref table\n",
-   "seconds": 3.839974532999804,
-   "peak_rss_mb": 863.0625,
+   "seconds": 3.5710197710000102,
+   "peak_rss_mb": 864.16015625,
    "outcome": "error"
   },
   "0019.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Fuzzed.doc",
    "ok": true,
    "chars": 8803,
-   "seconds": 3.661249331000363,
-   "peak_rss_mb": 764.28515625,
+   "seconds": 4.6080812780001,
+   "peak_rss_mb": 763.7421875,
    "outcome": "ok"
   },
   "0021.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIFuzzer-6709287337197568.docx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.5009504649997325,
-   "peak_rss_mb": 56.05859375,
+   "seconds": 0.5314625089999936,
+   "peak_rss_mb": 55.96875,
    "outcome": "error"
   },
   "0018.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6515565732102144.pdf",
    "ok": true,
    "chars": 0,
-   "seconds": 7.123386159999882,
-   "peak_rss_mb": 982.98046875,
+   "seconds": 6.403295264000008,
+   "peak_rss_mb": 983.71875,
+   "outcome": "empty"
+  },
+  "0023.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4947285593948160.doc",
+   "ok": true,
+   "chars": 0,
+   "seconds": 3.0115395889999945,
+   "peak_rss_mb": 671.6953125,
    "outcome": "empty"
   },
   "0022.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4892412469968896.doc",
    "ok": true,
    "chars": 8946,
-   "seconds": 4.211773625000205,
-   "peak_rss_mb": 763.640625,
+   "seconds": 4.252064315000098,
+   "peak_rss_mb": 763.98828125,
    "outcome": "ok"
-  },
-  "0023.doc": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4947285593948160.doc",
-   "ok": true,
-   "chars": 0,
-   "seconds": 3.035200982000333,
-   "peak_rss_mb": 671.5390625,
-   "outcome": "empty"
   },
   "0025.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5050208641482752.doc",
    "ok": true,
    "chars": 0,
-   "seconds": 2.5417613079998773,
-   "peak_rss_mb": 671.44921875,
+   "seconds": 3.689922390999982,
+   "peak_rss_mb": 671.578125,
    "outcome": "empty"
   },
   "0024.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4951943183990784.doc",
    "ok": true,
    "chars": 6632,
-   "seconds": 4.333655665000151,
-   "peak_rss_mb": 763.01953125,
+   "seconds": 4.896021271000109,
+   "peak_rss_mb": 763.0234375,
    "outcome": "ok"
   },
   "0027.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5195207308541952.doc",
    "ok": true,
    "chars": 8179,
-   "seconds": 3.918385624000166,
-   "peak_rss_mb": 766.79296875,
-   "outcome": "ok"
-  },
-  "0028.doc": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5418937293340672.doc",
-   "ok": true,
-   "chars": 14,
-   "seconds": 2.4307923970000047,
-   "peak_rss_mb": 671.60546875,
+   "seconds": 4.017118638000056,
+   "peak_rss_mb": 766.70703125,
    "outcome": "ok"
   },
   "0020.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-POIHWPFFuzzer-5696094627495936.doc",
    "ok": false,
-   "error": "FileNotFoundError: no such file or directory: '/tmp/tmpq1g25o74/clusterfuzz-testcase-POIHWPFFuzzer-5696094627495936.docx'",
-   "seconds": 20.141555250999772,
-   "peak_rss_mb": 640.3984375,
+   "error": "FileNotFoundError: no such file or directory: '/tmp/tmpkyw46zg1/clusterfuzz-testcase-POIHWPFFuzzer-5696094627495936.docx'",
+   "seconds": 20.126607098000022,
+   "peak_rss_mb": 640.4609375,
    "outcome": "error"
+  },
+  "0028.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5418937293340672.doc",
+   "ok": true,
+   "chars": 14,
+   "seconds": 10.959773971999994,
+   "peak_rss_mb": 671.875,
+   "outcome": "ok"
   },
   "0026.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5074346559012864.doc",
    "ok": false,
-   "error": "FileNotFoundError: no such file or directory: '/tmp/tmp_o4ybvw0/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5074346559012864.docx'",
-   "seconds": 14.685721984999873,
-   "peak_rss_mb": 639.9296875,
+   "error": "FileNotFoundError: no such file or directory: '/tmp/tmpwp5v09_s/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5074346559012864.docx'",
+   "seconds": 23.089155738000045,
+   "peak_rss_mb": 640.421875,
+   "outcome": "error"
+  },
+  "0029.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5440721166139392.doc",
+   "ok": false,
+   "error": "FileNotFoundError: no such file or directory: '/tmp/tmpeqociwtz/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5440721166139392.docx'",
+   "seconds": 16.052381509000043,
+   "peak_rss_mb": 640.5625,
+   "outcome": "error"
+  },
+  "0032.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4791943399604224.docx",
+   "ok": false,
+   "error": "BadZipFile: Bad magic number for central directory",
+   "seconds": 0.5190474359999371,
+   "peak_rss_mb": 55.83984375,
    "outcome": "error"
   },
   "0031.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-6610789829836800.doc",
    "ok": true,
    "chars": 3180,
-   "seconds": 7.760639447999893,
-   "peak_rss_mb": 763.09765625,
+   "seconds": 3.343953091000003,
+   "peak_rss_mb": 762.625,
    "outcome": "ok"
-  },
-  "0032.docx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4791943399604224.docx",
-   "ok": false,
-   "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.4255062160000307,
-   "peak_rss_mb": 56.09765625,
-   "outcome": "error"
-  },
-  "0029.doc": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5440721166139392.doc",
-   "ok": false,
-   "error": "FileNotFoundError: no such file or directory: '/tmp/tmps5shfs4z/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5440721166139392.docx'",
-   "seconds": 15.829524944999775,
-   "peak_rss_mb": 639.68359375,
-   "outcome": "error"
   },
   "0033.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4959857092198400.docx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.4118864110000686,
-   "peak_rss_mb": 56.1875,
+   "seconds": 0.4511222700000417,
+   "peak_rss_mb": 56.01953125,
    "outcome": "error"
   },
   "0035.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5166796835258368.docx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.5069856740001342,
-   "peak_rss_mb": 56.0703125,
+   "seconds": 0.5054520709998087,
+   "peak_rss_mb": 55.953125,
    "outcome": "error"
   },
   "0034.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4961551840247808.docx",
    "ok": false,
    "error": "ValueError: not a ZIP archive (so not a DOCX file): '/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4961551840247808.docx'",
-   "seconds": 2.3180590729998585,
-   "peak_rss_mb": 644.890625,
+   "seconds": 2.8894612139999936,
+   "peak_rss_mb": 644.984375,
    "outcome": "error"
   },
   "0036.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5313273089884160.docx",
    "ok": false,
    "error": "ValueError: not a ZIP archive (so not a DOCX file): '/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5313273089884160.docx'",
-   "seconds": 2.4960741820000294,
-   "peak_rss_mb": 644.9375,
+   "seconds": 2.7977042090001305,
+   "peak_rss_mb": 645.25390625,
    "outcome": "error"
   },
   "0037.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5564805011079168.docx",
    "ok": false,
    "error": "ValueError: not a ZIP archive (so not a DOCX file): '/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5564805011079168.docx'",
-   "seconds": 2.5848624229997768,
-   "peak_rss_mb": 644.94140625,
+   "seconds": 2.8085448169999836,
+   "peak_rss_mb": 645.55859375,
+   "outcome": "error"
+  },
+  "0030.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5832867957309440.doc",
+   "ok": false,
+   "error": "FileNotFoundError: no such file or directory: '/tmp/tmpq8wdatf9/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5832867957309440.docx'",
+   "seconds": 17.445320249999895,
+   "peak_rss_mb": 640.4921875,
    "outcome": "error"
   },
   "0038.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5569740188549120.docx",
    "ok": false,
    "error": "ValueError: not a ZIP archive (so not a DOCX file): '/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5569740188549120.docx'",
-   "seconds": 2.6307022850000976,
-   "peak_rss_mb": 644.890625,
+   "seconds": 2.867570629000056,
+   "peak_rss_mb": 645.2421875,
    "outcome": "error"
   },
   "0040.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6120975439364096.docx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.4478251470000032,
-   "peak_rss_mb": 56.125,
-   "outcome": "error"
-  },
-  "0030.doc": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5832867957309440.doc",
-   "ok": false,
-   "error": "FileNotFoundError: no such file or directory: '/tmp/tmpne6hufe7/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5832867957309440.docx'",
-   "seconds": 19.243989521000003,
-   "peak_rss_mb": 639.77734375,
+   "seconds": 0.4866626170000927,
+   "peak_rss_mb": 55.91015625,
    "outcome": "error"
   },
   "0041.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6442791109263360.docx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.41527911699995457,
-   "peak_rss_mb": 56.1484375,
+   "seconds": 0.5272033639998881,
+   "peak_rss_mb": 55.890625,
    "outcome": "error"
   },
   "0039.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6061520554164224.docx",
    "ok": false,
    "error": "ValueError: not a ZIP archive (so not a DOCX file): '/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6061520554164224.docx'",
-   "seconds": 2.3770379580000736,
-   "peak_rss_mb": 645.13671875,
-   "outcome": "error"
-  },
-  "0043.docx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/crash-517626e815e0afa9decd0ebb6d1dee63fb9907dd.docx",
-   "ok": false,
-   "error": "ValueError: not a ZIP archive (so not a DOCX file): '/home/runner/work/_temp/corpus/poi/test-data/document/crash-517626e815e0afa9decd0ebb6d1dee63fb9907dd.docx'",
-   "seconds": 2.287792692000039,
-   "peak_rss_mb": 645.16015625,
+   "seconds": 2.5302235509998354,
+   "peak_rss_mb": 645.3203125,
    "outcome": "error"
   },
   "0042.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6733884933668864.docx",
    "ok": false,
    "error": "BadZipFile: Bad CRC-32 for file 'word/theme/theme1.xml'",
-   "seconds": 2.5209010130001843,
-   "peak_rss_mb": 640.54296875,
+   "seconds": 2.5434041989999514,
+   "peak_rss_mb": 641.3046875,
+   "outcome": "error"
+  },
+  "0043.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/crash-517626e815e0afa9decd0ebb6d1dee63fb9907dd.docx",
+   "ok": false,
+   "error": "ValueError: not a ZIP archive (so not a DOCX file): '/home/runner/work/_temp/corpus/poi/test-data/document/crash-517626e815e0afa9decd0ebb6d1dee63fb9907dd.docx'",
+   "seconds": 2.845901569000034,
+   "peak_rss_mb": 645.453125,
    "outcome": "error"
   },
   "0045.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFileHandlerFuzzer-5802475696488448.ppt",
    "ok": false,
    "error": "ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
-   "seconds": 0.42846617199984394,
-   "peak_rss_mb": 56.140625,
+   "seconds": 0.495041829999991,
+   "peak_rss_mb": 55.9921875,
    "outcome": "error"
   },
   "0046.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5205835528404992.pptx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.445600167000066,
-   "peak_rss_mb": 56.03515625,
+   "seconds": 0.45424109000009594,
+   "peak_rss_mb": 56.0390625,
    "outcome": "error"
   },
   "0044.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/deep-table-cell.docx",
    "ok": false,
    "error": "XMLSyntaxError: Excessive depth in document: 256, use XML_PARSE_HUGE option, line 507, column 15 (<string>, line 507)",
-   "seconds": 2.5520090259997232,
-   "peak_rss_mb": 642.4765625,
-   "outcome": "error"
-  },
-  "0047.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5429732352851968.ppt",
-   "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmpqu_8tmnq/clusterfuzz-testcase-minimized-POIFuzzer-5429732352851968.pptx'",
-   "seconds": 13.905326886999774,
-   "peak_rss_mb": 646.34765625,
-   "outcome": "error"
-  },
-  "0049.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-6411649193738240.ppt",
-   "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmp6zmw7ah8/clusterfuzz-testcase-minimized-POIFuzzer-6411649193738240.pptx'",
-   "seconds": 15.198456713000269,
-   "peak_rss_mb": 646.2109375,
+   "seconds": 2.5757819689999906,
+   "peak_rss_mb": 643.13671875,
    "outcome": "error"
   },
   "0048.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5681320547975168.ppt",
    "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmp4a3r5x9y/clusterfuzz-testcase-minimized-POIFuzzer-5681320547975168.pptx'",
-   "seconds": 17.366820241999903,
-   "peak_rss_mb": 646.33984375,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmpjcen11rw/clusterfuzz-testcase-minimized-POIFuzzer-5681320547975168.pptx'",
+   "seconds": 14.217176600999892,
+   "peak_rss_mb": 646.49609375,
+   "outcome": "error"
+  },
+  "0047.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5429732352851968.ppt",
+   "ok": false,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmpxj5j5t4h/clusterfuzz-testcase-minimized-POIFuzzer-5429732352851968.pptx'",
+   "seconds": 15.276378959000112,
+   "peak_rss_mb": 646.64453125,
    "outcome": "error"
   },
   "0051.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4630915954114560.ppt",
    "ok": true,
    "chars": 75,
-   "seconds": 3.101148017000014,
-   "peak_rss_mb": 767.64453125,
+   "seconds": 3.371231446000138,
+   "peak_rss_mb": 767.1875,
    "outcome": "ok"
   },
-  "0053.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4983252485210112.ppt",
+  "0049.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-6411649193738240.ppt",
    "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmp4xw9h7u0/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4983252485210112.pptx'",
-   "seconds": 13.471270079000078,
-   "peak_rss_mb": 645.6796875,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmpxl8jm1yc/clusterfuzz-testcase-minimized-POIFuzzer-6411649193738240.pptx'",
+   "seconds": 21.51301851900007,
+   "peak_rss_mb": 646.84375,
    "outcome": "error"
   },
   "0050.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4624961081573376.ppt",
    "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmpj4rx4vyr/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4624961081573376.pptx'",
-   "seconds": 18.53780706100042,
-   "peak_rss_mb": 646.55078125,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmpt6etw6vp/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4624961081573376.pptx'",
+   "seconds": 13.507914196999991,
+   "peak_rss_mb": 646.5859375,
    "outcome": "error"
   },
   "0052.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4838893004128256.ppt",
    "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmpcndtxzf6/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4838893004128256.pptx'",
-   "seconds": 18.79543630499984,
-   "peak_rss_mb": 646.28515625,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmp6kx1yg6u/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4838893004128256.pptx'",
+   "seconds": 16.22745047400008,
+   "peak_rss_mb": 646.58203125,
+   "outcome": "error"
+  },
+  "0053.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4983252485210112.ppt",
+   "ok": false,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmpt_pbdp2i/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4983252485210112.pptx'",
+   "seconds": 19.364452564999965,
+   "peak_rss_mb": 646.046875,
    "outcome": "error"
   },
   "0054.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5018229722382336.ppt",
    "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmpcwx_at2m/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5018229722382336.pptx'",
-   "seconds": 13.506905756999913,
-   "peak_rss_mb": 645.6015625,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmpg6p4pizf/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5018229722382336.pptx'",
+   "seconds": 15.129331829999956,
+   "peak_rss_mb": 646.13671875,
    "outcome": "error"
   },
   "0057.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5962760801091584.ppt",
    "ok": true,
    "chars": 0,
-   "seconds": 2.381736345000263,
-   "peak_rss_mb": 677.05078125,
+   "seconds": 2.8725143359999947,
+   "peak_rss_mb": 677.51953125,
    "outcome": "empty"
-  },
-  "0055.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5231088823566336.ppt",
-   "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmp9sqk8j34/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5231088823566336.pptx'",
-   "seconds": 15.750493825000376,
-   "peak_rss_mb": 646.30078125,
-   "outcome": "error"
-  },
-  "0056.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5306877435838464.ppt",
-   "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmp0kj7i4gg/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5306877435838464.pptx'",
-   "seconds": 16.529363890999775,
-   "peak_rss_mb": 645.76953125,
-   "outcome": "error"
   },
   "0058.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6028723156746240.ppt",
    "ok": true,
    "chars": 8615,
-   "seconds": 6.192935525999928,
-   "peak_rss_mb": 775.43359375,
+   "seconds": 3.673791847000075,
+   "peak_rss_mb": 775.80859375,
    "outcome": "ok"
+  },
+  "0055.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5231088823566336.ppt",
+   "ok": false,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmp3x92i0vu/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5231088823566336.pptx'",
+   "seconds": 18.05364104199998,
+   "peak_rss_mb": 646.484375,
+   "outcome": "error"
+  },
+  "0056.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5306877435838464.ppt",
+   "ok": false,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmpbz1oc1ar/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5306877435838464.pptx'",
+   "seconds": 16.57675273399991,
+   "peak_rss_mb": 646.0078125,
+   "outcome": "error"
   },
   "0059.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6032591399288832.ppt",
    "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmpfwwx0476/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6032591399288832.pptx'",
-   "seconds": 14.79942307400006,
-   "peak_rss_mb": 645.88671875,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmpy799247z/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6032591399288832.pptx'",
+   "seconds": 13.758747788999926,
+   "peak_rss_mb": 646.39453125,
    "outcome": "error"
   },
   "0060.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6192650357112832.ppt",
    "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmp9enqqxz8/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6192650357112832.pptx'",
-   "seconds": 13.453606774000036,
-   "peak_rss_mb": 645.75,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmpbb3gk9eo/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6192650357112832.pptx'",
+   "seconds": 15.449423024000225,
+   "peak_rss_mb": 646.10546875,
    "outcome": "error"
   },
   "0061.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6360479850954752.ppt",
    "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmp2j1c8eif/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6360479850954752.pptx'",
-   "seconds": 13.277411727000072,
-   "peak_rss_mb": 645.91015625,
-   "outcome": "error"
-  },
-  "0062.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6416153805979648.ppt",
-   "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmpspqv8p92/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6416153805979648.pptx'",
-   "seconds": 16.807853753000018,
-   "peak_rss_mb": 646.3828125,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmp_q0wml7s/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6360479850954752.pptx'",
+   "seconds": 15.883734718000142,
+   "peak_rss_mb": 646.02734375,
    "outcome": "error"
   },
   "0063.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6614960949821440.ppt",
    "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmpoccxwrta/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6614960949821440.pptx'",
-   "seconds": 14.324372890000177,
-   "peak_rss_mb": 645.7421875,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmpgejpblr6/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6614960949821440.pptx'",
+   "seconds": 13.571362365999903,
+   "peak_rss_mb": 646.15625,
    "outcome": "error"
   },
-  "0064.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6710128412590080.ppt",
+  "0062.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6416153805979648.ppt",
    "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/tmp/tmpdy50zb_k/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6710128412590080.pptx'",
-   "seconds": 13.293843202000062,
-   "peak_rss_mb": 646.01953125,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmp3l74vx7j/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6416153805979648.pptx'",
+   "seconds": 18.7816223169998,
+   "peak_rss_mb": 646.6328125,
    "outcome": "error"
   },
   "0066.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-4986044400861184.pptx",
    "ok": false,
    "error": "UnsupportedFileFormatError: Partitioning is not supported for the FileType.ZIP file type.",
-   "seconds": 0.4631130259999736,
-   "peak_rss_mb": 60.83984375,
+   "seconds": 0.49596957499989003,
+   "peak_rss_mb": 60.6875,
    "outcome": "error"
   },
   "0067.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5463285576892416.pptx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.42945844700034286,
-   "peak_rss_mb": 56.07421875,
+   "seconds": 0.4925417730000845,
+   "peak_rss_mb": 56.1796875,
    "outcome": "error"
   },
   "0068.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5471515212382208.pptx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.4880531919998248,
-   "peak_rss_mb": 55.97265625,
+   "seconds": 0.492672080000375,
+   "peak_rss_mb": 55.8984375,
    "outcome": "error"
   },
   "0065.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-4838644450394112.pptx",
    "ok": false,
    "error": "PackageNotFoundError: Package not found at '/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-4838644450394112.pptx'",
-   "seconds": 2.095585447999838,
-   "peak_rss_mb": 650.76953125,
+   "seconds": 2.3719578320001347,
+   "peak_rss_mb": 651.20703125,
    "outcome": "error"
   },
   "0069.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5611274456596480.pptx",
    "ok": false,
    "error": "PackageNotFoundError: Package not found at '/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5611274456596480.pptx'",
-   "seconds": 2.477375772999949,
-   "peak_rss_mb": 650.44140625,
-   "outcome": "error"
-  },
-  "0071.pptx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6254434927378432.pptx",
-   "ok": false,
-   "error": "PackageNotFoundError: Package not found at '/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6254434927378432.pptx'",
-   "seconds": 2.2422341880001113,
-   "peak_rss_mb": 650.75390625,
+   "seconds": 2.7741023779999523,
+   "peak_rss_mb": 651.10546875,
    "outcome": "error"
   },
   "0070.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6071540680032256.pptx",
    "ok": false,
    "error": "PackageNotFoundError: Package not found at '/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6071540680032256.pptx'",
-   "seconds": 2.6167333019998296,
-   "peak_rss_mb": 650.58203125,
+   "seconds": 2.747435199999927,
+   "peak_rss_mb": 651.32421875,
    "outcome": "error"
   },
   "0072.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6372932378820608.pptx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.45419516799984194,
-   "peak_rss_mb": 56.1015625,
+   "seconds": 0.4956060970002909,
+   "peak_rss_mb": 56.11328125,
    "outcome": "error"
   },
   "0073.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6435650376957952.pptx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.41829252200022893,
-   "peak_rss_mb": 56.08984375,
+   "seconds": 0.4549665450003886,
+   "peak_rss_mb": 55.921875,
+   "outcome": "error"
+  },
+  "0071.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6254434927378432.pptx",
+   "ok": false,
+   "error": "PackageNotFoundError: Package not found at '/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6254434927378432.pptx'",
+   "seconds": 2.5169242269998904,
+   "peak_rss_mb": 651.08203125,
    "outcome": "error"
   },
   "0074.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/crash-57308ca363f5b71763c489d1b432aff009d4bc4f.pptx",
    "ok": false,
    "error": "BadZipFile: Bad CRC-32 for file 'ppt/slideMasters/slideMaster1.xml'",
-   "seconds": 2.4915761460001704,
-   "peak_rss_mb": 645.6015625,
+   "seconds": 2.4437882980000722,
+   "peak_rss_mb": 646.2109375,
    "outcome": "error"
   },
-  "0076.xlsx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIFuzzer-5040805309710336.xlsx",
+  "0064.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6710128412590080.ppt",
    "ok": false,
-   "error": "BadZipFile: Bad magic number for file header",
-   "seconds": 2.3831017950001296,
-   "peak_rss_mb": 640.171875,
+   "error": "PackageNotFoundError: Package not found at '/tmp/tmpu7pu7ppo/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6710128412590080.pptx'",
+   "seconds": 17.068458847999864,
+   "peak_rss_mb": 646.2578125,
    "outcome": "error"
   },
   "0075.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/crash-74c33084f66628ba85e4ab8e71374d39915db381.ppt",
    "ok": true,
    "chars": 56,
-   "seconds": 3.70241886399981,
-   "peak_rss_mb": 767.09375,
+   "seconds": 3.6049259569999776,
+   "peak_rss_mb": 767.68359375,
    "outcome": "ok"
+  },
+  "0076.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIFuzzer-5040805309710336.xlsx",
+   "ok": false,
+   "error": "BadZipFile: Bad magic number for file header",
+   "seconds": 2.404591717999665,
+   "peak_rss_mb": 641.2109375,
+   "outcome": "error"
   },
   "0079.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4734163573080064.xls",
    "ok": false,
    "error": "OleFileError: incomplete OLE sector",
-   "seconds": 0.5061416300000019,
-   "peak_rss_mb": 56.125,
+   "seconds": 0.5089056040001196,
+   "peak_rss_mb": 56.234375,
    "outcome": "error"
   },
   "0077.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4651309315719168.xls",
    "ok": false,
    "error": "UnprocessableEntityError: XLSX file is password protected.",
-   "seconds": 2.28007219500023,
-   "peak_rss_mb": 682.046875,
+   "seconds": 2.8425315889999183,
+   "peak_rss_mb": 682.71484375,
    "outcome": "error"
   },
   "0078.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4657005060816896.xls",
    "ok": false,
    "error": "XLRDError: Unsupported format, or corrupt file: Expected BOF record; found b'\\x00\\x00\\t\\x08\\x10\\x00\\x00\\x06'",
-   "seconds": 2.540341733999867,
-   "peak_rss_mb": 681.92578125,
+   "seconds": 2.714199595000082,
+   "peak_rss_mb": 682.328125,
    "outcome": "error"
   },
   "0080.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4819588401201152.xls",
    "ok": false,
    "error": "AssertionError: ",
-   "seconds": 2.5541892080000252,
-   "peak_rss_mb": 681.2109375,
-   "outcome": "error"
-  },
-  "0082.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5175219985448960.xls",
-   "ok": false,
-   "error": "AssertionError: ",
-   "seconds": 2.4452148740001576,
-   "peak_rss_mb": 681.50390625,
+   "seconds": 2.6921311159999277,
+   "peak_rss_mb": 682.3125,
    "outcome": "error"
   },
   "0081.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4977868385681408.xls",
    "ok": true,
    "chars": 134,
-   "seconds": 3.55495406,
-   "peak_rss_mb": 780.08984375,
+   "seconds": 3.9578078280001137,
+   "peak_rss_mb": 780.41015625,
    "outcome": "ok"
   },
-  "0084.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5436547081830400.xls",
+  "0082.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5175219985448960.xls",
    "ok": false,
-   "error": "CompDocError: MSAT: invalid sector id: -22",
-   "seconds": 2.267356497000037,
-   "peak_rss_mb": 681.71484375,
+   "error": "AssertionError: ",
+   "seconds": 2.562490544999946,
+   "peak_rss_mb": 682.22265625,
    "outcome": "error"
   },
   "0083.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5285517825277952.xls",
    "ok": true,
    "chars": 134,
-   "seconds": 3.523291726000025,
-   "peak_rss_mb": 780.34765625,
+   "seconds": 3.562359219999962,
+   "peak_rss_mb": 780.30859375,
    "outcome": "ok"
+  },
+  "0084.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5436547081830400.xls",
+   "ok": false,
+   "error": "CompDocError: MSAT: invalid sector id: -22",
+   "seconds": 2.7879837519999455,
+   "peak_rss_mb": 682.546875,
+   "outcome": "error"
   },
   "0085.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5786329142919168.xls",
    "ok": false,
    "error": "UnprocessableEntityError: Not a valid XLSX file.",
-   "seconds": 2.9078417310001896,
-   "peak_rss_mb": 675.71484375,
+   "seconds": 2.8677135400002953,
+   "peak_rss_mb": 676.171875,
    "outcome": "error"
   },
   "0088.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6137883240824832.xls",
    "ok": false,
    "error": "ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
-   "seconds": 0.5196991769998931,
-   "peak_rss_mb": 56.05859375,
+   "seconds": 0.5134997579998526,
+   "peak_rss_mb": 56.0234375,
    "outcome": "error"
   },
   "0086.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5816431116615680.xls",
    "ok": false,
    "error": "error: unpack requires a buffer of 16 bytes",
-   "seconds": 2.474715369000023,
-   "peak_rss_mb": 681.8046875,
+   "seconds": 2.8150530380003147,
+   "peak_rss_mb": 682.29296875,
    "outcome": "error"
   },
   "0087.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5889658057523200.xls",
    "ok": false,
    "error": "AssertionError: ",
-   "seconds": 2.490464432999943,
-   "peak_rss_mb": 681.17578125,
+   "seconds": 2.445976986000005,
+   "peak_rss_mb": 682.0859375,
    "outcome": "error"
   },
   "0089.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6322470200934400.xls",
    "ok": false,
    "error": "ParseError: Incomplete BIFF record payload at offset 765",
-   "seconds": 2.4176437229998555,
-   "peak_rss_mb": 681.21484375,
+   "seconds": 2.9582574890000615,
+   "peak_rss_mb": 682.4140625,
    "outcome": "error"
   },
   "0092.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-4828727001088000.xlsx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.47369635699988066,
-   "peak_rss_mb": 56.140625,
+   "seconds": 0.5298788430000059,
+   "peak_rss_mb": 55.98046875,
    "outcome": "error"
   },
   "0090.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6483562584932352.xls",
    "ok": false,
    "error": "AssertionError: ",
-   "seconds": 2.6466079850001734,
-   "peak_rss_mb": 681.1328125,
+   "seconds": 2.698760753999977,
+   "peak_rss_mb": 682.13671875,
    "outcome": "error"
   },
   "0091.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6537773940867072.xls",
    "ok": false,
    "error": "AssertionError: ",
-   "seconds": 2.723782773000039,
-   "peak_rss_mb": 681.25390625,
+   "seconds": 2.5516855609998856,
+   "peak_rss_mb": 682.21875,
    "outcome": "error"
   },
   "0094.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5185049589579776.xlsx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.45858030500039604,
-   "peak_rss_mb": 56.02734375,
+   "seconds": 0.4657133519999661,
+   "peak_rss_mb": 55.92578125,
    "outcome": "error"
   },
   "0093.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5089447305609216.xlsx",
    "ok": false,
    "error": "UnprocessableEntityError: Not a valid XLSX file.",
-   "seconds": 2.7360378889998174,
-   "peak_rss_mb": 680.171875,
+   "seconds": 2.884130518999882,
+   "peak_rss_mb": 680.8046875,
    "outcome": "error"
   },
   "0096.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5937385319563264.xlsx",
    "ok": false,
    "error": "BadZipFile: Bad CRC-32 for file 'xl/worksheets/sheet8.xml'",
-   "seconds": 2.5876268940000955,
-   "peak_rss_mb": 685.68359375,
+   "seconds": 2.645847627999956,
+   "peak_rss_mb": 686.3515625,
    "outcome": "error"
   },
   "0095.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5265527465181184.xlsx",
    "ok": false,
    "error": "BadZipFile: Bad CRC-32 for file 'xl/drawings/drawing1.xml'",
-   "seconds": 2.877877235000142,
-   "peak_rss_mb": 683.28515625,
+   "seconds": 3.0926778870002636,
+   "peak_rss_mb": 683.6796875,
    "outcome": "error"
   },
   "0099.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6448258963341312.xlsx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.4754855290002524,
-   "peak_rss_mb": 56.29296875,
+   "seconds": 0.48668971600000077,
+   "peak_rss_mb": 55.94921875,
    "outcome": "error"
   },
   "0100.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5025401116950528.xlsx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.4968495339999208,
-   "peak_rss_mb": 56.19140625,
+   "seconds": 0.49641775700001745,
+   "peak_rss_mb": 55.9296875,
    "outcome": "error"
   },
   "0097.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6123461607817216.xlsx",
    "ok": false,
    "error": "UnprocessableEntityError: Not a valid XLSX file.",
-   "seconds": 2.5131926579997526,
-   "peak_rss_mb": 680.47265625,
-   "outcome": "error"
-  },
-  "0102.xlsx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5636439151607808.xlsx",
-   "ok": false,
-   "error": "UnsupportedFileFormatError: Partitioning is not supported for the FileType.ZIP file type.",
-   "seconds": 0.532137602000148,
-   "peak_rss_mb": 60.8125,
+   "seconds": 2.6772202279998965,
+   "peak_rss_mb": 681.0703125,
    "outcome": "error"
   },
   "0098.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6419366255919104.xlsx",
    "ok": false,
    "error": "UnprocessableEntityError: Not a valid XLSX file.",
-   "seconds": 2.3243701780002084,
-   "peak_rss_mb": 680.4453125,
+   "seconds": 2.5581970879998153,
+   "peak_rss_mb": 681.1640625,
+   "outcome": "error"
+  },
+  "0102.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5636439151607808.xlsx",
+   "ok": false,
+   "error": "UnsupportedFileFormatError: Partitioning is not supported for the FileType.ZIP file type.",
+   "seconds": 0.5254073470000549,
+   "peak_rss_mb": 60.89453125,
    "outcome": "error"
   },
   "0103.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-6504225896792064.xlsx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.46631873000023916,
-   "peak_rss_mb": 56.234375,
+   "seconds": 0.45176296900035595,
+   "peak_rss_mb": 56.03515625,
    "outcome": "error"
   },
   "0105.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-274d6342e4842d61be0fb48eaadad6208ae767ae.xlsx",
    "ok": false,
    "error": "BadZipFile: Bad magic number for central directory",
-   "seconds": 0.5206888590000744,
-   "peak_rss_mb": 56.140625,
+   "seconds": 0.5014605189999202,
+   "peak_rss_mb": 55.9921875,
    "outcome": "error"
   },
   "0101.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5542865479270400.xlsx",
    "ok": false,
    "error": "UnprocessableEntityError: Not a valid XLSX file.",
-   "seconds": 2.544298877000074,
-   "peak_rss_mb": 680.1171875,
+   "seconds": 2.7141332040000634,
+   "peak_rss_mb": 681.26953125,
    "outcome": "error"
   },
   "0104.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-6594557414080512.xlsx",
    "ok": false,
    "error": "UnprocessableEntityError: Not a valid XLSX file.",
-   "seconds": 2.4042207210000015,
-   "peak_rss_mb": 680.3515625,
+   "seconds": 2.6868111300000237,
+   "peak_rss_mb": 681.12890625,
    "outcome": "error"
   },
   "0108.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/deep-data.xlsx",
    "ok": false,
    "error": "UnsupportedFileFormatError: Partitioning is not supported for the FileType.ZIP file type.",
-   "seconds": 0.5103704610000932,
-   "peak_rss_mb": 62.6328125,
+   "seconds": 0.5092940630001976,
+   "peak_rss_mb": 62.53125,
    "outcome": "error"
   },
   "0106.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-9bf3cd4bd6f50a8a9339d363c2c7af14b536865c.xlsx",
    "ok": false,
    "error": "UnprocessableEntityError: XLSX file is password protected.",
-   "seconds": 2.5646405070001492,
-   "peak_rss_mb": 682.9453125,
+   "seconds": 2.6277884169999197,
+   "peak_rss_mb": 683.73046875,
    "outcome": "error"
   },
   "0107.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-e329fca9087fe21bca4a80c8bc472a661c98d860.xls",
    "ok": true,
    "chars": 223,
-   "seconds": 3.295134462999613,
-   "peak_rss_mb": 781.453125,
+   "seconds": 3.817841226999917,
+   "peak_rss_mb": 782.00390625,
    "outcome": "ok"
   },
   "0110.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb-empty.xlsx",
    "ok": false,
    "error": "ParseError: limit on input amplification factor (from DTD and entities) breached: line 11, column 6255",
-   "seconds": 2.6984650330000477,
-   "peak_rss_mb": 683.10546875,
+   "seconds": 2.8729433070002415,
+   "peak_rss_mb": 683.91015625,
    "outcome": "error"
   },
   "0111.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb.xlsx",
    "ok": false,
    "error": "ParseError: limit on input amplification factor (from DTD and entities) breached: line 11, column 2395",
-   "seconds": 3.197411933999774,
-   "peak_rss_mb": 723.2578125,
+   "seconds": 3.2371242949998305,
+   "peak_rss_mb": 723.87890625,
    "outcome": "error"
   },
   "0112.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poi-fuzz.xls",
    "ok": true,
    "chars": 31,
-   "seconds": 2.9379585420001604,
-   "peak_rss_mb": 779.77734375,
+   "seconds": 3.4754879259999143,
+   "peak_rss_mb": 780.73046875,
    "outcome": "ok"
   },
   "0109.xlsx": {
@@ -905,7 +905,7 @@
    "ok": false,
    "outcome": "memory",
    "error": "stopped above 6000 MB",
-   "seconds": 27.043224528000337,
+   "seconds": 21.291392253999675,
    "peak_rss_mb": 6000
   }
  }

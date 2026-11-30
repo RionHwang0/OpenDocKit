@@ -103,6 +103,8 @@ def saved(results: Path, name: str) -> dict:
 def pdfbench(results: Path, tools: list[str]) -> dict:
     """The mean scores of `score_pdfbench.py` beside what happened to the 200 documents and how long they took."""
     scores = saved(results, "pdfbench-scores.json")
+    # the half of the benchmark no rule of OpenDocKit is written on (evals/README.md): every tool's mean on it and on the rest
+    holdout = set((Path(__file__).parent.parent / "evals" / "pdf_benchmark_holdout.txt").read_text().split())
     summary = {}
     for tool in tools:
         data = load(results, "pdfbench", tool)
@@ -112,7 +114,11 @@ def pdfbench(results: Path, tools: list[str]) -> dict:
         outcomes: dict[str, int] = {}
         for reply in replies:
             outcomes[reply["outcome"]] = outcomes.get(reply["outcome"], 0) + 1
+        overall = {name: document["overall"] for name, document in scores[tool]["documents"].items() if document["overall"] is not None}
+        halves = {"holdout": [value for name, value in overall.items() if name in holdout],
+                  "open": [value for name, value in overall.items() if name not in holdout]}
         summary[tool] = {"version": data.get("version"), "means": scores[tool]["means"], "outcomes": outcomes,
+                         "halves": {half: {"mean": round(statistics.fmean(values), 4), "documents": len(values)} for half, values in halves.items()},
                          "total_seconds": round(sum(reply.get("seconds", 0.0) for reply in replies), 1),
                          "peak_rss_mb": round(max((reply.get("peak_rss_mb", 0.0) for reply in replies), default=0.0))}
     return summary
@@ -124,7 +130,8 @@ def main() -> None:
     summary = {"tools": {tool: load(results, "cases", tool).get("version") for tool in tools},
                "coverage": coverage(results, tools), "probes": probes(results, tools),
                "ordinary": corpus(results, "ordinary", tools), "hostile": corpus(results, "hostile", tools),
-               "pdfbench": pdfbench(results, tools), "recall": saved(results, "recall.json"), "install": saved(results, "install.json"),
+               "pdfbench": pdfbench(results, tools), "twins": saved(results, "twins-scores.json"),
+               "pairs": saved(results, "pairs-scores.json"), "recall": saved(results, "recall.json"), "install": saved(results, "install.json"),
                "caches": saved(results, "caches.json")}
     (results / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1))
 
@@ -143,6 +150,10 @@ def main() -> None:
             print(f"{suite:9} {tool:13} {totals}  {sum(b['total_seconds'] for b in data['formats'].values()):8.1f}s")
     for tool, data in summary["pdfbench"].items():
         print(f"pdfbench  {tool:13} {({metric: value['mean'] for metric, value in data['means'].items()})}  {data['outcomes']}  {data['total_seconds']:8.1f}s")
+    for name, row in summary["twins"].items():
+        print(f"twins     {name:5}", {tool: round(entry["means"]["overall"]["mean"], 3) if entry["read"] else None for tool, entry in row.items()})
+    for pairing, means in summary["pairs"].get("agreement", {}).items():
+        print(f"pairs     {pairing:22}", {metric: value["mean"] for metric, value in means.items()})
     print("install  ", summary["install"])
 
 

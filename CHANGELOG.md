@@ -122,6 +122,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   (`evals/pdf_benchmark_holdout.txt`). `evals.run` takes `--only` and `--without` to score one half, and a rule found
   on the first half is kept only when the holdout half does not fall.
 
+- **The benchmark was run again on the six tools, and on five more formats.** The 200 documents of the PDF
+  benchmark were written as DOCX, ODT, RTF, HTML and EPUB and every tool was scored on them against the same
+  references: OpenDocKit scores 0.99 in all five, and every other tool reads none of one format or falls under 0.95
+  in one. On the PDFs themselves OpenDocKit scores 0.889, from 0.877 in the run of 2026-11-24 (Docling 0.892, kordoc
+  0.965). The report also gives every tool's score on the half of that benchmark OpenDocKit only runs (0.861, Docling
+  0.871), and the comparison in the READMEs is written from this run.
+
 ### Security
 
 - **A PDF with a JPEG 2000 picture pdfium cannot draw no longer ends the program converting it.** pdfium stops the

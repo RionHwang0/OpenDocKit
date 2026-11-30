@@ -23,13 +23,13 @@ install() {  # name requirement
     uv pip install -q --python "$VENVS/$1" "$2"
 }
 # OPENDOCKIT_SPEC replaces the pinned release, e.g. with a wheel built from a checkout (the workflow's "checkout" choice).
-install opendockit   "${OPENDOCKIT_SPEC:-opendockit[heic]==0.3.15}"
+install opendockit   "${OPENDOCKIT_SPEC:-opendockit[heic]==0.3.16}"
 install markitdown   "markitdown[all]==0.1.9"
 install kreuzberg    "kreuzberg[all]==4.10.4"
-install unstructured "unstructured[all-docs]==0.27.37"
-install docling      "docling==2.151.1"
+install unstructured "unstructured[all-docs]==0.27.38"
+install docling      "docling==2.154.0"
 # Docling keeps some document formats behind extras of its core package; add the ones for office documents and mail.
-uv pip install -q --python "$VENVS/docling" "docling-slim[format-opendocument,format-office,format-email]==2.151.1"
+uv pip install -q --python "$VENVS/docling" "docling-slim[format-opendocument,format-office,format-email]==2.154.0"
 
 # Docling and unstructured download models on first use; fetch them now so no timing includes a download.
 "$VENVS/docling/bin/docling-tools" models download >/dev/null 2>&1 || true
@@ -38,14 +38,14 @@ uv pip install -q --python "$VENVS/docling" "docling-slim[format-opendocument,fo
 # kordoc is a Node package: the library is called from a small Node worker (worker_kordoc.mjs). Its optional
 # dependencies (OCR, picture formats) are installed as `npm install kordoc` installs them; it downloads no model here.
 if command -v node >/dev/null 2>&1 && [ "$(node -p 'process.versions.node.split(".")[0] >= 20')" = true ]; then
-    mkdir -p "$VENVS/kordoc" && (cd "$VENVS/kordoc" && npm init -y >/dev/null 2>&1 && npm install --no-audit --no-fund --loglevel=error kordoc@4.25.3)
+    mkdir -p "$VENVS/kordoc" && (cd "$VENVS/kordoc" && npm init -y >/dev/null 2>&1 && npm install --no-audit --no-fund --loglevel=error kordoc@4.25.33)
 else
     echo "Node 20+ not found: kordoc is left out"
 fi
 
 # The scorer of the PDF benchmark suite (evals/) runs in an environment of its own, so that what it needs is not counted
 # with what OpenDocKit installs.
-install scorer "${OPENDOCKIT_SPEC:-opendockit[heic]==0.3.15}"
+install scorer "${OPENDOCKIT_SPEC:-opendockit[heic]==0.3.16}"
 uv pip install -q --python "$VENVS/scorer" "rapidfuzz>=3.9"
 
 # What each tool takes on disk as installed here, and how many packages that is.

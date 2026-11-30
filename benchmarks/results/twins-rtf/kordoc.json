@@ -1,0 +1,1608 @@
+{
+ "tool": "kordoc",
+ "version": "4.25.33",
+ "import_seconds": 0.245736986,
+ "wall_seconds": 0.2997080250002,
+ "results": {
+  "01030000000003": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000003.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.009733766000000003,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000004": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000004.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0002958759999999927,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000005": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000005.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0014236630000000047,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000006": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000006.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0002441780000000051,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000007": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000007.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001715680000000077,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000008": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000008.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00021535399999999071,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000009": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000009.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00022055299999999533,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000010": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000010.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0008571709999999939,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000011": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000011.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00020741200000000504,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000012": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000012.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00019611499999999183,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000013": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000013.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00023525399999999762,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000014": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000014.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00016430800000000545,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000015": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000015.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014576900000000138,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000016": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000016.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013617499999998018,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000017": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000017.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012656100000000948,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000018": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000018.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012873400000000857,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000019": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000019.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013824900000000185,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000020": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000020.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00025145899999998275,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000021": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000021.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00015475299999999947,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000022": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000022.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0006240190000000041,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000023": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000023.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0005400929999999847,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000024": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000024.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00016215399999998682,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000025": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000025.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013859899999999926,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000026": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000026.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00015791699999999765,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000027": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000027.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014501800000002164,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000028": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000028.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012786300000001917,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000029": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000029.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012478799999999523,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000030": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000030.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012390700000000266,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000031": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000031.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001419739999999763,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000032": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000032.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012038100000000896,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000033": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000033.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012077100000001905,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000034": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000034.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011660500000002117,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000035": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000035.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013117700000000809,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000036": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000036.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012613999999999237,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000037": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000037.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001358240000000137,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000038": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000038.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012922399999999357,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000039": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000039.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013304999999999722,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000040": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000040.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013555500000001075,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000041": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000041.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00022709199999999897,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000042": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000042.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014511899999999401,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000043": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000043.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0033095130000000096,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000044": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000044.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.003047498999999988,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000045": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000045.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00020796400000000403,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000046": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000046.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00018952499999997486,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000047": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000047.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0002904879999999821,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000048": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000048.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014941500000000473,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000049": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000049.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0012464370000000145,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000050": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000050.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00015640499999997816,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000051": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000051.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014449700000000122,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000001": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000001.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.010095879999999995,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000052": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000052.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00016890399999999772,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000054": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000054.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013743699999997717,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000053": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000053.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0003464519999999993,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000055": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000055.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00017399199999999836,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000057": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000057.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0002710280000000012,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000056": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000056.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0003333780000000104,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000058": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000058.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00022437800000000153,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000059": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000059.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001608319999999992,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000060": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000060.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014833300000000805,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000061": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000061.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012719099999998208,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000062": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000062.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012732199999999238,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000063": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000063.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012386700000001838,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000064": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000064.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0002453399999999988,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000065": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000065.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001466609999999946,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000066": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000066.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0005532840000000192,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000067": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000067.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001873520000000326,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000068": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000068.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001657289999999989,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000069": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000069.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00016614000000004126,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000070": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000070.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001880729999999744,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000072": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000072.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001242470000000253,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000071": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000071.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00020720199999999523,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000073": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000073.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001299060000000054,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000074": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000074.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00025154799999995705,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000075": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000075.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0002261399999999867,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000076": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000076.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001421940000000177,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000077": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000077.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00019394199999999274,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000078": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000078.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012078199999996286,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000080": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000080.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014401700000001938,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000081": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000081.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00016424699999998893,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000082": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000082.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011092700000000377,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000083": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000083.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014596900000003643,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000079": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000079.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00042137000000002446,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000084": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000084.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014238399999999275,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000085": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000085.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001783189999999877,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000086": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000086.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013661600000000363,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000087": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000087.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0002908080000000268,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000089": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000089.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00016567900000001145,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000088": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000088.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0002709080000000199,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000091": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000091.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001084030000000098,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000092": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000092.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00018259499999999208,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000093": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000093.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00010981500000002597,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000094": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000094.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 9.795700000000806e-05,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000090": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000090.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.001232075000000009,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000095": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000095.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011567399999995586,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000096": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000096.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014645000000001573,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000097": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000097.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014164299999998775,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000098": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000098.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014892399999996543,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000099": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000099.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014835399999998345,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000100": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000100.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013149800000002187,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000101": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000101.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013279899999997725,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000102": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000102.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012401699999998073,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000103": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000103.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011883899999997993,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000104": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000104.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012731199999996078,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000105": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000105.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012743100000000142,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000106": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000106.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014136300000001256,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000107": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000107.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013168899999999438,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000108": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000108.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013258899999999584,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000109": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000109.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013260999999999967,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000110": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000110.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012245400000000472,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000111": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000111.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011738700000000791,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000112": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000112.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001254690000000096,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000113": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000113.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012696099999999434,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000114": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000114.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012766200000004346,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000115": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000115.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014244500000000927,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000116": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000116.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014357599999999593,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000117": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000117.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011822799999998778,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000119": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000119.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011237900000003265,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000120": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000120.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00010736199999996642,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000121": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000121.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00010882399999997005,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000118": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000118.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0005470239999999649,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000122": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000122.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001553599999999733,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000123": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000123.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00029313899999999646,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000124": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000124.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00010154300000004924,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000125": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000125.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0005395429999999806,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000126": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000126.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00047168999999996686,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000127": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000127.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00015947999999997364,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000128": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000128.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001447679999999991,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000129": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000129.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00017901999999997997,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000130": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000130.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00022856400000000578,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000132": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000132.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011426199999999653,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000131": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000131.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00015766800000000103,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000133": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000133.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013256000000001222,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000134": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000134.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0002351939999999786,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000135": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000135.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013502300000004652,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000136": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000136.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001288539999999898,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000137": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000137.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011771700000002739,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000139": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000139.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011281999999999925,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000138": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000138.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012941399999999702,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000140": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000140.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011162799999999607,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000141": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000141.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00016484800000000633,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000142": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000142.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012371600000000171,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000143": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000143.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013778700000000298,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000144": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000144.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00015343100000001186,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000146": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000146.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001149979999999573,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000147": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000147.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 9.99400000000037e-05,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000145": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000145.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0003421050000000037,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000148": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000148.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014849299999997358,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000149": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000149.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00015202899999997043,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000150": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000150.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001449079999999867,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000151": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000151.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011504400000001169,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000152": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000152.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00015276000000000067,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000153": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000153.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001153630000000021,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000155": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000155.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013768799999996873,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000154": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000154.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00026531899999997677,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000156": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000156.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001499249999999961,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000157": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000157.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0002167559999999753,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000158": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000158.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001293850000000134,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000159": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000159.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011379099999999199,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000161": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000161.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011087699999995948,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000160": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000160.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013552399999997532,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000162": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000162.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013049599999999373,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000163": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000163.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013891899999998714,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000164": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000164.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001350339999999619,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000165": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000165.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001499059999999872,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000166": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000166.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00023710699999998042,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000167": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000167.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013958999999999833,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000168": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000168.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00015146800000002259,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000169": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000169.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00017775799999998298,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000171": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000171.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.001112954000000002,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000170": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000170.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0004441889999999944,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000173": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000173.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00016881399999999757,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000172": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000172.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0005912110000000439,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000175": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000175.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014175400000004856,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000174": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000174.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00054520100000002,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000176": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000176.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 9.652600000003986e-05,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000177": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000177.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00020007100000003674,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000178": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000178.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 9.550300000000788e-05,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000179": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000179.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00015047099999998182,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000180": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000180.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00014037100000001602,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000181": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000181.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001512779999999907,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000182": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000182.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001068000000000211,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000183": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000183.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001134309999999914,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000184": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000184.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 9.67359999999644e-05,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000185": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000185.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00010686099999998077,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000186": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000186.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00016590000000002192,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000187": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000187.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00023248000000000956,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000188": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000188.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012574999999998227,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000189": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000189.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001229149999999777,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000190": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000190.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012960499999996954,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000191": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000191.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0008386820000000057,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000192": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000192.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0001502060000000256,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000193": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000193.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011627499999997325,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000195": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000195.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011442299999998795,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000194": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000194.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013339100000001736,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000196": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000196.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 9.496300000000701e-05,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000197": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000197.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00013226900000000796,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000002": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000002.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.009165128999999978,
+   "peak_rss_mb": 107.62890625,
+   "outcome": "error"
+  },
+  "01030000000198": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000198.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00011932000000001608,
+   "peak_rss_mb": 113.19921875,
+   "outcome": "error"
+  },
+  "01030000000199": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000199.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.00012120199999998249,
+   "peak_rss_mb": 110.8046875,
+   "outcome": "error"
+  },
+  "01030000000200": {
+   "path": "/home/runner/work/_temp/twins/rtf/01030000000200.rtf",
+   "ok": false,
+   "error": "지원하지 않는 파일 형식입니다.",
+   "seconds": 0.0002839079999999967,
+   "peak_rss_mb": 107.62890625,
+   "outcome": "error"
+  }
+ }
+}
