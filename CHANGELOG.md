@@ -31,8 +31,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **A long value in a vertically merged table cell is written once.** A merged value is repeated on every row it
   covers so that each row reads by itself; that is right for a label (`합계`, the name of a group) and wrong for a
   paragraph: a note of 626 characters beside 144 rows was written 144 times. A value over 100 characters now stands in
-  its first row and the cells below it are empty, in DOCX, PPTX, HWP, HWPX, ODT, RTF, HTML, EPUB and PDF tables alike
-  (sheets repeat as before). Of 3,258 real PDFs 79 change, the heaviest to a fifth of their size, and none loses a word.
+  its first row and the cells below it are empty, in DOCX, PPTX, HWPX, ODT, RTF, HTML and PDF tables alike and in
+  every other format whose tables are drawn through the same grid (sheets repeat as before). Of 3,258 real PDFs 79 change, the heaviest to a fifth of their size, and none loses a word.
 
 - **A scanned page is asked for less structure of its own making.** The vision model is asked for a heading only where
   the page sets a title apart, to leave out logos and seals, and to write characters as printed. On scanned Korean
