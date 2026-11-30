@@ -584,6 +584,32 @@ does not have: the score falls for words that are right. So the fall says nothin
 rise of the transcription says only that the letters in pictures are worth about 0.008 of this benchmark. Neither figure
 is a baseline, and no rule is to be judged by them.
 
+## Scanned pages read by a vision model (2026-11-30)
+
+A page without a text layer is a picture of the whole page, and a describer reads it (`PAGE_PROMPT`). How well was measured
+on scanned twins: Korean press releases of the pairs rendered at 150 dpi into PDFs of pictures alone, read with
+`AnthropicImageDescriber(model_name="claude-sonnet-5-5")` and scored against their HWPX with `--predictions`. It costs a
+call a page and is not part of any gate.
+
+| 20 documents the wording was written on (91 pages, 19 scored) | Overall | NID | TEDS | MHS | Words |
+|---|---|---|---|---|---|
+| The PDFs with their text layer, read offline | 0.8843 | 0.9658 | 0.8946 | 0.7926 | 0.9905 |
+| Scans, the page asked to "write headings with #" | 0.6386 | 0.8569 | 0.6463 | 0.4128 | 0.9056 |
+| Scans, the page asked as it is now | 0.7122 | 0.8839 | 0.6968 | 0.5559 | 0.9294 |
+
+| 20 other documents (64 pages) | Overall | NID | TEDS | MHS | Words |
+|---|---|---|---|---|---|
+| Scans, the page asked to "write headings with #" | 0.7127 | 0.8615 | 0.6700 | 0.5828 | 0.9120 |
+| Scans, the page asked as it is now | 0.7382 | 0.8949 | 0.6655 | 0.6370 | 0.9433 |
+
+The sentences of a scanned page are read right; what is lost is structure. Asked only to write headings with `#`, the
+model wrote 148 headings where the originals have 46, an account of every logo (120 `[Figure] … logo` lines) and a
+letterhead with a look-alike of another script. The wording now asks for a heading only where the page sets a title apart,
+leaves logos out and asks for characters as printed: 91 headings and 31 figure lines on the same pages. One page of the
+first set failed in the run of the new wording and stayed a placeholder, so its row is a little low. A model answers a
+little differently each time: TEDS on the second set differs by less than that. Tables and heading levels still start
+again on every page, which is what keeps a scan well under its text layer.
+
 ## What it does not measure yet
 
 - XLSX, PPTX and mail: the twins cover the text formats only. HTML as it is found on the web, with navigation and

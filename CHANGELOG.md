@@ -28,6 +28,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **A scanned page is asked for less structure of its own making.** The vision model is asked for a heading only where
+  the page sets a title apart, to leave out logos and seals, and to write characters as printed. On scanned Korean
+  press releases read by Claude Sonnet 5.5 the headings fell from 148 to 91 (the originals have 46) and the score
+  against the originals rose from 0.713 to 0.738 on documents the wording was not written on. Output for scanned pages
+  changes; nothing else does.
+
 - **PDF: the lines of a table of contents are no headings.** The titles of parts set in bold among the entries of a
   contents page, and entries set larger than the body, were written as headings (`## Part I`, `### Introduction 1`),
   so every title came twice. The lines among the entries of a contents page without leaders are now body lines.
