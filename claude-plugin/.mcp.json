@@ -6,11 +6,11 @@
         "--python",
         ">=3.12",
         "--exclude-newer",
-        "2026-11-25T10:43:00Z",
+        "2026-11-30T08:36:00Z",
         "--no-build-package",
         "cryptography",
         "--from",
-        "opendockit[mcp]==0.3.16",
+        "opendockit[mcp]==0.4.0",
         "opendockit-mcp"
       ]
     }
