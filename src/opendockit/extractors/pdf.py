@@ -100,7 +100,13 @@ from opendockit.extractors._pdf_footnotes import _link_footnotes
 from opendockit.extractors._pdf_forms import _annotated_attachments, _form_values, _has_xfa, _named_attachments
 from opendockit.extractors._pdf_glyph_repair import _Glyphs, _pdfium_glyphs, _repair_replacement_chars
 from opendockit.extractors._pdf_gutter_tables import _extract_gutter_tables
-from opendockit.extractors._pdf_margins import _body_font_size, _edge_rows, _remove_repeated_margins, _typical_line_gap
+from opendockit.extractors._pdf_margins import (
+    _body_font_size,
+    _edge_rows,
+    _remove_counted_page_numbers,
+    _remove_repeated_margins,
+    _typical_line_gap,
+)
 from opendockit.extractors._pdf_marks import _mark_checkboxes, _mark_circle_bullets
 from opendockit.extractors._pdf_model import (
     _DIGITS,
@@ -628,6 +634,7 @@ def _extract_pdf(data: bytes, options: ConvertOptions, budget: _InflateBudget) -
         extraction.warnings.append(f"Of the PDF's {total} page(s), only the first {limit} were converted.")
     if options.remove_repeated_page_lines:
         _remove_repeated_margins(pages)
+        _remove_counted_page_numbers(pages)
         _tilted_once(pages)
     # Checked before borderless tables are taken out of the body lines. Afterwards the lines of a fragmented text layer move into
     # tables and the character area changes.
