@@ -124,7 +124,8 @@ def main() -> None:
     summary = {"tools": {tool: load(results, "cases", tool).get("version") for tool in tools},
                "coverage": coverage(results, tools), "probes": probes(results, tools),
                "ordinary": corpus(results, "ordinary", tools), "hostile": corpus(results, "hostile", tools),
-               "pdfbench": pdfbench(results, tools), "recall": saved(results, "recall.json"), "install": saved(results, "install.json"),
+               "pdfbench": pdfbench(results, tools), "twins": saved(results, "twins-scores.json"),
+               "pairs": saved(results, "pairs-scores.json"), "recall": saved(results, "recall.json"), "install": saved(results, "install.json"),
                "caches": saved(results, "caches.json")}
     (results / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1))
 
@@ -143,6 +144,10 @@ def main() -> None:
             print(f"{suite:9} {tool:13} {totals}  {sum(b['total_seconds'] for b in data['formats'].values()):8.1f}s")
     for tool, data in summary["pdfbench"].items():
         print(f"pdfbench  {tool:13} {({metric: value['mean'] for metric, value in data['means'].items()})}  {data['outcomes']}  {data['total_seconds']:8.1f}s")
+    for name, row in summary["twins"].items():
+        print(f"twins     {name:5}", {tool: round(entry["means"]["overall"]["mean"], 3) if entry["read"] else None for tool, entry in row.items()})
+    for pairing, means in summary["pairs"].get("agreement", {}).items():
+        print(f"pairs     {pairing:22}", {metric: value["mean"] for metric, value in means.items()})
     print("install  ", summary["install"])
 
 

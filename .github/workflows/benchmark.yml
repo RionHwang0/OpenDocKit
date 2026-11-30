@@ -8,7 +8,7 @@ on:
       suite:
         description: "Which suites to run"
         type: choice
-        options: [all, cases, corpus, pdfbench]
+        options: [all, cases, corpus, pdfbench, twins, pairs]
         default: all
       opendockit:
         description: "OpenDocKit from the pinned PyPI release, or built from this checkout"
@@ -22,7 +22,7 @@ permissions:
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v7
       - name: Free disk space
@@ -55,21 +55,39 @@ jobs:
         if: inputs.suite == 'all' || inputs.suite == 'corpus'
         run: sh benchmarks/fetch_corpus.sh "$RUNNER_TEMP/corpus"
       - name: Download the PDF benchmark (opendataloader-bench, 200 documents with references)
-        if: inputs.suite == 'all' || inputs.suite == 'pdfbench'
+        if: inputs.suite == 'all' || inputs.suite == 'pdfbench' || inputs.suite == 'twins'
         run: |
           git lfs install
           sh evals/fetch_corpus.sh "$RUNNER_TEMP/pdfbench"
           ls "$RUNNER_TEMP/pdfbench/opendataloader-bench/pdfs" | wc -l
+      - name: Make the format twins (the references of that benchmark as DOCX, ODT, RTF, HTML and EPUB)
+        if: inputs.suite == 'all' || inputs.suite == 'twins'
+        run: |
+          # the pandoc the twins of OpenDocKit's own scorecard were written with (evals/README.md); Ubuntu's is older
+          curl -sSL -o "$RUNNER_TEMP/pandoc.deb" https://github.com/jgm/pandoc/releases/download/3.9.0.2/pandoc-3.9.0.2-1-amd64.deb
+          sudo dpkg -i "$RUNNER_TEMP/pandoc.deb"
+          pandoc --version | head -1; soffice --version | head -1
+          PYTHONPATH=. /venvs/scorer/bin/python evals/make_twins.py \
+            "$RUNNER_TEMP/pdfbench/opendataloader-bench/ground-truth/markdown" "$RUNNER_TEMP/twins"
+      - name: Download the Korean pairs (press releases published as HWPX and as PDF)
+        if: inputs.suite == 'all' || inputs.suite == 'pairs'
+        # the publisher's site may not answer a runner abroad: the suite is then left out and the rest runs
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          PYTHONPATH=. /venvs/scorer/bin/python evals/fetch_korean_pairs.py "$RUNNER_TEMP/korean"
+          ls "$RUNNER_TEMP/korean/pdf" | wc -l
       - name: Run
         run: |
           sudo env "PATH=$PATH" BENCH_VENVS=/venvs CORPUS="$RUNNER_TEMP/corpus" \
-            PDFBENCH="$RUNNER_TEMP/pdfbench/opendataloader-bench" sh benchmarks/run_all.sh "${{ inputs.suite }}"
+            PDFBENCH="$RUNNER_TEMP/pdfbench/opendataloader-bench" TWINS="$RUNNER_TEMP/twins" PAIRS="$RUNNER_TEMP/korean" \
+            sh benchmarks/run_all.sh "${{ inputs.suite }}"
       - name: Pack the results
         if: always()
         run: |
           sudo chown -R "$USER" benchmarks/results
           # keep every JSON and the converted text of the case suite; the corpus outputs are large and not needed for scoring
-          # (the outputs of the PDF benchmark suite stay in the artifact: they are what was scored)
+          # (the outputs of the PDF benchmark, twins and pairs suites stay in the artifact: they are what was scored)
           rm -rf benchmarks/results/ordinary/*/ benchmarks/results/hostile/*/
           du -sh benchmarks/results
       - uses: actions/upload-artifact@v7

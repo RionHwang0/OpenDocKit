@@ -1,7 +1,8 @@
 #!/bin/sh
 # Run the suites. Needs the tools from setup_tools.sh and, for the corpus suites, the files from fetch_corpus.sh;
 # the PDF benchmark suite needs the documents evals/fetch_corpus.sh downloads.
-#   sh run_all.sh [all|cases|corpus|pdfbench]   (CORPUS=/path/to/corpus, default /corpus; PDFBENCH=/path/to/opendataloader-bench)
+#   sh run_all.sh [all|cases|corpus|pdfbench|twins|pairs]   (CORPUS=/path/to/corpus, default /corpus; PDFBENCH=/path/to/opendataloader-bench;
+#   TWINS=/path/to/the folder evals/make_twins.py wrote; PAIRS=/path/to/the folder evals/fetch_korean_pairs.py wrote)
 set -e
 cd "$(dirname "$0")"
 venvs="${BENCH_VENVS:-/venvs}"
@@ -9,7 +10,15 @@ python="$venvs/opendockit/bin/python"
 scorer="$venvs/scorer/bin/python"
 corpus="${CORPUS:-/corpus}"
 pdfbench="${PDFBENCH:-/corpus/opendataloader-bench}"
+twins="${TWINS:-/corpus/twins}"
+pairs="${PAIRS:-/corpus/korean}"
 suite="${1:-all}"
+listing() {  # folder, file to write: every file of the folder under the name it has without its ending
+    $python -c "
+import json, pathlib, sys
+files = sorted(p for p in pathlib.Path(sys.argv[1]).iterdir() if p.is_file() and not p.name.startswith('.'))
+pathlib.Path(sys.argv[2]).write_text(json.dumps([{'id': p.stem, 'path': str(p.resolve()), 'format': p.suffix[1:].upper()} for p in files], indent=1))" "$1" "$2"
+}
 mkdir -p results
 [ -f "$venvs/install.json" ] && cp "$venvs/install.json" results/install.json
 $python -c "
@@ -34,6 +43,24 @@ files = sorted(pathlib.Path(sys.argv[1], 'pdfs').glob('*.pdf'))
 pathlib.Path('results/pdfbench.json').write_text(json.dumps([{'id': p.stem, 'path': str(p.resolve()), 'format': 'PDF'} for p in files], indent=1))" "$pdfbench"
     $python harness.py pdfbench results/pdfbench.json results --workers 3 --timeout 300
     PYTHONPATH=.. $scorer score_pdfbench.py results "$pdfbench/ground-truth/markdown"
+fi
+if { [ "$suite" = all ] && [ -d "$twins/docx" ]; } || [ "$suite" = twins ]; then
+    # The references of that benchmark written as DOCX, ODT, RTF, HTML and EPUB (evals/make_twins.py): one document in
+    # five formats, each scored against the reference it was written from
+    for format in docx odt rtf html epub; do
+        listing "$twins/$format" "results/twins-$format.json"
+        $python harness.py "twins-$format" "results/twins-$format.json" results --workers 3 --timeout 120
+    done
+    PYTHONPATH=.. $scorer score_twins.py results "$pdfbench/ground-truth/markdown"
+fi
+if { [ "$suite" = all ] && [ -d "$pairs/pdf" ]; } || [ "$suite" = pairs ]; then
+    # Korean press releases a ministry published as HWPX and as PDF (evals/fetch_korean_pairs.py): the PDF by every
+    # tool, the HWPX by the tools that read it
+    listing "$pairs/pdf" results/pairs-pdf.json
+    listing "$pairs/hwpx" results/pairs-hwpx.json
+    $python harness.py pairs-pdf results/pairs-pdf.json results --workers 3 --timeout 300
+    $python harness.py pairs-hwpx results/pairs-hwpx.json results --workers 3 --timeout 120 --tools opendockit,kordoc
+    PYTHONPATH=.. $scorer score_pairs.py results "$pairs/hwpx"
 fi
 # What the tools downloaded into the home folder while they were set up and run (models, mostly), by folder
 $python -c "
