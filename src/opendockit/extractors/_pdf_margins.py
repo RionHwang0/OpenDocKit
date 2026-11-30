@@ -4,6 +4,7 @@ pages, and the body font size and line gap of the document.
 
 from collections import Counter
 from collections.abc import Iterator
+import math
 import re
 
 from opendockit.extractors._pdf_aligned_tables import _aligned_table_runs
@@ -13,6 +14,7 @@ from opendockit.extractors._pdf_model import (
     _CAPTION_GAP_RATIO,
     _DIGITS,
     _HEADING_MIN_RATIO,
+    _HEADING_SIZE_RATIO,
     _REPEAT_RATIO,
     _SIDE_REPEAT_RATIO,
     _TABLE_ROW_TOLERANCE,
@@ -40,7 +42,26 @@ _ROMAN_PAGE_NUMBER = re.compile(r"^[-–(\[]?\s*(?:(?:[Pp]age|PAGE|[Pp]\.)\s*)?(
 # remains ('3', '3/10', '3쪽', 'p.3', '2024-01-05', 'A-1'). A value with a unit ('12건') is not one.
 _PAGE_WORDS = frozenset({"page", "p", "pp", "of", "쪽", "페이지", "면", "頁"})
 # The words a page count is written with besides those ('Page 3 of 10 pages', '총 5쪽 중 3쪽', `_is_page_count`)
-_PAGE_COUNT_WORDS = _PAGE_WORDS | {"pages", "총", "중"}
+_PAGE_COUNT_WORDS = _PAGE_WORDS | {"pages", "총", "중"} | {
+    # 'Seite 2/6', 'Página 3', 'Pagina 3', 'Strona 3', 'Sida 3', 'Blz. 3', 'Стр. 3': a questionnaire kept 'Seite 2/6' beside
+    # its order line at the foot of every page (Pinned by: test_pdf_page_numbers.py::TestPageCountsInOtherLanguages)
+    "seite", "seiten", "página", "páginas", "pagina", "pagine", "pág", "pag", "strona", "strony", "sida", "blz", "sayfa",
+    "стр", "страница"}
+# The word between the number of a page and the number of pages in those languages ('3 de 10', '3 von 10', '3 sur 10',
+# '3 di 10', '3 van 10', '3 av 10', '3 из 10'): a page count only between two numbers, the second no smaller than the first
+# and of three digits at most. By itself each is a word of dates and values ('Di 12' is a Tuesday, 'van 2020', 'de 37'),
+# and counted like 'of' it took the dates out of the foot of a weekly report
+# (Pinned by: test_pdf_page_numbers.py::TestPageCountsInOtherLanguages::test_a_word_for_of_names_a_count_only_between_two_numbers)
+_PAGE_OF_WORDS = frozenset({"de", "von", "sur", "di", "van", "av", "из"})
+_PAGE_TOTAL_DIGITS = 3
+# A page number proven by its counting (`_remove_counted_page_numbers`): on this many pages at least, and at one height of
+# the page within this share of the page height
+_COUNTED_PAGES_MIN = 4
+_COUNTED_HEIGHT_TOLERANCE = 0.02
+# ... in the top or the bottom of the page: this share of its height from either end (the margin band is `_MARGIN_RATIO`, 0.1)
+_COUNTED_BAND = 0.15
+# ... and one of this many pieces of its row at most (a row of thousands of numbers is no place for a page number)
+_COUNTED_ROW_PIECES = 4
 # The values of the roman numeral letters (`_roman_value`)
 _ROMAN_VALUES = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
 # Roman numerals count on with the pages when at least `_ROMAN_RUN` of one shape, each at most `_ROMAN_PAGE_REACH` pages from
@@ -247,6 +268,70 @@ def _remove_repeated_margins(pages: list[_Page]) -> None:
     for page, keys, gone in zip(pages, per_page, removed, strict=True):
         drop = _dropped(keys, gone)
         page.lines = [line for line in page.lines if id(line) not in drop]
+
+
+def _remove_counted_page_numbers(pages: list[_Page]) -> None:
+    """Remove the page numbers that the margins did not show (`_remove_repeated_margins`) and their counting does.
+
+    A page number outside the margin band is left by that rule down to its digits, so that 'Chapter 1', 'Chapter 2' at the
+    head of their pages stay; 'Page 4/30' at 89% of the height of thirty small pages stayed on each of them, and so did
+    'Page 2 of 9' over a three-line footer and '-3-' beside a case number (28 of 233 real documents of four pages or more
+    that still held a repeated line). What a chapter number does not do is count with the pages: a piece
+
+    - that is shaped like a page number (`_PAGE_NUMBER`) or is a page count (`_is_page_count`), below the size of a
+      heading (`_HEADING_SIZE_RATIO`),
+    - in the top or the bottom `_COUNTED_BAND` of its page, in a row of `_COUNTED_ROW_PIECES` pieces at most with no
+      piece starting within a quarter of the page width to its right (`_stands_apart`), no cell of a table without rules
+      and no value of a label,
+    - whose first number is the number of its page plus one and the same amount on `_REPEAT_RATIO` of the pages or more
+      (`_COUNTED_PAGES_MIN` at least), at one height of that end of the page (`_COUNTED_HEIGHT_TOLERANCE`),
+
+    is the page number. Deliberate: only at the two ends of the page. Without that limit the title of a chart, the year of
+    an annual page, a step '3/6', the number of a form field and an invoice number, each alone in its row in the middle
+    of pages that count with it, were removed (an independent review). Known accepted gaps: such a number standing in the
+    top or bottom band at body size is removed (the year over each page of a six-year report); a count with its total
+    first ('8 / 3'), a roman numeral and a number at heading size stay; numbers set at heights more than the tolerance
+    apart on odd and even pages go from the side that has more of them.
+    Pinned by: test_pdf_page_numbers.py::TestPageNumbersThatCount."""
+    if len(pages) < _COUNTED_PAGES_MIN:
+        return
+    heading_size = _body_font_size(pages) * _HEADING_SIZE_RATIO
+    counted: dict[tuple[int, bool], list[tuple[_Page, _Line]]] = {}
+    for page in pages:
+        if page.simple or not page.height or not math.isfinite(page.height):
+            continue
+        rows, kept = None, None
+        for line in page.lines:
+            head = line.top / page.height <= _COUNTED_BAND
+            text = line.text.strip()
+            if (not (head or line.bottom / page.height >= 1 - _COUNTED_BAND) or (heading_size and line.size >= heading_size)
+                    or not (_PAGE_NUMBER.match(text) or _is_page_count(text))):
+                continue
+            if rows is None:
+                visual = _visual_rows(page.lines)
+                rows = {id(piece): row for row in visual for piece in row}
+                # The values of a table without rules and of rows of a label and its value count with the pages where each
+                # page holds the next ones ('해지 건수 5' on page 5): what `_remove_repeated_margins` keeps for being such
+                # a row is kept here (Pinned by: test_pdf.py::TestRepeatedMarginsAndBorderlessTables::
+                # test_label_value_rows_in_the_margin_area_keep_their_values)
+                kept = {id(original) for run in _aligned_table_runs(page) for cells in run for cell in cells
+                        for original in _original_lines_of(cell)}
+                kept.update(id(piece) for row in _label_value_rows(visual, page.width) for piece in row)
+            row = rows.get(id(line), [line])
+            digits = _DIGITS.search(text)
+            if (digits is not None and id(line) not in kept and len(row) <= _COUNTED_ROW_PIECES
+                    and (len(row) == 1 or _stands_apart(line, row, page))):
+                counted.setdefault((int(digits.group()) - page.number, head), []).append((page, line))
+    needed = max(_COUNTED_PAGES_MIN, len(pages) * _REPEAT_RATIO)
+    for found in counted.values():
+        heights = sorted(line.top / page.height for page, line in found)
+        middle = heights[len(heights) // 2]
+        level = [(page, line) for page, line in found if abs(line.top / page.height - middle) <= _COUNTED_HEIGHT_TOLERANCE]
+        if len({page.number for page, _ in level}) < needed:
+            continue
+        gone = {id(line) for _, line in level}
+        for page in {id(page): page for page, _ in level}.values():
+            page.lines = [line for line in page.lines if id(line) not in gone]
 
 
 def _dropped(keys: dict[str, list[_Line]], gone: set[str]) -> set[int]:
@@ -507,17 +592,32 @@ def _row_key(row: list[_Line], in_margin: bool, title_size: float, numbered: set
 def _is_page_count(text: str) -> bool:
     """Is the fragment a page count written out with words ('Page 3 of 10', '3 of 10', '총 5쪽 중 3쪽')? Every token is a
     page-number token (`_page_number_token`), a page word (`_PAGE_COUNT_WORDS`) or punctuation, and one of them names the page
-    ('page', 'of', '3쪽', 'p.3'). 'Continued on page 2' or 'Question 1 of 20' carries other words and is not one."""
+    ('page', 'of', '3쪽', 'p.3'). 'Continued on page 2' or 'Question 1 of 20' carries other words and is not one. A word for 'of'
+    in another language names a count only between two numbers (`_between_page_numbers`)."""
     named = False
-    for token in text.split():
+    tokens = text.split()
+    for place, token in enumerate(tokens):
         word = _NON_WORD.sub("", token).lower()
         if word in _PAGE_COUNT_WORDS:
+            named = True
+        elif word in _PAGE_OF_WORDS:
+            if not _between_page_numbers(tokens, place):
+                return False
             named = True
         elif _page_number_token(token):
             named = named or _NON_WORD.sub("", _DIGITS.sub("", token)).lower() in _PAGE_COUNT_WORDS
         elif word:
             return False
     return named and _DIGITS.search(text) is not None
+
+
+def _between_page_numbers(tokens: list[str], place: int) -> bool:
+    """Does the word at `place` stand between the number of a page and the number of pages (`_PAGE_OF_WORDS`): a whole
+    number before it and one after it that is no smaller and has `_PAGE_TOTAL_DIGITS` digits at most?"""
+    if not 0 < place < len(tokens) - 1:
+        return False
+    before, after = _NON_WORD.sub("", tokens[place - 1]), _NON_WORD.sub("", tokens[place + 1])
+    return (before.isdecimal() and after.isdecimal() and len(after) <= _PAGE_TOTAL_DIGITS and int(before) <= int(after))
 
 
 def _is_page_number(line: _Line, numbered: set[int] | frozenset) -> bool:

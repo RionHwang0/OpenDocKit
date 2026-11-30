@@ -119,6 +119,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: a page number just outside the margin of its page no longer stays in the text.** `Page 4/30` at the foot of
+  thirty small pages, `Page 2 of 9` over a three-line footer and `-3-` beside a case number stood on every page: a
+  piece outside the margin band was compared down to its digits. A number at the top or bottom of the page that counts
+  with the pages on half of them or more is the page number. Page counts are read in more languages too (`Seite 2/6`,
+  `Página 3 de 10`, `Blz. 3 van 10`).
 - **PDF: a label spread over the width of its table cell is no longer spelled out.** `채 용 담 당 부 서` and
   `マ ー ケ テ ィ ン グ 特 論`, the labels of Korean and Japanese forms set to fill their cells, read `채용담당부서`
   and `マーケティング特論`, and a head in letter-spaced capitals reads as its word. Digits, signs and short runs of
