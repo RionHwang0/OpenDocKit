@@ -6,7 +6,7 @@ This page records why OpenDocKit is built the way it is — the PDF engine and i
 
 ### PDF engine
 
-- **The PDF engine is pdfplumber (pdfminer.six, MIT); rendering is pypdfium2 (Apache/BSD).** PyMuPDF (pymupdf4llm) is much faster and its quality is good, but it is **AGPL**: putting it into a service creates an obligation to publish source. If you have resolved the license, only `extractors/pdf.py` needs to be replaced.
+- **The PDF engine is pdfplumber (pdfminer.six, MIT); rendering is pypdfium2 (Apache/BSD).** PyMuPDF (pymupdf4llm) is much faster and its quality is good, but it is **AGPL**: putting it into a service creates an obligation to publish source. If you have resolved the license, only the PDF extractor (`extractors/pdf.py` and its `_pdf_*.py` stages) needs to be replaced.
 - **When pdfminer cannot read something, pdfium reads it instead.** If the document cannot be opened, a page fails to parse (some AES encryption), or a font silently cannot be read and the page is seen as having 0 characters, that page is read as pdfium text and a warning is added. An encrypted document is still an encryption error. Encoding CMaps embedded in fonts (`/Encoding` streams, as produced by WeasyPrint and others) are read directly. If a page still has a font whose characters could not be decoded and pdfium reads clearly more characters, that page is read by plain pdfium extraction with a warning.
 - **A slide-style PDF with few lines per page also stops reading the remaining pages once the character limit is exceeded.** However, the top and bottom lines of roughly the first half of the document may be repeated headers, so they are reflected late in the limit decision — so that the decision never counts more than the real length (see [server.md](server.md#character-limit)).
 - **pdfium is not thread-safe**, so pdfium calls within a process are serialized with a lock. Converting PDFs concurrently in a thread pool is safe, but PDF rendering runs one at a time. Use a process pool if you need throughput.
@@ -21,7 +21,7 @@ More: [decisions/pdf.md](decisions/pdf.md), [decisions/pdf-images.md](decisions/
 - **HEIC/HEIF support is an opt-in extra** (`opendockit[heic]`). The `pillow-heif` source is BSD-3-Clause, but its binary
   wheels bundle libheif and libde265 (LGPLv3) and x265 (GPLv2), and the wheel as a whole is distributed under GPLv2. AVIF does
   not need it: Pillow 11.3+ reads AVIF itself.
-- **The vision extra** (`opendockit[openai]`) pulls in LangChain and the OpenAI SDK (MIT / Apache-2.0).
+- **The vision extras**: `opendockit[openai]` pulls in LangChain and the OpenAI SDK (MIT / Apache-2.0); `opendockit[anthropic]` and `opendockit[gemini]` pull in Anthropic's and Google's SDKs.
 
 ### HWP
 
@@ -32,7 +32,7 @@ More: [decisions/hwp.md](decisions/hwp.md).
 
 ### Default vision model
 
-**The default vision model is `gpt-5.6-terra`** (`describe.DEFAULT_MODEL`). The previous default, gpt-6-luna, was chosen by feeding a dense 40-line A4 scan 4 times and text blurred beyond reading 8 times (table below). After switching to terra, the full set of tests against the real model was run again.
+**The default vision model is `gpt-5.6-terra`** (`describe.DEFAULT_MODEL`); the other two providers default to `claude-opus-5-5` and `gemini-4-hydrogen` (`DEFAULT_ANTHROPIC_MODEL`, `DEFAULT_GEMINI_MODEL`). The previous default, gpt-6-luna, was chosen by feeding a dense 40-line A4 scan 4 times and text blurred beyond reading 8 times (table below). After switching to terra, the full set of tests against the real model was run again.
 
 | Model | Lines identical to the original (40 lines × 4 runs) | "(illegible)" for unreadable text |
 | --- | --- | --- |

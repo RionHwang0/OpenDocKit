@@ -36,9 +36,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **A scanned page is asked for less structure of its own making.** The vision model is asked for a heading only where
   the page sets a title apart, to leave out logos and seals, and to write characters as printed. On scanned Korean
-  press releases read by Claude Sonnet 5.5 the headings fell from 148 to 91 (the originals have 46) and the score
-  against the originals rose from 0.713 to 0.738 on documents the wording was not written on. Output for scanned pages
-  changes; nothing else does.
+  press releases read by Claude Sonnet 5.5 the headings of twenty documents fell from 148 to 91 (the originals have
+  46), and on twenty others, which the wording was not written on, the score against the originals rose from 0.713
+  to 0.738. Output for scanned pages changes; nothing else does.
 
 - **PDF: the lines of a table of contents are no headings.** The titles of parts set in bold among the entries of a
   contents page, and entries set larger than the body, were written as headings (`## Part I`, `### Introduction 1`),
@@ -105,7 +105,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   and the places a merged cell hides were written as empty cells: the text of a cell over three columns stood in
   whichever column its middle fell in, between empty ones (`| 15:00~15:05 | | 오프닝 영상 | |`), and nothing said
   which columns it covers. Such a table is now HTML with `colspan` and `rowspan`, as a DOCX, HWPX, ODF or HTML table
-  with merged cells already was; a table merged only down its rows stays Markdown with the value on every row. Table
+  with merged cells already was; a table merged only down its rows stays Markdown with the value on every row (a
+  value over 100 characters once, as above). Table
   structure (TEDS) rises from 0.5745 to 0.5945 on the Korean pairs, from 0.5812 to 0.6029 on the Korean holdout and
   from 0.7761 to 0.7797 on the benchmark. Where the boxes do not lay the grid out one to a place (a cell that holds a
   table, a box over others), or a step after the search wrote the rows again (a table given the header of the table
@@ -116,6 +117,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   from 0.7797 to 0.7811 on the benchmark; the merged row is still what is written where the spans cannot be. A table
   read from the tags of a tagged PDF and with a cell over several columns is written with the spans its structure tree
   states: table structure rises from 0.8464 to 0.8673 on the tagged PDF twins.
+
+- **The PDF benchmark is cut in two: a half rules may be written on and a holdout that is run, not read**
+  (`evals/pdf_benchmark_holdout.txt`). `evals.run` takes `--only` and `--without` to score one half, and a rule found
+  on the first half is kept only when the holdout half does not fall.
+
+### Security
+
+- **A PDF with a JPEG 2000 picture pdfium cannot draw no longer ends the program converting it.** pdfium stops the
+  process, with a check that ends it rather than an error, when a JPEG 2000 picture's colour space asks for more
+  components than the picture holds (a DeviceN of four colorants over two components), and when an image mask's
+  picture is one it takes for gray. The PDF.js test file `jpx_numcomps.pdf`, 10 KB, ended every program that converted
+  it in its own process, a server with it. The reader now reads the headers of a document's JPEG 2000 pictures and the
+  colour spaces pdfium would take for them before it draws anything, and for such a document draws no picture and says so
+  in a warning; its text is read as before. The rules follow pdfium's code, each measured on a picture built for it. A
+  file whose bytes name no JPEG 2000 filter costs one search of them. A server should still convert in
+  `IsolatedConverter`: a file made to stop pdfium can find other ways.
+
+- **Windows, Python 3.12.0 to 3.12.3: only this user may open the folder of a .doc or .ppt conversion.** `mkdtemp`
+  gave a folder the permissions of the temporary folder above it before Python 3.12.4 (CVE-2024-4030), so under a
+  TEMP that others may read, the uploaded document in it could be read by them too. The folder is now made there as
+  3.12.4 makes it, open to SYSTEM, the administrators and its owner alone; from 3.12.4 on nothing changes.
+
+- **Windows: a server killed outright no longer leaves an uploaded .doc or .ppt on disk.** The guard that removes the
+  folder of a LibreOffice conversion was started by the worker, and so was in the job of `IsolatedConverter`'s workers,
+  which the kernel ends whole when the server dies: it went with the worker, and the folder stayed in the temporary
+  folder with the uploaded document in it. The guard is started out of that job now, and removes the folder. Where the
+  server runs in a job of its host that lets no process go, the guard is started in it, as before.
 
 ### Fixed
 
@@ -153,12 +181,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   documents held a hundred clients and two hundred open sockets, and failed at the limit of open files (256 on macOS).
   The clients of ended loops are now let go when the next one is made. `aclose` before the loop ends is still the
   clean way.
-
-- **Windows: a server killed outright no longer leaves an uploaded .doc or .ppt on disk.** The guard that removes the
-  folder of a LibreOffice conversion was started by the worker, and so was in the job of `IsolatedConverter`'s workers,
-  which the kernel ends whole when the server dies: it went with the worker, and the folder stayed in the temporary
-  folder with the uploaded document in it. The guard is started out of that job now, and removes the folder. Where the
-  server runs in a job of its host that lets no process go, the guard is started in it, as before.
 
 - **The MCP server starts on Windows on Arm, 32-bit Windows and Intel Macs.** cryptography, which the PDF reader
   needs, has published no wheel for Windows on Arm since 46.0.4 and none for 32-bit Windows or Intel macOS since
@@ -204,7 +226,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   takes on a Korean Mac for a page that names none) Chrome draws a space as a glyph its font calls U+0001 and says
   around it that it is a space (`ActualText`). Such a statement of nothing to see was left unread, so every space of
   the document was lost: `정부는 오늘 새로운 정책을` came out as `정부는오늘새로운정책을`. One space is now taken by a
-  glyph whose own text is a control character. Of the words of 200 pages printed by Chrome 158, 20% were found
+  glyph whose own text is a control character. Of the words of 200 documents printed by Chrome 158, 20% were found
   before and 99.9% now; no text of the benchmark, the PDF twins or the Korean lists changes.
 
 - **`pytest -n auto` starts under a path with Hangul in code page 949.** execnet sends each worker of pytest-xdist its
@@ -235,26 +257,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   converted from such a process opened one too. The workers of a server without a console, and LibreOffice, are now
   started without a window; a server with a console starts its workers as before, sharing it with them.
 
-- **Windows, Python 3.12.0 to 3.12.3: only this user may open the folder of a .doc or .ppt conversion.** `mkdtemp`
-  gave a folder the permissions of the temporary folder above it before Python 3.12.4 (CVE-2024-4030), so under a
-  TEMP that others may read, the uploaded document in it could be read by them too. The folder is now made there as
-  3.12.4 makes it, open to SYSTEM, the administrators and its owner alone; from 3.12.4 on nothing changes.
-
 - **Windows: the timing tests run on the performance cores of a hybrid CPU.** Windows 11 runs a process in the
   background, such as a test run whose terminal lost the focus, on the efficiency cores, two to two and a half times
   slower than a performance core, which takes that much of the margin of every bound in seconds. The processes of a
   test run now ask Windows not to be throttled. On an Intel Core Ultra 7 155H the timing suite took 26 minutes and now
   takes 15. No bound was changed.
-
-- **A PDF with a JPEG 2000 picture pdfium cannot draw no longer ends the program converting it.** pdfium stops the
-  process, with a check that ends it rather than an error, when a JPEG 2000 picture's colour space asks for more
-  components than the picture holds (a DeviceN of four colorants over two components), and when an image mask's
-  picture is one it takes for gray. The PDF.js test file `jpx_numcomps.pdf`, 10 KB, ended every program that converted
-  it in its own process, a server with it. The reader now reads the headers of a document's JPEG 2000 pictures and the
-  colour spaces pdfium would take for them before it draws anything, and for such a document draws no picture and says so
-  in a warning; its text is read as before. The rules follow pdfium's code, each measured on a picture built for it. A
-  file whose bytes name no JPEG 2000 filter costs one search of them. A server should still convert in
-  `IsolatedConverter`: a file made to stop pdfium can find other ways.
 
 - **A document reads the same on Windows as elsewhere when it names a code page of Windows.** Windows lends Python
   codecs that no other system has: the machine's own code pages (`mbcs`, also named `ansi` and `dbcs`, and `oem`),
@@ -268,8 +275,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   a short text cannot tell Latin code pages apart, and ranked first readings with a sign inside a word or a capital
   inside a small one: Czech `Každý má právo` came out as `Ka˛dż mį prįvo`, `Søren` in another language as `S°ren`.
   With charset-normalizer 3.5.3, which a new install has had since 2026-11-23, Finnish `Ketään` came out as
-  `Ket‰‰n` and Spanish `distinción` as `distinciˇn` as well. Of 47,684 samples in 60 languages, 34,770 are read
-  right, from 32,798, and none that was right is wrong now. Of 5,146 labelled files of two public data sets 188 more
+  `Ket‰‰n` and Spanish `distinción` as `distinciˇn` as well. Of 47,684 samples in 59 languages, 34,770 are read
+  right with charset-normalizer 3.5.2, from 32,798, and none that was right is wrong now; with 3.5.3 it is
+  34,837. Of 5,146 labelled files of two public data sets 188 more
   are read right, among them Arabic, Chinese and Cyrillic files a Latin code page had been taken for, and two whose own
   text was already garbled (`Ã¥`) are read otherwise.
 
