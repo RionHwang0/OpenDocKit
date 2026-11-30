@@ -7,7 +7,9 @@
 
 <p align="center">
   <b>把任何文档转换成干净、可直接交给 LLM 的 Markdown。</b><br>
-  PDF · DOCX · PPTX · XLSX · HWP/HWPX · ODF · RTF · EPUB · HTML · 电子邮件 · 图片 —— 一个函数，无需 GPU，MIT 许可证。
+  PDF · DOCX · PPTX · XLSX · HWP/HWPX · ODF · RTF · EPUB · HTML · 电子邮件 · 图片<br>
+  一个 Python 函数。无需 GPU，无需下载模型，MIT 许可证。<br>
+  图片和扫描件可交给 OpenAI、Claude 或 Gemini · LangChain · LlamaIndex · LightRAG · MCP · Dify · Open WebUI
 </p>
 
 <p align="center">
@@ -48,7 +50,7 @@ result.warnings    # 被跳过或近似处理的内容，用平实的句子说�
 
 大多数转换工具只照顾理想情况。OpenDocKit 面向的是人们实际上传的文件。
 
-- **保留结构，而不只是文字。** 合并单元格、多栏 PDF、无边框表格、嵌套列表、脚注和演讲者备注都会保留；
+- **结构原样保留。** 合并单元格、多栏 PDF、无边框表格、嵌套列表、脚注和演讲者备注都会保留；
   原生图表转成数据表，SmartArt 转成嵌套列表，Word / PowerPoint / Hancom（韩文办公软件）的公式转成 LaTeX，
   链接和粗体 / 斜体转成 Markdown。
 - **对韩文文档提供一流支持。** 从零实现的 HWP 5.x 解析器、HWPX、CP949 编码检测、NFC 规范化，
@@ -57,9 +59,12 @@ result.warnings    # 被跳过或近似处理的内容，用平实的句子说�
   都会按其真实格式读取，并给出一条警告告诉你。
 - **可以安全处理不可信的上传文件。** 压缩炸弹、失控的合并单元格数量、递归的 PDF 对象以及数 GB 的图片都有上限。
   `IsolatedConverter` 让每个文件都在一次性的工作进程中转换，并带有内存和时间限制。
-- **图片留在原位。** 图片、图表和扫描页面会被提取并筛选；接入视觉模型后，描述会写在它们在文档中原来的位置。
+- **图片由你选的模型来读。** 图片、图表和扫描页面会被提取并筛选。接入 OpenAI、Claude 或 Gemini 后，
+  每张图都会在它原来的位置得到描述，或者只转写其中的文字。
 - **严格的字符预算。** `max_chars` 是让转换*停下来*，而不是转换完再截断，
   所以一个注定会被拒绝的文件既不会耗费解析时间，也不会产生视觉模型调用费用。
+- **融入 Python 生态。** 一次 `pip install`，一个函数。自带 LangChain、LlamaIndex 和 LightRAG 的加载器、
+  面向智能体的 MCP 服务器，以及 Dify、Open WebUI、Hermes Agent 和 Claude Code 的插件。
 - **默认只依赖宽松许可证。** 采用 MIT 许可证；`pip install opendockit` 带来的所有依赖都是 MIT / BSD / Apache
   一类的许可证（没有 PyMuPDF，没有 pyhwp），不含机器学习模型，也不需要 GPU。唯一的 copyleft 代码在可选的
   `heic` 附加组件中。
@@ -114,14 +119,16 @@ print(result.char_count, result.exceeded)        # 输出的大小，以及是�
 ### 用视觉模型描述图片
 
 ```python
-from opendockit import OpenAIImageDescriber, aconvert
+from opendockit import AnthropicImageDescriber, GeminiImageDescriber, OpenAIImageDescriber, aconvert
 
-result = await aconvert(data, "report.pdf", describer=OpenAIImageDescriber())   # 读取 OPENAI_API_KEY
+result = await aconvert(data, "report.pdf", describer=OpenAIImageDescriber())      # 读取 OPENAI_API_KEY
+result = await aconvert(data, "report.pdf", describer=AnthropicImageDescriber())   # 读取 ANTHROPIC_API_KEY
+result = await aconvert(data, "report.pdf", describer=GeminiImageDescriber())      # 读取 GEMINI_API_KEY
 ```
 
 图表变成数据表，示意图变成列表，扫描页面被转写成文字，装饰性图片则被丢弃。
-`AnthropicImageDescriber()`（读取 `ANTHROPIC_API_KEY`）和 `GeminiImageDescriber()`（读取 `GEMINI_API_KEY`）用 Claude 和 Gemini
-做同样的事，`image_describer("gemini")` 按名称选择其中之一。加上 `transcribe=True`，三者都只读取图片中的文字，不加摘要。
+三者分别用 GPT、Claude 和 Gemini 做同样的事；只需安装你所用那一家的附加组件，`image_describer("gemini")`
+按名称选择其中之一。加上 `transcribe=True`，三者都只读取图片中的文字，不加摘要。
 `OpenAIImageDescriber(model)` 接受任意 LangChain 聊天模型；任何带有 `async describe(image) -> str`
 方法的对象都可以作为描述器。详见 [docs/images.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/images.md)。
 
@@ -311,7 +318,7 @@ OpenDocKit 在五种格式上都是 0.99。其他每个工具都有一种格式�
 - **104 MB，无模型，无 GPU。** 其他工具的安装体积在 337 MB 到 6,752 MB 之间。
 - **落后之处。** PDF 基准上得分最高的是 kordoc（0.965）。它运行 OCR 模型，而且这 200 个文件属于它
   [自己的回归测试集](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md)；OpenDocKit 只用其中 100 个编写规则，另外 100 个只运行不查看。表格是 OpenDocKit
-  最弱的 PDF 得分（0.803，对比 0.981）。它没有 OCR：扫描件和图片需要你接入的视觉模型。Kreuzberg 快得多，
+  最弱的 PDF 得分（0.803，对比 0.981）。它没有 OCR：扫描件和图片需要你接入的视觉模型（OpenAI、Claude 或 Gemini）。Kreuzberg 快得多，
   Unstructured 在 DOCX 和 ODT 上得分 0.996，OpenDocKit 为 0.992；旧版 `.doc` / `.ppt` 要经过 LibreOffice。
 
 <p align="center">

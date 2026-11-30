@@ -7,7 +7,9 @@
 
 <p align="center">
   <b>Turn any document into clean, LLM-ready Markdown.</b><br>
-  PDF · DOCX · PPTX · XLSX · HWP/HWPX · ODF · RTF · EPUB · HTML · email · images — one function, no GPU, MIT licensed.
+  PDF · DOCX · PPTX · XLSX · HWP/HWPX · ODF · RTF · EPUB · HTML · email · images<br>
+  One Python function. No GPU, no model to download, MIT licensed.<br>
+  Pictures and scans read by OpenAI, Claude or Gemini · LangChain · LlamaIndex · LightRAG · MCP · Dify · Open WebUI
 </p>
 
 <p align="center">
@@ -48,19 +50,21 @@ result.warnings    # what was skipped or approximated, in plain sentences
 
 Most converters handle the happy path. OpenDocKit is built for the files people actually upload.
 
-- **Structure, not just text.** Merged table cells, multi-column PDFs, borderless tables, nested lists, footnotes,
+- **Structure is kept.** Merged table cells, multi-column PDFs, borderless tables, nested lists, footnotes,
   speaker notes, native charts as data tables, SmartArt as nested lists, Word / PowerPoint / Hancom equations as LaTeX,
   links and bold / italic as Markdown.
 - **First-class Korean documents.** A from-scratch HWP 5.x parser, HWPX, CP949 detection, NFC normalization, and the
   form-heavy tables Korean offices produce. Most general-purpose converters cannot read these at all.
 - **Detects by content, not extension.** An HTML table saved as `.xls`, a CSV with a title block, an MHTML page named
-  `.doc` — each is read as what it really is, and a warning tells you.
+  `.doc`: each is read as what it really is, and a warning tells you.
 - **Safe on untrusted uploads.** Zip bombs, runaway merged-cell counts, recursive PDF objects and multi-gigabyte images
   are bounded. `IsolatedConverter` runs every file in a disposable worker process with memory and time limits.
-- **Images in place.** Pictures, charts and scanned pages are extracted, filtered, and — if you plug in a vision
-  model — described right where they appeared in the document.
+- **Pictures read by the model you choose.** Pictures, charts and scanned pages are extracted and filtered. Plug in
+  OpenAI, Claude or Gemini and each one is described, or only transcribed, right where it appeared in the document.
 - **A hard character budget.** `max_chars` *stops* work instead of truncating afterwards, so a file that will be
   rejected anyway costs neither parsing time nor vision-model calls.
+- **At home in Python.** One `pip install` and one function. Loaders for LangChain, LlamaIndex and LightRAG, an MCP
+  server for agents, and plugins for Dify, Open WebUI, Hermes Agent and Claude Code come with it.
 - **Permissive by default.** MIT licensed; everything a plain `pip install opendockit` brings in is MIT / BSD /
   Apache-style (no PyMuPDF, no pyhwp), with no ML models and no GPU. The only copyleft code is behind the opt-in
   `heic` extra.
@@ -116,15 +120,17 @@ process). Pictures are collected in `result.images` and the text keeps an
 ### Describe images with a vision model
 
 ```python
-from opendockit import OpenAIImageDescriber, aconvert
+from opendockit import AnthropicImageDescriber, GeminiImageDescriber, OpenAIImageDescriber, aconvert
 
-result = await aconvert(data, "report.pdf", describer=OpenAIImageDescriber())   # reads OPENAI_API_KEY
+result = await aconvert(data, "report.pdf", describer=OpenAIImageDescriber())      # reads OPENAI_API_KEY
+result = await aconvert(data, "report.pdf", describer=AnthropicImageDescriber())   # reads ANTHROPIC_API_KEY
+result = await aconvert(data, "report.pdf", describer=GeminiImageDescriber())      # reads GEMINI_API_KEY
 ```
 
 Charts become data tables, diagrams become lists, scanned pages are transcribed, and decorative images are dropped.
-`AnthropicImageDescriber()` (reads `ANTHROPIC_API_KEY`) and `GeminiImageDescriber()` (reads `GEMINI_API_KEY`) do the same
-with Claude and Gemini, and `image_describer("gemini")` picks one by name. With `transcribe=True` any of them reads only
-the text in a picture, with no summary added.
+The three do the same work with GPT, Claude and Gemini; install the extra of the one you use, and
+`image_describer("gemini")` picks one by name. With `transcribe=True` any of them reads only the text in a picture,
+with no summary added.
 `OpenAIImageDescriber(model)` accepts any LangChain chat model, and anything with an
 `async describe(image) -> str` method works as a describer. See [docs/images.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/images.md).
 
@@ -141,7 +147,7 @@ async with IsolatedConverter(workers=2) as converter:      # 2 GB and 2 minutes 
 ```
 
 One bad file ends one worker; your server and the next upload carry on. In a script, run this under
-`if __name__ == "__main__":` — the workers import the main module again. See [docs/server.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/server.md).
+`if __name__ == "__main__":`, because the workers import the main module again. See [docs/server.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/server.md).
 
 ### Command line
 
@@ -321,7 +327,7 @@ reads none of one format or falls under 0.95 in one.
 - **Where it is behind.** kordoc leads the PDF benchmark (0.965). It runs OCR models, and those 200 files are part of
   its [own regression set](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md); OpenDocKit writes its rules on 100 of them and only runs the other 100. Tables
   are OpenDocKit's weakest PDF score (0.803, against 0.981). It has no OCR: scans and images need a vision model you
-  plug in. Kreuzberg is much faster, Unstructured scores 0.996 on DOCX and ODT where OpenDocKit scores 0.992, and
+  plug in (OpenAI, Claude or Gemini). Kreuzberg is much faster, Unstructured scores 0.996 on DOCX and ODT where OpenDocKit scores 0.992, and
   legacy `.doc` / `.ppt` go through LibreOffice.
 
 <p align="center">
@@ -333,8 +339,8 @@ reads none of one format or falls under 0.95 in one.
 
 ## Examples
 
-[`examples/`](https://github.com/hyeonsang010716/OpenDocKit/tree/main/examples/) has one sample document per format and the Markdown OpenDocKit produces from each — with and
-without a vision model — so you can judge the output before installing anything.
+[`examples/`](https://github.com/hyeonsang010716/OpenDocKit/tree/main/examples/) has one sample document per format and the Markdown OpenDocKit produces from each, with and
+without a vision model, so you can judge the output before installing anything.
 
 ## Documentation
 
@@ -352,7 +358,7 @@ without a vision model — so you can judge the output before installing anythin
 
 ## Contributing
 
-Contributions are welcome — bug reports with a minimal reproducing document are especially valuable.
+Contributions are welcome, and bug reports with a minimal reproducing document are especially valuable.
 Start with [CONTRIBUTING.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/CONTRIBUTING.md).
 
 ```bash

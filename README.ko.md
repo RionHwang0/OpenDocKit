@@ -7,7 +7,9 @@
 
 <p align="center">
   <b>어떤 문서든 LLM에 바로 넣을 수 있는 깔끔한 Markdown으로.</b><br>
-  PDF · DOCX · PPTX · XLSX · HWP/HWPX · ODF · RTF · EPUB · HTML · 이메일 · 이미지 — 함수 하나, GPU 불필요, MIT 라이선스.
+  PDF · DOCX · PPTX · XLSX · HWP/HWPX · ODF · RTF · EPUB · HTML · 이메일 · 이미지<br>
+  Python 함수 하나. GPU도, 내려받을 모델도 없습니다. MIT 라이선스.<br>
+  그림과 스캔은 OpenAI, Claude, Gemini로 · LangChain · LlamaIndex · LightRAG · MCP · Dify · Open WebUI
 </p>
 
 <p align="center">
@@ -48,7 +50,7 @@ result.warnings    # 건너뛰었거나 근사 처리한 내용을 평이한 문
 
 대부분의 변환기는 잘 만들어진 문서만 잘 처리합니다. OpenDocKit은 사람들이 실제로 올리는 파일을 기준으로 만들었습니다.
 
-- **텍스트만이 아니라 구조까지.** 병합된 표 셀, 다단 PDF, 테두리 없는 표, 중첩 목록, 각주, 발표자 노트를 살립니다.
+- **구조를 그대로 살립니다.** 병합된 표 셀, 다단 PDF, 테두리 없는 표, 중첩 목록, 각주, 발표자 노트를 살립니다.
   차트는 데이터 표로, SmartArt는 중첩 목록으로, Word · PowerPoint · 한글 수식은 LaTeX로, 링크와 굵게 · 기울임은
   Markdown으로 옮깁니다.
 - **한국어 문서를 제대로 읽습니다.** 처음부터 직접 만든 HWP 5.x 파서, HWPX, CP949 감지, NFC 정규화, 그리고 한국
@@ -58,10 +60,12 @@ result.warnings    # 건너뛰었거나 근사 처리한 내용을 평이한 문
 - **신뢰할 수 없는 업로드에도 안전합니다.** 압축 폭탄, 터무니없는 병합 셀 개수, 재귀하는 PDF 객체, 수 기가바이트짜리
   이미지에 상한을 둡니다. `IsolatedConverter`는 파일마다 메모리와 시간 제한이 걸린 일회용 워커 프로세스에서
   변환합니다.
-- **그림은 제자리에.** 그림, 차트, 스캔된 페이지를 추출하고 걸러 내며, 비전 모델을 연결하면 문서에서 그림이 있던
-  바로 그 자리에 설명을 넣습니다.
+- **그림은 원하는 모델로 읽습니다.** 그림, 차트, 스캔된 페이지를 추출하고 걸러 냅니다. OpenAI, Claude, Gemini 중
+  하나를 연결하면 문서에서 그림이 있던 바로 그 자리에 설명을 넣거나, 글자만 옮겨 적습니다.
 - **엄격한 글자 수 예산.** `max_chars`는 변환을 끝낸 뒤 잘라 내는 것이 아니라 그 지점에서 작업을 *멈춥니다*.
   어차피 거절될 파일에 파싱 시간도 비전 모델 호출 비용도 쓰지 않습니다.
+- **Python 생태계에 바로 맞습니다.** `pip install` 한 번, 함수 하나면 됩니다. LangChain, LlamaIndex, LightRAG용 로더와
+  에이전트용 MCP 서버, Dify, Open WebUI, Hermes Agent, Claude Code 플러그인이 함께 들어 있습니다.
 - **기본 설치는 허용적 라이선스만.** MIT 라이선스이며, `pip install opendockit`으로 설치되는 것은 모두
   MIT / BSD / Apache 계열입니다(PyMuPDF, pyhwp 없음). ML 모델도 GPU도 필요 없습니다. 카피레프트 코드는 선택
   설치인 `heic` 추가 기능에만 있습니다.
@@ -117,15 +121,16 @@ print(result.char_count, result.exceeded)        # 출력 크기와, 제한에 �
 ### 비전 모델로 이미지 설명하기
 
 ```python
-from opendockit import OpenAIImageDescriber, aconvert
+from opendockit import AnthropicImageDescriber, GeminiImageDescriber, OpenAIImageDescriber, aconvert
 
-result = await aconvert(data, "report.pdf", describer=OpenAIImageDescriber())   # OPENAI_API_KEY를 읽음
+result = await aconvert(data, "report.pdf", describer=OpenAIImageDescriber())      # OPENAI_API_KEY를 읽음
+result = await aconvert(data, "report.pdf", describer=AnthropicImageDescriber())   # ANTHROPIC_API_KEY를 읽음
+result = await aconvert(data, "report.pdf", describer=GeminiImageDescriber())      # GEMINI_API_KEY를 읽음
 ```
 
 차트는 데이터 표가 되고, 다이어그램은 목록이 되고, 스캔된 페이지는 글자로 옮겨지며, 장식용 이미지는 빠집니다.
-`AnthropicImageDescriber()`(`ANTHROPIC_API_KEY`를 읽음)와 `GeminiImageDescriber()`(`GEMINI_API_KEY`를 읽음)는 Claude와 Gemini로
-같은 일을 하고, `image_describer("gemini")`는 이름으로 하나를 고릅니다. `transcribe=True`를 주면 셋 모두 요약 없이
-그림 속 글자만 읽습니다.
+셋은 GPT, Claude, Gemini로 같은 일을 합니다. 쓰는 쪽의 추가 기능만 설치하면 되고, `image_describer("gemini")`는
+이름으로 하나를 고릅니다. `transcribe=True`를 주면 셋 모두 요약 없이 그림 속 글자만 읽습니다.
 `OpenAIImageDescriber(model)`에는 어떤 LangChain 채팅 모델이든 넣을 수 있고, `async describe(image) -> str`
 메서드만 있으면 무엇이든 설명기로 쓸 수 있습니다. [docs/images.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/images.md)를 참고하세요.
 
@@ -325,7 +330,7 @@ opendockit-open-webui --host 0.0.0.0     # then in Open WebUI: Documents → Ext
 - **뒤지는 곳.** PDF 벤치마크에서는 kordoc이 가장 높습니다(0.965). kordoc은 OCR 모델을 돌리고, 그 200개 파일은 kordoc
   [자체 회귀 테스트 문서](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md)에 들어 있습니다. OpenDocKit은 그중 100개로만 규칙을 만들고 나머지 100개는 돌리기만
   합니다. 표가 OpenDocKit의 가장 약한 PDF 점수입니다(0.803, kordoc 0.981). OCR이 없어서 스캔과 이미지는 직접 연결하는
-  비전 모델이 필요합니다. Kreuzberg가 훨씬 빠르고, DOCX와 ODT는 Unstructured가 0.996으로 OpenDocKit의 0.992보다 높으며,
+  비전 모델(OpenAI, Claude, Gemini)이 필요합니다. Kreuzberg가 훨씬 빠르고, DOCX와 ODT는 Unstructured가 0.996으로 OpenDocKit의 0.992보다 높으며,
   옛 `.doc` / `.ppt`는 LibreOffice를 거칩니다.
 
 <p align="center">
