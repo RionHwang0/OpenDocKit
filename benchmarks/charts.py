@@ -52,6 +52,39 @@ def bar_chart(title: str, note: str, rows: list[tuple[str, float, str]], maximum
     path.write_text("\n".join(parts), encoding="utf-8")
 
 
+def grid_chart(title: str, note: str, columns: list[str], rows: list[tuple[str, list[float | None]]], path: Path) -> None:
+    """A row for each tool and a column for each format: a bar from 0 to 1 with its value, or a dash where the tool
+    returned text for no file of the format."""
+    width, left, top, step, thickness, track = 760, 150, 86, 38, 22, 58
+    cell = (width - left - 24) / len(columns)
+    height = top + step * len(rows) + 44
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" '
+             f'aria-label="{title}">', f"<style>{STYLE}</style>", f'<rect class="surface" width="{width}" height="{height}" rx="8"/>',
+             f'<text class="title" x="24" y="32" font-size="16">{title}</text>']
+    for index, column in enumerate(columns):
+        x = left + index * cell
+        parts.append(f'<text class="tick" x="{x:.1f}" y="{top - 18}" font-size="13">{column}</text>')
+        parts.append(f'<line class="axis" x1="{x:.1f}" y1="{top - 8}" x2="{x:.1f}" y2="{top + step * len(rows) - 8}"/>')
+    for line, (tool, values) in enumerate(rows):
+        y = top + line * step
+        weight = ' font-weight="600"' if tool == "opendockit" else ""
+        parts.append(f'<text class="label" x="{left - 12}" y="{y + 16}" text-anchor="end"{weight}>{NAMES[tool]}</text>')
+        for index, value in enumerate(values):
+            x = left + index * cell
+            if value is None:
+                parts.append(f'<text class="note" x="{x + 8:.1f}" y="{y + 16}">\u2014</text>')
+                continue
+            length = max(track * value, 2)
+            radius = min(4, length)
+            shape = (f"M{x:.1f},{y} h{length - radius:.1f} a{radius},{radius} 0 0 1 {radius},{radius} v{thickness - 2 * radius} "
+                     f"a{radius},{radius} 0 0 1 -{radius},{radius} h-{length - radius:.1f} z")
+            parts.append(f'<path class="bar{" us" if tool == "opendockit" else ""}" d="{shape}"/>')
+            parts.append(f'<text class="label" x="{x + length + 6:.1f}" y="{y + 16}" font-size="13">{value:.2f}</text>')
+    parts.append(f'<text class="note" x="24" y="{height - 16}" font-size="12">{note}</text>')
+    parts.append("</svg>")
+    path.write_text("\n".join(parts), encoding="utf-8")
+
+
 def main() -> None:
     summary = json.loads((ROOT / "results" / "summary.json").read_text())
     tools = list(summary["tools"])
@@ -78,6 +111,12 @@ def main() -> None:
     taken = {tool: pdf[tool]["total_seconds"] for tool in tools}
     draw("pdf-time.svg", "Seconds to convert those 200 PDFs (shorter is better)", "4 cores, no GPU.",
          taken, lambda tool: f"{taken[tool]:,.0f} s" + (" · with models" if tool in MODELS else ""), lowest=True)
+
+    twins = summary["twins"]
+    scores = {tool: [row[tool]["means"]["overall"]["mean"] if row.get(tool, {}).get("read") else None for row in twins.values()] for tool in tools}
+    order = sorted(tools, key=lambda tool: -sum(value or 0.0 for value in scores[tool]))
+    grid_chart("The same 200 documents in five more formats", f"Scored against the reference of each file. \u2014 reads none. {source}",
+               [name.upper() for name in twins], [(tool, scores[tool]) for tool in order], charts / "formats-scored.svg")
 
     size = {tool: summary["install"][tool]["megabytes"] for tool in tools}
     draw("install-size.svg", "Installed size (smaller is better)", "Each tool with the extras for full document support.",

@@ -32,6 +32,7 @@ RUNTIME = {"opendockit": "Python", "markitdown": "Python", "kreuzberg": "Rust co
 # figures: 0.965 by default, 0.939 with OCR off). Unstructured's default takes its fast, model-free path for a PDF with
 # a text layer, and Kreuzberg calls Tesseract only for a page without text.
 PDF_MODELS = {"docling", "kordoc"}
+TWIN_HIGH = 0.95  # a format twin read without loss scores near 1; under this, something the format states was lost
 WORDS = {4: "four", 5: "five", 6: "six", 7: "seven"}
 MARK = {"pass": "✅", "partial": "🟡", "fail": "❌", "missing": "·"}
 AREAS = [("Word", ("docx-",)), ("PowerPoint", ("pptx-",)), ("Excel", ("xlsx-",)), ("PDF", ("pdf-",)), ("HTML", ("html-",)),
@@ -173,6 +174,48 @@ def main() -> None:
     pdf_documents = pdf["opendockit"]["means"]
     pdf_failed = [NAMES[tool] for tool in tools if set(pdf[tool]["outcomes"]) - {"ok"}]
 
+    # ---- the format twins and the Korean pairs -------------------------------------------------------------------------
+    twins = summary["twins"]
+    twin_score = {name: {tool: row[tool]["means"]["overall"]["mean"] if row.get(tool, {}).get("read") else None for tool in tools}
+                  for name, row in twins.items()}
+    twin_rows = []
+    for name, row in twin_score.items():
+        best = max(value for value in row.values() if value is not None)
+        twin_rows.append([f"{name.upper()} ({twins[name]['opendockit']['documents']} files)"] + [
+            "reads none" if row[tool] is None else f"**{row[tool]:.3f}**" if round(row[tool], 3) == round(best, 3) else f"{row[tool]:.3f}"
+            for tool in tools])
+    twin_high = {tool: sum(row[tool] is not None and row[tool] >= TWIN_HIGH for row in twin_score.values()) for tool in tools}
+    shown = bold_best(twin_high, {tool: str(twin_high[tool]) for tool in tools})
+    twin_rows.append([f"**Formats at {TWIN_HIGH} or above, of {len(twin_score)}**"] + [shown[tool] for tool in tools])
+    twins_table = table(["Score against the reference", *head], twin_rows)
+    twin_all = [NAMES[tool] for tool in tools if twin_high[tool] == len(twin_score)]
+    twin_metrics = table(["OpenDocKit", "Reading order (NID)", "Tables (TEDS)", "Headings (MHS)", "Words kept"], [
+        [name.upper()] + [f"{twins[name]['opendockit']['means'][key]['mean']:.3f}" for key in ("nid", "teds", "mhs", "words")] for name in twins])
+
+    pairs = summary.get("pairs") or {}
+    pairs_section = ""
+    if pairs.get("words"):
+        word_rows = [["Returned text for", *[str(pairs["words"][tool]["read"]) if tool in pairs["words"] else "·" for tool in tools]],
+                     ["Words of the HWPX missing from the PDF reading", *[
+                         f"{pairs['words'][tool]['missing']:,} of {pairs['words'][tool]['words']:,}" if pairs["words"].get(tool, {}).get("read") else "reads none"
+                         for tool in tools]],
+                     ["Seconds for the PDFs", *[f"{pairs['words'][tool]['total_seconds']:,.0f}" if tool in pairs["words"] else "·" for tool in tools]]]
+        readers = sorted({pairing.split("/")[0] for pairing in pairs["agreement"]}, key=tools.index)
+        agreement_rows = []
+        for tool in readers:
+            own = pairs["agreement"][f"{tool}/{tool}"]
+            agreement_rows.append([f"**{NAMES[tool]}**, its PDF against its own HWPX"] + [f"{own[key]['mean']:.3f}" for key in ("overall", "nid", "teds", "mhs")])
+        for tool in readers:
+            for reference in readers:
+                if reference != tool:
+                    other = pairs["agreement"][f"{tool}/{reference}"]
+                    agreement_rows.append([f"{NAMES[tool]}'s PDF against the HWPX as {NAMES[reference]} reads it"]
+                                          + [f"{other[key]['mean']:.3f}" for key in ("overall", "nid", "teds", "mhs")])
+        pairs_section = PAIRS.format(
+            documents=pairs["documents"], words_table=table([f"{pairs['documents']} Korean PDFs", *head], word_rows),
+            agreement_table=table(["", "Overall", "Reading order (NID)", "Tables (TEDS)", "Headings (MHS)"], agreement_rows),
+            readers=join([NAMES[tool] for tool in readers]))
+
     # ---- recall ----------------------------------------------------------------------------------------------------------
     recall = summary["recall"]
     recall_formats = ["DOCX", "PPTX", "XLSX", "HWPX", "HWP"]
@@ -229,6 +272,10 @@ def main() -> None:
         commit=environment["commit"][:7], versions=versions, coverage_table=coverage_table, area_table=area_table, probe_table=probe_table,
         corpus_table=corpus_table, problem_table=problem_table, time_table=time_table, hostile_table=hostile_table,
         footprint_table=footprint_table, pdf_table=pdf_table, recall_table=recall_table, where_table=where_table,
+        twins_table=twins_table, twin_metrics=twin_metrics, twin_formats_word=WORDS[len(twin_score)],
+        twin_all=(f"{join(twin_all)} {'is' if len(twin_all) == 1 else 'are'} at {TWIN_HIGH} or above in all {WORDS[len(twin_score)]}"
+                  if twin_all else f"No tool is at {TWIN_HIGH} or above in all {WORDS[len(twin_score)]}"),
+        twin_us_low=f"{min(row['opendockit'] for row in twin_score.values()):.3f}", pairs_section=pairs_section,
         probes=len(PROBES), formats=len(COVERAGE), files=files, hostile_files=hostile_files,
         us_probes=probe_pass["opendockit"], second=NAMES[order[1]], second_probes=probe_pass[order[1]],
         us_coverage=coverage_pass["opendockit"], us_vision=vision_total, vision_version=vision["version"] if vision else "",
@@ -265,6 +312,27 @@ def join(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1] if names else "none"
 
 
+PAIRS = """### Korean documents published as HWPX and as PDF
+
+Korea's ministries publish a press release as HWPX and as a PDF printed from it. For {documents} of them
+([`evals/korean_pairs.tsv`](../evals/korean_pairs.tsv)) every tool read the PDF, and we counted the words the HWPX
+states in its own XML that the reading of the PDF does not have ([`score_pairs.py`](score_pairs.py)). The count is the
+same measure for every tool and needs no reference Markdown.
+
+{words_table}
+
+{readers} read both formats, so each can be asked how alike it reads one document in two formats: its reading of the
+HWPX is taken as the reference for its reading of the PDF, and scored as in section 3.
+
+{agreement_table}
+
+The reference of this second table is a reading too, so a tool agrees best with itself: the rows that cross two tools
+are printed to show that, and neither tool's HWPX reading is the right answer. What the first rows say is how far a
+tool's PDF reader is from its own reader of the format that states the structure.
+
+"""
+
+
 TEMPLATE = """# Benchmark: OpenDocKit and {others} other document converters
 
 OpenDocKit, [MarkItDown](https://github.com/microsoft/markitdown), [Kreuzberg](https://kreuzberg.dev),
@@ -273,7 +341,7 @@ and [kordoc](https://github.com/chrisryugj/kordoc) were given the same files on 
 what came out, including the places where OpenDocKit is not the best choice.
 
 > **Read this first.** OpenDocKit's maintainers wrote this benchmark, so treat it as you would any vendor's. Sections 1
-> and 2 use documents and checks we made. Section 3 uses a PDF benchmark we did not make, and sections 4 and 5 use
+> and 2 use documents and checks we made. Sections 3 and 4 use a PDF benchmark we did not make, and sections 5 and 6 use
 > other projects' test files. A program does the scoring and the results are saved in [`results/`](results/).
 > Everything needed to rerun it on a free GitHub runner is in this folder. If a check is unfair to a tool, or a tool
 > was set up badly, please open an issue and we will fix the benchmark.
@@ -394,7 +462,31 @@ scorer was checked against the per-document scores the benchmark itself publishe
 - OpenDocKit ran with page markers and image placeholders switched off, as in its own scorecard: they are marks it
   adds, not text of the document ([`adapters.py`](adapters.py)).
 
-## 4. Real files from other projects
+## 4. The same documents in {twin_formats_word} more formats
+
+The references of that benchmark are Markdown, so the same 200 documents can be written in other formats and scored
+against the same right answer. pandoc wrote each reference as a DOCX, an HTML page and an EPUB, and LibreOffice saved
+the DOCX as ODT and RTF ([`evals/make_twins.py`](../evals/make_twins.py)). Each tool read all of them, and each output
+was scored as in section 3 ([`score_twins.py`](score_twins.py)).
+
+{twins_table}
+
+- {twin_all}. OpenDocKit's lowest is {twin_us_low}.
+- "reads none" means the tool returned text for none of the 200 files of that format.
+- These are clean documents written by a program: headings carry heading styles and tables are tables. A score near 1
+  says a reader loses nothing the format states. It does not say how a reader copes with a document a person
+  made, where a heading is often only a bold line; section 5 looks at real files.
+- OpenDocKit keeps these twins as a regression gate, as it does the PDFs of section 3
+  ([`evals/README.md`](../evals/README.md)), so its scores here are not a blind test either.
+
+<details>
+<summary>OpenDocKit, measure by measure</summary>
+
+{twin_metrics}
+
+</details>
+
+{pairs_section}## 5. Real files from other projects
 
 {files} documents taken from the test suites of Apache POI, pdfplumber, hwplib and hwpxlib
 ([`corpus.py`](corpus.py) picks up to 100 per format at even intervals). Nobody here wrote or chose these files for a
@@ -445,7 +537,7 @@ Three workers per tool ran in parallel on the 4-core machine; times are the sum 
 conversion call. Docling, Unstructured and kordoc run layout or OCR models, which is why they are slow on a machine
 without a GPU and why they can read scans that OpenDocKit, without a model, cannot.
 
-## 5. Hostile input
+## 6. Hostile input
 
 The {hostile_files} files those same projects keep as fuzzer findings and proof-of-concept attacks (ClusterFuzz test
 cases, XML bombs, deeply nested tables). Each file ran in a fresh process with a 60-second limit and a 6 GB memory cap.
@@ -457,7 +549,7 @@ pushed {over_cap} past the 6 GB cap. OpenDocKit bounds what it unpacks; its slow
 and its largest process was {us_hostile_memory} MB. This is a small sample. It shows the absence of obvious problems,
 not robustness in general.
 
-## 6. Footprint
+## 7. Footprint
 
 {footprint_table}
 
@@ -501,7 +593,7 @@ The container holds the five Python tools. kordoc needs Node.js 20 or newer and 
 | [`probes.py`](probes.py) | The expected text per format and the structure checks |
 | [`corpus.py`](corpus.py), [`fetch_corpus.sh`](fetch_corpus.sh) | Select and download the public test files, at fixed revisions |
 | [`harness.py`](harness.py), [`worker.py`](worker.py) | Run each tool in worker processes with time and memory limits |
-| [`score_pdfbench.py`](score_pdfbench.py), [`recall_corpus.py`](recall_corpus.py) | Score the PDF benchmark and count the missing words |
+| [`score_pdfbench.py`](score_pdfbench.py), [`score_twins.py`](score_twins.py), [`score_pairs.py`](score_pairs.py), [`recall_corpus.py`](recall_corpus.py) | Score the PDF benchmark, the format twins and the Korean pairs, and count the missing words |
 | [`report.py`](report.py), [`make_report.py`](make_report.py), [`charts.py`](charts.py) | Score the saved outputs, write this page and the charts |
 | [`results/`](results/) | Raw results: per-file outcomes, timings, scores, and each tool's output for every case |
 
@@ -515,7 +607,7 @@ The container holds the five Python tools. kordoc needs Node.js 20 or newer and 
   (OCR engines, table modes, a GPU) that change both quality and speed.
 - **One machine, no GPU.** Timings come from one run on a shared 4-core runner; treat differences under 2× as noise.
   A second full run on another runner gave the same scores and, within one file, the same counts. With a GPU the model-based tools are faster.
-- **Little Korean.** The PDF benchmark is English, and the Hangul files of section 4 are small library samples, not
+- **Little Korean.** The PDF benchmark is English, and the Hangul files of section 5 are small library samples, not
   the long official documents people actually convert.
 - **A snapshot.** The other tools are pinned to what was current on 2026-11-30. All {all_tools} projects move quickly.
 """
