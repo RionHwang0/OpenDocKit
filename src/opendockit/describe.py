@@ -48,10 +48,21 @@ Turn an image from a document into text that can be used for search and question
 - Only when the image is an icon, decorative pattern, background or blank image with no text at all and no information, output \
 the single word SKIP and nothing else."""
 
+# What a scanned page is asked. Deliberate: asked only to "write headings with #", a model made a heading of every subtitle,
+# list line and bold sentence (148 headings on 91 scanned pages of press releases whose originals have 46), wrote an
+# account of every logo (120 "[Figure] … logo" lines), and read a letterhead with a look-alike of another script
+# ('保도참고자료' for '보도참고자료'). Measured with Claude Sonnet 5.5 on scanned twins of Korean press releases against their
+# HWPX (evals/README.md): 0.639 to 0.712 overall on the twenty documents the wording was written on, 0.713 to 0.738 on
+# twenty others (Pinned by: test_image_providers.py::TestPagePrompt).
 PAGE_PROMPT = f"""\
 This is a (scanned) document page whose text exists only as an image. Transcribe the page content in reading order, leaving nothing out.
-- Write headings with #, lists with -, and tables as Markdown tables. Leave out page numbers and running headers.
-- Write a picture or figure on the page in its place as "[Figure] one-line description".
+- Write a heading with # only where the page sets a title apart: the title of the document or of a section, on a line of its own, \
+larger or heavier than the text around it. A subtitle under a title, a line of a list, a sentence in bold, a caption and a label are \
+not headings; write them as plain text or as list items.
+- Write lists with - and tables as Markdown tables. Leave out page numbers and running headers.
+- Write a picture or figure on the page in its place as "[Figure] one-line description". Leave out logos, emblems, seals and ornaments.
+- Write every character and mark as it is printed: do not replace a character by one of another script that looks like it, keep \
+brackets, quotation marks and symbols as they are, and do not put a backslash before a mark.
 {_COMMON_RULES}"""
 
 STANDALONE_PROMPT = f"""\

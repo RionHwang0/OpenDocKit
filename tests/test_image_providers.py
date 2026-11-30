@@ -767,3 +767,25 @@ class TestGeminiTimeout:
         asyncio.run(run())
 
         assert made[0]["http_options"].timeout == 1
+
+
+class TestPagePrompt:
+    """What a scanned page is asked: the three instructions a measurement on scanned press releases turned on."""
+
+    def test_headings_only_where_the_page_sets_a_title_apart(self):
+        assert "Write a heading with # only where the page sets a title apart" in PAGE_PROMPT
+        assert "A subtitle under a title, a line of a list, a sentence in bold, a caption and a label are not headings" in PAGE_PROMPT
+        assert "Write headings with #," not in PAGE_PROMPT
+
+    def test_logos_are_left_out_and_figures_kept(self):
+        assert '"[Figure] one-line description"' in PAGE_PROMPT
+        assert "Leave out logos, emblems, seals and ornaments." in PAGE_PROMPT
+
+    def test_characters_as_printed(self):
+        assert "do not replace a character by one of another script that looks like it" in PAGE_PROMPT
+        assert "do not put a backslash before a mark" in PAGE_PROMPT
+
+    def test_the_common_rules_follow(self):
+        from opendockit.describe import _COMMON_RULES
+
+        assert PAGE_PROMPT.endswith(_COMMON_RULES) and "leaving nothing out" in PAGE_PROMPT
