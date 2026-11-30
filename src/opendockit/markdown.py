@@ -956,12 +956,32 @@ def _uncell(cell: str) -> str:
     return cell.replace("<br>", "\n").replace("\\|", "|")
 
 
+# The value of a vertically merged cell is repeated on the rows below up to this many characters; a longer one is written in
+# its first row only and the cells below are empty (`copy_below`). A value repeated is the label of its rows ('합계', the name
+# of a group: 18,000 of the values repeated down rows in 3,258 real PDFs are 40 characters or shorter), and each row reads
+# by itself with it. A paragraph in a merged cell is no label: a note of 626 characters beside 144 rows was written 144
+# times (68,000 characters of one document), and in 34 documents the copies were more than 2,000 characters, up to 78% of
+# the output. The same wherever a table is drawn through `TableGrid` and in the PDF ruled tables: a document reads the
+# same from its HWPX and from its PDF (Pinned by: test_markdown.py::TestTableGrid::test_a_long_merged_value_is_written_once,
+# test_pdf_merged_cells.py::TestLongMergedValues).
+MERGED_REPEAT_MAX_CHARS = 100
+
+
 def merged_copy(text: str) -> str:
-    """The text to repeat in the cells below for a vertical span. Picture placeholders and nested-table placeholders stay only in
-    the top cell — repeated, the picture description or table went in once per row
+    """The text of a cell as its copies hold it: without picture placeholders and nested-table placeholders, which stay
+    only in the first cell — repeated, the picture description or table went in once per copy
     (Pinned by: test_markdown.py::TestTableGrid::test_vertical_merge_repeats_text_but_not_image_placeholder,
-    TestMergedTableAsHtml::test_nested_table_in_a_vertically_merged_cell_appears_once)."""
+    TestMergedTableAsHtml::test_nested_table_in_a_vertically_merged_cell_appears_once). Used as it is for the cells a
+    header fills to its right and for cells a format writes once and repeats (ODF `number-columns-repeated`), which are
+    cells of their own; the rows under a vertical merge take `copy_below`."""
     return _EMBED.sub("", IMAGE_MARKER.sub("", text)).strip()
+
+
+def copy_below(text: str) -> str:
+    """The text to repeat in the cells below a vertically merged cell: `merged_copy`, and nothing for a value longer than
+    `MERGED_REPEAT_MAX_CHARS` (measured without the placeholders, as it is written)."""
+    copy = merged_copy(text)
+    return copy if len(copy) <= MERGED_REPEAT_MAX_CHARS else ""
 
 
 class CellHeading(str):
@@ -1047,10 +1067,13 @@ class TableGrid:
         if (row, col) not in self._cells:
             owner = len(self._origins)
             self._origins.append((row, col, row_span, col_span, text))
-        copy = merged_copy(text) if row_span * col_span > 1 else text
+        # The first row of the span holds the text and, where a header fills to its right, its copies; the rows below hold
+        # the copy for a row below (`copy_below`: none for a long value)
+        beside, below = (merged_copy(text), copy_below(text)) if row_span * col_span > 1 else (text, text)
         for dr in range(row_span):
             for dc in range(col_span):
                 if (row + dr, col + dc) not in self._cells:
+                    copy = below if dr else beside
                     self._cells[row + dr, col + dc] = text if dr == dc == 0 else (copy if dc == 0 or fill_horizontal else "")
                     self._owners[row + dr, col + dc] = owner
         return row_span, col_span

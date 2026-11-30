@@ -1146,18 +1146,20 @@ class TestMergedCopiesPastTheLimit:
     """A vertically merged value is repeated on every row it covers, but the table budget counts the cell text once. The limit
     never tripped while the cells were read, and the whole table was drawn before it was counted: a 38 KB DOCX with one
     100,000-character cell merged over 5,000 rows took 65 s and 8.7 GB, char_count 500 million. The drawing now stops writing
-    rows once it is past the characters left (`TableGrid.render(room=...)`)."""
+    rows once it is past the characters left (`TableGrid.render(room=...)`). (A value over 100 characters is no longer
+    repeated at all, `markdown.MERGED_REPEAT_MAX_CHARS`: the copies here are of the longest value that still is.)"""
 
     @pytest.mark.parametrize("kind", ["docx", "pptx", "hwpx", "odt", "rtf", "html"])
     def test_copies_stop_at_the_limit_and_the_cut_is_the_front_of_the_full_text(self, kind):
-        data, name = _merged_document(kind, "abcd " * 400, 200)   # 200 copies of 1,600 characters
+        rows = 200 if kind == "html" else 4_000   # copies of 99 characters, the longest value repeated (HTML fills a span 200 rows far)
+        data, name = _merged_document(kind, "abcd " * 20, rows)
         full = convert(data, name, ConvertOptions(max_chars=None))
 
         result = convert(data, name, ConvertOptions(max_chars=_LIMIT))
 
-        assert full.char_count > 300_000 and full.text.count("abcd") == 200 * 400
+        assert full.char_count > _LIMIT * 3 and full.text.count("abcd") == rows * 20
         assert result.exceeded and result.text == full.text[:_LIMIT].rstrip()
-        assert result.char_count < _LIMIT * 2  # drawn to the end it would be over 320,000 characters
+        assert result.char_count < _LIMIT * 2  # drawn to the end it would be three times the limit or more
 
     @pytest.mark.parametrize("kind", ["docx", "pptx", "hwpx"])
     def test_exceeded_and_the_cut_text_are_exact_at_every_limit(self, kind):
@@ -1188,49 +1190,102 @@ class TestMergedCopiesPastTheLimit:
 
     def test_copies_inside_a_nested_table_stop_at_the_limit(self):
         """A table nested in a cell is drawn by the outer table, as one-line HTML whose one-column rows each hold the copy."""
-        big = "가나다라 " * 400
-        inner = _docx_table([_docx_cell(big, '<w:vMerge w:val="restart"/>'), *(_docx_cell("", "<w:vMerge/>") for _ in range(299))])
+        big = "가나다라 " * 20
+        inner = _docx_table([_docx_cell(big, '<w:vMerge w:val="restart"/>'), *(_docx_cell("", "<w:vMerge/>") for _ in range(5_999))])
         data = _docx_with_body(_docx_table([_docx_cell("A") + _docx_cell("B"), f"<w:tc>{inner}<w:p/></w:tc>" + _docx_cell("C")]))
         full = convert(data, "a.docx", ConvertOptions(max_chars=None))
 
         result = convert(data, "a.docx", ConvertOptions(max_chars=_LIMIT))
 
-        assert full.text.count("가나다라") == 300 * 400
+        assert full.text.count("가나다라") == 6_000 * 20
         assert result.exceeded and result.text == full.text[:_LIMIT].rstrip() and result.char_count < _LIMIT * 2
 
     def test_hwpx_footnote_table_stops_at_the_limit(self):
         """A table in a footnote is one line (`note_table`) that holds every copy as well."""
         cell = builder._hwpx_cell
-        trs = "<hp:tr>" + cell(0, 0, "가나다라 " * 400, row_span=300) + cell(0, 1, "v") + "</hp:tr>"
-        trs += "".join("<hp:tr>" + cell(row, 1, f"v{row}") + "</hp:tr>" for row in range(1, 300))
+        trs = "<hp:tr>" + cell(0, 0, "가나다라 " * 20, row_span=6_000) + cell(0, 1, "v") + "</hp:tr>"
+        trs += "".join("<hp:tr>" + cell(row, 1, f"v{row}") + "</hp:tr>" for row in range(1, 6_000))
         data = builder.hwpx_bytes('<hp:p><hp:run><hp:t>Body</hp:t><hp:ctrl><hp:footNote><hp:subList><hp:p><hp:run>'
-                                  f'<hp:tbl rowCnt="300" colCnt="2">{trs}</hp:tbl></hp:run></hp:p></hp:subList></hp:footNote></hp:ctrl>'
+                                  f'<hp:tbl rowCnt="6000" colCnt="2">{trs}</hp:tbl></hp:run></hp:p></hp:subList></hp:footNote></hp:ctrl>'
                                   "</hp:run></hp:p>")
         full = convert(data, "a.hwpx", ConvertOptions(max_chars=None))
 
         result = convert(data, "a.hwpx", ConvertOptions(max_chars=_LIMIT))
 
-        assert full.text.count("가나다라") == 300 * 400
+        assert full.text.count("가나다라") == 6_000 * 20
         assert result.exceeded and result.text == full.text[:_LIMIT].rstrip() and result.char_count < _LIMIT * 2
 
     def test_hangul_header_table_stops_at_the_limit(self):
         """A table in an HWPX page header has no table budget of the body; it is drawn with the whole limit as room."""
         cell = builder._hwpx_cell
-        trs = "<hp:tr>" + cell(0, 0, "가나다라 " * 400, row_span=300) + cell(0, 1, "v") + "</hp:tr>"
-        trs += "".join("<hp:tr>" + cell(row, 1, f"v{row}") + "</hp:tr>" for row in range(1, 300))
+        trs = "<hp:tr>" + cell(0, 0, "가나다라 " * 20, row_span=6_000) + cell(0, 1, "v") + "</hp:tr>"
+        trs += "".join("<hp:tr>" + cell(row, 1, f"v{row}") + "</hp:tr>" for row in range(1, 6_000))
         data = builder.hwpx_bytes('<hp:p><hp:run><hp:ctrl><hp:header><hp:subList><hp:p><hp:run>'
-                                  f'<hp:tbl rowCnt="300" colCnt="2">{trs}</hp:tbl></hp:run></hp:p></hp:subList></hp:header></hp:ctrl>'
+                                  f'<hp:tbl rowCnt="6000" colCnt="2">{trs}</hp:tbl></hp:run></hp:p></hp:subList></hp:header></hp:ctrl>'
                                   "<hp:t>Body</hp:t></hp:run></hp:p>")
         full = convert(data, "a.hwpx", ConvertOptions(max_chars=None, include_headers_footers=True))
 
         result = convert(data, "a.hwpx", ConvertOptions(max_chars=_LIMIT, include_headers_footers=True))
 
-        assert full.text.count("가나다라") == 300 * 400
+        assert full.text.count("가나다라") == 6_000 * 20
         assert result.exceeded and result.text == full.text[:_LIMIT].rstrip() and result.char_count < _LIMIT * 2
 
     def test_html_rowspan_copies_stop_at_the_limit(self):
-        data, name = _merged_document("html", "abcd " * 400, 200)
+        data, name = _merged_document("html", "abcd " * 20, 200)
 
         result = convert(data, name, ConvertOptions(max_chars=_LIMIT))
 
         assert result.exceeded and result.char_count < _LIMIT * 2
+
+
+class TestLongValuesThatAreNoMerge:
+    """A value over 100 characters is not repeated on the rows under a vertical merge (`markdown.copy_below`). A cell a
+    format writes once and repeats, and the head a header fills to its right, are cells of their own and keep it."""
+
+    LONG = "LONG " + "word " * 24 + "END"   # 128 characters
+
+    @staticmethod
+    def _cell(text: str, extra: str = "") -> str:
+        return f"<table:table-cell{extra}><text:p>{text}</text:p></table:table-cell>"
+
+    def test_an_odt_cell_repeated_over_columns_is_in_each(self):
+        rows = ("<table:table-row>" + self._cell("H1") + self._cell("H2") + self._cell("H3") + "</table:table-row>"
+                "<table:table-row>" + self._cell("k") + self._cell(self.LONG, ' table:number-columns-repeated="2"') + "</table:table-row>")
+
+        text = convert(_odf_document("text", f"<table:table>{rows}</table:table>"), "a.odt").text
+
+        assert text.count(self.LONG) == 2
+
+    def test_an_odt_row_repeated_is_whole_each_time(self):
+        rows = ("<table:table-row>" + self._cell("H1") + self._cell("H2") + "</table:table-row>"
+                '<table:table-row table:number-rows-repeated="3">' + self._cell("k") + self._cell(self.LONG) + "</table:table-row>")
+
+        text = convert(_odf_document("text", f"<table:table>{rows}</table:table>"), "a.odt").text
+
+        assert text.count(self.LONG) == 3
+
+    def test_a_long_head_over_two_columns_is_on_both(self):
+        html = (f"<table><thead><tr><th colspan=2>{self.LONG}</th><th rowspan=2>Z</th></tr><tr><th>a</th><th>b</th></tr></thead>"
+                "<tbody><tr><td>1</td><td>2</td><td>3</td></tr></tbody></table>")
+
+        text = convert(html.encode(), "a.html").text
+
+        assert text.count(self.LONG) == 2 and f"{self.LONG} b" in text
+
+    @pytest.mark.parametrize("kind", ["docx", "pptx", "hwpx", "odt", "rtf", "html"])
+    def test_a_long_value_merged_down_is_written_once(self, kind):
+        data, name = _merged_document(kind, self.LONG, 5)
+
+        assert convert(data, name).text.count(self.LONG) == 1
+
+    def test_the_length_is_that_of_the_text_without_its_placeholders(self):
+        """A value of 100 characters with a picture in its cell is still repeated: the placeholder is no part of it."""
+        from opendockit.markdown import TableGrid
+
+        value = "가" * 100
+        grid = TableGrid()
+        grid.place(0, 0, value + " ⟦IMG:ab:1⟧", row_span=3)
+        for row in range(3):
+            grid.place(row, 1, f"값 {row}")
+
+        assert [row[0] for row in grid.rows()][1:] == [value, value]

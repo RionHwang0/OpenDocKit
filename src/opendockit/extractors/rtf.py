@@ -31,7 +31,7 @@ from opendockit.extractors._inline import (
 )
 from opendockit.extractors._lists import is_placeholder_only, paragraph_head
 from opendockit.extractors._notation import NOTE_ROW_SEPARATOR, TableBudget, omitted_rows_warning
-from opendockit.markdown import CellHeading, TableGrid, join_blocks, merged_copy, solid_length
+from opendockit.markdown import CellHeading, TableGrid, copy_below, join_blocks, solid_length
 from opendockit.models import ConvertOptions, Extraction, Section, SectionKind
 
 
@@ -360,7 +360,7 @@ class _Table:
                     grid.place(row, column, shown[row, column], col_span=span)
                 continue
             row_span = 1
-            shown[row, column] = merged_copy(text)
+            shown[row, column] = copy_below(text)
             while continuing.get((row + row_span, column)) == span:
                 shown[row + row_span, column] = shown[row, column]
                 row_span += 1
