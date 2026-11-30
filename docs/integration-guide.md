@@ -37,13 +37,13 @@ This page is a summary for people building an upload screen on top of OpenDocKit
 - Links come out as `[text](url)` and bold / italic as `**bold**` / `*italic*` in Word, PowerPoint, Hangul (HWP / HWPX), HTML, mail, OpenDocument text and slides, RTF and EPUB (`keep_links`, `keep_emphasis`, both on by default). **The marks and addresses count toward `char_count`.** Only `http`, `https` and `mailto` addresses are written; other links keep their text. PDF and spreadsheet cells carry neither.
 - Superscripts and subscripts come out as `10^6`, `10^{-3}`, `H_2O` (an ordinal after a number, `21st`, is left as is).
   - In PDF they are inferred from character size and position, so they can be wrong, and they are not marked inside table cells.
-- A vertically merged table cell repeats its value on every row below, up to 100 characters; a longer value is written in its first row only. A table with horizontal merges (HWP, HWPX, DOCX, PPTX, HTML, ODT, ODP, RTF, EPUB) comes out as an HTML table (`rowspan`, `colspan`); the tags count toward the character count.
+- A vertically merged table cell repeats its value on every row below, up to 100 characters; a longer value is written in its first row only. A table with horizontal merges (HWP, HWPX, DOCX, PPTX, HTML, ODT, ODP, RTF, EPUB, and a ruled or tagged table of a PDF) comes out as an HTML table (`rowspan`, `colspan`); the tags count toward the character count.
 
 ### Errors
 
 Branch on `code`; the message can be displayed as is.
 
-- `unsupported_format`: a format that is not supported — legacy .doc and .ppt on a server without LibreOffice (or where it could not be started), Hangul 3.x, .xlsb, SVG, Word XML, ODF single-file XML (.fodt, .fods, .fodp), other OpenDocument kinds (drawing, formula, database), Hangul XML (.hml — advise saving as HWPX), unknown binary.
+- `unsupported_format`: a format that is not supported — legacy .doc and .ppt on a server without LibreOffice (or where it could not be started), Hangul 3.x, .xlsb, SVG, Word XML, ODF single-file XML (.fodt, .fods, .fodp), other OpenDocument kinds (drawing, formula, database), Hangul XML (.hml — advise saving as HWPX), PPTX saved as Strict Open XML, Outlook messages (.msg), HEIC / HEIF without the `heic` extra, unknown binary.
 - `encrypted_document`: a password-protected PDF, Office (legacy `.doc` / `.ppt` included), OpenDocument or HWP document, an encrypted mail, or an EPUB with DRM. Tell the user to remove the password and upload again.
 - `document_too_large`: over 50 MB; or a file that becomes too large when decompressed; an HWP with an excessive number of internal records; a file that exceeded the server's conversion time (2 minutes) or memory limit (the "too large or too complex to convert" message); a `.doc` / `.ppt` that LibreOffice did not finish within 60 seconds.
 - `corrupted_document`: an empty file, a broken file, a parse failure, an image file that cannot be opened (when a single image was uploaded), a `.doc` / `.ppt` that LibreOffice could not convert.
@@ -68,9 +68,9 @@ Branch on `code`; the message can be displayed as is.
   - Alt text that Office attached automatically ("…이(가) 표시된 사진 / 자동 생성된 설명", "Description automatically generated") does not count as author alt text.
 - A failed description is not an error: the picture stays as `[Image]` and a warning is added. Retrying calls the model again only for the failed ones.
 - When the model returns an **empty answer** (and the confirmation query is empty too), it is a failed description: `[Image]` and a warning remain (it can be retried).
-- Known issue: when the model returns a **refusal** ("I can't help with that"), that sentence goes into the text as the description.
+- Known issue: a **refusal** the model writes as an ordinary sentence ("I can't help with that") goes into the text as the description. A refusal Claude reports as one (`AnthropicImageDescriber`) is a failed description.
 - WMF and EMF pictures (common in HWP and legacy Office) cannot be rendered; they stay as `[Image]` and a warning reports how many.
-- Pictures inside documents (including scans of ID cards and signatures) are sent to OpenAI → if your service handles sensitive documents, consider a notice on the upload screen.
+- Pictures inside documents (including scans of ID cards and signatures) are sent to the provider of the describer in use (OpenAI, Anthropic or Google) → if your service handles sensitive documents, consider a notice on the upload screen.
 
 ## 1. Excel (XLSX · XLSM · XLS · Excel 2003 XML)
 
@@ -167,7 +167,7 @@ OpenDocument spreadsheets (`.ods`) follow the same rules for sheets, several tab
 
 - A password-protected PDF gives `encrypted_document`.
 - A table without rules and with only loose column alignment comes out as line-by-line text, not a table.
-- Diagonal watermarks (large text slanted about 6 degrees or more) are removed from the body.
+- Diagonal watermarks (large text slanted about 6 degrees or more) are removed from the body. Other slanted text is read and placed at the end of its page.
 - Charts and shapes drawn with lines (not image files) cannot be extracted as pictures. Only text such as axis labels remains.
 - A file exported from slides to PDF has scattered text boxes, so "label — value" relations are split into lines → **recommend uploading the original PPTX**.
 - A scanned PDF that already contains OCR text uses that text as is (it is not read again even if the OCR quality is poor).

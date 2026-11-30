@@ -154,6 +154,7 @@ This page lists what OpenDocKit does not restore, restores only approximately, o
 
 - **A scanned PDF that already has an OCR text layer** uses that text as is. It is not read again even if the OCR quality is poor. However, when the text layer is 100 characters or fewer (a scanner-app stamp, a fax header) and an image covers the page, the page is treated as a scan and sent whole to the vision model.
 - **Scan strips.** When a scanner stored a page as several strip images, the strips count as one scan if they cover the page without gaps (only the text layer if there is one; otherwise the whole page as an image). Photos with gaps between them, and photos filling the page as a grid (2×2 and so on), are each a picture.
+- **A PDF with a JPEG 2000 picture that pdfium cannot draw**: no picture of that document is extracted and a warning says so. Its text is read as usual.
 - **Text laid over a picture**: the picture is cropped as displayed, so the overlaid text can appear twice — once in the body and once in the picture's description.
 
 ### Limits and performance
@@ -165,6 +166,7 @@ This page lists what OpenDocKit does not restore, restores only approximately, o
 - **A PDF that pdfminer cannot open and is read by plain pdfium extraction** cannot have the decompression limit and the drawing-element limit applied before a page is opened (the character limit is still kept page by page).
 - **Abnormally large ranges in a font's glyph-width or ToUnicode tables** (malicious files that expand to tens of GB) are partly cut, with a warning.
 - **A page with one string of more than 2 MB, more than 250,000 glyphs or more than 2 million characters of text** is read as text only, like a page past the time budget. A page whose font gives one character code more than 64 characters is read by pdfminer alone, or not at all, and is then listed with the pages not read. A page of millions of glyphs in short strings is not bounded: convert files nobody vouches for in `IsolatedConverter` ([server.md](server.md)).
+- **A PDF with a damaged cross-reference section** can have pages that cannot be reached through its page list. They are not read, and a warning gives their count.
 - **Broken content streams.** When the content stream of a page with no text or pictures at all cannot be decoded (damaged compression), a warning says the content could not be decoded. The content of that page cannot be recovered.
 - pdfminer logs a WARNING such as `Could not get FontBBox…` for each piece of broken font information. This does not affect the result; if the server log is noisy, lower it with `logging.getLogger("pdfminer").setLevel(logging.ERROR)`.
 
