@@ -626,7 +626,7 @@ The container holds the five Python tools. kordoc needs Node.js 20 or newer and 
 - **Defaults only.** Each tool ran with default options. Docling, Unstructured and kordoc in particular have settings
   (OCR engines, table modes, a GPU) that change both quality and speed.
 - **One machine, no GPU.** Timings come from one run on a shared 4-core runner; treat differences under 2× as noise.
-  A second full run on another runner gave the same scores and, within one file, the same counts. With a GPU the model-based tools are faster.
+  The suite of section 4 was run a second time on another runner and gave the same scores. With a GPU the model-based tools are faster.
 - **Little Korean.** The PDF benchmark is English, and the Hangul files of section 5 are small library samples, not
   the long official documents people actually convert.
 - **A snapshot.** The other tools are pinned to what was current on 2026-11-30. All {all_tools} projects move quickly.
