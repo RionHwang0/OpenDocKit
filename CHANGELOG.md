@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
+This release is mostly PDF, and it was written from real PDFs: a census of the programs that write them and a few
+thousand samples, read one by one where a change touched them. A table with a cell over several columns is written
+with its spans. A PDF saved by Hangul gives back its tables from the clips around its cells. A PDF printed by Chrome
+keeps its spaces, text outside its clipping path is left out, slanted text is kept, strings set with character
+spacing are placed where they are drawn, and page numbers, contents pages and titles that were read wrong are read
+right. On the public PDF benchmark OpenDocKit scores 0.889, from 0.877 in 0.3.16.
+New: pictures and scans can be read by Anthropic's Claude or Google's Gemini as well as by OpenAI, and
+`transcribe=True` asks any of the three for the text in a picture and nothing else.
+In every format with tables but sheets, a value over 100 characters in a vertically merged cell is written once.
+The benchmark was run again on six tools and on five more formats, and the READMEs are written from it.
+Converting the same documents gives different text in the places named above; no option, default or dependency of a
+plain install changed.
+
 ### Added
 
 - **Pictures can be described by Anthropic's Claude or Google's Gemini as well as by OpenAI.** `AnthropicImageDescriber()`
@@ -1578,7 +1593,8 @@ First public release.
 - `examples/`: sample documents for every format with their converted output.
 - Optional `heic` extra for HEIC/HEIF images (kept out of the default install because its wheels bundle GPL/LGPL codecs).
 
-[Unreleased]: https://github.com/hyeonsang010716/OpenDocKit/compare/v0.3.16...HEAD
+[Unreleased]: https://github.com/hyeonsang010716/OpenDocKit/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/hyeonsang010716/OpenDocKit/releases/tag/v0.4.0
 [0.3.16]: https://github.com/hyeonsang010716/OpenDocKit/releases/tag/v0.3.16
 [0.3.15]: https://github.com/hyeonsang010716/OpenDocKit/releases/tag/v0.3.15
 [0.3.14]: https://github.com/hyeonsang010716/OpenDocKit/releases/tag/v0.3.14
