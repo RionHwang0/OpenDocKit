@@ -103,6 +103,8 @@ def saved(results: Path, name: str) -> dict:
 def pdfbench(results: Path, tools: list[str]) -> dict:
     """The mean scores of `score_pdfbench.py` beside what happened to the 200 documents and how long they took."""
     scores = saved(results, "pdfbench-scores.json")
+    # the half of the benchmark no rule of OpenDocKit is written on (evals/README.md): every tool's mean on it and on the rest
+    holdout = set((Path(__file__).parent.parent / "evals" / "pdf_benchmark_holdout.txt").read_text().split())
     summary = {}
     for tool in tools:
         data = load(results, "pdfbench", tool)
@@ -112,7 +114,11 @@ def pdfbench(results: Path, tools: list[str]) -> dict:
         outcomes: dict[str, int] = {}
         for reply in replies:
             outcomes[reply["outcome"]] = outcomes.get(reply["outcome"], 0) + 1
+        overall = {name: document["overall"] for name, document in scores[tool]["documents"].items() if document["overall"] is not None}
+        halves = {"holdout": [value for name, value in overall.items() if name in holdout],
+                  "open": [value for name, value in overall.items() if name not in holdout]}
         summary[tool] = {"version": data.get("version"), "means": scores[tool]["means"], "outcomes": outcomes,
+                         "halves": {half: {"mean": round(statistics.fmean(values), 4), "documents": len(values)} for half, values in halves.items()},
                          "total_seconds": round(sum(reply.get("seconds", 0.0) for reply in replies), 1),
                          "peak_rss_mb": round(max((reply.get("peak_rss_mb", 0.0) for reply in replies), default=0.0))}
     return summary

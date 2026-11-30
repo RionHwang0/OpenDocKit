@@ -280,42 +280,54 @@ what each format restores is in [docs/formats.md](https://github.com/hyeonsang01
 
 ## How it compares
 
+Six converters, the same files, one standard GitHub runner: 4 cores, no GPU, no API key. The
+[full report](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/README.md) has the method, every raw result and the way to rerun it.
+
 <p align="center">
-  <img alt="Structure checks passed: OpenDocKit 49 of 49, Docling 37, MarkItDown 31, Kreuzberg 29, kordoc 22, Unstructured 12"
-       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/structure-checks.svg" width="720">
+  <img alt="The same 200 documents as DOCX, ODT, RTF, HTML and EPUB, scored against their references: OpenDocKit 0.99 in all five; every other tool reads none of one format or falls under 0.95 in one"
+       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/formats-scored.svg" width="720">
 </p>
 
-OpenDocKit, MarkItDown, Kreuzberg, Unstructured, Docling and kordoc were run on the same files on a standard GitHub
-runner with 4 cores and no GPU. The [full report](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/README.md) has the method, every raw result and the way to rerun it.
+**The only one that reads every format well.** The 200 documents of a public benchmark were written as DOCX, ODT, RTF,
+HTML and EPUB and scored against that benchmark's own answers. OpenDocKit scores 0.99 in all five. Every other tool
+reads none of one format or falls under 0.95 in one.
 
 |  | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Reach** | | | | | | |
 | Formats read, of 31 | **26** | 19 | 22 | 24 | 22 | 11 |
 | HWP and HWPX | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| **Quality** | | | | | | |
+| Formats at 0.95 or above, of those 5 | **5** | 2 | 3 | 4 | 4 | 1 |
 | Structure checks passed, of 49 (ours) | **49** | 31 | 29 | 12 | 37 | 22 |
-| PDF benchmark score, 200 files (not ours) | 0.877 | 0.589 | 0.689 | 0.697 | 0.892 | **0.965** |
-| Seconds for those 200 PDFs | 37 | 38 | **4** | 52 | 1,514 | 589 |
-| Peak memory on them, MB | 222 | 310 | **82** | 2,127 | 3,023 | 1,309 |
-| Installed size, MB | **103** | 337 | 5,792 | 6,746 | 5,987 | 670 |
+| Words lost from 49 real HWPX files | **40** | reads none | reads none | reads none | reads none | 915 |
+| PDF benchmark score, 200 files (not ours) | 0.889 | 0.589 | 0.689 | 0.697 | 0.892 | **0.965** |
+| **Cost** | | | | | | |
+| Ran a model for those PDFs | no | no | no | no | yes | yes |
+| Seconds for those 200 PDFs | 36 | 33 | **4** | 52 | 1,063 | 387 |
+| Peak memory on them, MB | 221 | 310 | **80** | 2,129 | 3,184 | 1,235 |
+| Installed size, MB | **104** | 337 | 5,792 | 6,752 | 5,989 | 670 |
 
-- **The widest reach without a model.** OpenDocKit reads 26 of the 31 formats tested on nothing but a CPU, more than
-  any of the others, and passes all 49 structure checks such as "is the merged cell still attached to its row". We
-  wrote those checks, and the report says what that means.
-- **Close to the model-based tools on PDF, in a fraction of the time.** On the 200 PDFs of opendataloader-bench, a
-  benchmark we did not write, OpenDocKit scores 0.877. kordoc (0.965) and Docling (0.892) score higher and run models
-  to get there: they take 589 and 1,514 seconds for the 200 files, OpenDocKit 37.
-- **HWP and HWPX.** Only OpenDocKit and kordoc read them. kordoc is ahead on PDF and reads scans on the machine;
-  OpenDocKit reads the other formats through the same call, from Python.
+- **Structure survives.** OpenDocKit passes all 49 checks such as "is the merged cell still attached to its row". The
+  next tool passes 37. We wrote those checks, and the report says what that means.
+- **PDF without a model, level with a tool that runs one.** On the 200 PDFs of opendataloader-bench, a benchmark we
+  did not write, OpenDocKit scores 0.889 and Docling 0.892. OpenDocKit takes 36 seconds and 221 MB; Docling takes
+  1,063 seconds and 3,184 MB. The best of the other tools that ran no model scores 0.697.
+- **Korean office documents, with the rest.** Only OpenDocKit and kordoc read HWP and HWPX. Of the 32,166 words in 49
+  real HWPX files OpenDocKit loses 40 and kordoc 915, and OpenDocKit reads 26 formats where kordoc reads 11.
 - **Made for uploads from strangers.** On 113 fuzzer findings and attack files it neither crashed nor hung, and its
   largest process was 97 MB. One of those files pushed 2 of the other tools past 6 GB.
-- **Where it loses.** It has no OCR: scans and images need a vision model, where Docling, Unstructured and kordoc read
-  them on the machine. Tables are its weakest PDF score (0.776, against 0.981 for kordoc). Kreuzberg is much faster
-  across the board, and legacy `.doc` / `.ppt` go through LibreOffice.
+- **104 MB, no model, no GPU.** The others install between 337 MB and 6,752 MB.
+- **Where it is behind.** kordoc leads the PDF benchmark (0.965). It runs OCR models, and those 200 files are part of
+  its [own regression set](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md); OpenDocKit writes its rules on 100 of them and only runs the other 100. Tables
+  are OpenDocKit's weakest PDF score (0.803, against 0.981). It has no OCR: scans and images need a vision model you
+  plug in. Kreuzberg is much faster, Unstructured scores 0.996 on DOCX and ODT where OpenDocKit scores 0.992, and
+  legacy `.doc` / `.ppt` go through LibreOffice.
 
 <p align="center">
-  <img alt="Score on the 200 PDFs of opendataloader-bench: kordoc 0.965, Docling 0.892, OpenDocKit 0.877, Unstructured 0.697, Kreuzberg 0.689, MarkItDown 0.589"
-       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/pdf-benchmark.svg" width="720">
-  <img alt="Seconds to convert those 200 PDFs: Kreuzberg 4, OpenDocKit 37, MarkItDown 38, Unstructured 52, kordoc 589, Docling 1,514"
+  <img alt="Structure checks passed: OpenDocKit 49 of 49, Docling 37, MarkItDown 31, Kreuzberg 29, kordoc 22, Unstructured 12"
+       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/structure-checks.svg" width="720">
+  <img alt="Seconds to convert the 200 PDFs: Kreuzberg 4, MarkItDown 33, OpenDocKit 36, Unstructured 52, kordoc 387, Docling 1,063"
        src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/pdf-time.svg" width="720">
 </p>
 

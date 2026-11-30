@@ -18,8 +18,8 @@
 <path class="bar" d="M150,102 h352.64 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-352.64 z"/>
 <text class="label" x="514.64" y="118">0.892 · with models</text>
 <text class="label" x="138" y="156" text-anchor="end" font-weight="600">OpenDocKit</text>
-<path class="bar us" d="M150,140 h346.84 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-346.84 z"/>
-<text class="label" x="508.84" y="156">0.877</text>
+<path class="bar us" d="M150,140 h351.64 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-351.64 z"/>
+<text class="label" x="513.64" y="156">0.889</text>
 <text class="label" x="138" y="194" text-anchor="end">Unstructured</text>
 <path class="bar" d="M150,178 h274.71999999999997 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-274.71999999999997 z"/>
 <text class="label" x="436.71999999999997" y="194">0.697</text>

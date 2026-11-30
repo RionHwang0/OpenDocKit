@@ -6,7 +6,7 @@ and [kordoc](https://github.com/chrisryugj/kordoc) were given the same files on 
 what came out, including the places where OpenDocKit is not the best choice.
 
 > **Read this first.** OpenDocKit's maintainers wrote this benchmark, so treat it as you would any vendor's. Sections 1
-> and 2 use documents and checks we made. Section 3 uses a PDF benchmark we did not make, and sections 4 and 5 use
+> and 2 use documents and checks we made. Sections 3 and 4 use a PDF benchmark we did not make, and sections 5 and 6 use
 > other projects' test files. A program does the scoring and the results are saved in [`results/`](results/).
 > Everything needed to rerun it on a free GitHub runner is in this folder. If a check is unfair to a tool, or a tool
 > was set up badly, please open an issue and we will fix the benchmark.
@@ -17,19 +17,23 @@ what came out, including the places where OpenDocKit is not the best choice.
   and scans). That is the most of the six. Without a model it does not read PDF (scanned, no text layer), Image (.png), Image (.jpg), Image (multi-page .tiff), Image (.heic): it has no OCR of its own.
 - **Structure.** Of 49 yes/no checks such as "is the merged cell still attached to its row", OpenDocKit passes
   49 and the next tool, Docling, passes 37. The checks are ours; section 2 says how to read that.
+- **The other formats, on the same documents.** The 200 documents of a PDF benchmark we did not write, written as
+  DOCX, ODT, RTF, HTML and EPUB and scored against its references: OpenDocKit is at 0.95 or above in all five. Every other tool reads none of one format or falls under 0.95 in one.
 - **PDF, on a benchmark we did not write.** On the 200 PDFs of
   [opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench), kordoc scores highest
-  (0.965), Docling 0.892 and OpenDocKit 0.877. kordoc and Docling run models: kordoc needed
-  589 s and Docling 1,514 s for the 200 files, OpenDocKit 37 s. Where
-  OpenDocKit loses is tables (0.776 against 0.981 and 0.925).
+  (0.965), Docling 0.892 and OpenDocKit 0.889. kordoc and Docling run models: kordoc needed
+  387 s and Docling 1,063 s for the 200 files, OpenDocKit 36 s. Where
+  OpenDocKit loses is tables (0.803 against 0.981 and 0.925).
 - **Korean documents.** OpenDocKit and kordoc read HWP and HWPX; the other four do not.
-- **Speed.** Kreuzberg is in a class of its own (6 s for 743 real files). OpenDocKit takes
-  202 s, of which 123 s is LibreOffice converting 200 legacy `.doc` and `.ppt` files;
-  MarkItDown 119 s, kordoc 323 s, Unstructured 491 s and Docling
-  2,557 s on a machine without a GPU.
+- **Speed.** Kreuzberg is in a class of its own (5 s for 743 real files). OpenDocKit takes
+  175 s, of which 103 s is LibreOffice converting 200 legacy `.doc` and `.ppt` files;
+  MarkItDown 102 s, kordoc 239 s, Unstructured 423 s and Docling
+  2,234 s on a machine without a GPU.
 - **Hostile input.** On 113 fuzzer findings and attack files, MarkItDown and Unstructured went past the 6 GB cap on one file; kordoc ran into the 60-second limit on one. OpenDocKit, Kreuzberg and Docling got
   through all of them; OpenDocKit's largest process was 97 MB.
-- **Footprint.** OpenDocKit installs 103 MB in 21 packages and downloads no model.
+- **Footprint.** OpenDocKit installs 104 MB in 21 packages and downloads no model.
+
+![The same 200 documents in five more formats](charts/formats-scored.svg)
 
 ![Structure checks passed](charts/structure-checks.svg)
 
@@ -45,12 +49,12 @@ what came out, including the places where OpenDocKit is not the best choice.
 
 | Tool | Version | Installed as | License |
 | :--- | :--- | :--- | :--- |
-| [OpenDocKit](https://github.com/hyeonsang010716/OpenDocKit) | 0.3.15 | `opendockit[heic]` | MIT |
+| [OpenDocKit](https://github.com/hyeonsang010716/OpenDocKit) | 0.3.16 | `opendockit[heic]` | MIT |
 | [MarkItDown](https://github.com/microsoft/markitdown) | 0.1.9 | `markitdown[all]` | MIT |
 | [Kreuzberg](https://kreuzberg.dev) | 4.10.4 | `kreuzberg[all]` | MIT |
-| [Unstructured](https://github.com/Unstructured-IO/unstructured) | 0.27.37 | `unstructured[all-docs]` | Apache-2.0 |
-| [Docling](https://github.com/docling-project/docling) | 2.151.1 | `docling` + `docling-slim[format-opendocument,format-office,format-email]` | MIT |
-| [kordoc](https://github.com/chrisryugj/kordoc) | 4.25.3 | `npm install kordoc` | MIT |
+| [Unstructured](https://github.com/Unstructured-IO/unstructured) | 0.27.38 | `unstructured[all-docs]` | Apache-2.0 |
+| [Docling](https://github.com/docling-project/docling) | 2.154.0 | `docling` + `docling-slim[format-opendocument,format-office,format-email]` | MIT |
+| [kordoc](https://github.com/chrisryugj/kordoc) | 4.25.33 | `npm install kordoc` | MIT |
 
 Each Python tool was installed in its own virtual environment with the extras its documentation lists for full
 document support, and kordoc with `npm install` (see [`setup_tools.sh`](setup_tools.sh)). Each was called through its
@@ -59,8 +63,8 @@ default entry point with default options (see [`adapters.py`](adapters.py) and
 Unstructured and Kreuzberg use for OCR and legacy formats (Tesseract with English and Korean data, LibreOffice,
 pandoc, Poppler, libmagic) were installed for everyone.
 
-Machine: GitHub-hosted runner, Intel(R) Xeon(R) 6975P-C, 4 cores, 15 GB RAM, no GPU, Linux-7.0.0-1016-aws-x86_64-with-glibc2.43. Run from commit `c3b09d7`;
-OpenDocKit was built from the commit above (0.3.15 plus what has been merged since).
+Machine: GitHub-hosted runner, AMD EPYC 9V45 96-Core Processor, 4 cores, 16 GB RAM, no GPU, Linux-7.0.0-1020-azure-x86_64-with-glibc2.43. Run from commit `93fd89c`;
+OpenDocKit was built from the commit above (0.3.16 plus what has been merged since).
 
 ## 1. Which formats does each tool read?
 
@@ -219,31 +223,78 @@ scorer was checked against the per-document scores the benchmark itself publishe
 
 | 200 PDFs | kordoc | Docling | OpenDocKit | Unstructured | Kreuzberg | MarkItDown |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Overall** | **0.965** | 0.892 | 0.877 | 0.697 | 0.689 | 0.589 |
-| Reading order (NID) | **0.964** | 0.906 | 0.914 | 0.883 | 0.850 | 0.844 |
-| Tables (TEDS) | **0.981** | 0.925 | 0.776 | 0.000 | 0.018 | 0.273 |
-| Headings (MHS) | **0.953** | 0.830 | 0.805 | 0.427 | 0.479 | 0.000 |
-| Words kept | **0.972** | 0.925 | 0.954 | 0.944 | 0.920 | 0.904 |
-| Time for the 200 files, seconds | 589 | 1,514 | 37 | 52 | **4** | 38 |
-| Peak memory, MB | 1,309 | 3,023 | 222 | 2,127 | **82** | 310 |
+| **Overall** | **0.965** | 0.892 | 0.889 | 0.697 | 0.689 | 0.589 |
+| Reading order (NID) | **0.964** | 0.906 | 0.921 | 0.883 | 0.850 | 0.844 |
+| Tables (TEDS) | **0.981** | 0.925 | 0.803 | 0.000 | 0.018 | 0.273 |
+| Headings (MHS) | **0.953** | 0.830 | 0.829 | 0.427 | 0.479 | 0.000 |
+| Words kept | **0.972** | 0.925 | 0.955 | 0.944 | 0.920 | 0.904 |
+| Time for the 200 files, seconds | 387 | 1,063 | 36 | 52 | **4** | 33 |
+| Peak memory, MB | 1,235 | 3,184 | 221 | 2,129 | **80** | 310 |
 | Ran a model on these files | yes | yes | no | no | no | no |
 
 - Every tool returned text for all 200.
 - **kordoc is the best of the six here, and by a clear margin.** Docling is second and OpenDocKit third. kordoc and
   Docling read a page with models as well as with rules; OpenDocKit has only rules. That is most visible in the table
   row.
-- **The price is time and memory.** kordoc took 16 times as long as OpenDocKit and Docling
-  41 times, on a machine without a GPU; OpenDocKit stayed under 222 MB.
-- **Two of these scores are not blind tests.** OpenDocKit keeps these 200 documents as a regression gate (no change
-  may lower a mean, [`evals/README.md`](../evals/README.md)), and kordoc's
-  [changelog](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md) tracks them document by document, so
-  both are likely to score higher here than on PDFs neither has seen. The benchmark is also English: it says little about Korean PDFs, which is what kordoc is built for.
+- **The price is time and memory.** kordoc took 11 times as long as OpenDocKit and Docling
+  29 times, on a machine without a GPU; OpenDocKit stayed under 221 MB.
+- **Two of these scores are not blind tests.** kordoc's
+  [changelog](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md) tracks these 200 documents one by
+  one, and OpenDocKit keeps them as a regression gate (no change may lower a mean,
+  [`evals/README.md`](../evals/README.md)). Both are likely to score higher here than on PDFs neither has seen.
+- **Half of them OpenDocKit only runs.** Since November 2026 its rules are written on 100 of the
+  documents and the other 100 are scored but never read
+  ([`evals/pdf_benchmark_holdout.txt`](../evals/pdf_benchmark_holdout.txt); before that, all 200 were open). On that
+  half OpenDocKit scores 0.861, Docling 0.871 and kordoc 0.965; on the open
+  half 0.917, 0.913 and 0.965.
+- The benchmark is English: it says little about Korean PDFs, which is what kordoc is built for.
 - The benchmark's own leaderboard lists engines we did not run (OpenDataLoader, Marker, MinerU and others). Their
   published figures are in its README; the scores here are from this run only, with each tool's current version.
 - OpenDocKit ran with page markers and image placeholders switched off, as in its own scorecard: they are marks it
   adds, not text of the document ([`adapters.py`](adapters.py)).
 
-## 4. Real files from other projects
+## 4. The same documents in five more formats
+
+The references of that benchmark are Markdown, so the same 200 documents can be written in other formats and scored
+against the same right answer. pandoc wrote each reference as a DOCX, an HTML page and an EPUB, and LibreOffice saved
+the DOCX as ODT and RTF ([`evals/make_twins.py`](../evals/make_twins.py)). Each tool read all of them, and each output
+was scored as in section 3 ([`score_twins.py`](score_twins.py)).
+
+| Score against the reference | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| DOCX (200 files) | 0.992 | 0.992 | 0.990 | **0.996** | 0.990 | 0.990 |
+| ODT (200 files) | 0.992 | reads none | 0.988 | **0.996** | 0.990 | reads none |
+| RTF (200 files) | **0.992** | 0.168 | 0.741 | 0.740 | 0.988 | reads none |
+| HTML (200 files) | 0.990 | **0.992** | 0.888 | **0.992** | 0.909 | reads none |
+| EPUB (200 files) | 0.992 | 0.938 | **0.993** | 0.992 | 0.963 | reads none |
+| **Formats at 0.95 or above, of 5** | **5** | 2 | 3 | 4 | 4 | 1 |
+
+- OpenDocKit is at 0.95 or above in all five. OpenDocKit's lowest is 0.990.
+- "reads none" means the tool returned text for none of the 200 files of that format.
+- What the low scores are, from the saved outputs of this run: MarkItDown returns an RTF file as its source, control
+  words and all; Kreuzberg and Unstructured read the text and tables of the RTF files and write none of their
+  headings; Kreuzberg opens each HTML page with the metadata of its head, the title as a heading among it. We did
+  not look into the others.
+- These are clean documents written by a program: headings carry heading styles and tables are tables. A score near 1
+  says a reader loses nothing the format states. It does not say how a reader copes with a document a person
+  made, where a heading is often only a bold line; section 5 looks at real files.
+- OpenDocKit keeps these twins as a regression gate, as it does the PDFs of section 3
+  ([`evals/README.md`](../evals/README.md)), so its scores here are not a blind test either.
+
+<details>
+<summary>OpenDocKit, measure by measure</summary>
+
+| OpenDocKit | Reading order (NID) | Tables (TEDS) | Headings (MHS) | Words kept |
+| :--- | :---: | :---: | :---: | :---: |
+| DOCX | 0.991 | 0.967 | 0.995 | 1.000 |
+| ODT | 0.991 | 0.967 | 0.997 | 1.000 |
+| RTF | 0.991 | 0.967 | 0.995 | 1.000 |
+| HTML | 0.988 | 0.967 | 0.997 | 0.998 |
+| EPUB | 0.991 | 0.967 | 0.997 | 1.000 |
+
+</details>
+
+## 5. Real files from other projects
 
 743 documents taken from the test suites of Apache POI, pdfplumber, hwplib and hwpxlib
 ([`corpus.py`](corpus.py) picks up to 100 per format at even intervals). Nobody here wrote or chose these files for a
@@ -252,21 +303,21 @@ particular tool. We do not know their correct output, so this section counts wha
 | Returned text | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | DOCX (100) | 87 | 85 | 86 | 85 | 88 | **90** |
-| PPTX (84) | **83** | **83** | 81 | 62 | 71 | 70 |
+| PPTX (84) | **83** | **83** | 81 | 62 | 72 | 70 |
 | XLSX (100) | 92 | 97 | 88 | 88 | 89 | **99** |
 | XLS (100) | 91 | **99** | 86 | 84 | 87 | 97 |
-| PDF (66) | **63** | 62 | 61 | **63** | 55 | 60 |
+| PDF (66) | **63** | 62 | 61 | **63** | 57 | 61 |
 | HWP (44) | 29 | 0 | 0 | 0 | 0 | **41** |
 | HWPX (49) | **40** | 0 | 0 | 0 | 0 | 38 |
 | DOC (100) | 93 | 0 | 79 | 89 | **94** | 1 |
-| PPT (100) | **90** | 0 | 77 | 82 | 83 | 0 |
-| **All (743)** | **668** | **426** | **558** | **553** | **567** | **496** |
+| PPT (100) | **90** | 0 | 77 | 82 | 82 | 0 |
+| **All (743)** | **668** | **426** | **558** | **553** | **569** | **497** |
 
 | Of the same files | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Error (refused or failed) | 21 | 303 | 76 | 117 | 112 | 210 |
 | No text returned | 54 | 14 | 109 | 73 | 55 | 36 |
-| Timed out (120 s) | 0 | 0 | 0 | 0 | 9 | 1 |
+| Timed out (120 s) | 0 | 0 | 0 | 0 | 7 | 0 |
 | Crashed the process | 0 | 0 | 0 | 0 | 0 | 0 |
 
 - "Returned text" means the result was not empty, nothing more. Many of these test files are blank pages, pictures or
@@ -285,7 +336,7 @@ of the corpus that a tool returned text for, we looked up each word of the sourc
 
 | Words missing | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| DOCX (97 files) | 319 of 84,464 | 104 of 84,452 | 123 of 84,455 | 228 of 84,454 | 171 of 84,454 | 16 of 84,476 |
+| DOCX (97 files) | 319 of 84,464 | 104 of 84,452 | 123 of 84,455 | 228 of 84,454 | 171 of 84,454 | 13 of 84,476 |
 | PPTX (83 files) | 163 of 23,464 | 141 of 23,464 | 1,417 of 23,454 | 1,369 of 23,458 | 1,545 of 23,459 | 426 of 23,460 |
 | XLSX (99 files) | 47 of 28,339 | 294 of 28,185 | 1 of 28,322 | 0 of 28,185 | 46 of 28,185 | 0 of 28,343 |
 | HWPX (49 files) | 40 of 32,166 | reads none | reads none | reads none | reads none | 915 of 32,166 |
@@ -303,12 +354,12 @@ A word left out on purpose counts exactly like a word that was lost, so the numb
 | DOCX | Kreuzberg | 86 | `footer ftr/p/r/t` 37, `header hdr/p/r/t` 32, `footnotes footnote/p/r/t` 14, `header tc/p/r/t` 10, `footer tc/p/r/t` 7, `header sdt/sdtContent/r/t` 5, `document p/hyperlink/r/t` 5, `comments comment/p/r/t` 5 |
 | DOCX | Unstructured | 85 | `document sdtContent/p/r/t` 141, `footnotes footnote/p/r/t` 58, `document sdt/sdtContent/r/t` 6, `document txbxContent/p/r/t` 6, `comments comment/p/r/t` 5, `document tc/p/r/t` 3, `footer txbxContent/p/r/t` 2, `endnotes endnote/p/r/t` 2 |
 | DOCX | Docling | 87 | `footnotes footnote/p/r/t` 58, `footer ftr/p/r/t` 37, `header hdr/p/r/t` 32, `header tc/p/r/t` 10, `footer tc/p/r/t` 7, `header sdt/sdtContent/r/t` 5, `comments comment/p/r/t` 5, `document body/p/r/t` 5 |
-| DOCX | kordoc | 90 | `comments comment/p/r/t` 5, `endnotes endnote/p/r/t` 2, `footer sdtContent/p/r/t` 2, `document p/hyperlink/r/t` 2, `footer ftr/p/r/t` 1, `footer tc/p/r/t` 1, `endnotes sdt/sdtContent/r/t` 1, `footer p/fldSimple/r/t` 1 |
+| DOCX | kordoc | 90 | `comments comment/p/r/t` 5, `footer sdtContent/p/r/t` 2, `document p/hyperlink/r/t` 2, `footer ftr/p/r/t` 1, `footer tc/p/r/t` 1, `footer p/fldSimple/r/t` 1, `footnotes footnote/p/r/t` 1 |
 | PPTX | OpenDocKit | 83 | `notesSlide txBody/p/r/t` 97, `notesSlide txBody/p/fld/t` 47, `slide txBody/p/r/t` 19 |
 | PPTX | MarkItDown | 83 | `notesSlide txBody/p/r/t` 94, `notesSlide txBody/p/fld/t` 47 |
 | PPTX | Kreuzberg | 81 | `notesSlide txBody/p/r/t` 1,248, `notesSlide txBody/p/fld/t` 117, `slide txBody/p/fld/t` 52 |
 | PPTX | Unstructured | 62 | `notesSlide txBody/p/r/t` 1,271, `notesSlide txBody/p/fld/t` 98 |
-| PPTX | Docling | 71 | `notesSlide txBody/p/r/t` 1,270, `notesSlide txBody/p/fld/t` 131, `slide txBody/p/r/t` 89, `slide txBody/p/fld/t` 55 |
+| PPTX | Docling | 72 | `notesSlide txBody/p/r/t` 1,270, `notesSlide txBody/p/fld/t` 131, `slide txBody/p/r/t` 89, `slide txBody/p/fld/t` 55 |
 | PPTX | kordoc | 70 | `notesSlide txBody/p/r/t` 164, `notesSlide txBody/p/fld/t` 117, `slide txBody/p/r/t` 88, `slide txBody/p/fld/t` 57 |
 | XLSX | OpenDocKit | 92 | `Sheet c[t=s]` 45, `sheet c[t=inlineStr]` 1, `sheet c[t=s]` 1 |
 | XLSX | MarkItDown | 97 | `sheet c[t=s]` 294 |
@@ -333,23 +384,23 @@ A word left out on purpose counts exactly like a word that was lost, so the numb
 
 | Time to convert, seconds | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| DOCX | 3.6 | 32.6 | 0.7 | 22.1 | 30.3 | 3.5 |
-| PPTX | 2.2 | 3.5 | 0.3 | 6.0 | 9.5 | 1.4 |
-| XLSX | 6.2 | 13.1 | 0.3 | 7.4 | 11.7 | 2.1 |
-| XLS | 3.5 | 26.9 | 0.4 | 8.6 | 64.0 | 2.3 |
-| PDF | 59.4 | 38.4 | 4.1 | 59.4 | 2,144.7 | 309.8 |
-| HWP | 2.3 | 0.3 | 0.1 | 0.1 | 0.1 | 1.7 |
-| HWPX | 2.0 | 0.3 | 0.0 | 0.1 | 0.1 | 1.5 |
-| DOC | 52.4 | 3.2 | 0.3 | 158.6 | 213.5 | 0.2 |
-| PPT | 70.9 | 0.5 | 0.2 | 229.1 | 83.2 | 0.1 |
-| **All, seconds** | 202 | 119 | **6** | 491 | 2,557 | 323 |
-| Median PDF, seconds | 0.14 | 0.11 | 0.02 | 0.16 | 14.83 | 0.11 |
+| DOCX | 2.9 | 25.7 | 0.6 | 20.6 | 24.6 | 3.8 |
+| PPTX | 2.1 | 2.4 | 0.2 | 4.7 | 9.5 | 1.3 |
+| XLSX | 5.6 | 10.2 | 0.3 | 6.2 | 10.8 | 2.1 |
+| XLS | 3.9 | 25.1 | 0.4 | 6.5 | 72.0 | 2.2 |
+| PDF | 53.8 | 35.3 | 3.4 | 50.5 | 1,848.1 | 226.3 |
+| HWP | 1.6 | 0.2 | 0.1 | 0.0 | 0.1 | 1.6 |
+| HWPX | 1.7 | 0.3 | 0.0 | 0.0 | 0.0 | 1.6 |
+| DOC | 52.0 | 2.5 | 0.3 | 117.8 | 205.8 | 0.1 |
+| PPT | 51.3 | 0.3 | 0.1 | 217.0 | 62.7 | 0.1 |
+| **All, seconds** | 175 | 102 | **5** | 423 | 2,234 | 239 |
+| Median PDF, seconds | 0.15 | 0.09 | 0.01 | 0.12 | 11.52 | 0.08 |
 
 Three workers per tool ran in parallel on the 4-core machine; times are the sum over files of the time inside the
 conversion call. Docling, Unstructured and kordoc run layout or OCR models, which is why they are slow on a machine
 without a GPU and why they can read scans that OpenDocKit, without a model, cannot.
 
-## 5. Hostile input
+## 6. Hostile input
 
 The 113 files those same projects keep as fuzzer findings and proof-of-concept attacks (ClusterFuzz test
 cases, XML bombs, deeply nested tables). Each file ran in a fresh process with a 60-second limit and a 6 GB memory cap.
@@ -362,20 +413,20 @@ cases, XML bombs, deeply nested tables). Each file ran in a fresh process with a
 | Timed out (60 s) | 0 | 0 | 0 | 0 | 0 | 1 |
 | Crashed the process | 0 | 0 | 0 | 0 | 0 | 0 |
 | Stopped above 6 GB of memory | 0 | 1 | 0 | 1 | 0 | 0 |
-| Slowest single file, seconds | 1.0 | 19.5 | 0.1 | 27.0 | 10.2 | 60.2 |
-| Peak memory on a single file, MB | 97 | 6,000 | 59 | 6,000 | 1,624 | 413 |
+| Slowest single file, seconds | 1.0 | 15.8 | 0.1 | 23.1 | 11.0 | 60.3 |
+| Peak memory on a single file, MB | 97 | 6,000 | 58 | 6,000 | 1,631 | 410 |
 
 The clear difference is `poc-shared-strings.xlsx`, an Excel file whose shared-string table expands enormously: it
 pushed MarkItDown and Unstructured past the 6 GB cap. OpenDocKit bounds what it unpacks; its slowest file took 1.0 s
 and its largest process was 97 MB. This is a small sample. It shows the absence of obvious problems,
 not robustness in general.
 
-## 6. Footprint
+## 7. Footprint
 
 |  | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Installed size, MB | **103** | 337 | 5,792 | 6,746 | 5,987 | 670 |
-| Packages installed | 21 | 48 | 46 | 156 | 123 | 139 |
+| Installed size, MB | **104** | 337 | 5,792 | 6,752 | 5,989 | 670 |
+| Packages installed | 21 | 48 | 46 | 156 | 126 | 138 |
 | Runs models on your machine | no | no | OCR (Tesseract) | layout and OCR | layout, tables and OCR | OCR (ONNX) |
 | System packages it uses | LibreOffice, only for `.doc` / `.ppt` | none | Tesseract | libmagic, Poppler, Tesseract, LibreOffice, pandoc | LibreOffice for legacy Office files | none |
 | Runtime | Python | Python | Rust core, Python package | Python | Python | Node.js |
@@ -420,7 +471,7 @@ The container holds the five Python tools. kordoc needs Node.js 20 or newer and 
 | [`probes.py`](probes.py) | The expected text per format and the structure checks |
 | [`corpus.py`](corpus.py), [`fetch_corpus.sh`](fetch_corpus.sh) | Select and download the public test files, at fixed revisions |
 | [`harness.py`](harness.py), [`worker.py`](worker.py) | Run each tool in worker processes with time and memory limits |
-| [`score_pdfbench.py`](score_pdfbench.py), [`recall_corpus.py`](recall_corpus.py) | Score the PDF benchmark and count the missing words |
+| [`score_pdfbench.py`](score_pdfbench.py), [`score_twins.py`](score_twins.py), [`score_pairs.py`](score_pairs.py), [`recall_corpus.py`](recall_corpus.py) | Score the PDF benchmark, the format twins and the Korean pairs, and count the missing words |
 | [`report.py`](report.py), [`make_report.py`](make_report.py), [`charts.py`](charts.py) | Score the saved outputs, write this page and the charts |
 | [`results/`](results/) | Raw results: per-file outcomes, timings, scores, and each tool's output for every case |
 
@@ -434,6 +485,6 @@ The container holds the five Python tools. kordoc needs Node.js 20 or newer and 
   (OCR engines, table modes, a GPU) that change both quality and speed.
 - **One machine, no GPU.** Timings come from one run on a shared 4-core runner; treat differences under 2× as noise.
   A second full run on another runner gave the same scores and, within one file, the same counts. With a GPU the model-based tools are faster.
-- **Little Korean.** The PDF benchmark is English, and the Hangul files of section 4 are small library samples, not
+- **Little Korean.** The PDF benchmark is English, and the Hangul files of section 5 are small library samples, not
   the long official documents people actually convert.
-- **A snapshot.** The other tools are pinned to what was current on 2026-11-23. All six projects move quickly.
+- **A snapshot.** The other tools are pinned to what was current on 2026-11-30. All six projects move quickly.

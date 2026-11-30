@@ -1,279 +1,279 @@
 {
  "tool": "markitdown",
  "version": "0.1.9",
- "import_seconds": 0.023385021999956734,
- "wall_seconds": 3.170685674999959,
+ "import_seconds": 0.018749894000052336,
+ "wall_seconds": 2.9610175349999963,
  "results": {
   "analysis.ipynb": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/analysis.ipynb",
    "ok": true,
    "chars": 128,
-   "seconds": 2.23984339499998,
-   "peak_rss_mb": 174.88671875,
+   "seconds": 2.1693171150000126,
+   "peak_rss_mb": 174.59765625,
    "outcome": "ok"
   },
   "article.html": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/article.html",
    "ok": true,
    "chars": 957,
-   "seconds": 0.009041163000006236,
-   "peak_rss_mb": 175.0234375,
+   "seconds": 0.006827611000005618,
+   "peak_rss_mb": 174.78125,
    "outcome": "ok"
   },
   "branch-sales-cp949.csv": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/branch-sales-cp949.csv",
    "ok": true,
    "chars": 245,
-   "seconds": 0.016828266999937114,
-   "peak_rss_mb": 175.33203125,
+   "seconds": 0.014538412999968386,
+   "peak_rss_mb": 175.08984375,
    "outcome": "ok"
   },
   "dashboard.mht": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/dashboard.mht",
    "ok": true,
    "chars": 764,
-   "seconds": 0.0058715159999565,
-   "peak_rss_mb": 175.33203125,
+   "seconds": 0.0031489520000036464,
+   "peak_rss_mb": 175.08984375,
    "outcome": "ok"
   },
   "deck.odp": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/deck.odp",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.006160128000033183,
-   "peak_rss_mb": 175.33203125,
+   "seconds": 0.004694368000002669,
+   "peak_rss_mb": 175.08984375,
    "outcome": "error"
   },
   "deck.pptx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/deck.pptx",
    "ok": true,
    "chars": 754,
-   "seconds": 0.017344691000062085,
-   "peak_rss_mb": 175.45703125,
+   "seconds": 0.01464788700002373,
+   "peak_rss_mb": 175.08984375,
    "outcome": "ok"
   },
   "fax.tiff": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/fax.tiff",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.005949725999926159,
-   "peak_rss_mb": 175.45703125,
+   "seconds": 0.004431582999984585,
+   "peak_rss_mb": 175.08984375,
    "outcome": "error"
   },
   "html-table-named.xls": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/html-table-named.xls",
    "ok": true,
    "chars": 187,
-   "seconds": 0.007317352999962168,
-   "peak_rss_mb": 175.45703125,
+   "seconds": 0.005655595999996876,
+   "peak_rss_mb": 175.08984375,
    "outcome": "ok"
   },
   "inventory-2003.xml": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/inventory-2003.xml",
    "ok": true,
    "chars": 747,
-   "seconds": 0.006097913000076005,
-   "peak_rss_mb": 175.45703125,
+   "seconds": 0.004572194999980184,
+   "peak_rss_mb": 175.08984375,
    "outcome": "ok"
   },
   "invoice.png": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/invoice.png",
    "ok": true,
    "chars": 0,
-   "seconds": 0.005627690999972401,
-   "peak_rss_mb": 175.45703125,
+   "seconds": 0.004003468000007615,
+   "peak_rss_mb": 175.08984375,
    "outcome": "empty"
   },
   "legacy-deck.ppt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-deck.ppt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.006337103000078059,
-   "peak_rss_mb": 175.45703125,
+   "seconds": 0.004689572000017961,
+   "peak_rss_mb": 175.08984375,
    "outcome": "error"
   },
   "legacy-report.doc": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-report.doc",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.006152271000019027,
-   "peak_rss_mb": 175.45703125,
+   "seconds": 0.004450902999963091,
+   "peak_rss_mb": 175.08984375,
    "outcome": "error"
   },
   "legacy-sales.xls": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-sales.xls",
    "ok": true,
    "chars": 767,
-   "seconds": 0.018461138000020583,
-   "peak_rss_mb": 176.41015625,
+   "seconds": 0.017162724000002072,
+   "peak_rss_mb": 175.953125,
    "outcome": "ok"
   },
   "mailbox.mbox": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/mailbox.mbox",
    "ok": true,
    "chars": 603,
-   "seconds": 0.0058877629999187775,
-   "peak_rss_mb": 176.41015625,
+   "seconds": 0.004367317000003368,
+   "peak_rss_mb": 175.953125,
    "outcome": "ok"
   },
   "meeting.eml": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/meeting.eml",
    "ok": true,
    "chars": 1874,
-   "seconds": 0.00586557899998752,
-   "peak_rss_mb": 176.41015625,
+   "seconds": 0.004337761999977374,
+   "peak_rss_mb": 175.953125,
    "outcome": "ok"
   },
   "notes.txt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/notes.txt",
    "ok": true,
    "chars": 82,
-   "seconds": 0.005702407000057974,
-   "peak_rss_mb": 176.41015625,
+   "seconds": 0.004119091999996272,
+   "peak_rss_mb": 175.953125,
    "outcome": "ok"
   },
   "notice-cp949.txt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/notice-cp949.txt",
    "ok": true,
    "chars": 41,
-   "seconds": 0.006006946999946194,
-   "peak_rss_mb": 176.41015625,
+   "seconds": 0.004509129999973993,
+   "peak_rss_mb": 175.953125,
    "outcome": "ok"
   },
   "numbered-outline.hwpx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/numbered-outline.hwpx",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.005957359000035467,
-   "peak_rss_mb": 176.41015625,
+   "seconds": 0.004302609000035318,
+   "peak_rss_mb": 175.953125,
    "outcome": "error"
   },
   "orders.csv": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/orders.csv",
    "ok": true,
    "chars": 112,
-   "seconds": 0.00559662200009825,
-   "peak_rss_mb": 176.41015625,
+   "seconds": 0.004177871000024425,
+   "peak_rss_mb": 175.953125,
    "outcome": "ok"
   },
   "receipt.jpg": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/receipt.jpg",
    "ok": true,
    "chars": 0,
-   "seconds": 0.005627227999980278,
-   "peak_rss_mb": 176.41015625,
+   "seconds": 0.003998891999970056,
+   "peak_rss_mb": 175.953125,
    "outcome": "empty"
   },
   "release-notes.epub": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/release-notes.epub",
    "ok": true,
    "chars": 457,
-   "seconds": 0.008570350000013605,
-   "peak_rss_mb": 176.41015625,
+   "seconds": 0.007202425000002677,
+   "peak_rss_mb": 175.953125,
    "outcome": "ok"
   },
   "release-notes.md": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/release-notes.md",
    "ok": true,
    "chars": 303,
-   "seconds": 0.005643644999963726,
-   "peak_rss_mb": 176.41015625,
+   "seconds": 0.00441391599997587,
+   "peak_rss_mb": 175.953125,
    "outcome": "ok"
   },
   "report.docx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.docx",
    "ok": true,
    "chars": 901,
-   "seconds": 0.15559944000005999,
-   "peak_rss_mb": 190.671875,
+   "seconds": 0.14773308899998483,
+   "peak_rss_mb": 190.3359375,
    "outcome": "ok"
   },
   "report.odt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.005903590000002623,
-   "peak_rss_mb": 190.671875,
+   "seconds": 0.004783393000025171,
+   "peak_rss_mb": 190.3359375,
    "outcome": "error"
   },
   "report.rtf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.rtf",
    "ok": true,
    "chars": 6186695,
-   "seconds": 0.15811682499997914,
-   "peak_rss_mb": 208.53125,
+   "seconds": 0.10158025999999154,
+   "peak_rss_mb": 208.0234375,
    "outcome": "ok"
   },
   "rich-text.docx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/rich-text.docx",
    "ok": true,
    "chars": 253,
-   "seconds": 0.15363828500005638,
-   "peak_rss_mb": 208.53125,
+   "seconds": 0.1609235969999645,
+   "peak_rss_mb": 208.0234375,
    "outcome": "ok"
   },
   "rich-text.html": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/rich-text.html",
    "ok": true,
    "chars": 275,
-   "seconds": 0.006857555999999931,
-   "peak_rss_mb": 208.53125,
+   "seconds": 0.004024920999995629,
+   "peak_rss_mb": 208.0234375,
    "outcome": "ok"
   },
   "sales.ods": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/sales.ods",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.005930811999974139,
-   "peak_rss_mb": 208.53125,
+   "seconds": 0.0026876370000081806,
+   "peak_rss_mb": 208.0234375,
    "outcome": "error"
   },
   "sales.xlsx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/sales.xlsx",
    "ok": true,
    "chars": 767,
-   "seconds": 0.015964019000080043,
-   "peak_rss_mb": 208.53125,
+   "seconds": 0.011014254999963669,
+   "peak_rss_mb": 208.0234375,
    "outcome": "ok"
   },
   "scanned-notice.pdf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/scanned-notice.pdf",
    "ok": true,
    "chars": 0,
-   "seconds": 0.00805327800003397,
-   "peak_rss_mb": 208.53125,
+   "seconds": 0.004461037000055512,
+   "peak_rss_mb": 208.0234375,
    "outcome": "empty"
   },
   "score-table.hwpx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/score-table.hwpx",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.005818535999992491,
-   "peak_rss_mb": 208.53125,
+   "seconds": 0.0026436409999632815,
+   "peak_rss_mb": 208.0234375,
    "outcome": "error"
   },
   "service-report.pdf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/service-report.pdf",
    "ok": true,
    "chars": 7612,
-   "seconds": 0.18420918800006802,
-   "peak_rss_mb": 208.53125,
+   "seconds": 0.16740852100002712,
+   "peak_rss_mb": 208.0234375,
    "outcome": "ok"
   },
   "table.hwp": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/table.hwp",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.006427894000012202,
-   "peak_rss_mb": 208.53125,
+   "seconds": 0.0034991090000175973,
+   "peak_rss_mb": 208.0234375,
    "outcome": "error"
   },
   "ticket.heic": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/ticket.heic",
    "ok": false,
    "error": "FileConversionException: File conversion failed after 1 attempts:\n - AudioConverter threw FileNotFoundError with message: [Errno 2] No such file or directory: 'ffprobe'\n",
-   "seconds": 0.006747125000060805,
-   "peak_rss_mb": 208.53125,
+   "seconds": 0.0035018230000218864,
+   "peak_rss_mb": 208.0234375,
    "outcome": "error"
   }
  }

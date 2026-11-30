@@ -14,20 +14,20 @@
 <text class="label" x="138" y="80" text-anchor="end">Kreuzberg</text>
 <path class="bar" d="M150,64 h0 a2,2 0 0 1 2,2 v18 a2,2 0 0 1 -2,2 h-0 z"/>
 <text class="label" x="160" y="80">4 s</text>
-<text class="label" x="138" y="118" text-anchor="end" font-weight="600">OpenDocKit</text>
-<path class="bar us" d="M150,102 h5.692967976229779 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-5.692967976229779 z"/>
-<text class="label" x="167.69296797622977" y="118">37 s</text>
-<text class="label" x="138" y="156" text-anchor="end">MarkItDown</text>
-<path class="bar" d="M150,140 h5.930670188180917 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-5.930670188180917 z"/>
-<text class="label" x="167.93067018818093" y="156">38 s</text>
+<text class="label" x="138" y="118" text-anchor="end">MarkItDown</text>
+<path class="bar" d="M150,102 h8.417685794920038 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-8.417685794920038 z"/>
+<text class="label" x="170.41768579492003" y="118">33 s</text>
+<text class="label" x="138" y="156" text-anchor="end" font-weight="600">OpenDocKit</text>
+<path class="bar us" d="M150,140 h9.65945437441204 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-9.65945437441204 z"/>
+<text class="label" x="171.65945437441204" y="156">36 s</text>
 <text class="label" x="138" y="194" text-anchor="end">Unstructured</text>
-<path class="bar" d="M150,178 h9.628260151865302 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-9.628260151865302 z"/>
-<text class="label" x="171.6282601518653" y="194">52 s</text>
+<path class="bar" d="M150,178 h15.454374412041393 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-15.454374412041393 z"/>
+<text class="label" x="177.4543744120414" y="194">52 s</text>
 <text class="label" x="138" y="232" text-anchor="end">kordoc</text>
-<path class="bar" d="M150,216 h151.4572466160449 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-151.4572466160449 z"/>
-<text class="label" x="313.4572466160449" y="232">589 s · with models</text>
+<path class="bar" d="M150,216 h141.58795860771403 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-141.58795860771403 z"/>
+<text class="label" x="303.58795860771403" y="232">387 s · with models</text>
 <text class="label" x="138" y="270" text-anchor="end">Docling</text>
 <path class="bar" d="M150,254 h396.0 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-396.0 z"/>
-<text class="label" x="558.0" y="270">1,514 s · with models</text>
+<text class="label" x="558.0" y="270">1,063 s · with models</text>
 <text class="note" x="24" y="320" font-size="12">4 cores, no GPU. Tool versions and method: benchmarks/README.md</text>
 </svg>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 358" width="760" height="358" role="img" aria-label="The same 200 documents in five more formats">
+<style>
+  .surface { fill: #fcfcfb; } .title { fill: #0b0b0b; font-weight: 600; } .label { fill: #0b0b0b; }
+  .note, .tick { fill: #52514e; } .axis { stroke: #d8d7d2; } .bar { fill: #9a9993; } .bar.us { fill: #2a78d6; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #1a1a19; } .title, .label { fill: #f0efec; } .note, .tick { fill: #c3c2b7; }
+    .axis { stroke: #3a3a37; } .bar { fill: #7d7c76; } .bar.us { fill: #3987e5; }
+  }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; }
+</style>
+<rect class="surface" width="760" height="358" rx="8"/>
+<text class="title" x="24" y="32" font-size="16">The same 200 documents in five more formats</text>
+<text class="tick" x="150.0" y="68" font-size="13">DOCX</text>
+<line class="axis" x1="150.0" y1="78" x2="150.0" y2="306"/>
+<text class="tick" x="267.2" y="68" font-size="13">ODT</text>
+<line class="axis" x1="267.2" y1="78" x2="267.2" y2="306"/>
+<text class="tick" x="384.4" y="68" font-size="13">RTF</text>
+<line class="axis" x1="384.4" y1="78" x2="384.4" y2="306"/>
+<text class="tick" x="501.6" y="68" font-size="13">HTML</text>
+<line class="axis" x1="501.6" y1="78" x2="501.6" y2="306"/>
+<text class="tick" x="618.8" y="68" font-size="13">EPUB</text>
+<line class="axis" x1="618.8" y1="78" x2="618.8" y2="306"/>
+<text class="label" x="138" y="102" text-anchor="end" font-weight="600">OpenDocKit</text>
+<path class="bar us" d="M150.0,86 h53.5 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.5 z"/>
+<text class="label" x="213.5" y="102" font-size="13">0.99</text>
+<path class="bar us" d="M267.2,86 h53.5 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.5 z"/>
+<text class="label" x="330.7" y="102" font-size="13">0.99</text>
+<path class="bar us" d="M384.4,86 h53.5 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.5 z"/>
+<text class="label" x="447.9" y="102" font-size="13">0.99</text>
+<path class="bar us" d="M501.6,86 h53.4 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.4 z"/>
+<text class="label" x="565.0" y="102" font-size="13">0.99</text>
+<path class="bar us" d="M618.8,86 h53.5 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.5 z"/>
+<text class="label" x="682.3" y="102" font-size="13">0.99</text>
+<text class="label" x="138" y="140" text-anchor="end">Docling</text>
+<path class="bar" d="M150.0,124 h53.4 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.4 z"/>
+<text class="label" x="213.4" y="140" font-size="13">0.99</text>
+<path class="bar" d="M267.2,124 h53.4 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.4 z"/>
+<text class="label" x="330.6" y="140" font-size="13">0.99</text>
+<path class="bar" d="M384.4,124 h53.3 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.3 z"/>
+<text class="label" x="447.7" y="140" font-size="13">0.99</text>
+<path class="bar" d="M501.6,124 h48.7 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-48.7 z"/>
+<text class="label" x="560.3" y="140" font-size="13">0.91</text>
+<path class="bar" d="M618.8,124 h51.9 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-51.9 z"/>
+<text class="label" x="680.7" y="140" font-size="13">0.96</text>
+<text class="label" x="138" y="178" text-anchor="end">Unstructured</text>
+<path class="bar" d="M150.0,162 h53.7 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.7 z"/>
+<text class="label" x="213.7" y="178" font-size="13">1.00</text>
+<path class="bar" d="M267.2,162 h53.7 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.7 z"/>
+<text class="label" x="330.9" y="178" font-size="13">1.00</text>
+<path class="bar" d="M384.4,162 h38.9 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-38.9 z"/>
+<text class="label" x="433.3" y="178" font-size="13">0.74</text>
+<path class="bar" d="M501.6,162 h53.5 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.5 z"/>
+<text class="label" x="565.1" y="178" font-size="13">0.99</text>
+<path class="bar" d="M618.8,162 h53.5 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.5 z"/>
+<text class="label" x="682.3" y="178" font-size="13">0.99</text>
+<text class="label" x="138" y="216" text-anchor="end">Kreuzberg</text>
+<path class="bar" d="M150.0,200 h53.4 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.4 z"/>
+<text class="label" x="213.4" y="216" font-size="13">0.99</text>
+<path class="bar" d="M267.2,200 h53.3 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.3 z"/>
+<text class="label" x="330.5" y="216" font-size="13">0.99</text>
+<path class="bar" d="M384.4,200 h38.9 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-38.9 z"/>
+<text class="label" x="433.3" y="216" font-size="13">0.74</text>
+<path class="bar" d="M501.6,200 h47.5 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-47.5 z"/>
+<text class="label" x="559.1" y="216" font-size="13">0.89</text>
+<path class="bar" d="M618.8,200 h53.6 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.6 z"/>
+<text class="label" x="682.4" y="216" font-size="13">0.99</text>
+<text class="label" x="138" y="254" text-anchor="end">MarkItDown</text>
+<path class="bar" d="M150.0,238 h53.5 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.5 z"/>
+<text class="label" x="213.5" y="254" font-size="13">0.99</text>
+<text class="note" x="275.2" y="254">—</text>
+<path class="bar" d="M384.4,238 h5.7 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-5.7 z"/>
+<text class="label" x="400.1" y="254" font-size="13">0.17</text>
+<path class="bar" d="M501.6,238 h53.5 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.5 z"/>
+<text class="label" x="565.1" y="254" font-size="13">0.99</text>
+<path class="bar" d="M618.8,238 h50.4 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-50.4 z"/>
+<text class="label" x="679.2" y="254" font-size="13">0.94</text>
+<text class="label" x="138" y="292" text-anchor="end">kordoc</text>
+<path class="bar" d="M150.0,276 h53.4 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-53.4 z"/>
+<text class="label" x="213.4" y="292" font-size="13">0.99</text>
+<text class="note" x="275.2" y="292">—</text>
+<text class="note" x="392.4" y="292">—</text>
+<text class="note" x="509.6" y="292">—</text>
+<text class="note" x="626.8" y="292">—</text>
+<text class="note" x="24" y="342" font-size="12">Scored against the reference of each file. — reads none. Tool versions and method: benchmarks/README.md</text>
+</svg>

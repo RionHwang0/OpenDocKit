@@ -276,6 +276,8 @@ def main() -> None:
         twins_table=twins_table, twin_metrics=twin_metrics, twin_formats_word=WORDS[len(twin_score)],
         twin_all=(f"{join(twin_all)} {'is' if len(twin_all) == 1 else 'are'} at {TWIN_HIGH} or above in all {WORDS[len(twin_score)]}"
                   if twin_all else f"No tool is at {TWIN_HIGH} or above in all {WORDS[len(twin_score)]}"),
+        twin_others=(f" Every other tool reads none of one format or falls under {TWIN_HIGH} in one."
+                     if twin_all == ["OpenDocKit"] else ""),
         twin_us_low=f"{min(row['opendockit'] for row in twin_score.values()):.3f}", pairs_section=pairs_section,
         probes=len(PROBES), formats=len(COVERAGE), files=files, hostile_files=hostile_files,
         us_probes=probe_pass["opendockit"], second=NAMES[order[1]], second_probes=probe_pass[order[1]],
@@ -300,6 +302,9 @@ def main() -> None:
         pdf_us_memory=us_pdf["peak_rss_mb"], pdf_tables=pdf_documents["teds"]["documents"], pdf_headings=pdf_documents["mhs"]["documents"],
         pdf_us_teds=f"{us_pdf['means']['teds']['mean']:.3f}", pdf_docling_teds=f"{docling_pdf['means']['teds']['mean']:.3f}",
         pdf_kordoc_teds=f"{kordoc_pdf['means']['teds']['mean']:.3f}",
+        pdf_open_documents=us_pdf["halves"]["open"]["documents"], pdf_holdout_documents=us_pdf["halves"]["holdout"]["documents"],
+        **{f"pdf_{name}_{half}": f"{data['halves'][half]['mean']:.3f}" for name, data in (("us", us_pdf), ("docling", docling_pdf), ("kordoc", kordoc_pdf))
+           for half in ("holdout", "open")},
         pdf_failures=("Every tool returned text for all 200." if not pdf_failed else f"{join(pdf_failed)} did not return text for every file."),
         us_install=install["opendockit"]["megabytes"], us_packages=install["opendockit"]["packages"], cache_note=cache_note,
         opendockit_build=("built from the commit above (" + summary["tools"]["opendockit"] + " plus what has been merged since)"
@@ -353,6 +358,8 @@ what came out, including the places where OpenDocKit is not the best choice.
   and scans). {formats_note}
 - **Structure.** Of {probes} yes/no checks such as "is the merged cell still attached to its row", OpenDocKit passes
   {us_probes} and the next tool, {second}, passes {second_probes}. The checks are ours; section 2 says how to read that.
+- **The other formats, on the same documents.** The 200 documents of a PDF benchmark we did not write, written as
+  DOCX, ODT, RTF, HTML and EPUB and scored against its references: {twin_all}.{twin_others}
 - **PDF, on a benchmark we did not write.** On the 200 PDFs of
   [opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench), {pdf_first} scores highest
   ({pdf_first_score}), Docling {pdf_docling} and OpenDocKit {pdf_us}. kordoc and Docling run models: kordoc needed
@@ -366,6 +373,8 @@ what came out, including the places where OpenDocKit is not the best choice.
 - **Hostile input.** On {hostile_files} fuzzer findings and attack files, {hostile_verdict}. {hostile_clean} got
   through all of them; OpenDocKit's largest process was {us_hostile_memory} MB.
 - **Footprint.** OpenDocKit installs {us_install} MB in {us_packages} packages and downloads no model.
+
+![The same 200 documents in five more formats](charts/formats-scored.svg)
 
 ![Structure checks passed](charts/structure-checks.svg)
 
@@ -454,10 +463,16 @@ scorer was checked against the per-document scores the benchmark itself publishe
   row.
 - **The price is time and memory.** kordoc took {pdf_kordoc_times} times as long as OpenDocKit and Docling
   {pdf_docling_times} times, on a machine without a GPU; OpenDocKit stayed under {pdf_us_memory} MB.
-- **Two of these scores are not blind tests.** OpenDocKit keeps these 200 documents as a regression gate (no change
-  may lower a mean, [`evals/README.md`](../evals/README.md)), and kordoc's
-  [changelog](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md) tracks them document by document, so
-  both are likely to score higher here than on PDFs neither has seen. The benchmark is also English: it says little about Korean PDFs, which is what kordoc is built for.
+- **Two of these scores are not blind tests.** kordoc's
+  [changelog](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md) tracks these 200 documents one by
+  one, and OpenDocKit keeps them as a regression gate (no change may lower a mean,
+  [`evals/README.md`](../evals/README.md)). Both are likely to score higher here than on PDFs neither has seen.
+- **Half of them OpenDocKit only runs.** Since November 2026 its rules are written on {pdf_open_documents} of the
+  documents and the other {pdf_holdout_documents} are scored but never read
+  ([`evals/pdf_benchmark_holdout.txt`](../evals/pdf_benchmark_holdout.txt); before that, all 200 were open). On that
+  half OpenDocKit scores {pdf_us_holdout}, Docling {pdf_docling_holdout} and kordoc {pdf_kordoc_holdout}; on the open
+  half {pdf_us_open}, {pdf_docling_open} and {pdf_kordoc_open}.
+- The benchmark is English: it says little about Korean PDFs, which is what kordoc is built for.
 - The benchmark's own leaderboard lists engines we did not run (OpenDataLoader, Marker, MinerU and others). Their
   published figures are in its README; the scores here are from this run only, with each tool's current version.
 - OpenDocKit ran with page markers and image placeholders switched off, as in its own scorecard: they are marks it
@@ -474,6 +489,10 @@ was scored as in section 3 ([`score_twins.py`](score_twins.py)).
 
 - {twin_all}. OpenDocKit's lowest is {twin_us_low}.
 - "reads none" means the tool returned text for none of the 200 files of that format.
+- What the low scores are, from the saved outputs of this run: MarkItDown returns an RTF file as its source, control
+  words and all; Kreuzberg and Unstructured read the text and tables of the RTF files and write none of their
+  headings; Kreuzberg opens each HTML page with the metadata of its head, the title as a heading among it. We did
+  not look into the others.
 - These are clean documents written by a program: headings carry heading styles and tables are tables. A score near 1
   says a reader loses nothing the format states. It does not say how a reader copes with a document a person
   made, where a heading is often only a bold line; section 5 looks at real files.

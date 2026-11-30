@@ -1,6 +1,6 @@
 {
  "opendockit": {
-  "megabytes": 103,
+  "megabytes": 104,
   "packages": 21
  },
  "markitdown": {
@@ -12,15 +12,15 @@
   "packages": 46
  },
  "unstructured": {
-  "megabytes": 6746,
+  "megabytes": 6752,
   "packages": 156
  },
  "docling": {
-  "megabytes": 5987,
-  "packages": 123
+  "megabytes": 5989,
+  "packages": 126
  },
  "kordoc": {
   "megabytes": 670,
-  "packages": 139
+  "packages": 138
  }
 }
