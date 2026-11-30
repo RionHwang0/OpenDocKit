@@ -67,7 +67,8 @@ jobs:
           curl -sSL -o "$RUNNER_TEMP/pandoc.deb" https://github.com/jgm/pandoc/releases/download/3.9.0.2/pandoc-3.9.0.2-1-amd64.deb
           sudo dpkg -i "$RUNNER_TEMP/pandoc.deb"
           pandoc --version | head -1; soffice --version | head -1
-          PYTHONPATH=. /venvs/scorer/bin/python evals/make_twins.py \
+          # as root, like the run itself: the environments under /venvs belong to root
+          sudo env "PATH=$PATH" PYTHONPATH=. /venvs/scorer/bin/python evals/make_twins.py \
             "$RUNNER_TEMP/pdfbench/opendataloader-bench/ground-truth/markdown" "$RUNNER_TEMP/twins"
       - name: Download the Korean pairs (press releases published as HWPX and as PDF)
         if: inputs.suite == 'all' || inputs.suite == 'pairs'
@@ -75,7 +76,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 30
         run: |
-          PYTHONPATH=. /venvs/scorer/bin/python evals/fetch_korean_pairs.py "$RUNNER_TEMP/korean"
+          sudo env "PATH=$PATH" PYTHONPATH=. /venvs/scorer/bin/python evals/fetch_korean_pairs.py "$RUNNER_TEMP/korean"
           ls "$RUNNER_TEMP/korean/pdf" | wc -l
       - name: Run
         run: |
