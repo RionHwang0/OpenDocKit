@@ -3,7 +3,7 @@
   "docling": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 12.0,
+   "total_seconds": 17.9,
    "means": {
     "overall": {
      "mean": 0.9896,
@@ -42,7 +42,7 @@
   "kordoc": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 1.9,
+   "total_seconds": 2.1,
    "means": {
     "overall": {
      "mean": 0.9904,
@@ -81,7 +81,7 @@
   "kreuzberg": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 0.4,
+   "total_seconds": 1.1,
    "means": {
     "overall": {
      "mean": 0.9896,
@@ -120,7 +120,7 @@
   "markitdown": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 12.5,
+   "total_seconds": 35.1,
    "means": {
     "overall": {
      "mean": 0.9918,
@@ -159,7 +159,7 @@
   "opendockit": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 1.7,
+   "total_seconds": 3.0,
    "means": {
     "overall": {
      "mean": 0.9915,
@@ -198,7 +198,7 @@
   "unstructured": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 22.1,
+   "total_seconds": 54.8,
    "means": {
     "overall": {
      "mean": 0.9956,
@@ -239,7 +239,7 @@
   "docling": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 11.6,
+   "total_seconds": 18.3,
    "means": {
     "overall": {
      "mean": 0.9895,
@@ -283,7 +283,7 @@
   "kreuzberg": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 0.4,
+   "total_seconds": 0.5,
    "means": {
     "overall": {
      "mean": 0.9884,
@@ -322,12 +322,12 @@
   "markitdown": {
    "documents": 200,
    "read": 0,
-   "total_seconds": 3.4
+   "total_seconds": 6.5
   },
   "opendockit": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 0.9,
+   "total_seconds": 1.5,
    "means": {
     "overall": {
      "mean": 0.992,
@@ -366,7 +366,7 @@
   "unstructured": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 45.7,
+   "total_seconds": 47.6,
    "means": {
     "overall": {
      "mean": 0.9956,
@@ -407,7 +407,7 @@
   "docling": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 95.9,
+   "total_seconds": 104.4,
    "means": {
     "overall": {
      "mean": 0.9878,
@@ -451,7 +451,7 @@
   "kreuzberg": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 0.4,
+   "total_seconds": 0.5,
    "means": {
     "overall": {
      "mean": 0.7405,
@@ -490,7 +490,7 @@
   "markitdown": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 3.8,
+   "total_seconds": 6.5,
    "means": {
     "overall": {
      "mean": 0.1678,
@@ -529,7 +529,7 @@
   "opendockit": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 0.9,
+   "total_seconds": 1.3,
    "means": {
     "overall": {
      "mean": 0.9915,
@@ -568,7 +568,7 @@
   "unstructured": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 35.5,
+   "total_seconds": 39.5,
    "means": {
     "overall": {
      "mean": 0.7399,
@@ -609,7 +609,7 @@
   "docling": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 10.5,
+   "total_seconds": 11.1,
    "means": {
     "overall": {
      "mean": 0.9092,
@@ -692,7 +692,7 @@
   "markitdown": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 4.1,
+   "total_seconds": 7.7,
    "means": {
     "overall": {
      "mean": 0.992,
@@ -731,7 +731,7 @@
   "opendockit": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 1.0,
+   "total_seconds": 1.6,
    "means": {
     "overall": {
      "mean": 0.9898,
@@ -770,7 +770,7 @@
   "unstructured": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 20.4,
+   "total_seconds": 21.9,
    "means": {
     "overall": {
      "mean": 0.9922,
@@ -811,7 +811,7 @@
   "docling": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 10.7,
+   "total_seconds": 11.5,
    "means": {
     "overall": {
      "mean": 0.9632,
@@ -894,7 +894,7 @@
   "markitdown": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 4.4,
+   "total_seconds": 7.8,
    "means": {
     "overall": {
      "mean": 0.9384,
@@ -933,7 +933,7 @@
   "opendockit": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 1.2,
+   "total_seconds": 1.3,
    "means": {
     "overall": {
      "mean": 0.9921,
@@ -972,7 +972,7 @@
   "unstructured": {
    "documents": 200,
    "read": 200,
-   "total_seconds": 30.5,
+   "total_seconds": 33.3,
    "means": {
     "overall": {
      "mean": 0.9922,
@@ -1004,6 +1004,478 @@
     },
     "words": {
      "mean": 0.9968,
+     "documents": 200
+    }
+   }
+  }
+ },
+ "pdf": {
+  "docling": {
+   "documents": 200,
+   "read": 200,
+   "total_seconds": 1117.1,
+   "means": {
+    "overall": {
+     "mean": 0.9158,
+     "documents": 200
+    },
+    "nid": {
+     "mean": 0.9673,
+     "documents": 200
+    },
+    "nid_s": {
+     "mean": 0.9373,
+     "documents": 200
+    },
+    "teds": {
+     "mean": 0.4368,
+     "documents": 42
+    },
+    "teds_s": {
+     "mean": 0.4479,
+     "documents": 42
+    },
+    "mhs": {
+     "mean": 0.9267,
+     "documents": 107
+    },
+    "mhs_s": {
+     "mean": 0.9477,
+     "documents": 107
+    },
+    "words": {
+     "mean": 0.9884,
+     "documents": 200
+    }
+   }
+  },
+  "kordoc": {
+   "documents": 200,
+   "read": 200,
+   "total_seconds": 5.7,
+   "means": {
+    "overall": {
+     "mean": 0.9313,
+     "documents": 200
+    },
+    "nid": {
+     "mean": 0.9658,
+     "documents": 200
+    },
+    "nid_s": {
+     "mean": 0.9693,
+     "documents": 200
+    },
+    "teds": {
+     "mean": 0.4553,
+     "documents": 42
+    },
+    "teds_s": {
+     "mean": 0.5362,
+     "documents": 42
+    },
+    "mhs": {
+     "mean": 0.9709,
+     "documents": 107
+    },
+    "mhs_s": {
+     "mean": 0.9898,
+     "documents": 107
+    },
+    "words": {
+     "mean": 0.9916,
+     "documents": 200
+    }
+   }
+  },
+  "kreuzberg": {
+   "documents": 200,
+   "read": 200,
+   "total_seconds": 2.3,
+   "means": {
+    "overall": {
+     "mean": 0.8698,
+     "documents": 200
+    },
+    "nid": {
+     "mean": 0.9477,
+     "documents": 200
+    },
+    "nid_s": {
+     "mean": 0.9246,
+     "documents": 200
+    },
+    "teds": {
+     "mean": 0.0137,
+     "documents": 42
+    },
+    "teds_s": {
+     "mean": 0.0147,
+     "documents": 42
+    },
+    "mhs": {
+     "mean": 0.9356,
+     "documents": 107
+    },
+    "mhs_s": {
+     "mean": 0.972,
+     "documents": 107
+    },
+    "words": {
+     "mean": 0.9676,
+     "documents": 200
+    }
+   }
+  },
+  "markitdown": {
+   "documents": 200,
+   "read": 200,
+   "total_seconds": 41.6,
+   "means": {
+    "overall": {
+     "mean": 0.6758,
+     "documents": 200
+    },
+    "nid": {
+     "mean": 0.9591,
+     "documents": 200
+    },
+    "nid_s": {
+     "mean": 0.9604,
+     "documents": 200
+    },
+    "teds": {
+     "mean": 0.3581,
+     "documents": 42
+    },
+    "teds_s": {
+     "mean": 0.425,
+     "documents": 42
+    },
+    "mhs": {
+     "mean": 0.0,
+     "documents": 107
+    },
+    "mhs_s": {
+     "mean": 0.0,
+     "documents": 107
+    },
+    "words": {
+     "mean": 0.9917,
+     "documents": 200
+    }
+   }
+  },
+  "opendockit": {
+   "documents": 200,
+   "read": 200,
+   "total_seconds": 30.1,
+   "means": {
+    "overall": {
+     "mean": 0.9763,
+     "documents": 200
+    },
+    "nid": {
+     "mean": 0.9804,
+     "documents": 200
+    },
+    "nid_s": {
+     "mean": 0.9781,
+     "documents": 200
+    },
+    "teds": {
+     "mean": 0.907,
+     "documents": 42
+    },
+    "teds_s": {
+     "mean": 0.915,
+     "documents": 42
+    },
+    "mhs": {
+     "mean": 0.9752,
+     "documents": 107
+    },
+    "mhs_s": {
+     "mean": 0.9849,
+     "documents": 107
+    },
+    "words": {
+     "mean": 0.9985,
+     "documents": 200
+    }
+   }
+  },
+  "unstructured": {
+   "documents": 200,
+   "read": 200,
+   "total_seconds": 44.0,
+   "means": {
+    "overall": {
+     "mean": 0.7822,
+     "documents": 200
+    },
+    "nid": {
+     "mean": 0.9492,
+     "documents": 200
+    },
+    "nid_s": {
+     "mean": 0.9333,
+     "documents": 200
+    },
+    "teds": {
+     "mean": 0.0,
+     "documents": 42
+    },
+    "teds_s": {
+     "mean": 0.0,
+     "documents": 42
+    },
+    "mhs": {
+     "mean": 0.5611,
+     "documents": 107
+    },
+    "mhs_s": {
+     "mean": 0.6504,
+     "documents": 107
+    },
+    "words": {
+     "mean": 0.9908,
+     "documents": 200
+    }
+   }
+  }
+ },
+ "pdf-untagged": {
+  "docling": {
+   "documents": 200,
+   "read": 200,
+   "total_seconds": 1093.2,
+   "means": {
+    "overall": {
+     "mean": 0.9158,
+     "documents": 200
+    },
+    "nid": {
+     "mean": 0.9673,
+     "documents": 200
+    },
+    "nid_s": {
+     "mean": 0.9373,
+     "documents": 200
+    },
+    "teds": {
+     "mean": 0.4368,
+     "documents": 42
+    },
+    "teds_s": {
+     "mean": 0.4479,
+     "documents": 42
+    },
+    "mhs": {
+     "mean": 0.9267,
+     "documents": 107
+    },
+    "mhs_s": {
+     "mean": 0.9477,
+     "documents": 107
+    },
+    "words": {
+     "mean": 0.9884,
+     "documents": 200
+    }
+   }
+  },
+  "kordoc": {
+   "documents": 200,
+   "read": 200,
+   "total_seconds": 6.0,
+   "means": {
+    "overall": {
+     "mean": 0.9313,
+     "documents": 200
+    },
+    "nid": {
+     "mean": 0.9658,
+     "documents": 200
+    },
+    "nid_s": {
+     "mean": 0.9693,
+     "documents": 200
+    },
+    "teds": {
+     "mean": 0.4553,
+     "documents": 42
+    },
+    "teds_s": {
+     "mean": 0.5362,
+     "documents": 42
+    },
+    "mhs": {
+     "mean": 0.9709,
+     "documents": 107
+    },
+    "mhs_s": {
+     "mean": 0.9898,
+     "documents": 107
+    },
+    "words": {
+     "mean": 0.9916,
+     "documents": 200
+    }
+   }
+  },
+  "kreuzberg": {
+   "documents": 200,
+   "read": 200,
+   "total_seconds": 2.7,
+   "means": {
+    "overall": {
+     "mean": 0.8678,
+     "documents": 200
+    },
+    "nid": {
+     "mean": 0.9504,
+     "documents": 200
+    },
+    "nid_s": {
+     "mean": 0.9164,
+     "documents": 200
+    },
+    "teds": {
+     "mean": 0.0137,
+     "documents": 42
+    },
+    "teds_s": {
+     "mean": 0.0147,
+     "documents": 42
+    },
+    "mhs": {
+     "mean": 0.9243,
+     "documents": 107
+    },
+    "mhs_s": {
+     "mean": 0.9548,
+     "documents": 107
+    },
+    "words": {
+     "mean": 0.9737,
+     "documents": 200
+    }
+   }
+  },
+  "markitdown": {
+   "documents": 200,
+   "read": 200,
+   "total_seconds": 40.6,
+   "means": {
+    "overall": {
+     "mean": 0.6758,
+     "documents": 200
+    },
+    "nid": {
+     "mean": 0.9591,
+     "documents": 200
+    },
+    "nid_s": {
+     "mean": 0.9604,
+     "documents": 200
+    },
+    "teds": {
+     "mean": 0.3581,
+     "documents": 42
+    },
+    "teds_s": {
+     "mean": 0.425,
+     "documents": 42
+    },
+    "mhs": {
+     "mean": 0.0,
+     "documents": 107
+    },
+    "mhs_s": {
+     "mean": 0.0,
+     "documents": 107
+    },
+    "words": {
+     "mean": 0.9917,
+     "documents": 200
+    }
+   }
+  },
+  "opendockit": {
+   "documents": 200,
+   "read": 200,
+   "total_seconds": 27.0,
+   "means": {
+    "overall": {
+     "mean": 0.9292,
+     "documents": 200
+    },
+    "nid": {
+     "mean": 0.9618,
+     "documents": 200
+    },
+    "nid_s": {
+     "mean": 0.9582,
+     "documents": 200
+    },
+    "teds": {
+     "mean": 0.4745,
+     "documents": 42
+    },
+    "teds_s": {
+     "mean": 0.5782,
+     "documents": 42
+    },
+    "mhs": {
+     "mean": 0.9705,
+     "documents": 107
+    },
+    "mhs_s": {
+     "mean": 0.9849,
+     "documents": 107
+    },
+    "words": {
+     "mean": 0.9916,
+     "documents": 200
+    }
+   }
+  },
+  "unstructured": {
+   "documents": 200,
+   "read": 200,
+   "total_seconds": 36.8,
+   "means": {
+    "overall": {
+     "mean": 0.7822,
+     "documents": 200
+    },
+    "nid": {
+     "mean": 0.9492,
+     "documents": 200
+    },
+    "nid_s": {
+     "mean": 0.9333,
+     "documents": 200
+    },
+    "teds": {
+     "mean": 0.0,
+     "documents": 42
+    },
+    "teds_s": {
+     "mean": 0.0,
+     "documents": 42
+    },
+    "mhs": {
+     "mean": 0.5611,
+     "documents": 107
+    },
+    "mhs_s": {
+     "mean": 0.6504,
+     "documents": 107
+    },
+    "words": {
+     "mean": 0.9908,
      "documents": 200
     }
    }
