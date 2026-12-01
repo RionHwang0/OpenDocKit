@@ -311,6 +311,9 @@ OpenDocKit 在五种格式上都是 0.99。其他每个工具都有一种格式�
 - **不用模型，PDF 与运行模型的工具同一水平。** 在并非我们编写的基准 opendataloader-bench 的 200 个 PDF 上，
   OpenDocKit 得分 0.889，Docling 0.892。OpenDocKit 用 36 秒和 221 MB，Docling 用 1,063 秒和 3,184 MB。
   其余未运行模型的工具中最高分为 0.697。
+- **在 Word 和 LibreOffice 生成的 PDF 上领先。** 这两个程序默认会把标题和表格写进 PDF 的标签，
+  OpenDocKit 会读取这些标签。同样的 200 份文档保存为带标签的 PDF 后，OpenDocKit 得分 0.976，kordoc 0.931，
+  Docling 0.916。去掉标签后三者相当：0.929、0.931 和 0.916。
 - **韩文办公文档，以及其余格式。** 只有 OpenDocKit 和 kordoc 能读 HWP 和 HWPX。在 49 个真实 HWPX 文件的 32,166 个词中，
   OpenDocKit 丢失 40 个，kordoc 丢失 915 个；OpenDocKit 可读 26 种格式，kordoc 可读 11 种。
 - **为陌生人上传的文件而设计。** 在 113 个模糊测试发现的文件和攻击文件上，它既未崩溃也未卡死，最大的进程为 97 MB。

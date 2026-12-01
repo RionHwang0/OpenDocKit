@@ -322,6 +322,9 @@ opendockit-open-webui --host 0.0.0.0     # then in Open WebUI: Documents → Ext
 - **모델 없이, 모델을 돌리는 도구와 같은 수준의 PDF.** 우리가 만들지 않은 벤치마크인 opendataloader-bench의 PDF
   200개에서 OpenDocKit은 0.889, Docling은 0.892입니다. OpenDocKit은 36초와 221 MB, Docling은 1,063초와 3,184 MB가
   듭니다. 모델을 돌리지 않은 나머지 도구 중 가장 높은 점수는 0.697입니다.
+- **Word와 LibreOffice로 만든 PDF에서 앞섭니다.** 두 프로그램은 PDF를 저장할 때 제목과 표를 태그로 함께 적고,
+  OpenDocKit은 그 태그를 읽습니다. 같은 문서 200개를 태그 있는 PDF로 저장하면 OpenDocKit 0.976, kordoc 0.931,
+  Docling 0.916입니다. 태그를 빼면 셋이 비슷합니다(0.929, 0.931, 0.916).
 - **한국어 문서도, 나머지 형식도.** HWP와 HWPX를 읽는 도구는 OpenDocKit과 kordoc뿐입니다. 실제 HWPX 파일 49개의 단어
   32,166개 중 OpenDocKit은 40개, kordoc은 915개를 빠뜨립니다. 읽는 형식은 OpenDocKit 26개, kordoc 11개입니다.
 - **모르는 사람이 올린 파일을 위해 만들었습니다.** 퍼저가 찾은 파일과 공격용 파일 113개에서 한 번도 죽거나 멈추지

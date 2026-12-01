@@ -320,6 +320,9 @@ reads none of one format or falls under 0.95 in one.
 - **PDF without a model, level with a tool that runs one.** On the 200 PDFs of opendataloader-bench, a benchmark we
   did not write, OpenDocKit scores 0.889 and Docling 0.892. OpenDocKit takes 36 seconds and 221 MB; Docling takes
   1,063 seconds and 3,184 MB. The best of the other tools that ran no model scores 0.697.
+- **Ahead on PDFs from Word and LibreOffice.** Both write the headings and tables of a PDF into its tags by default,
+  and OpenDocKit reads them. The same 200 documents saved as tagged PDFs score 0.976 with OpenDocKit, 0.931 with
+  kordoc and 0.916 with Docling. Without the tags the three are level: 0.929, 0.931 and 0.916.
 - **Korean office documents, with the rest.** Only OpenDocKit and kordoc read HWP and HWPX. Of the 32,166 words in 49
   real HWPX files OpenDocKit loses 40 and kordoc 915, and OpenDocKit reads 26 formats where kordoc reads 11.
 - **Made for uploads from strangers.** On 113 fuzzer findings and attack files it neither crashed nor hung, and its
