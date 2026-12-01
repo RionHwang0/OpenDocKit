@@ -294,6 +294,30 @@ was scored as in section 3 ([`score_twins.py`](score_twins.py)).
 
 </details>
 
+### The same documents as new PDFs
+
+LibreOffice saved each of those DOCX files as a PDF twice: as it does by default, with a structure tree that states
+the headings and tables (a tagged PDF, as Word writes too), and without one, so that a reader has only the page.
+They are new PDFs of the same 200 documents, with the same answers, and none of the PDFs of section 3.
+
+| New PDFs of the 200 documents | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| The same PDFs without tags: overall | 0.929 | 0.676 | 0.868 | 0.782 | 0.916 | **0.931** |
+| Saved with tags (LibreOffice's default): overall | **0.976** | 0.676 | 0.870 | 0.782 | 0.916 | 0.931 |
+| The same PDFs without tags: reading order | 0.962 | 0.959 | 0.950 | 0.949 | **0.967** | 0.966 |
+| Saved with tags (LibreOffice's default): reading order | **0.980** | 0.959 | 0.948 | 0.949 | 0.967 | 0.966 |
+| The same PDFs without tags: tables | **0.474** | 0.358 | 0.014 | 0.000 | 0.437 | 0.455 |
+| Saved with tags (LibreOffice's default): tables | **0.907** | 0.358 | 0.014 | 0.000 | 0.437 | 0.455 |
+| The same PDFs without tags: headings | **0.971** | 0.000 | 0.924 | 0.561 | 0.927 | **0.971** |
+| Saved with tags (LibreOffice's default): headings | **0.975** | 0.000 | 0.936 | 0.561 | 0.927 | 0.971 |
+
+- Table scores, on the PDFs of section 3 and then on these PDFs without tags: kordoc 0.981 → 0.455, Docling 0.925 → 0.437, OpenDocKit 0.803 → 0.474, MarkItDown 0.273 → 0.358, Kreuzberg 0.018 → 0.014, Unstructured 0.000 → 0.000. pandoc writes these tables
+  without rules, and with no rule and no tag a table is found from the alignment of its text alone.
+- A reader that uses the tags gets the tables back from them: OpenDocKit reads the structure tree where the page
+  agrees with it. MarkItDown, Unstructured, Docling and kordoc scored the same with tags and without.
+- OpenDocKit keeps both sets of PDFs as a regression gate too ([`evals/README.md`](../evals/README.md)), and has
+  looked at the untagged ones while working on tables. No other tool here was made with them in view.
+
 ## 5. Real files from other projects
 
 743 documents taken from the test suites of Apache POI, pdfplumber, hwplib and hwpxlib

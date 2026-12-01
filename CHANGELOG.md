@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- **The benchmark reads the 200 documents as new PDFs too.** LibreOffice saves each DOCX twin as a PDF with its tags
+  and without them, and every tool is scored on both against the same references. On the tagged PDFs OpenDocKit scores
+  0.976 (kordoc 0.931, Docling 0.916); without tags 0.929 (kordoc 0.931, Docling 0.916), with the highest table score
+  of the six (0.474; kordoc 0.455, Docling 0.437). The report gives each tool's table score on the benchmark PDFs
+  beside these.
+
 ## [0.4.0] - 2026-11-30
 
 This release is mostly PDF, and it was written from real PDFs: a census of the programs that write them and a few

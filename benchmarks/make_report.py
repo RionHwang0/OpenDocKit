@@ -33,6 +33,7 @@ RUNTIME = {"opendockit": "Python", "markitdown": "Python", "kreuzberg": "Rust co
 # a text layer, and Kreuzberg calls Tesseract only for a page without text.
 PDF_MODELS = {"docling", "kordoc"}
 PAIRS_MIN = 30  # the publisher's site may close the connection to a runner abroad after a few files: too few say nothing
+METRIC_NAMES = {"overall": "overall", "nid": "reading order", "teds": "tables", "mhs": "headings"}
 TWIN_HIGH = 0.95  # a format twin read without loss scores near 1; under this, something the format states was lost
 WORDS = {4: "four", 5: "five", 6: "six", 7: "seven"}
 MARK = {"pass": "✅", "partial": "🟡", "fail": "❌", "missing": "·"}
@@ -176,7 +177,8 @@ def main() -> None:
     pdf_failed = [NAMES[tool] for tool in tools if set(pdf[tool]["outcomes"]) - {"ok"}]
 
     # ---- the format twins and the Korean pairs -------------------------------------------------------------------------
-    twins = summary["twins"]
+    pdf_twins = {name: row for name, row in summary["twins"].items() if name.startswith("pdf")}
+    twins = {name: row for name, row in summary["twins"].items() if not name.startswith("pdf")}
     twin_score = {name: {tool: row[tool]["means"]["overall"]["mean"] if row.get(tool, {}).get("read") else None for tool in tools}
                   for name, row in twins.items()}
     twin_rows = []
@@ -192,6 +194,28 @@ def main() -> None:
     twin_all = [NAMES[tool] for tool in tools if twin_high[tool] == len(twin_score)]
     twin_metrics = table(["OpenDocKit", "Reading order (NID)", "Tables (TEDS)", "Headings (MHS)", "Words kept"], [
         [name.upper()] + [f"{twins[name]['opendockit']['means'][key]['mean']:.3f}" for key in ("nid", "teds", "mhs", "words")] for name in twins])
+
+    pdf_twin_section = ""
+    if len(pdf_twins) == 2:
+        label = {"pdf": "Saved with tags (LibreOffice's default)", "pdf-untagged": "The same PDFs without tags"}
+        rows = []
+        for key in ("overall", "nid", "teds", "mhs"):
+            for name in ("pdf-untagged", "pdf"):
+                values = {tool: pdf_twins[name][tool]["means"][key]["mean"] for tool in tools if pdf_twins[name].get(tool, {}).get("read")}
+                best = max(values.values())
+                rows.append([f"{label[name]}: {METRIC_NAMES[key]}"] + [
+                    "reads none" if tool not in values else f"**{values[tool]:.3f}**" if round(values[tool], 3) == round(best, 3) else f"{values[tool]:.3f}"
+                    for tool in tools])
+        benchmark = {tool: pdf[tool]["means"]["teds"]["mean"] for tool in tools}
+        untagged = {tool: pdf_twins["pdf-untagged"][tool]["means"]["teds"]["mean"] for tool in tools if pdf_twins["pdf-untagged"].get(tool, {}).get("read")}
+        pdf_twin_section = PDF_TWINS.format(
+            table=table(["New PDFs of the 200 documents", *head], rows),
+            same=(" " + join([NAMES[tool] for tool in tools if tool in untagged and pdf_twins["pdf"].get(tool, {}).get("read")
+                               and pdf_twins["pdf"][tool]["means"]["overall"]["mean"] == pdf_twins["pdf-untagged"][tool]["means"]["overall"]["mean"]])
+                  + " scored the same with tags and without." if any(
+                      tool in untagged and pdf_twins["pdf"].get(tool, {}).get("read")
+                      and pdf_twins["pdf"][tool]["means"]["overall"]["mean"] == pdf_twins["pdf-untagged"][tool]["means"]["overall"]["mean"] for tool in tools) else ""),
+            falls=", ".join(f"{NAMES[tool]} {benchmark[tool]:.3f} → {untagged[tool]:.3f}" for tool in sorted(untagged, key=lambda tool: -benchmark[tool])))
 
     pairs = summary.get("pairs") or {}
     pairs_section = ""
@@ -279,6 +303,7 @@ def main() -> None:
         twin_others=(f" Every other tool reads none of one format or falls under {TWIN_HIGH} in one."
                      if twin_all == ["OpenDocKit"] else ""),
         twin_us_low=f"{min(row['opendockit'] for row in twin_score.values()):.3f}", pairs_section=pairs_section,
+        pdf_twin_section=pdf_twin_section,
         probes=len(PROBES), formats=len(COVERAGE), files=files, hostile_files=hostile_files,
         us_probes=probe_pass["opendockit"], second=NAMES[order[1]], second_probes=probe_pass[order[1]],
         us_coverage=coverage_pass["opendockit"], us_vision=vision_total, vision_version=vision["version"] if vision else "",
@@ -316,6 +341,24 @@ def main() -> None:
 
 def join(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1] if names else "none"
+
+
+PDF_TWINS = """### The same documents as new PDFs
+
+LibreOffice saved each of those DOCX files as a PDF twice: as it does by default, with a structure tree that states
+the headings and tables (a tagged PDF, as Word writes too), and without one, so that a reader has only the page.
+They are new PDFs of the same 200 documents, with the same answers, and none of the PDFs of section 3.
+
+{table}
+
+- Table scores, on the PDFs of section 3 and then on these PDFs without tags: {falls}. pandoc writes these tables
+  without rules, and with no rule and no tag a table is found from the alignment of its text alone.
+- A reader that uses the tags gets the tables back from them: OpenDocKit reads the structure tree where the page
+  agrees with it.{same}
+- OpenDocKit keeps both sets of PDFs as a regression gate too ([`evals/README.md`](../evals/README.md)), and has
+  looked at the untagged ones while working on tables. No other tool here was made with them in view.
+
+"""
 
 
 PAIRS = """### Korean documents published as HWPX and as PDF
@@ -506,7 +549,7 @@ was scored as in section 3 ([`score_twins.py`](score_twins.py)).
 
 </details>
 
-{pairs_section}## 5. Real files from other projects
+{pdf_twin_section}{pairs_section}## 5. Real files from other projects
 
 {files} documents taken from the test suites of Apache POI, pdfplumber, hwplib and hwpxlib
 ([`corpus.py`](corpus.py) picks up to 100 per format at even intervals). Nobody here wrote or chose these files for a

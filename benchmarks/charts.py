@@ -112,7 +112,7 @@ def main() -> None:
     draw("pdf-time.svg", "Seconds to convert those 200 PDFs (shorter is better)", "4 cores, no GPU.",
          taken, lambda tool: f"{taken[tool]:,.0f} s" + (" · with models" if tool in MODELS else ""), lowest=True)
 
-    twins = summary["twins"]
+    twins = {name: row for name, row in summary["twins"].items() if not name.startswith("pdf")}
     scores = {tool: [row[tool]["means"]["overall"]["mean"] if row.get(tool, {}).get("read") else None for row in twins.values()] for tool in tools}
     order = sorted(tools, key=lambda tool: -sum(value or 0.0 for value in scores[tool]))
     grid_chart("The same 200 documents in five more formats", f"Scored against the reference of each file. \u2014 reads none. {source}",
