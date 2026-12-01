@@ -552,7 +552,8 @@ def _with_short_rules_through(page: object, table: object) -> object:
     outer one reaching further: the shorter rules made no cell boundary, and the last row became one cell over three
     columns, its texts read in turn line by line (benchmark 01030000000182). The table is replaced only when exactly one
     table of three columns at least is found again, with the same rows, more cells, and every character it held still in
-    a cell: a box of two columns is as often a drawing as a table (Pinned by:
+    a cell: a box of two columns is as often a drawing as a table. A rule is not drawn on through a character below its
+    end (Pinned by:
     test_pdf_table_columns.py::TestShortRulesThroughTheLastRow).
     """
     rows = getattr(table, "rows", None)
@@ -565,10 +566,14 @@ def _with_short_rules_through(page: object, table: object) -> object:
         return table
     positions, verticals = _verticals_by_x(page)
     lines = []
+    written = [char for char in page.chars if char["text"].strip() and char["top"] < bottom and char["bottom"] > last_top]
     for cell in (cell for cell in rows[-1].cells if cell):
         for edge in verticals[bisect_right(positions, cell[0] + 1.5):bisect_left(positions, cell[2] - 1.5)]:
             if edge["top"] <= last_top + 1.5 and last_top + height * _SHORT_RULE_REACH <= edge["bottom"] < bottom - 1.5:
-                lines.append(_rule_line(edge["x0"], last_top, edge["x0"], bottom))
+                x = edge["x0"]
+                # drawn on, the rule may cut through no character: text that runs across it there is one cell's
+                if not any(char["x0"] < x < char["x1"] and char["bottom"] > edge["bottom"] for char in written):
+                    lines.append(_rule_line(x, last_top, x, bottom))
     if not lines:
         return table
     box = _region_on_page(page, x0, top, x1, bottom)
@@ -921,15 +926,23 @@ def _with_headers_above(page: object, tables: list) -> list:
     paragraphs above it (benchmark 01030000000182). Added only to a table whose first row is not short cells already,
     when that line is one line within `_HEADER_ABOVE_GAP` character heights of the rule, set apart from the line above
     it, wholly within the table's width, and short pieces in all its columns but one at most, each piece in one column
-    and a gap of a character height at least between two columns — a title over a table runs across them (Pinned by:
+    and a gap of a character height at least between two columns — a title over a table runs across them. Characters in a
+    cell of any table are left out, and no other table may end right above: the last row of the table above is no
+    header of the next (Pinned by:
     test_pdf_table_columns.py::TestHeaderAboveTheTopRule).
     """
     if not tables:
         return tables
-    chars = [char for char in page.chars if char["text"] and char["top"] == char["top"]]
+    # characters in a cell of any table are that table's: the last row of a table above is no header of the one below
+    held = _BoxIndex([box for _, _, boxes, _ in tables for box in boxes if box]).holds
+    chars = sorted((char for char in page.chars if char["text"] and char["top"] == char["top"] and char["bottom"] == char["bottom"]
+                    and not held(char)), key=lambda char: char["bottom"])
+    bottoms = [char["bottom"] for char in chars]
     added = []
     for bbox, rows, boxes, header in tables:
-        found = _header_above(chars, bbox, rows, boxes) if header is None else None
+        near = chars[bisect_right(bottoms, bbox[1] - 60):bisect_right(bottoms, bbox[1] + 0.5)]
+        others = [other for other, _, _, _ in tables if other is not bbox]
+        found = _header_above(near, bbox, rows, boxes, others) if header is None else None
         if found is None:
             added.append((bbox, rows, boxes, header))
             continue
@@ -940,7 +953,8 @@ def _with_headers_above(page: object, tables: list) -> list:
     return added
 
 
-def _header_above(chars: list[dict], bbox: tuple, rows: list, boxes: list) -> tuple[list[str], float] | None:
+def _header_above(chars: list[dict], bbox: tuple, rows: list, boxes: list,
+                  others: list | tuple = ()) -> tuple[list[str], float] | None:
     x0, top = bbox[0], bbox[1]
     firsts = sorted((box for box in boxes if box and abs(box[1] - top) <= 1.5), key=lambda box: box[0])
     if len(rows) < 2 or len(firsts) < 3 or len(firsts) != len(rows[0]):
@@ -948,12 +962,18 @@ def _header_above(chars: list[dict], bbox: tuple, rows: list, boxes: list) -> tu
     above = [char for char in chars if char["text"].strip() and char["bottom"] <= top + 0.5 and char["bottom"] > top - 60]
     if not above:
         return None
-    line = [char for char in above if char["bottom"] > max(char["bottom"] for char in above) - 1.5]
+    lowest = max(char["bottom"] for char in above)
+    line = [char for char in above if char["bottom"] > lowest - 1.5]
     height = statistics.median(char["bottom"] - char["top"] for char in line)
     line_top = min(char["top"] for char in line)
-    if top - max(char["bottom"] for char in line) > height * _HEADER_ABOVE_GAP:
+    if top - lowest > height * _HEADER_ABOVE_GAP:
         return None
-    if any(char["bottom"] > line_top - height * _HEADER_ABOVE_APART for char in above if char not in line):
+    in_line = {id(char) for char in line}
+    if any(char["bottom"] > line_top - height * _HEADER_ABOVE_APART for char in above if id(char) not in in_line):
+        return None
+    # another table ends right above: the line is between two tables, or one table split in two
+    if any(other[3] > line_top - height * _HEADER_ABOVE_APART and other[1] < top - 0.5 and other[0] < bbox[2] and other[2] > x0
+           for other in others):
         return None
     if min(char["x0"] for char in line) < x0 - 1.5 or max(char["x1"] for char in line) > bbox[2] + 1.5:
         return None

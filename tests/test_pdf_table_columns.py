@@ -1849,7 +1849,7 @@ class TestHeaderPiecesInOneColumn:
 
 
 def _slide_grid(*, header: list[str] | None, inner_rule_end: float, words: int = 1, title: str | None = None,
-                first: list[str] | None = None) -> bytes:
+                first: list[str] | None = None, across: str | None = None) -> bytes:
     """A landscape slide with a table ruled the way slides draw it: three full-width rules, no outer sides, rules between
     the columns ending at `inner_rule_end` (the last row has no rule under it), and `header` set over the top rule."""
     from io import BytesIO
@@ -1882,6 +1882,9 @@ def _slide_grid(*, header: list[str] | None, inner_rule_end: float, words: int =
     line(124, 175, 124, inner_rule_end - 16)
     line(383, 175, 383, inner_rule_end)
     line(652, 172, 652, 512)  # the outer one of the inner rules reaches furthest
+    if across:
+        pdf.setFont("Helvetica", 3)
+        pdf.drawString(370, 540 - 512, across)  # under the end of the rule at 383, across where it would go on
     pdf.setFont("Helvetica", 10)
     labels = ["Pack", "Application", "Highlight"]
     for band, (top, label) in enumerate(zip((540 - 190.0, 540 - 280.0, 540 - 390.0), labels, strict=True)):
@@ -1913,6 +1916,25 @@ class TestShortRulesThroughTheLastRow:
 
         assert "cell 22 line 0" in with_short
 
+
+    def test_a_rule_is_not_drawn_on_through_text(self):
+        """Text under the end of a rule, across where it would go on, is one cell's: no rule is drawn through it."""
+        import unittest.mock
+
+        from opendockit.extractors import _pdf_ruled_tables
+
+        calls, real = [], _pdf_ruled_tables._rule_line
+
+        def spy(*args):
+            calls.append(args)
+            return real(*args)
+
+        with unittest.mock.patch.object(_pdf_ruled_tables, "_rule_line", spy):
+            convert(_slide_grid(header=None, inner_rule_end=509, across="a note under the rules"), "a.pdf",
+                    ConvertOptions(page_markers=False))
+
+        drawn = {round(x0) for x0, _, x1, _ in calls if x0 == x1}
+        assert 124 in drawn and 383 not in drawn
 
     def test_a_box_of_two_columns_is_left_as_it_was_found(self):
         """Two columns under rules are as often a drawing (a label and its dimension) as a table: no rule is drawn on."""
@@ -1989,3 +2011,52 @@ class TestHeaderAboveTheTopRule:
                        ConvertOptions(page_markers=False)).text
 
         assert "| | OCR |" not in text
+
+    def test_the_last_row_of_a_table_above_is_no_header_of_the_next(self):
+        """Two ruled tables stacked a few points apart: the upper one's last row stands right over the lower one's top
+        rule, but it is a row of that table, written once."""
+        from io import BytesIO
+
+        from reportlab.pdfgen import canvas
+
+        def grid(pdf, lefts: list[float], heights: list[float], rows: list[list[str]]) -> None:
+            for y in heights:
+                pdf.line(lefts[0], y, lefts[-1], y)
+            for x in lefts:
+                pdf.line(x, heights[0], x, heights[-1])
+            for row, cells in enumerate(rows):
+                for column, text in enumerate(cells):
+                    pdf.drawString(lefts[column] + 4, heights[row + 1] + 4, text)
+
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer, pagesize=(612, 792))
+        pdf.setFont("Helvetica", 10)
+        lefts = [50.0, 200.0, 350.0, 500.0]
+        grid(pdf, lefts, [700, 664, 628, 592], [["Name of the item here now", "Second column text long", "Third"],
+                                                ["alpha", "beta", "gamma"], ["Alpha", "Beta", "Gamma"]])
+        grid(pdf, lefts, [588, 552, 516], [["This first row is long text", "and more words in here", "yes indeed it is"],
+                                           ["p", "q", "r"]])
+        pdf.save()
+
+        text = convert(buffer.getvalue(), "a.pdf", ConvertOptions(page_markers=False)).text
+
+        assert text.count("Gamma") == 1
+
+    @pytest.mark.timing
+    def test_many_lines_of_small_print_over_tables_take_linear_time(self):
+        """Every character of the band over a table was compared with every other one: six tables under eighteen lines
+        of 3pt print took 9 seconds."""
+        import time
+
+        from opendockit.extractors._pdf_ruled_tables import _header_above
+
+        chars = [{"text": "x", "x0": 10.0 + 1.5 * index, "x1": 11.5 + 1.5 * index, "top": 40.0 + 3 * line,
+                  "bottom": 43.0 + 3 * line} for line in range(18) for index in range(400)]
+        boxes = [(0.0, 100.0, 300.0, 140.0), (300.0, 100.0, 600.0, 140.0), (600.0, 100.0, 900.0, 140.0)]
+        rows = [["a long first row of cells", "that is no header", "of its own"], ["x", "y", "z"]]
+
+        started = time.perf_counter()
+        for _ in range(6):
+            _header_above(chars, (0.0, 100.0, 900.0, 180.0), rows, boxes)
+
+        assert time.perf_counter() - started < 0.5
