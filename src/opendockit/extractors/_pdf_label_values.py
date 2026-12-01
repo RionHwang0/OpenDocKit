@@ -7,7 +7,7 @@ from itertools import islice
 import math
 import re
 
-from opendockit.extractors._pdf_model import _BARE_NUMBER, _FAR_VALUE, _HEADER_CELL_MAX_CHARS, _TABLE_CELL_MAX_RATIO, _TABLE_ROW_TOLERANCE, _Line
+from opendockit.extractors._pdf_model import _FAR_VALUE, _HEADER_CELL_MAX_CHARS, _TABLE_CELL_MAX_RATIO, _TABLE_ROW_TOLERANCE, _Line
 
 
 # Upper bound on the gap (ratio of the page width) between the label column (the end of the longest label) and the value column
@@ -26,11 +26,15 @@ _VALUE_WRAP_GAP_RATIO = 1.0
 _VALUE_WRAP_MIN_SIZE_RATIO = 0.75
 _WRAP_LABEL_RATIO = 0.6  # upper bound on the label width of a group that accepts wrapped value lines (vs. max table cell width; 15% of page width)
 _LABEL_MAX_WORDS = 2  # word count of a label that accepts wrapped value lines even beyond the width bound ('총 연구개발기간')
+# Rows of a group whose values are all numbers, at least, for a short line in its value column above or below to be no
+# sign of a column of text going on (`_stands_apart`)
+_NUMBER_ROWS_MIN = 3
 
 
 # Upper bound on the item indentation (relative to the character size, `_pairs_with`) accepted into the same group in a table of
 # contents without dot leaders. Up to three levels (20pt each).
 _TOC_INDENT_RATIO = 4.0
+_WORD = re.compile(r"[^\W\d_]{2}|[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]")  # as `_pdf_gutter_tables._WORD`
 _LINE_NUMBER_LABEL = re.compile(r"^\s*\d+\s*$")  # label taken as a line number (`_sectioned_values`)
 
 
@@ -362,12 +366,17 @@ def _label_value_run(rows: list[list[_Line]], index: int, max_label: float) -> l
     two columns (`_pairs_with`), wrapped value lines (`_wraps_value`), and label rows without a value between pairs
     (`_is_empty_value_row`). A group that has accepted a wrapped value line accepts further pairs only with a short label."""
     def pairs(run: list[list[_Line]], row: list[_Line], wrapped: bool) -> bool:
-        return _pairs_with(run, row, max_label) and (_short_label(row, max_label) or not wrapped)
+        return _pairs_with(run, row, max_label, indented=numeric) and (_short_label(row, max_label) or not wrapped)
 
     def wraps(row: list[_Line]) -> bool:  # what `row` adds to `_has_wrapped_value` of the group (judged against the first row)
         return _has_wrapped_value([run[0], row])
 
     run = [rows[index]]
+    # Whether every value taken so far is a number: only then are indented items taken (`_pairs_with`). A group that took
+    # indented items and then wide values was refused for them and searched again from each of its rows, which took time
+    # with the square of the rows (Pinned by: test_pdf_label_value_rows.py::TestIndentedItemsOfAStatement::
+    # test_indented_items_among_wide_values_take_linear_time)
+    numeric = _is_number(rows[index][1].text)
     # What `_wraps_value` needs of the pairs of the group (whether all labels are short, the first value, the widest value
     # end), carried along as rows are added like `wrapped` below — gathered from the whole group for every line, a group
     # of thousands of wrapped value lines took time with the square of its rows (Pinned by:
@@ -375,8 +384,9 @@ def _label_value_run(rows: list[list[_Line]], index: int, max_label: float) -> l
     summary = (_short_label(run[0], max_label), run[0][1], run[0][1].x1)
 
     def added(row: list[_Line]) -> None:
-        nonlocal summary
+        nonlocal summary, numeric
         if len(row) == 2:
+            numeric = numeric and _is_number(row[1].text)
             short, first, widest = summary
             summary = (short and _short_label(row, max_label), first, row[1].x1 if row[1].x1 > widest else widest)
 
@@ -417,7 +427,16 @@ def _stands_apart(rows: list[list[_Line]], index: int, run: list[list[_Line]], p
         overlaps = _overlaps_value_column(run)
         below = next((row for row in islice(rows, index + len(run), None) if overlaps(row)), None)
         neighbors += [below] if below is not None else []
-    if any(_near(run, row) and any(abs(line.x0 - column.x0) <= _TABLE_ROW_TOLERANCE for line in row) for row in neighbors):
+    # A column of numbers is not the right column of two columns of text: a short line above or below it in the value
+    # column is its header or its unit ('cmolc/kg' under 'CEC of pure colloid'), not the text going on (Pinned by:
+    # test_pdf_label_value_rows.py::TestNumbersUnderAHeader)
+    # Labels that are words: the tick labels of a chart's two axes are numbers beside numbers
+    pairs = [row for row in run if len(row) == 2]
+    numbers = len(pairs) >= _NUMBER_ROWS_MIN and all(
+        _FAR_VALUE.match(value.text.replace(" ", "")) and _has_word(label.text) for label, value in pairs)
+    short = page_width * _TABLE_CELL_MAX_RATIO
+    if any(_near(run, row) and any(abs(line.x0 - column.x0) <= _TABLE_ROW_TOLERANCE and not (numbers and line.x1 - line.x0 <= short)
+                                   for line in row) for row in neighbors):
         return False
 
     # If a 'label value' row follows again after a line where only the value wrapped, it is a table with row structure
@@ -543,7 +562,7 @@ def _right_aligned_numbers(run: list[list[_Line]]) -> bool:
         _FAR_VALUE.match(value.text.replace(" ", "")) for value in numbers)
 
 
-def _pairs_with(run: list[list[_Line]], row: list[_Line], max_label: float) -> bool:
+def _pairs_with(run: list[list[_Line]], row: list[_Line], max_label: float, *, indented: bool = True) -> bool:
     """Whether `row` is a label-value pair and fits the same two columns right below the last row of `run` (if `run`
     is empty, only whether it is a pair).
 
@@ -566,12 +585,26 @@ def _pairs_with(run: list[list[_Line]], row: list[_Line], max_label: float) -> b
     # Table of contents without leaders: items indented per level also belong to the same group if they have a
     # right-aligned page number. All the items were read first and then the page numbers came out bunched together
     # (Pinned by: test_pdf_toc_and_checkboxes.py::TestTableOfContentsWithoutLeaders).
-    indented = (bool(_BARE_NUMBER.match(value.text)) and bool(_BARE_NUMBER.match(first_value.text))
+    # The same holds for the amounts of a statement, whose items are indented by level too ('Income', 'Event
+    # Registration', 'Total Income' over one right-aligned column of '$3,724.00'; Pinned by:
+    # test_pdf_label_value_rows.py::TestIndentedItemsOfAStatement)
+    indented = (indented and _is_number(value.text) and _is_number(first_value.text) and _has_word(label.text) and _has_word(first_label.text)
                 and abs(value.x1 - first_value.x1) <= _TABLE_ROW_TOLERANCE
                 and abs(label.x0 - first_label.x0) <= max(label.size, first_label.size) * _TOC_INDENT_RATIO)
     return (_near(run, row) and (abs(label.x0 - first_label.x0) <= _TABLE_ROW_TOLERANCE or indented)
             and (abs(value.x0 - first_value.x0) <= _TABLE_ROW_TOLERANCE
                  or abs(value.x1 - first_value.x1) <= _TABLE_ROW_TOLERANCE))
+
+
+def _has_word(text: str) -> bool:
+    """Whether a label holds a word: two letters, or one letter of a script that writes a word with one. Counted
+    anywhere in the label, so that a word of a script whose vowel signs stand between its letters ('सारांश') counts."""
+    return sum(1 for character in text if character.isalpha()) >= 2 or bool(_WORD.search(text))
+
+
+def _is_number(text: str) -> bool:
+    """Whether a value is a page number or an amount (`_BARE_NUMBER`, `_FAR_VALUE`)."""
+    return bool(_FAR_VALUE.match(text.replace(" ", "")))  # a bare page number ('12') is one too
 
 
 def _is_empty_value_row(run: list[list[_Line]], row: list[_Line], max_label: float) -> bool:

@@ -566,3 +566,119 @@ class TestLabelWithAnEdgeThatIsNotANumber:
                  _Line(top=12, bottom=22, x0=300, x1=360, text="value 2", size=10)]
 
         assert _without_left_block([row, below], 0, 80, 600) is None
+
+
+class TestNumbersUnderAHeader:
+    """A two-column table of names and numbers under a header whose second cell has a unit line beneath it ('CEC of pure
+    colloid' over 'cmolc/kg'): the unit line stands in the value column right above the first pair, which was taken for
+    a column of text going on, so all the names were read before all the numbers."""
+
+    _PAIRS = [("kaolinite", "10"), ("illite", "30"), ("montmorillonite/smectite", "100"), ("vermiculite", "150"), ("humus", "200")]
+
+    def _page(self, unit: str, values: list[str] | None = None, *, labels: list[str] | None = None, at: float = 270.0) -> str:
+        def draw(pdf, index):
+            pdf.setFont("Helvetica", 11)
+            pdf.drawString(72, 760, "Table 13.4. Typical CEC of various soil colloids.")
+            pdf.drawString(72, 735, "Mineral or colloid type")
+            pdf.drawString(at, 735, "CEC of pure colloid")
+            pdf.drawString(at, 718, unit)
+            names = labels or [name for name, _ in self._PAIRS]
+            for number, (name, value) in enumerate(zip(names, values or [v for _, v in self._PAIRS], strict=True)):
+                pdf.drawString(72, 701 - number * 17, name)
+                pdf.drawString(at, 701 - number * 17, value)
+            pdf.drawString(72, 590, "As an example of the mineralogy method, consider a soil with 30% clay.")
+
+        return convert(_korean_pdf(draw), "a.pdf", ConvertOptions(page_markers=False)).text
+
+    def test_each_name_keeps_its_number(self):
+        text = self._page("cmolc/kg")
+
+        for name, value in self._PAIRS:
+            assert f"{name} {value}" in text
+
+    def test_the_tick_labels_of_two_axes_are_not_paired(self):
+        """Numbers beside numbers are the labels of a chart's two axes, not items and their values. The axes are close
+        enough for the distance test to let them pass: only the word test keeps them apart."""
+        left = ["10", "20", "30", "40", "50"]
+        text = self._page("Percent", None, labels=left, at=150.0)
+
+        assert not any(f"{label} {value}" in text for label, (_, value) in zip(left, self._PAIRS, strict=True))
+
+    def test_a_column_of_words_under_the_header_stays_as_it_was(self):
+        """Values that are not numbers prove no table: the line above in their column may be a column of text going on."""
+        words = ["low", "medium", "high", "higher", "highest"]
+        text = self._page("cmolc/kg", words)
+
+        assert not any(f"{name} {word}" in text for (name, _), word in zip(self._PAIRS, words, strict=True))
+
+
+class TestIndentedItemsOfAStatement:
+    """A profit and loss statement: items indented by level ('Income' over 'Event Registration' over 'Total Income') and
+    one column of right-aligned amounts. Only page numbers were allowed an indented item, so the pairs broke at every
+    level and the amounts came out away from their items."""
+
+    _ROWS = [(201, "Ordinary Income/Expense", None), (218, "Income", None), (235, "Event Registration", "$3,724.00"),
+             (218, "Total Income", "$3,724.00"), (218, "Expense", None), (235, "Banking Fees", None),
+             (252, "Paypal Fees", "$79.04"), (235, "Total Banking Fees", "$79.04"), (235, "Travel", "$163.20"),
+             (218, "Total Expense", "$242.24")]
+
+    def _page(self, rows) -> str:
+        def draw(pdf, index):
+            pdf.setFont("Helvetica", 10)
+            pdf.drawString(200, 770, "Profit and Loss, 2015")
+            for number, (left, item, amount) in enumerate(rows):
+                y = 740 - number * 14.5
+                pdf.drawString(left, y, item)
+                if amount:
+                    pdf.drawRightString(416, y, amount)
+            pdf.drawString(72, 560, "Prepared by the treasurer from the bank statements of the year.")
+
+        return convert(_korean_pdf(draw), "a.pdf", ConvertOptions(page_markers=False)).text
+
+    def test_each_item_keeps_its_amount(self):
+        text = self._page(self._ROWS)
+
+        for _, item, amount in self._ROWS:
+            if amount:
+                assert f"{item} {amount}" in text
+
+    def test_an_indented_number_beside_an_amount_is_not_an_item(self):
+        """Indented items are paired with an amount only when they hold a word: a number there ('2019') is a value."""
+        rows = [(left, "2019" if item == "Total Income" else item, amount) for left, item, amount in self._ROWS]
+        text = self._page(rows)
+
+        assert "2019 $3,724.00" not in text
+
+    @pytest.mark.timing
+    def test_indented_items_among_wide_values_take_linear_time(self):
+        """Items at two levels with amounts, then rows with wide values of words: the indented items carried a group to
+        the end of the page, it was refused for its wide values and searched again from every row (8,000 rows: 12.7
+        seconds)."""
+        import time
+
+        from opendockit.extractors._pdf_label_values import _label_value_rows
+        from opendockit.extractors._pdf_model import _Line
+
+        rows, top = [], 0.0
+        for number in range(8000):
+            level = number % 5
+            if level < 2:
+                rows.append([_Line(top=top, bottom=top + 10, x0=72.0 + 20 * level, x1=130.0, text=f"Item {number}", size=10.0),
+                             _Line(top=top, bottom=top + 10, x0=480.0, x1=520.0, text=f"{level + 1},000.00", size=10.0)])
+            else:
+                rows.append([_Line(top=top, bottom=top + 10, x0=72.0, x1=130.0, text=f"Note {number}", size=10.0),
+                             _Line(top=top, bottom=top + 10, x0=180.0, x1=520.0, text="a long value of words that fills the cell",
+                                   size=10.0)])
+            top += 14
+
+        started = time.perf_counter()
+        _label_value_rows(rows, 595.0)
+
+        assert time.perf_counter() - started < 1.5
+
+    def test_words_at_the_right_edge_are_not_paired_across_levels(self):
+        """Values that are words prove nothing: indented items do not join them as before."""
+        rows = [(left, item, "see note" if amount else None) for left, item, amount in self._ROWS]
+        text = self._page(rows)
+
+        assert "Total Income see note" not in text
