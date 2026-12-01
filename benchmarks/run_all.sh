@@ -46,10 +46,11 @@ pathlib.Path('results/pdfbench.json').write_text(json.dumps([{'id': p.stem, 'pat
 fi
 if { [ "$suite" = all ] && [ -d "$twins/docx" ]; } || [ "$suite" = twins ]; then
     # The references of that benchmark written as DOCX, ODT, RTF, HTML and EPUB (evals/make_twins.py): one document in
-    # five formats, each scored against the reference it was written from
-    for format in docx odt rtf html epub; do
+    # five formats, each scored against the reference it was written from. LibreOffice also saves each DOCX as a PDF,
+    # with the structure tree it writes by default and without one: new PDFs of the same documents
+    for format in docx odt rtf html epub pdf pdf-untagged; do
         listing "$twins/$format" "results/twins-$format.json"
-        $python harness.py "twins-$format" "results/twins-$format.json" results --workers 3 --timeout 120
+        $python harness.py "twins-$format" "results/twins-$format.json" results --workers 3 --timeout 300
     done
     PYTHONPATH=.. $scorer score_twins.py results "$pdfbench/ground-truth/markdown"
 fi
