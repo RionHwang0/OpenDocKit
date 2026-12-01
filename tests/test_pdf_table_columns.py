@@ -1846,3 +1846,146 @@ class TestHeaderPiecesInOneColumn:
         _extract_aligned_tables(page)
 
         assert [table.rows[0] for table in page.tables] == [["A", "B", "Code", "Price"]]
+
+
+def _slide_grid(*, header: list[str] | None, inner_rule_end: float, words: int = 1, title: str | None = None,
+                first: list[str] | None = None) -> bytes:
+    """A landscape slide with a table ruled the way slides draw it: three full-width rules, no outer sides, rules between
+    the columns ending at `inner_rule_end` (the last row has no rule under it), and `header` set over the top rule."""
+    from io import BytesIO
+
+    from reportlab.pdfgen import canvas
+
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=(960, 540))
+    pdf.setFillColorRGB(1, 1, 1)
+    pdf.rect(0, 0, 960, 540, stroke=0, fill=1)  # the slide's background
+    pdf.setFillColorRGB(0, 0, 0)
+    pdf.setFont("Helvetica", 20)
+    pdf.drawString(90, 470, "Three packs that process information")
+    columns = [30.0, 124.0, 383.0, 652.0, 930.0]
+    if header:
+        pdf.setFont("Helvetica", 11)
+        for left, right, text in zip(columns[1:4], columns[2:5], header, strict=True):
+            pdf.drawCentredString((left + right) / 2, 540 - 166, text)
+    def line(x0: float, top: float, x1: float, bottom: float) -> None:  # in the page's top-down coordinates
+        pdf.line(x0, 540 - top, x1, 540 - bottom)
+
+    if title:
+        pdf.setFont("Helvetica", 11)
+        pdf.drawCentredString(383, 540 - 166, title)  # centred over a column boundary
+    pdf.setLineWidth(1.5)
+    line(30, 174, 930, 174)
+    pdf.setLineWidth(0.75)
+    for top in (262, 371):
+        line(30, top, 930, top)
+    line(124, 175, 124, inner_rule_end - 16)
+    line(383, 175, 383, inner_rule_end)
+    line(652, 172, 652, 512)  # the outer one of the inner rules reaches furthest
+    pdf.setFont("Helvetica", 10)
+    labels = ["Pack", "Application", "Highlight"]
+    for band, (top, label) in enumerate(zip((540 - 190.0, 540 - 280.0, 540 - 390.0), labels, strict=True)):
+        pdf.drawString(70, top - 12, label)
+        for column, left in enumerate(columns[1:4]):
+            if first and band == 0:
+                pdf.drawString(left + 10, top, first[column])
+                continue
+            for row in range(2 + band):
+                pdf.drawString(left + 10, top - row * 14, f"cell {band}{column} line {row}" + " more" * words)
+    pdf.save()
+    return buffer.getvalue()
+
+
+class TestShortRulesThroughTheLastRow:
+    """A slide draws the rules between the columns a little short of the bottom of the last row, which has no rule under
+    it: the shorter rules made no cell boundary, and the last row became one cell over three columns whose lines were read
+    in turn."""
+
+    def test_a_rule_through_most_of_the_last_row_divides_its_cells(self):
+        text = convert(_slide_grid(header=None, inner_rule_end=509), "a.pdf", ConvertOptions(page_markers=False)).text
+
+        assert "| Highlight | cell 20 line 0 more<br>cell 20 line 1 more<br>cell 20 line 2 more<br>cell 20 line 3 more | cell 21 line 0 more" in text
+        assert "colspan" not in text
+
+    def test_a_rule_that_ends_near_the_top_of_the_last_row_divides_nothing(self):
+        """A rule ending in the first part of the row is no boundary there: the table is left as it was found."""
+        with_short = convert(_slide_grid(header=None, inner_rule_end=395), "a.pdf", ConvertOptions(page_markers=False)).text
+
+        assert "cell 22 line 0" in with_short
+
+
+    def test_a_box_of_two_columns_is_left_as_it_was_found(self):
+        """Two columns under rules are as often a drawing (a label and its dimension) as a table: no rule is drawn on."""
+        from io import BytesIO
+
+        from reportlab.pdfgen import canvas
+
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer, pagesize=(400, 300))
+        for y in (250, 200, 130):
+            pdf.line(20, y, 380, y)
+        pdf.line(20, 250, 20, 130)
+        pdf.line(200, 250, 200, 140)  # short of the bottom of the last row, which the outer rules set
+        pdf.line(380, 250, 380, 130)
+        pdf.setFont("Helvetica", 10)
+        for y, (left, right) in ((230, ("Part", "Size")), (180, ("Shaft", "6x8")), (150, ("Pin", "4x2"))):
+            pdf.drawString(30, y, left)
+            pdf.drawString(220, y, right)
+        pdf.save()
+
+        from opendockit.extractors import _pdf_ruled_tables
+
+        calls = []
+        real = _pdf_ruled_tables._rule_line
+
+        def spy(*args):
+            calls.append(args)
+            return real(*args)
+
+        import unittest.mock
+
+        with unittest.mock.patch.object(_pdf_ruled_tables, "_rule_line", spy):
+            convert(buffer.getvalue(), "a.pdf", ConvertOptions(page_markers=False))
+
+        assert not any(x0 == x1 == 200 for x0, _, x1, _ in calls)
+
+
+class TestHeaderAboveTheTopRule:
+    """A slide names the columns of a table on a line over its top rule, with no rule of its own: the names fell out of
+    the table as paragraphs above it."""
+
+    def test_the_line_over_the_top_rule_is_the_header(self):
+        header = ["OCR", "Recommendation", "Product semantic search"]
+        text = convert(_slide_grid(header=header, inner_rule_end=509), "a.pdf", ConvertOptions(page_markers=False)).text
+
+        assert "| | OCR | Recommendation | Product semantic search |\n| --- | --- | --- | --- |\n| Pack |" in text
+
+    def test_a_sentence_over_the_top_rule_is_no_header(self):
+        """A line of words across the columns is a caption or a sentence: it stays above the table."""
+        header = ["The table below compares", "three packs by what they", "do and where they fit"]
+        text = convert(_slide_grid(header=header, inner_rule_end=509), "a.pdf", ConvertOptions(page_markers=False)).text
+
+        assert "| The table below compares |" not in text and "| | The table" not in text
+
+    def test_a_title_across_a_column_boundary_is_no_header(self):
+        """A title over a table runs from one column into the next without white between: it stays a line above it.
+        Set apart by white, the same words are the header."""
+        from opendockit.extractors._pdf_ruled_tables import _header_above
+
+        def chars(pieces: list[tuple[float, str]]) -> list[dict]:
+            return [{"text": letter, "x0": left + 6 * index, "x1": left + 6 * index + 6, "top": 88.0, "bottom": 98.0}
+                    for left, word in pieces for index, letter in enumerate(word)]
+
+        boxes = [(0.0, 100.0, 100.0, 140.0), (100.0, 100.0, 200.0, 140.0), (200.0, 100.0, 300.0, 140.0)]
+        rows = [["a long first row of cells", "that is no header", "of its own"], ["x", "y", "z"]]
+        bbox = (0.0, 100.0, 300.0, 180.0)
+        assert _header_above(chars([(60.0, "Annual"), (110.0, "report"), (230.0, "data")]), bbox, rows, boxes) is not None
+        assert _header_above(chars([(60.0, "Annual"), (96.0, "report"), (230.0, "data")]), bbox, rows, boxes) is None
+
+    def test_a_table_with_a_header_of_its_own_takes_none_from_above(self):
+        """The first row is short cells already: the line over the top rule is the table's title, not a second header."""
+        header = ["OCR", "Recommendation", "Product semantic search"]
+        text = convert(_slide_grid(header=header, first=["Text", "Items", "Search"], inner_rule_end=509), "a.pdf",
+                       ConvertOptions(page_markers=False)).text
+
+        assert "| | OCR |" not in text

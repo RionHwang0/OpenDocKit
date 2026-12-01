@@ -8,6 +8,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: a slide's ruled table keeps its last row and its column names.** Slides draw the rules between columns a little
+  short of the bottom of a last row that has no rule under it, and name the columns on a line over the top rule. The
+  last row became one cell over three columns, its texts read in turn line by line, and the column names fell out as
+  paragraphs. A rule that comes down through most of the last row now divides it, in tables of three columns or more,
+  and a line of short names over the top rule, one per column with white between, becomes the header of a table that has
+  none. On the benchmark table structure rises from 0.822 to 0.831; no other scorecard moves, and of 3,258 real PDFs one
+  changes, for the better.
+
 - **PDF: a table set without rules whose rows stand apart is read as a table.** A slide saved as PDF sets its tables
   so, often over a picture of the grid: the cells wrap over several lines, a row header stands at the middle of its
   row, and only white tells the rows and columns apart. Such a table was read cell by cell, every short cell a

@@ -5,6 +5,7 @@ rules, tables open at the sides, text wrapped inside a cell, and the highlights 
 from bisect import bisect_left, bisect_right, insort
 from collections import Counter
 import math
+import statistics
 
 from pdfplumber.table import TableFinder, TableSettings
 
@@ -358,6 +359,8 @@ def _real_tables(page: object) -> list[tuple[tuple[float, float, float, float], 
                for table in ruled]
     open_sided = [table for table in _open_sided_tables(page)
                   if not any(_is_inner_part(table.bbox, closed.bbox) for closed in regular)]
+    regular = [table if left_out(table) else _with_short_rules_through(page, table) for table in regular]
+    open_sided = [_with_short_rules_through(page, table) for table in open_sided]
     found = _with_shaded_rows(page, open_sided + [table for table in regular
                                                   if not any(_encloses(other.bbox, table.bbox) for other in open_sided)])
     # after the shaded rows, which find a shaded table again from the page's own rules
@@ -541,6 +544,45 @@ def _closed_at_open_ends(page: object, table: object) -> object:
     return found[0]
 
 
+def _with_short_rules_through(page: object, table: object) -> object:
+    """If a cell of the last row spans a vertical rule that comes down through most of that row but stops short of its
+    bottom, the table found again with that rule drawn down to the bottom. `table` itself when there is nothing to change.
+
+    A slide draws the rules between the columns of a table without bottom border a little short of its last row's end, the
+    outer one reaching further: the shorter rules made no cell boundary, and the last row became one cell over three
+    columns, its texts read in turn line by line (benchmark 01030000000182). The table is replaced only when exactly one
+    table of three columns at least is found again, with the same rows, more cells, and every character it held still in
+    a cell: a box of two columns is as often a drawing as a table (Pinned by:
+    test_pdf_table_columns.py::TestShortRulesThroughTheLastRow).
+    """
+    rows = getattr(table, "rows", None)
+    if not rows or len(rows) < 2 or len(getattr(table, "columns", ())) < 3:
+        return table
+    x0, top, x1, bottom = table.bbox
+    last_top = min(cell[1] for cell in rows[-1].cells if cell) if any(rows[-1].cells) else bottom
+    height = bottom - last_top
+    if height <= 0:
+        return table
+    positions, verticals = _verticals_by_x(page)
+    lines = []
+    for cell in (cell for cell in rows[-1].cells if cell):
+        for edge in verticals[bisect_right(positions, cell[0] + 1.5):bisect_left(positions, cell[2] - 1.5)]:
+            if edge["top"] <= last_top + 1.5 and last_top + height * _SHORT_RULE_REACH <= edge["bottom"] < bottom - 1.5:
+                lines.append(_rule_line(edge["x0"], last_top, edge["x0"], bottom))
+    if not lines:
+        return table
+    box = _region_on_page(page, x0, top, x1, bottom)
+    if box is None:
+        return table
+    held = _BoxIndex([cell for cell in table.cells if cell]).holds
+    chars = [char for char in page.chars if char["text"].strip() and held(char)]
+    found = _cropped(page, box).find_tables({**_TABLE_SETTINGS, "explicit_vertical_lines": lines})
+    if (len(found) != 1 or len(found[0].rows) != len(rows) or len(found[0].cells) <= len(table.cells)
+            or not all(map(_BoxIndex([cell for cell in found[0].cells if cell]).holds, chars))):
+        return table
+    return found[0]
+
+
 def _closed_above_open_header(page: object, table: object) -> object:
     """If vertical rules at two or more of the table's column boundaries go on above its top to one height and there is text in
     between, the table found again with a top rule at that height and its outer sides closed up to it. `table` itself when there
@@ -592,6 +634,11 @@ def _closed_above_open_header(page: object, table: object) -> object:
             or not all(map(_BoxIndex([cell for cell in found[0].cells if cell]).holds, stray))):
         return table
     return found[0]
+
+
+# A vertical rule that comes down through this share of the last row of a table at least, short of its bottom, still
+# divides its cells (`_with_short_rules_through`)
+_SHORT_RULE_REACH = 0.6
 
 
 def _verticals_by_x(page: object) -> tuple[list[float], list[dict]]:
@@ -855,3 +902,94 @@ def _text_around(chars: list[dict], cell: tuple, inner: tuple) -> tuple[str, str
     above = _text_outside([char for char in outside if char["bottom"] < bbox[1] + 1], cell, [])
     below = _text_outside([char for char in outside if char["top"] > bbox[3] - 1], cell, [])
     return above, below
+
+
+# A header row set above a ruled table's top rule: its line is this many character heights above the rule at most, the
+# line above it this many at least, and its cells hold this many words at most
+_HEADER_ABOVE_GAP = 2.0
+_HEADER_ABOVE_APART = 2.0
+_HEADER_ABOVE_WORDS = 4
+# ... and between the words of two columns it leaves this many character heights at least
+_HEADER_ABOVE_GUTTER = 1.0
+
+
+def _with_headers_above(page: object, tables: list) -> list:
+    """The ruled tables, each with the row of column headers set right above its top rule added as its first row.
+
+    A slide names the columns of a table on a line over its top rule, with no rule of their own ('OCR', 'Recommendation',
+    'Product semantic search' over the three columns beside the row labels): the names fell out of the table as
+    paragraphs above it (benchmark 01030000000182). Added only to a table whose first row is not short cells already,
+    when that line is one line within `_HEADER_ABOVE_GAP` character heights of the rule, set apart from the line above
+    it, wholly within the table's width, and short pieces in all its columns but one at most, each piece in one column
+    and a gap of a character height at least between two columns — a title over a table runs across them (Pinned by:
+    test_pdf_table_columns.py::TestHeaderAboveTheTopRule).
+    """
+    if not tables:
+        return tables
+    chars = [char for char in page.chars if char["text"] and char["top"] == char["top"]]
+    added = []
+    for bbox, rows, boxes, header in tables:
+        found = _header_above(chars, bbox, rows, boxes) if header is None else None
+        if found is None:
+            added.append((bbox, rows, boxes, header))
+            continue
+        cells, top = found
+        firsts = sorted((box for box in boxes if box and abs(box[1] - bbox[1]) <= 1.5), key=lambda box: box[0])
+        added.append(((bbox[0], top, bbox[2], bbox[3]), [cells, *rows],
+                      [*((box[0], top, box[2], bbox[1]) for box in firsts), *boxes], None))
+    return added
+
+
+def _header_above(chars: list[dict], bbox: tuple, rows: list, boxes: list) -> tuple[list[str], float] | None:
+    x0, top = bbox[0], bbox[1]
+    firsts = sorted((box for box in boxes if box and abs(box[1] - top) <= 1.5), key=lambda box: box[0])
+    if len(rows) < 2 or len(firsts) < 3 or len(firsts) != len(rows[0]):
+        return None
+    above = [char for char in chars if char["text"].strip() and char["bottom"] <= top + 0.5 and char["bottom"] > top - 60]
+    if not above:
+        return None
+    line = [char for char in above if char["bottom"] > max(char["bottom"] for char in above) - 1.5]
+    height = statistics.median(char["bottom"] - char["top"] for char in line)
+    line_top = min(char["top"] for char in line)
+    if top - max(char["bottom"] for char in line) > height * _HEADER_ABOVE_GAP:
+        return None
+    if any(char["bottom"] > line_top - height * _HEADER_ABOVE_APART for char in above if char not in line):
+        return None
+    if min(char["x0"] for char in line) < x0 - 1.5 or max(char["x1"] for char in line) > bbox[2] + 1.5:
+        return None
+    # A table whose first row is short cells already has its header; the line over it is its title
+    if all(len((cell or "").split()) <= _HEADER_ABOVE_WORDS for cell in rows[0]):
+        return None
+    cells = [""] * len(firsts)
+    previous = None
+    for char in sorted(line, key=lambda char: char["x0"]):
+        middle = (char["x0"] + char["x1"]) / 2
+        column = next((index for index, box in enumerate(firsts) if box[0] <= middle <= box[2]), None)
+        if column is None:
+            return None
+        # From one column to the next the line leaves a gap: a title or a sentence goes on across the boundary
+        if previous is not None and column != previous[0] and char["x0"] - previous[1] < height * _HEADER_ABOVE_GUTTER:
+            return None
+        cells[column] += char["text"]
+        previous = (column, char["x1"])
+    spaces = [char for char in chars if not char["text"].strip() and line_top - 1 <= char["top"] and char["bottom"] <= top + 0.5]
+    texts = [" ".join(_words_of(firsts, line + spaces, index)) for index in range(len(cells))]
+    if sum(1 for text in texts if text) < len(texts) - 1 or any(len(text.split()) > _HEADER_ABOVE_WORDS for text in texts):
+        return None
+    return texts, line_top - 1.0
+
+
+def _words_of(firsts: list, line: list[dict], column: int) -> list[str]:
+    """The words of one header cell: its characters left to right, split at a space drawn as a character or where two
+    stand apart by a third of their height."""
+    words, last = [""], None
+    for char in sorted((char for char in line if firsts[column][0] <= (char["x0"] + char["x1"]) / 2 <= firsts[column][2]),
+                       key=lambda char: char["x0"]):
+        if not char["text"].strip():
+            words.append("")
+        else:
+            if last is not None and char["x0"] - last["x1"] > (char["bottom"] - char["top"]) / 3:
+                words.append("")
+            words[-1] += char["text"]
+            last = char
+    return [word for word in words if word]
