@@ -153,6 +153,7 @@ from opendockit.extractors._pdf_reading_order import (
     _read_lone_lines_in_place,
     _read_sidebar_first,
 )
+from opendockit.extractors._pdf_record_tables import _extract_record_tables
 from opendockit.extractors._pdf_row_joins import _join_row_fragments
 from opendockit.extractors._pdf_ruled_tables import _real_tables, _ruled_table, _TableLookups, _with_open_below
 from opendockit.extractors._pdf_shaded_tables import _shade_bands, _thin_rules
@@ -650,6 +651,7 @@ def _extract_pdf(data: bytes, options: ConvertOptions, budget: _InflateBudget) -
         _extract_gutter_tables(page)
         _extract_aligned_tables(page)
         _extract_banded_tables(page)
+        _extract_record_tables(page)
         _read_tables_from_the_right(page)
         _join_row_fragments(page)
         _read_columns_in_turn(page)
