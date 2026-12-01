@@ -29,6 +29,10 @@ _SAME_TOP = 0.5
 _ROW_START_TOP = 1.0
 # A column that the row borders cut between two lines of text at this share of the borders is running text
 _RUNNING_CUTS = 0.5
+# Cells under the header that start with a bullet, or end a sentence, in these shares at least: lists or prose
+_BULLETS = frozenset("•·▪‣◦●■□○◆◇-–*")
+_BULLET_CELLS = 0.5
+_SENTENCE_CELLS = 0.8
 # A header cell holds this many words at most
 _HEADER_WORDS_MAX = 4
 # A table of this many columns, and of this many rows with its header row, at least.
@@ -37,6 +41,8 @@ _MIN_ROWS = 4
 # The rows of a block that are no table from its first row are tried as its start, this many at most.
 _STARTS_TRIED = 3
 _PAGE_LINES_MAX = 1500
+# Blocks judged on one page, at most
+_CALLS_MAX = 200
 
 
 def _extract_record_tables(page: _Page) -> None:
@@ -45,14 +51,15 @@ def _extract_record_tables(page: _Page) -> None:
 
     A block starts at a row of three pieces or more and goes on while its rows follow within `_ROW_GAP_MAX` line heights
     and leave enough of the gaps of its first row empty (`_block_end`, `_narrowed`). Its columns are those gaps. Its rows
-    are where two columns or more start a cell together (`_anchored_rows`), or the stretches of its height apart by a
-    band of white across every column wider than the leading of a cell (`_leading`, from the table's own line gaps) — so
-    a cell wrapped over several lines stays one cell, and a row header set at the middle of its row joins it. The first
-    row is the header.
+    are where the columns start a cell together (all of three, all but one of four or more, `_anchored_rows`), or the
+    stretches of its height apart by a band of white across every column wider than the leading of a cell (`_leading`,
+    from the table's own line gaps) — so a cell wrapped over several lines stays one cell, and a row header set at the
+    middle of its row joins it. The first row is the header.
 
     Deliberate: the other searches go first, and this one needs positive evidence of a table — a header of one line of
-    short cells, three rows under it, every row starting in all its columns but one at its top, and no column of running
-    text the row borders cut (`_is_header`, `_rows_start_together`, `_cuts_running_text`). A block with a cell holding
+    short cells, three rows under it, every row starting together (`_starting_columns`), cells that are no bulleted
+    items and no sentences, and no running text the row borders cut (`_is_header`, `_rows_start_together`,
+    `_reads_as_lists_or_prose`, `_cuts_running_text`). A note in one column under the last row stays text. A block with a cell holding
     two pieces side by side, or with running text, is left whole: a table of its lower rows was worse than its lines.
     Pinned by: test_pdf_record_tables.py; judged on the scorecards (`evals/README.md`).
     """
@@ -60,22 +67,32 @@ def _extract_record_tables(page: _Page) -> None:
         return
     rows = _visual_rows(page.lines)
     used: set[int] = set()
-    start = tried = 0
-    while start < len(rows):
+    # A start further down a block that is no table is tried a few times only, counted until the search passes the end of
+    # that block: counted afresh at every short block, a page of prose with a short line between its rows tried every
+    # row as a start, each running to the end of the page
+    start = tried = frontier = calls = 0
+    while start < len(rows) and calls < _CALLS_MAX:
         end = _block_end(rows, start)
-        found = _record_table(rows[start:end]) if end - start >= _MIN_ROWS else None
+        found = None
+        if end - start >= _MIN_ROWS:
+            calls += 1
+            found = _record_table(rows[start:end])
         if found is _MISSED_COLUMN:
             # Columns this search cannot tell apart: no part of the block is tried again, which would make a table of
             # its lower rows under a wrapped line taken for a header
             start, tried = end, 0
         elif found is not None:
-            page.tables.append(found)
-            used.update(id(original) for row in rows[start:end] for line in row for original in _original_lines_of(line))
+            table, taken = found
+            page.tables.append(table)
+            used.update(id(original) for line in taken for original in _original_lines_of(line))
             start, tried = end, 0
         elif end - start >= _MIN_ROWS and tried < _STARTS_TRIED:
+            frontier = max(frontier, end)
             start, tried = start + 1, tried + 1
         else:
-            start, tried = max(end, start + 1), 0
+            start = max(end, start + 1)
+            if start >= frontier:
+                tried = 0
     if used:
         page.lines = [line for line in page.lines if id(line) not in used]
 
@@ -130,7 +147,9 @@ def _gutter_width(row: list[_Line]) -> float:
 _MISSED_COLUMN = _Table(top=0.0, text="", bottom=0.0, x0=0.0, x1=0.0)
 
 
-def _record_table(block: list[list[_Line]]) -> _Table | None:
+def _record_table(block: list[list[_Line]]) -> tuple[_Table, list[_Line]] | _Table | None:
+    """The table a block makes and the lines it takes (a note under the table is not one of them), `_MISSED_COLUMN`
+    for a block that hides a column or holds running text, or None."""
     lines = [line for row in block for line in row]
     gaps, width = _gaps(block[0]), _gutter_width(block[0])
     for row in block[1:]:
@@ -153,6 +172,9 @@ def _record_table(block: list[list[_Line]]) -> _Table | None:
     anchored = _anchored_rows(lines, bounds, leading)
     if len(anchored) > len(records):
         records = anchored
+    # A band in one column under the last row is a note under the table ('Source: …', '(unit: hours)'): it stays text
+    while records and len(_columns_in(records[-1], bounds)) < 2:
+        records.pop()
     records = _with_lone_bands_joined(records, bounds)
     if len(records) < _MIN_ROWS:
         return None
@@ -169,11 +191,15 @@ def _record_table(block: list[list[_Line]]) -> _Table | None:
         return None
     if not _is_header(records[0], grid[0], columns) or not _rows_start_together(records[1:], bounds, columns):
         return None
+    if _reads_as_lists_or_prose(grid[1:]):
+        return None
     if _cuts_running_text(records, bounds, leading):
         return _MISSED_COLUMN
-    return _Table(top=min(line.top for line in lines), bottom=max(line.bottom for line in lines),
-                  x0=min(line.x0 for line in lines), x1=max(line.x1 for line in lines),
-                  text=render_table(grid), rows=grid, spans=())
+    taken = [line for record in records for line in record]
+    table = _Table(top=min(line.top for line in taken), bottom=max(line.bottom for line in taken),
+                   x0=min(line.x0 for line in taken), x1=max(line.x1 for line in taken),
+                   text=render_table(grid), rows=grid, spans=())
+    return table, taken
 
 
 def _is_header(record: list[_Line], cells: list[str], columns: int) -> bool:
@@ -194,23 +220,43 @@ def _rows_start_together(records: list[list[_Line]], bounds: list[float], column
     for record in records:
         firsts = sorted({column: min(line.top for line in record if _in_column(line, column, bounds))
                          for column in range(columns) if any(_in_column(line, column, bounds) for line in record)}.values())
-        if len(firsts) < columns - 1:
+        needed = _starting_columns(columns)
+        if len(firsts) < needed:
             return False
         tolerance = median(line.height for line in record) * _ROW_START_TOP
         top = firsts[1] if len(firsts) > 2 else firsts[0]
-        if sum(1 for first in firsts if abs(first - top) <= tolerance) < columns - 1:
+        if sum(1 for first in firsts if abs(first - top) <= tolerance) < needed:
             return False
     return True
 
 
+def _reads_as_lists_or_prose(rows: list[list[str]]) -> bool:
+    """Whether the cells under the header are the items of lists side by side (half of them start with a bullet) or
+    sentences (nearly all end with a full stop): the cards or columns of a page under one-line titles, whose paragraphs
+    happen to start together. The cells of a table are values, names and phrases."""
+    cells = [cell for row in rows for cell in row if cell]
+    if not cells:
+        return True
+    bullets = sum(1 for cell in cells if cell[0] in _BULLETS)
+    sentences = sum(1 for cell in cells if cell[-1] in ".!?")
+    return bullets >= len(cells) * _BULLET_CELLS or sentences >= len(cells) * _SENTENCE_CELLS
+
+
+def _starting_columns(columns: int) -> int:
+    """The columns a row must start a cell in: all of three (with three, two is any pair of paragraphs that happen to
+    start together), all but one of four or more (a row header over several rows leaves its column empty)."""
+    return columns if columns <= _MIN_COLUMNS else columns - 1
+
+
 def _cuts_running_text(records: list[list[_Line]], bounds: list[float], leading: float) -> bool:
-    """Whether the borders between the rows fall, in one column, between two lines that follow each other at the
-    leading of a cell at half of the borders or more: that column is running text set beside the table, which the row
-    borders cut where no cell ends. A slide may set two cells of one column that close at a border or two."""
+    """Whether the borders between the rows fall between two lines of one column that follow each other at the leading of
+    a cell, or in the middle of a sentence, at half of the borders or more over all the columns together: that is running
+    text the borders cut where no cell ends — in one column beside a table, or in a different column at each border when
+    columns of prose are taken for a table. A slide may set two cells of one column that close at a border or two."""
     borders = len(records) - 1
-    for column in range(len(bounds) + 1):
-        cut = 0
-        for upper, lower in pairwise(records):
+    cut = 0
+    for upper, lower in pairwise(records):
+        for column in range(len(bounds) + 1):
             above = [line for line in upper if _in_column(line, column, bounds)]
             below = [line for line in lower if _in_column(line, column, bounds)]
             if not above or not below:
@@ -219,9 +265,7 @@ def _cuts_running_text(records: list[list[_Line]], bounds: list[float], leading:
             first = min(below, key=lambda line: line.top)
             cut += (first.top - max(line.bottom for line in above) <= leading
                     or _sentence_goes_on(_text_in(last, column, bounds), _text_in(first, column, bounds)))
-        if cut >= max(2, borders * _RUNNING_CUTS):
-            return True
-    return False
+    return cut >= max(2, borders * _RUNNING_CUTS)
 
 
 def _text_in(line: _Line, column: int, bounds: list[float]) -> str:
@@ -268,12 +312,12 @@ def _anchored_rows(lines: list[_Line], bounds: list[float], leading: float) -> l
             if bottom is None or line.top - bottom > leading:
                 starts.append((line.top, column))
             bottom = line.bottom if bottom is None else max(bottom, line.bottom)
-    tolerance = median(line.height for line in lines) * _SAME_TOP
+    tolerance = median(line.height for line in lines) * _ROW_START_TOP
     tops: list[float] = []
     group: list[tuple[float, int]] = []
     for top, column in sorted(starts) + [(float("inf"), -1)]:
         if group and top - group[0][0] > tolerance:
-            if len({column for _, column in group}) >= 2:
+            if len({column for _, column in group}) >= _starting_columns(len(bounds) + 1):
                 tops.append(group[0][0] - tolerance)
             group = []
         group.append((top, column))
@@ -289,16 +333,17 @@ def _column_at(middle: float, bounds: list[float]) -> int:
     return sum(1 for bound in bounds if middle > bound)
 
 
+def _columns_in(record: list[_Line], bounds: list[float]) -> set[int]:
+    return {_column_at((start + end) / 2, bounds) for line in record for start, end, text in _pieces(line) if text.strip()}
+
+
 def _with_lone_bands_joined(records: list[list[_Line]], bounds: list[float]) -> list[list[_Line]]:
     """The rows, a band whose text stands in one column only joined to the row nearer to it: the last line of a cell
     set a little apart, or a mark drawn between two rows, is no row of its own."""
-    def columns(record: list[_Line]) -> set[int]:
-        return {_column_at((start + end) / 2, bounds) for line in record for start, end, text in _pieces(line) if text.strip()}
-
     joined = list(records)
     index = 0
     while len(joined) > 1 and index < len(joined):
-        if len(columns(joined[index])) > 1:
+        if len(_columns_in(joined[index], bounds)) > 1:
             index += 1
             continue
         top = min(line.top for line in joined[index])

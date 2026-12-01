@@ -12,8 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   so, often over a picture of the grid: the cells wrap over several lines, a row header stands at the middle of its
   row, and only white tells the rows and columns apart. Such a table was read cell by cell, every short cell a
   heading. It is now one table, with each wrapped cell joined. It takes a header of one line of short cells, three
-  rows under it starting together, and no column of running text: of 3,258 real PDFs none changes, and on the
-  benchmark table structure rises from 0.803 to 0.824 (overall 0.889 to 0.892).
+  rows under it starting together, cells that are no bulleted items or sentences, and no running text cut by the
+  row borders: of 3,258 real PDFs none changes, and on the benchmark table structure rises from 0.803 to 0.822
+  (overall 0.889 to 0.892).
 
 - **PDF: items keep their amounts in two-column lists and statements.** A list of names and numbers whose number column
   has a header or a unit line over it ('CEC of pure colloid', 'cmolc/kg'), and a statement whose items are indented by
