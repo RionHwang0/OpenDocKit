@@ -79,6 +79,7 @@ from opendockit.extractors._pdf_artifacts import (
     _xobject_owners,
 )
 from opendockit.extractors._pdf_banded_tables import _extract_banded_tables, _upright_rules
+from opendockit.extractors._pdf_record_tables import _extract_record_tables
 from opendockit.extractors._pdf_bidi import _PAGE_READING, _RIGHT_TO_LEFT, _number_set_apart, _page_reading
 from opendockit.extractors._pdf_chars import (
     _drawn_text,
@@ -650,6 +651,7 @@ def _extract_pdf(data: bytes, options: ConvertOptions, budget: _InflateBudget) -
         _extract_gutter_tables(page)
         _extract_aligned_tables(page)
         _extract_banded_tables(page)
+        _extract_record_tables(page)
         _read_tables_from_the_right(page)
         _join_row_fragments(page)
         _read_columns_in_turn(page)
