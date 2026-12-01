@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- **PDF: items keep their amounts in two-column lists and statements.** A list of names and numbers whose number column
+  has a header or a unit line over it ('CEC of pure colloid', 'cmolc/kg'), and a statement whose items are indented by
+  level over one right-aligned column of amounts ('Income', 'Event Registration', 'Total Income', '$3,724.00'), had all
+  their items read before all their numbers. Each item is now written with its number ('Event Registration $3,724.00').
+  Of 3,258 real PDFs, 20 change: accounts, staff and equipment lists, contents pages, code tables and price lists keep
+  their pairs; on one contents page the chapter rows further down lose their page numbers, and on three pages a line
+  left out of a group is taken for a heading. No structure scorecard moves.
+
 ### Changed
 
 - **The benchmark reads the 200 documents as new PDFs too.** LibreOffice saves each DOCX twin as a PDF with its tags

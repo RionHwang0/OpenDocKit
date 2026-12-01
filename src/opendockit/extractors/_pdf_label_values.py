@@ -25,12 +25,16 @@ _VALUE_WRAP_GAP_RATIO = 1.0
 # it is the next section's heading.
 _VALUE_WRAP_MIN_SIZE_RATIO = 0.75
 _WRAP_LABEL_RATIO = 0.6  # upper bound on the label width of a group that accepts wrapped value lines (vs. max table cell width; 15% of page width)
-_LABEL_MAX_WORDS = 2  # word count of a label that accepts wrapped value lines even beyond the width bound ('총 연구개발기간')
+_LABEL_MAX_WORDS = 2
+# Rows of a group whose values are all numbers, at least, for a short line in its value column above or below to be no
+# sign of a column of text going on (`_stands_apart`)
+_NUMBER_ROWS_MIN = 3  # word count of a label that accepts wrapped value lines even beyond the width bound ('총 연구개발기간')
 
 
 # Upper bound on the item indentation (relative to the character size, `_pairs_with`) accepted into the same group in a table of
 # contents without dot leaders. Up to three levels (20pt each).
 _TOC_INDENT_RATIO = 4.0
+_WORD = re.compile(r"[^\W\d_]{2}|[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]")  # as `_pdf_gutter_tables._WORD`
 _LINE_NUMBER_LABEL = re.compile(r"^\s*\d+\s*$")  # label taken as a line number (`_sectioned_values`)
 
 
@@ -417,7 +421,16 @@ def _stands_apart(rows: list[list[_Line]], index: int, run: list[list[_Line]], p
         overlaps = _overlaps_value_column(run)
         below = next((row for row in islice(rows, index + len(run), None) if overlaps(row)), None)
         neighbors += [below] if below is not None else []
-    if any(_near(run, row) and any(abs(line.x0 - column.x0) <= _TABLE_ROW_TOLERANCE for line in row) for row in neighbors):
+    # A column of numbers is not the right column of two columns of text: a short line above or below it in the value
+    # column is its header or its unit ('cmolc/kg' under 'CEC of pure colloid'), not the text going on (Pinned by:
+    # test_pdf_label_value_rows.py::TestNumbersUnderAHeader)
+    # Labels that are words: the tick labels of a chart's two axes are numbers beside numbers
+    pairs = [row for row in run if len(row) == 2]
+    numbers = len(pairs) >= _NUMBER_ROWS_MIN and all(
+        _FAR_VALUE.match(value.text.replace(" ", "")) and _has_word(label.text) for label, value in pairs)
+    short = page_width * _TABLE_CELL_MAX_RATIO
+    if any(_near(run, row) and any(abs(line.x0 - column.x0) <= _TABLE_ROW_TOLERANCE and not (numbers and line.x1 - line.x0 <= short)
+                                   for line in row) for row in neighbors):
         return False
 
     # If a 'label value' row follows again after a line where only the value wrapped, it is a table with row structure
@@ -566,12 +579,25 @@ def _pairs_with(run: list[list[_Line]], row: list[_Line], max_label: float) -> b
     # Table of contents without leaders: items indented per level also belong to the same group if they have a
     # right-aligned page number. All the items were read first and then the page numbers came out bunched together
     # (Pinned by: test_pdf_toc_and_checkboxes.py::TestTableOfContentsWithoutLeaders).
-    indented = (bool(_BARE_NUMBER.match(value.text)) and bool(_BARE_NUMBER.match(first_value.text))
+    # The same holds for the amounts of a statement, whose items are indented by level too ('Income', 'Event
+    # Registration', 'Total Income' over one right-aligned column of '$3,724.00'; Pinned by:
+    # test_pdf_label_value_rows.py::TestIndentedItemsOfAStatement)
+    indented = (_is_number(value.text) and _is_number(first_value.text) and _has_word(label.text) and _has_word(first_label.text)
                 and abs(value.x1 - first_value.x1) <= _TABLE_ROW_TOLERANCE
                 and abs(label.x0 - first_label.x0) <= max(label.size, first_label.size) * _TOC_INDENT_RATIO)
     return (_near(run, row) and (abs(label.x0 - first_label.x0) <= _TABLE_ROW_TOLERANCE or indented)
             and (abs(value.x0 - first_value.x0) <= _TABLE_ROW_TOLERANCE
                  or abs(value.x1 - first_value.x1) <= _TABLE_ROW_TOLERANCE))
+
+
+def _has_word(text: str) -> bool:
+    """Whether a label holds a word: two letters side by side, or one letter of a script that writes a word with one."""
+    return bool(_WORD.search(text))
+
+
+def _is_number(text: str) -> bool:
+    """Whether a value is a page number or an amount (`_BARE_NUMBER`, `_FAR_VALUE`)."""
+    return bool(_BARE_NUMBER.match(text) or _FAR_VALUE.match(text.replace(" ", "")))
 
 
 def _is_empty_value_row(run: list[list[_Line]], row: list[_Line], max_label: float) -> bool:
