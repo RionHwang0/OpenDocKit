@@ -67,6 +67,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   text. On 254 public government documents it keeps 99.6% of the words the LibreOffice route writes, about a hundred
   times faster. With LibreOffice installed the document still goes through it.
 
+- **PowerPoint 97-2003 (.ppt) files are read without LibreOffice.** They were refused too. Each slide's title, texts and
+  speaker notes are now read in Python and written as from a PPTX, with one warning that pictures, charts, equations
+  and formatting are left out. On 207 public government presentations it keeps 98.5% of the words the LibreOffice route
+  writes, in 0.7 s against 369 s.
+
 - **PDF: web links are written as `[text](url)`, as in every other format.** The address of a link annotation is written
   over the text it covers (`keep_links`, on by default; `http`, `https` and `mailto` only). A link whose text shows its
   own address keeps only the text, and links in table cells are not written yet. Of the distinct web addresses of 3,258

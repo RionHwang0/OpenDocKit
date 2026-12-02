@@ -32,6 +32,7 @@ from opendockit.exceptions import (
 from opendockit.extractors._doc_binary import DocFormatError, doc_blocks, read_doc, read_word6, table_stream_name
 from opendockit.extractors._ole import OleFile, OleStreams
 from opendockit.extractors._package import uncompressed_size
+from opendockit.extractors._ppt_binary import PptFormatError, read_ppt
 from opendockit.extractors.docx import _HEADING_MAX_CHARS, extract_docx
 from opendockit.extractors.pptx import extract_pptx
 from opendockit.markdown import escape_block_marks, join_blocks, render_table
@@ -127,6 +128,12 @@ NATIVE_WARNING = ("The Word 97-2003 document was read without LibreOffice: its t
                   "read the rest.")
 
 
+# The presentation was read without LibreOffice, by the reader in Python (`extract_ppt_natively`)
+NATIVE_PPT_WARNING = ("The PowerPoint 97-2003 presentation was read without LibreOffice: the text, titles and speaker notes "
+                      "of its slides are kept; pictures, tables, charts and formatting are not. Install LibreOffice to read "
+                      "the rest.")
+
+
 class ConversionTimeout(Exception):
     """LibreOffice did not finish within `CONVERSION_TIMEOUT`. Raised by the runner; never leaves this module."""
 
@@ -144,6 +151,8 @@ def extract_doc(data: bytes, options: ConvertOptions) -> Extraction:
 
 
 def extract_ppt(data: bytes, options: ConvertOptions) -> Extraction:
+    if find_soffice() is None and not _is_encrypted_ppt(data):
+        return extract_ppt_natively(data, options)
     return _extract_through_libreoffice(data, options, name="PowerPoint", extension="ppt", target="pptx",
                                         output_filter="Impress MS PowerPoint 2007 XML", encrypted=_is_encrypted_ppt,
                                         extract=extract_pptx)
@@ -627,4 +636,33 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
     extraction = Extraction()
     extraction.sections.append(Section(SectionKind.DOCUMENT, 1, join_blocks(blocks)))
     extraction.warnings.append(NATIVE_WARNING)
+    return extraction
+
+
+def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
+    """A PowerPoint 97-2003 presentation read in Python (`_ppt_binary`), for a machine without LibreOffice: each slide's
+    title, texts (a body placeholder's paragraphs as a bulleted list) and speaker notes, and one warning that names what
+    is not read (pictures, tables, charts, formatting). A file it cannot read gets the advice given before it existed:
+    install LibreOffice, or save the file as PPTX (Pinned by: test_legacy_native.py)."""
+    try:
+        with OleFile(BytesIO(data)) as ole:
+            streams = OleStreams(ole, len(data))
+            slides = read_ppt(streams.read("PowerPoint Document"), streams.read("Current User"))
+    except (OSError, PptFormatError, struct.error, ValueError) as exc:
+        raise UnsupportedFormatError(_NOT_INSTALLED.format(name="PowerPoint", extension="ppt", modern="PPTX")) from exc
+    extraction = Extraction()
+    for index, slide in enumerate(slides, start=1):
+        blocks = []
+        for bulleted, text in slide.texts:
+            lines = [line.strip() for line in text.split("\n") if line.strip()]
+            blocks.append("\n".join(f"- {escape_block_marks(line)}" for line in lines) if bulleted
+                          else "\n\n".join(escape_block_marks(line) for line in lines))
+        notes = [line.strip() for text in slide.notes for line in text.split("\n") if line.strip()]
+        if notes and options.include_speaker_notes:
+            blocks.append("> Speaker notes: " + "\n> ".join(notes))
+        title = slide.title
+        if slide.hidden:
+            title = f"{title} (hidden)" if title else "(hidden)"  # as the PPTX route marks it
+        extraction.sections.append(Section(SectionKind.SLIDE, index, "\n\n".join(block for block in blocks if block), title))
+    extraction.warnings.append(NATIVE_PPT_WARNING)
     return extraction

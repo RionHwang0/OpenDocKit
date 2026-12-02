@@ -97,9 +97,9 @@ for these, and pip would build it from source, which needs Rust and a C toolchai
 ([details](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/limitations.md#platforms)).
 
 Optional: install [LibreOffice](https://www.libreoffice.org/) (`brew install --cask libreoffice`, `apt install libreoffice`,
-`winget install TheDocumentFoundation.LibreOffice`) to read legacy `.ppt` files and to read legacy `.doc` files with
-their pictures and formatting. Every other format, and the text, tables, headings and notes of a `.doc`, are read by
-OpenDocKit itself.
+`winget install TheDocumentFoundation.LibreOffice`) to read legacy `.doc` and `.ppt` files with their pictures and
+formatting. Every other format, the text, tables, headings and notes of a `.doc`, and the text, titles and speaker notes
+of a `.ppt` are read by OpenDocKit itself.
 
 ## Quick start
 
@@ -282,7 +282,7 @@ key. Each file is converted offline in a worker process with memory and time lim
 | TXT · Markdown | document | encoding detection (UTF-8, CP949, UTF-16, Windows-1252) |
 | Images | document / page | JPEG, PNG, WebP, GIF, BMP, TIFF, AVIF, and HEIC with the `heic` extra — described by a vision model |
 
-Legacy `.ppt` needs LibreOffice installed, and so do the pictures and formatting of a `.doc`; everything else is read by
+The pictures and formatting of legacy `.doc` and `.ppt` files need LibreOffice installed; everything else is read by
 OpenDocKit itself. The full list of
 what each format restores is in [docs/formats.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/formats.md); the honest list of what it cannot do is in
 [docs/limitations.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/limitations.md).
@@ -334,7 +334,7 @@ reads none of one format or falls under 0.95 in one.
   its [own regression set](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md); OpenDocKit writes its rules on 100 of them and only runs the other 100. Tables
   are OpenDocKit's weakest PDF score (0.803, against 0.981). It has no OCR: scans and images need a vision model you
   plug in (OpenAI, Claude or Gemini). Kreuzberg is much faster, Unstructured scores 0.996 on DOCX and ODT where OpenDocKit scores 0.992, and
-  legacy `.ppt` goes through LibreOffice.
+  the pictures of legacy `.doc` and `.ppt` files need LibreOffice.
 
 <p align="center">
   <img alt="Structure checks passed: OpenDocKit 49 of 49, Docling 37, MarkItDown 31, Kreuzberg 29, kordoc 22, Unstructured 12"
