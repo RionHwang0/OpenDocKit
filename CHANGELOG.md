@@ -8,6 +8,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: section titles at the size of the body are headings.** Papers and reports often set their numbered section
+  titles at the size and weight of the body ('I. INTRODUCTION' centred, 'A. Citizens Sourcing and Reporting' in
+  italics), and a title in small capitals was measured at the size of its smaller letters: such titles were read as body
+  text. A one-line section number and short title over its body, set apart by capitals, a slanted or bold face or a
+  place in the middle, is now a heading, and a line in small capitals is measured by its larger letters. Against the
+  headings tagged in 207 office PDFs the F1 rises on both halves (0.558 to 0.563 and 0.516 to 0.517), heading structure
+  on the benchmark from 0.835 to 0.837, and no other scorecard moves.
+
 - **PDF: a slide's ruled table keeps its last row and its column names.** Slides draw the rules between columns a little
   short of the bottom of a last row that has no rule under it, and name the columns on a line over the top rule. The
   last row became one cell over three columns, its texts read in turn line by line, and the column names fell out as

@@ -119,6 +119,7 @@ from opendockit.extractors._pdf_model import (
     _in_margin,
     _info_text,
     _is_bold_line,
+    _is_italic_line,
     _Line,
     _Page,
     _space_at_end,
@@ -1221,6 +1222,52 @@ def _made_by_word(page: object) -> bool:
     return any("Microsoft" in str(information.get(key, "")) and "Word" in str(information.get(key, "")) for key in ("Producer", "Creator"))
 
 
+# Small capitals are drawn this much smaller than the capitals that start their words, at least and at most
+_SMALL_CAPS_RATIO = (0.6, 0.9)
+
+
+def _small_caps_size(chars: list[dict]) -> float:
+    """The size of a line set in small capitals: the size of the capitals that start its words. 0.0 for any other line.
+
+    A heading in small capitals ('3. RECOLLECTION OF NATIONAL INITIATIVES') draws each word's first letter at the size of
+    the font and the rest as capitals made smaller: by the median the line had the size of the small capitals, the body's,
+    and it was read as the first line of the paragraph under it (benchmark 01030000000147). Taken only where every
+    letter is a capital, there are two sizes, `_SMALL_CAPS_RATIO` apart, and every word starts with a larger letter and
+    goes on in smaller ones, or is all in larger ones (an initial, 'CCTV') or all in smaller ones (a small word of the
+    text, 'OF'), and half the words of two letters or more at least are of the first kind (one is a raised initial over a
+    line in capitals, 'T' + 'HE STORY BEGINS')
+    (Pinned by: test_pdf_headings.py::TestSmallCapitals)."""
+    letters = [char for char in chars if char["text"].isalpha()]
+    if len(letters) < 4 or not all(char["text"].isupper() for char in letters):
+        return 0.0
+    large = max(char["size"] for char in letters)
+    small = min(char["size"] for char in letters)
+    if not large or not _SMALL_CAPS_RATIO[0] <= small / large <= _SMALL_CAPS_RATIO[1]:
+        return 0.0
+    if any(abs(char["size"] - large) > 0.1 and abs(char["size"] - small) > 0.1 for char in letters):
+        return 0.0
+    words: list[list[dict]] = []
+    previous = None
+    for char in sorted(chars, key=lambda char: char["x0"]):  # the characters of a line come grouped by their size
+        if char["text"].isalpha():
+            apart = previous is None or not previous["text"].isalpha() or previous["x1"] < char["x0"] - char["size"] * 0.2
+            if apart:
+                words.append([])
+            words[-1].append(char)
+        previous = char
+    small_capped = 0
+    for word in words:
+        sizes = [abs(char["size"] - large) <= 0.1 for char in word]
+        if all(sizes) or not any(sizes):
+            continue  # an initial, a word in full capitals ('CCTV') or one in small letters in the text ('of')
+        if not sizes[0] or any(sizes[1:]):
+            return 0.0  # a larger letter inside a word
+        small_capped += 1
+    # most words start large: one ('T' raised before 'HE STORY BEGINS…') is a raised initial over a line in capitals
+    spelled = sum(1 for word in words if len(word) > 1)
+    return large if small_capped and small_capped * 2 >= spelled else 0.0
+
+
 def _read_page(page: object, placement_fit: tuple[float, float] | None = None) -> _Page:
     _normalize_page_boxes(page)
     _repair_cid_system_info(page)
@@ -1363,11 +1410,11 @@ def _read_page(page: object, placement_fit: tuple[float, float] | None = None) -
             unshown_marks = unshown_marks or _raised_digits_unshown(inside, text)
             text, top, bottom = _drop_cap(inside, text) or (text, top, bottom)
         sizes = [char["size"] for char in inside if char["text"].strip()]
-        size = statistics.median(sizes) if sizes else 0.0
+        size = _small_caps_size(inside) or (statistics.median(sizes) if sizes else 0.0)
         lines.append(_Line(top=top, bottom=bottom, x0=line["x0"], x1=line["x1"], text=_drawn_text(text),
                            size=size, parts=_gap_parts(inside, _drawn_text(text), size),
                            fine_parts=_gap_parts(inside, _drawn_text(text), size, _UNSPACED_GAP_RATIO),
-                           bold=_is_bold_line(inside), space_at_end=_space_at_end(inside)))
+                           bold=_is_bold_line(inside), italic=_is_italic_line(inside), space_at_end=_space_at_end(inside)))
         line_owners.append(owner)
     lines = _place_xobject_lines(lines, line_owners)
     _mark_checkboxes(page, lines, [bbox for bbox, _, _, _ in tables])
