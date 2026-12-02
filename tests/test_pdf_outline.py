@@ -181,18 +181,34 @@ class TestWhichPlaceOfATitle:
 
 
 class TestNameTreesOfHostileFiles:
-    @pytest.mark.timing
-    def test_a_name_tree_whose_nodes_share_their_kids_takes_no_time(self):
-        """Nodes that all share one array of 20,000 kids pointing back at them: every node pushed every kid again."""
-        import time
+    def test_a_name_tree_whose_nodes_share_their_kids_resolves_each_object_once(self):
+        """Nodes that all share one array of 20,000 kids pointing back at them: every node pushed every kid again (about
+        1 GB for a 600 KB file). Counted as the objects resolved, not as time: an old pdfminer parses each object slowly."""
+        from io import BytesIO as Buffer
+
+        import pdfplumber
+
+        from opendockit.extractors import _pdf_outline
 
         objects = _page_objects(b"<< /First 8 0 R >>", b"/Names << /Dests 9 0 R >> ")
         objects[8] = b"<< /Title (Scope of the work) /Dest (scope) >>"
         objects[9] = b"<< /Kids 10 0 R >>"
-        objects[10] = b"[" + b" ".join(b"%d 0 R" % (11 + index % 4000) for index in range(20000)) + b"]"
-        for index in range(4000):
+        objects[10] = b"[" + b" ".join(b"%d 0 R" % (11 + index % 400) for index in range(20000)) + b"]"
+        for index in range(400):
             objects[11 + index] = b"<< /Kids 10 0 R >>"
-        started = time.perf_counter()
-        convert(_raw(objects), "a.pdf")
+        resolved = []
+        real = _pdf_outline.resolve1
 
-        assert time.perf_counter() - started < 5
+        def counted(value):
+            resolved.append(value)
+            return real(value)
+
+        with pdfplumber.open(Buffer(_raw(objects))) as pdf:
+            _pdf_outline.resolve1 = counted
+            try:
+                _pdf_outline._outline_titles(pdf.doc, pdf.pages)
+            finally:
+                _pdf_outline.resolve1 = real
+
+        assert len(resolved) < 2000
+        assert sum(1 for value in resolved if getattr(value, "objid", None) == 10) == 1  # the shared array, once

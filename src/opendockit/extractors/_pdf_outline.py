@@ -137,7 +137,7 @@ def _named_destinations(document: object) -> dict[str, object]:
     queued: set[int] = set()
     stack = [tree]
     visited = looked_at = 0
-    while stack and len(found) < _NAMES_MAX and visited < _NODES_MAX:
+    while stack and len(found) < _NAMES_MAX and visited < _NODES_MAX and looked_at < _KIDS_LOOKED_AT:
         node = stack.pop()
         visited += 1
         if isinstance(node, PDFObjRef):
@@ -154,7 +154,12 @@ def _named_destinations(document: object) -> dict[str, object]:
                     key = resolve1(key)
                     if isinstance(key, bytes):
                         found[key.decode("latin-1")] = value
-            kids = resolve1(node.get("Kids"))
+            kids = node.get("Kids")
+            if isinstance(kids, PDFObjRef):
+                if kids.objid in seen:
+                    continue  # an array of kids already looked at: resolved again for every node that shares it
+                seen.add(kids.objid)
+            kids = resolve1(kids)
             if isinstance(kids, list):
                 for kid in kids[:max(0, _KIDS_LOOKED_AT - looked_at)]:
                     looked_at += 1
