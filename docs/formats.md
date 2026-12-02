@@ -355,8 +355,13 @@ Section unit: document (`.doc`), slide (`.ppt`). These binary formats are read *
 - The file is converted to DOCX / PPTX in a private temporary directory and then read exactly like those formats.
   The result carries one warning that it went through LibreOffice, and `format` is `doc` / `ppt`.
 - Each conversion starts LibreOffice, which takes from half a second to a few seconds, with a fixed 60-second limit.
-- Without LibreOffice the file is rejected with `UnsupportedFormatError` and advice to install it or save the file as
-  DOCX / PPTX. Set `OPENDOCKIT_SOFFICE=` (empty) to switch the bridge off so that no subprocess is ever started.
+- Without LibreOffice a `.doc` (Word 97-2003, and the text of Word 6.0 / 95) is read in Python: its text, paragraphs,
+  tables, headings by the built-in heading styles, footnotes and endnotes as `[^n]`, field results and text boxes (after the
+  body). Pictures, headers and footers, list numbering and formatting are not read, and one warning says so. On 254
+  public government documents it keeps 99.6% of the words the LibreOffice route writes, about a hundred times faster.
+  A `.doc` it cannot read, and every `.ppt`, is rejected with `UnsupportedFormatError` and advice to install LibreOffice
+  or save the file as DOCX / PPTX. Set `OPENDOCKIT_SOFFICE=` (empty) to switch the bridge off so that no subprocess is
+  ever started; a `.doc` is then read in Python.
 - LibreOffice runs headless with a private profile in which macros and link updates are disabled and HTTP(S) is routed
   to a dead proxy. That is configuration, not a sandbox: see [limitations.md](limitations.md) and
   [decisions/legacy-office.md](decisions/legacy-office.md).
