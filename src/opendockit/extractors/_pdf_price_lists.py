@@ -86,19 +86,28 @@ def _extract_price_lists(page: _Page) -> None:
             if table is not None:
                 page.tables.append(table)
                 taken.update(id(original) for line in used for original in _original_lines_of(line))
-                kept = {id(row[0]) for run in runs for row in run}
-                outliers += [row for row in group if id(row[0]) not in kept and len(pieces[id(row[0])]) == 1]
+        kept = {id(row[0]) for run in runs for row in run}
+        if kept and any(id(line) in taken for row in group for line in (row[1],)):
+            outliers += [row for row in group if id(row[0]) not in kept and len(pieces[id(row[0])]) == 1]
     if taken:
         listed = [line for line in page.lines if id(line) in taken]
         page.listed_chars = (page.listed_chars[0] + sum(len(line.text) for line in listed),
                              page.listed_chars[1] + sum(len(line.text) for line in listed if line.bold))
         page.lines = [line for line in page.lines if id(line) not in taken]
         # a row left out of its list for being set otherwise (a title with its price) is one line, as the rows of its
-        # list would have made it (`_join_row_fragments`)
+        # list would have made it (`_join_row_fragments`); each row once, the page's lines rebuilt once
+        present = {id(line) for line in page.lines}
+        swaps: dict[int, _Line] = {}
+        dropped: set[int] = set()
         for item, value in outliers:
-            if id(value) not in taken and id(item) in {id(line) for line in page.lines}:
-                joined = replace(item, text=f"{item.text} {value.text}", x1=value.x1, joined=(*pieces[id(item)], value))
-                page.lines = [joined if line is item else line for line in page.lines if line is not value]
+            if id(item) in swaps or id(item) not in present or id(value) not in present or id(value) in dropped:
+                continue
+            originals = tuple(original for piece in pieces[id(item)] for original in (*piece.joined, piece))
+            swaps[id(item)] = replace(item, text=f"{item.text} {value.text}", x1=value.x1, parts=(), fine_parts=(),
+                                      joined=(*originals, *value.joined, value))
+            dropped.add(id(value))
+        if swaps:
+            page.lines = [swaps.get(id(line), line) for line in page.lines if id(line) not in dropped]
 
 
 def _between(lines: list[_Line], tops: list[float], top: float, bottom: float, x0: float, x1: float) -> list[_Line]:
@@ -178,11 +187,13 @@ def _price_table(group: list[tuple[_Line, _Line]], lines: list[_Line], tops: lis
         return None, []  # two lists, or a list and a later one: each is found on its own (`_ROWS_MIN`)
     value_left = min(value.x0 for _, value in group)
 
-    def description(item: _Line, until: float, most: int) -> list[_Line]:
-        """The lines right under an item that describe it, each under the one before, `most` at most."""
+    def description(item: _Line, value: _Line, until: float, most: int) -> list[_Line]:
+        """The lines right under an item that describe it, each under the one before, `most` at most. Below the price a
+        line may reach under the price column; beside it, it may not."""
         found, bottom = [], item.bottom
         for line in _between(lines, tops, item.top + 0.5, until - 0.5, item.x0 - height, value_left):
-            if len(found) >= most or id(line) in taken or line.x1 >= value_left or line.top - bottom > height * _DESCRIPTION_GAP:
+            beside = line.x1 >= value_left and line.top < value.bottom - 0.5
+            if len(found) >= most or id(line) in taken or beside or line.top - bottom > height * _DESCRIPTION_GAP:
                 break
             if not _describes(line, item):
                 break
@@ -190,10 +201,17 @@ def _price_table(group: list[tuple[_Line, _Line]], lines: list[_Line], tops: lis
             bottom = line.bottom
         return found
 
-    notes = [description(item, group[index + 1][0].top, len(lines)) for index, (item, _) in enumerate(group[:-1])]
+    notes = [description(item, value, group[index + 1][0].top, len(lines)) for index, (item, value) in enumerate(group[:-1])]
+    # every line between two rows that describes the item above is in its cell, or the list is no list this search reads
+    # (a description it would leave behind came apart from its item)
+    for (item, value), (after, _), described in zip(group, group[1:], notes, strict=False):
+        between = [line for line in _between(lines, tops, item.top + 0.5, after.top - 0.5, item.x0 - height, value_left)
+                   if id(line) not in taken and line is not value and _describes(line, item)]
+        if len(between) != len(described):
+            return None, []
     # under the last item as many lines at most as under any other: a note under the list ('All prices include VAT')
-    last = group[-1][0]
-    notes.append(description(last, last.bottom + height * _DESCRIPTION_GAP * (max(map(len, notes), default=0) + 1),
+    last, last_value = group[-1]
+    notes.append(description(last, last_value, last.bottom + height * _DESCRIPTION_GAP * (max(map(len, notes), default=0) + 1),
                              max(map(len, notes), default=0)))
     grid, used = [], []
     for (item, value), described in zip(group, notes, strict=True):

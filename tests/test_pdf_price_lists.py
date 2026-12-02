@@ -159,3 +159,14 @@ class TestWhatTheReviewFound:
             y -= 20
 
         assert "| --- |" not in _drawn(ops)
+
+    def test_a_description_reaching_under_the_prices_stays_in_its_cell(self):
+        """Below the price a description may run under the price column: it is still the item's."""
+        ops = []
+        for index, (name, price) in enumerate([("Scampi", "£11.95"), ("Haddock", "£11.25"), ("Seabass", "£14.95")]):
+            y = 740 - index * 40
+            ops += [("Helvetica-Bold", 12, 72, y, name, False), ("Helvetica", 12, 540, y, price, True),
+                    ("Helvetica", 10, 72, y - 14, f"{name.lower()} " + "served with peas, chips and a wedge of lemon " * 2, False)]
+        text = _drawn(ops)
+
+        assert "| Seabass<br>seabass served with peas" in text and "\n\nseabass served" not in text
