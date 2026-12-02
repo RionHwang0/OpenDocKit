@@ -4,6 +4,7 @@ the columns a paragraph belongs to.
 
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable
+from contextvars import ContextVar
 from itertools import accumulate, pairwise
 import math
 import re
@@ -698,6 +699,47 @@ _HeadingKey = tuple[float, bool]
 _QUOTED_LINE = re.compile(r"""["“'‘].*["”'’]""", re.DOTALL)
 
 
+# The months in the languages of Western Europe, written out or cut short
+_MONTHS = (r"jan(?:uary|uar|vier|eiro|uari)?|feb(?:ruary|ruar|rero|braio|ruari)?|f[ée]v(?:rier)?|fev(?:ereiro)?|ene(?:ro)?|gen(?:naio)?"
+           r"|mar(?:ch|s|zo|ço|co)?|m[äa]rz|maart|apr(?:il|ile)?|avr(?:il)?|abr(?:il)?|may|mai|mayo|maggio|maio|mei"
+           r"|june?|juin|juni|junio|giugno|junho|july?|juil(?:let)?|juli|julio|luglio|julho|aug(?:ust|ustus)?|ao[ûu]t|ago(?:sto)?"
+           r"|sep(?:t(?:ember|embre|iembre|embro)?)?|set(?:tembre|embro|iembre)?|oct(?:ober|obre|ubre)?|okt(?:ober)?|ott(?:obre)?|out(?:ubro)?"
+           r"|nov(?:ember|embre|iembre|embro)?|dec(?:ember)?|d[ée]c(?:embre)?|dez(?:ember|embro)?|dic(?:iembre|embre)?")
+_A_DATE = (rf"(?:\d{{1,2}}(?:st|nd|rd|th|er)?\.?\s+(?:de\s+)?)?(?:{_MONTHS})\.?,?\s+(?:de\s+)?(?:\d{{1,2}}(?:st|nd|rd|th)?,?\s+)?\d{{4}}")
+# A line that is a date with its month and nothing else ('June 2023', 'Le 19 janvier 2021', '29. März 2019', 'Março de
+# 2021', 'JULY 2009 – JUNE 2010', 'Dec 2019 to Jan 2020'), after 'le' / 'den' at most, a full stop after it at most. A date
+# led by its weekday ('Wednesday, September 22, 2021') heads the day of a programme and is left to the other rules
+# (Pinned by: test_pdf_headings.py::TestDatesAreNoHeadings)
+_DATE_ONLY = re.compile(rf"(?i)(?:(?:le|den|am|el)\s+)?{_A_DATE}(?:\s*(?:[-–—~/]|to|au|bis|a|al)\s*{_A_DATE})?\.?")
+# Whether the document being written heads its sections with dates ('January 2024', 'February 2024' of a monthly report):
+# then a date alone is a heading as any other (`_dates_head_sections`)
+_DATES_HEAD_SECTIONS: ContextVar[bool] = ContextVar("_DATES_HEAD_SECTIONS", default=False)
+
+
+def _dates_head_sections(pages: list[_Page], body_size: float, line_gap: float) -> bool:
+    """Whether two different dates alone at least are set as headings would be (larger than the body or bold): a
+    monthly report, a newsletter or a chronology heads its sections with them. A single one is the date of a cover or
+    of a letter (Pinned by: test_pdf_headings.py::TestDatesAreNoHeadings)."""
+    found: set[str] = set()
+    for page in pages:
+        if page.simple:
+            continue
+        for paragraph in _group_paragraphs(page.lines, line_gap):
+            text = " ".join(line.text for line in paragraph.lines).strip()
+            if len(paragraph.lines) > 2 or not _DATE_ONLY.fullmatch(text):
+                continue
+            if all(line.bold for line in paragraph.lines) or (
+                    body_size and max(line.size for line in paragraph.lines) >= body_size * _HEADING_SIZE_RATIO):
+                found.add(_squeeze_date(text))
+                if len(found) >= 2:
+                    return True
+    return False
+
+
+def _squeeze_date(text: str) -> str:
+    return re.sub(r"\W+", "", text).casefold()
+
+
 def _heading_shaped(paragraph: _Paragraph, body_size: float = 0.0) -> bool:
     """A paragraph that is short (two lines, three for a large title, see below; 100 characters at most; a line holding
     only the section number, '3.' or 'III.',
@@ -720,6 +762,8 @@ def _heading_shaped(paragraph: _Paragraph, body_size: float = 0.0) -> bool:
     if any(line.among_entries for line in paragraph.lines):
         return False
     if not _has_letter(text) and not _YEAR.fullmatch(text.strip()):
+        return False
+    if not _DATES_HEAD_SECTIONS.get() and _DATE_ONLY.fullmatch(text.strip()):
         return False
     counted = [line for line in paragraph.lines if not _LONE_SECTION_NUMBER.match(line.text.strip())]
     largest = max(line.size for line in paragraph.lines)
