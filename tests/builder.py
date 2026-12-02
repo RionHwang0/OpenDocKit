@@ -1121,3 +1121,61 @@ def equation_object(mtef: bytes) -> bytes:
 
     header = struct.pack("<HIHIIII", 28, 0x00020000, 0xC1C6, len(mtef), 0, 0, 0)[:28].ljust(28, b"\x00")
     return ole_container({"Equation Native": header + mtef})
+
+
+def emf_bytes(texts: list[tuple], *, unicode: bool = True) -> bytes:
+    """An EMF that draws `texts`, each (text, x, y) or (text, x, y, face, charset, advances, glyph_indices): a font
+    (EMR_EXTCREATEFONTINDIRECTW) is created and selected before each text, which is drawn with EMR_EXTTEXTOUTW (or A when
+    not `unicode`). `advances` gives the dx array (one advance per character)."""
+    import struct
+
+    records = []
+    for number, item in enumerate(texts, start=1):
+        text, x, y, *given = item
+        face, charset, advances, glyphs = (*given, *("Arial", 0, None, False)[len(given):])
+        logfont = struct.pack("<iiiiiBBBBBBBB", -20, 0, 0, 0, 400, 0, 0, 0, charset, 0, 0, 0, 0)
+        logfont += face.encode("utf-16-le")[:62].ljust(64, b"\x00")
+        body = struct.pack("<I", number) + logfont
+        records.append(struct.pack("<II", 82, 8 + len(body)) + body)
+        records.append(struct.pack("<III", 37, 12, number))
+        raw = text.encode("utf-16-le", "surrogatepass") if unicode else text.encode("cp1252" if charset == 0 else "latin-1")
+        count = len(raw) // (2 if unicode else 1)
+        string_at = 76
+        padded = raw + b"\x00" * (-len(raw) % 4)
+        dx = struct.pack(f"<{count}i", *advances) if advances else b""
+        dx_at = string_at + len(padded) if advances else 0
+        body = (bytes(16) + struct.pack("<Iff", 1, 1.0, 1.0) + struct.pack("<iiIII", x, y, count, string_at,
+                                                                          0x10 if glyphs else 0)
+                + bytes(16) + struct.pack("<I", dx_at) + padded + dx)
+        records.append(struct.pack("<II", 84 if unicode else 83, 8 + len(body)) + body)
+    records.append(struct.pack("<IIIII", 14, 20, 0, 0, 20))
+    header_body = bytes(32) + b" EMF" + struct.pack("<IIIHH", 0x10000, 0, len(records) + 1, 0, 0) + bytes(36)
+    header = struct.pack("<II", 1, 8 + len(header_body)) + header_body
+    return header + b"".join(records)
+
+
+def wmf_bytes(texts: list[tuple], *, placeable: bool = True, extended: bool = True) -> bytes:
+    """A WMF that draws `texts`, each (text bytes, x, y, face, charset): a font (META_CREATEFONTINDIRECT) is created and
+    selected before each, which is drawn with META_EXTTEXTOUT (or META_TEXTOUT when not `extended`)."""
+    import struct
+
+    def record(function: int, body: bytes) -> bytes:
+        body += b"\x00" * (len(body) % 2)
+        return struct.pack("<IH", (6 + len(body)) // 2, function) + body
+
+    records = []
+    for raw, x, y, face, charset in texts:
+        logfont = struct.pack("<hhhhhBBBBBBBB", -20, 0, 0, 0, 400, 0, 0, 0, charset, 0, 0, 0, 0)
+        records.append(record(0x02FB, logfont + face.encode("latin-1") + b"\x00"))
+        records.append(record(0x012D, struct.pack("<H", 0)))
+        if extended:
+            records.append(record(0x0A32, struct.pack("<hhhH", y, x, len(raw), 0) + raw))
+        else:
+            records.append(record(0x0521, struct.pack("<h", len(raw)) + raw + b"\x00" * (len(raw) % 2)
+                                  + struct.pack("<hh", y, x)))
+        records.append(record(0x01F0, struct.pack("<H", 0)))
+    records.append(struct.pack("<IH", 3, 0))
+    body = b"".join(records)
+    header = struct.pack("<HHHIHIH", 1, 9, 0x0300, (18 + len(body)) // 2, 1, 64, 0)
+    prefix = struct.pack("<IHhhhhHI", 0x9AC6CDD7, 0, 0, 0, 1000, 1000, 1440, 0) + b"\x00\x00" if placeable else b""
+    return prefix + header + body

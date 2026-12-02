@@ -22,6 +22,7 @@ from opendockit.exceptions import (
 )
 from opendockit.extractors import EXTRACTORS, IMPORT_FAILED_MESSAGE
 from opendockit.extractors._inline import _escape_link_text
+from opendockit.extractors._metafile import metafile_text
 from opendockit.extractors._package import has_password_protected_part, uncompressed_size
 from opendockit.extractors._xml import own_dictionary
 from opendockit.image import (
@@ -540,6 +541,7 @@ def _prepare_images(raw_images: list[RawImage], sections: list[Section], options
                 decoded[key] = ImageOutOfMemory()
 
     past: list[RawImage] = []  # pictures past the budget of prepared bytes: not kept (the one that did not fit was let go of)
+    drawn: dict[bytes, str] = {}
     for raw in raw_images:
         alt = _alt_text(raw)
         outcome = decoded.get((raw.data, raw.kind is ImageKind.FIGURE))
@@ -563,7 +565,7 @@ def _prepare_images(raw_images: list[RawImage], sections: list[Section], options
         if isinstance(outcome, ImageSkipped):
             fallbacks[raw.id] = ""
         elif isinstance(outcome, ImageUnreadable):
-            fallbacks[raw.id] = _image_fallback(alt)
+            fallbacks[raw.id] = _image_fallback(alt or _drawn_text(raw.data, drawn))
         else:
             prepared.append((raw, alt, *outcome))
 
@@ -732,12 +734,13 @@ def _placeholders_only(raw_images: list[RawImage], options: ConvertOptions) -> d
     counts: dict[bytes, int] = {}
     alts: dict[bytes, str | None] = {}
     fallbacks: dict[int, str] = {}
+    drawn: dict[bytes, str] = {}
     for raw in raw_images:
         if raw.data not in sizes:
             sizes[raw.data] = header_size(raw.data, options.image_max_side)
         size = sizes[raw.data]
         if size is None:
-            fallbacks[raw.id] = _image_fallback(_alt_text(raw))
+            fallbacks[raw.id] = _image_fallback(_alt_text(raw) or _drawn_text(raw.data, drawn))
         elif raw.kind is ImageKind.FIGURE and is_decoration(*size, min_side=options.min_image_side):
             fallbacks[raw.id] = ""
         else:
@@ -1034,6 +1037,15 @@ def _erased(image: DocumentImage | None) -> bool:
     erased and the placeholder text ('[Image: …]') stays — it is information a person wrote
     (Pinned by: test_image.py::TestDecorativePictureWithAltText)."""
     return image is not None and image.decorative and not image.alt
+
+
+def _drawn_text(data: bytes, cache: dict[bytes, str]) -> str:
+    """The text drawn in a WMF/EMF picture that cannot be decoded (`_metafile`), as one clean line like an alt text: the
+    labels of a chart, the boxes of a diagram, the caption of an object shown as an icon were lost with the picture. Read
+    once per picture (Pinned by: test_metafile.py)."""
+    if data not in cache:
+        cache[data] = clean_line(metafile_text(data))
+    return cache[data]
 
 
 def _image_fallback(alt: str | None) -> str:

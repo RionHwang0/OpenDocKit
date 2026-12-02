@@ -22,6 +22,7 @@ import struct
 from opendockit.extractors._mathml import braced, literal
 from opendockit.extractors._ole import OleFile, OleStreams
 from opendockit.extractors._omml import _group
+from opendockit.extractors._symbol_font import SYMBOL as _SYMBOL
 
 
 _OLE_SIGNATURE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
@@ -50,20 +51,6 @@ _EMBELLISHMENTS = {
 # Characters that write nothing: MTCode's spaces and the marks of empty slots
 _SILENT = frozenset(range(0xEF00, 0xEF10)) | {0xEB00}
 
-# The Symbol font's encoding (Adobe Symbol) → Unicode, for the 8-bit characters of MTEF 2 in a Greek or symbol typeface
-_SYMBOL = dict(zip(range(0x20, 0x7F), (
-    " !\u2200#\u2203%&\u220b()\u2217+,\u2212./0123456789:;<=>?\u2245"
-    "\u0391\u0392\u03a7\u0394\u0395\u03a6\u0393\u0397\u0399\u03d1\u039a\u039b\u039c\u039d\u039f\u03a0"
-    "\u0398\u03a1\u03a3\u03a4\u03a5\u03c2\u03a9\u039e\u03a8\u0396[\u2234]\u22a5_\u203e"
-    "\u03b1\u03b2\u03c7\u03b4\u03b5\u03c6\u03b3\u03b7\u03b9\u03d5\u03ba\u03bb\u03bc\u03bd\u03bf\u03c0"
-    "\u03b8\u03c1\u03c3\u03c4\u03c5\u03d6\u03c9\u03be\u03c8\u03b6{|}\u223c"), strict=True))
-_SYMBOL.update(zip(range(0xA1, 0xFF), (
-    "\u03d2\u2032\u2264\u2044\u221e\u0192\u2663\u2666\u2665\u2660\u2194\u2190\u2191\u2192\u2193"
-    "\u00b0\u00b1\u2033\u2265\u00d7\u221d\u2202\u2022\u00f7\u2260\u2261\u2248\u2026\u23d0\u23af\u21b5"
-    "\u2135\u2111\u211c\u2118\u2297\u2295\u2205\u2229\u222a\u2283\u2287\u2284\u2282\u2286\u2208\u2209"
-    "\u2220\u2207\u00ae\u00a9\u2122\u220f\u221a\u22c5\u00ac\u2227\u2228\u21d4\u21d0\u21d1\u21d2\u21d3"
-    "\u25ca\u27e8\u00ae\u00a9\u2122\u2211\u239b\u239c\u239d\u23a1\u23a2\u23a3\u23a7\u23a8\u23a9\u23aa"
-    "\uf8ff\u27e9\u222b\u2320\u23ae\u2321\u239e\u239f\u23a0\u23a4\u23a5\u23a6\u23ab\u23ac\u23ad"), strict=True))
 # Typefaces whose characters are in the Symbol font: lower-case Greek, upper-case Greek, symbols
 _SYMBOL_TYPEFACES = frozenset((4, 5, 6))
 

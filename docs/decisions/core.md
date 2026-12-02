@@ -89,6 +89,8 @@ src/opendockit/
     ├── _doc_binary.py # Word 97-2003 and Word 6.0 / 95 binary: piece table, paragraphs, tables, heading styles, notes, text boxes
     ├── _ppt_binary.py # PowerPoint 97-2003 binary: edits and persist directories, list of slides, text boxes, notes pages
     ├── _mtef.py       # Equation Editor 3.0 / MathType equations (MTEF in "Equation Native") → LaTeX, for DOCX, PPTX and .ppt
+    ├── _metafile.py   # the text drawn in a WMF / EMF picture, for the placeholder of a picture that cannot be decoded
+    ├── _symbol_font.py # the Symbol font's encoding (MTEF 2, metafiles)
     ├── odf.py       # ODT, ODS, ODP
     ├── pdf.py       # opening, the page loop and its budgets, reading one page; the stages are the `_pdf_*.py` modules
     ├── pptx.py
