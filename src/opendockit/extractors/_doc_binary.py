@@ -1,12 +1,15 @@
 """Word 97-2003 (.doc) read in Python, for a machine without LibreOffice: the text of the main document from its piece
-table, its paragraphs, its tables from their cell and row marks, its headings from the built-in heading styles, and its
-fields by their results ([MS-DOC]). Pictures, footnotes, headers, comments, numbering and character formatting are not
-read: with LibreOffice installed the document goes through it as before (`legacy.extract_doc`).
+table, its paragraphs, its tables from their cell and row marks, its headings from the built-in heading styles, its
+fields by their results, its footnotes and endnotes and its text boxes ([MS-DOC]); of a Word 6.0 / 95 file its text.
+Pictures, headers and footers, comments, numbering and character formatting are not read: with LibreOffice installed
+the document goes through it as before (`legacy.extract_doc`).
 
-Every length the file states is checked against the stream it points into, and every loop is bounded by the size of
-what it reads: a damaged or hostile file ends with fewer paragraphs, never with a hang.
+Every length the file states is checked against the stream it points into, the pieces are read in CP order once each,
+and the characters, pieces, pages and styles read are bounded: a damaged or hostile file ends with fewer paragraphs,
+never with a hang or a text larger than its own stream.
 """
 
+from array import array
 from dataclasses import dataclass
 import struct
 
@@ -21,6 +24,13 @@ _FC_FND_REF, _FC_FND_TXT, _FC_END_REF, _FC_END_TXT = 2, 3, 46, 47
 # Word 6.0 / 95: its identifier, and the flag of a file saved fast (its text in pieces)
 _WORD6_IDENT = 0xA5DC
 _FLAG_COMPLEX = 0x0004
+# The code page of a Word 6.0 / 95 file by the primary language of its lid (its text is one byte a character, or two in
+# the East Asian code pages)
+_WORD6_CODE_PAGES = {0x12: "cp949", 0x11: "cp932", 0x04: "gbk", 0x19: "cp1251", 0x02: "cp1251", 0x22: "cp1251",
+                     0x08: "cp1253", 0x1F: "cp1254", 0x0D: "cp1255", 0x01: "cp1256", 0x05: "cp1250", 0x15: "cp1250",
+                     0x0E: "cp1250", 0x1A: "cp1250", 0x24: "cp1250", 0x18: "cp1250", 0x1E: "cp874", 0x2A: "cp1258",
+                     0x25: "cp1257", 0x26: "cp1257", 0x27: "cp1257"}
+_DOUBLE_BYTE = frozenset(("cp949", "cp932", "gbk"))
 _LW_CCP_TEXT = 3
 # A piece of the piece table whose fc has this bit holds 8-bit characters at half the offset
 _FC_COMPRESSED = 0x40000000
@@ -33,6 +43,7 @@ _CHARS_MAX = 20_000_000
 _OPERAND = {0: 1, 1: 1, 2: 2, 3: 4, 4: 2, 5: 2, 7: 3}
 _SPRM_IN_TABLE, _SPRM_TTP, _SPRM_INNER_TTP = 0x2416, 0x2417, 0x244C
 _SPRM_DEF_TABLE = 0xD608
+_SPRM_CHG_TABS, _SPRM_HUGE_PAPX = 0xC615, 0x6646
 # Built-in style identifiers (sti) of the headings and the title
 _STI_HEADINGS = range(1, 10)
 _STI_TITLE = 62
@@ -64,14 +75,14 @@ class DocContent:
     boxes: list[str]
 
 
-def read_doc(word: bytes, table: bytes) -> DocContent:
-    """The main document, notes and text boxes of a Word 97-2003 file, from its WordDocument and table streams."""
+def read_doc(word: bytes, table: bytes, data: bytes = b"") -> DocContent:
+    """The main document, notes and text boxes of a Word 97-2003 file, from its WordDocument, table and Data streams."""
     fib = _Fib(word)
     pieces = _pieces(table, fib.fc_lcb(_FC_CLX))
     counts = fib.story_lengths()
     characters, offsets = _text(word, pieces, sum(counts))
     styles = _heading_styles(table, fib.fc_lcb(_FC_STSHF))
-    properties = _paragraph_properties(word, table, fib.fc_lcb(_FC_PLCF_BTE_PAPX))
+    properties = _paragraph_properties(word, table, fib.fc_lcb(_FC_PLCF_BTE_PAPX), data)
     text_end = counts[0]
     starts = [sum(counts[:index]) for index in range(len(counts))]
     notes: list[tuple[str, str]] = []
@@ -99,11 +110,15 @@ def read_word6(word: bytes) -> DocContent:
     ccp_text = min(struct.unpack_from("<i", word, 0x34)[0], _CHARS_MAX)
     if ccp_text < 0:
         raise DocFormatError
+    encoding = _WORD6_CODE_PAGES.get(struct.unpack_from("<H", word, 6)[0] & 0x3FF, "cp1252")
     if flags & _FLAG_COMPLEX:
         pieces = [(start, end, offset, True) for start, end, offset, _ in _pieces(word, struct.unpack_from("<II", word, 0x160))]
-        characters, _ = _text(word, pieces, ccp_text)
+        raw = b"".join(word[offset:offset + (end - start)] for start, end, offset, _ in pieces)[:ccp_text]
     else:
-        characters = word[fc_min:fc_min + ccp_text].decode("cp1252", "replace")
+        # in the East Asian code pages a character may take two bytes: ccpText counts characters
+        raw = word[fc_min:fc_min + ccp_text * (2 if encoding in _DOUBLE_BYTE else 1)]
+    characters = (raw.decode(encoding, "replace")[:ccp_text] if encoding != "cp1252"
+                  else raw.decode("latin-1").translate(_CP1252))
     paragraphs = [Paragraph(text=_shown_text(part)) for part in characters.replace("\x07", "\r").split("\r")]
     return DocContent(paragraphs, [], [])
 
@@ -200,10 +215,12 @@ def _pieces(table: bytes, clx: tuple[int, int]) -> list[tuple[int, int, int, boo
     descriptors = at + (count + 1) * 4
     pieces = []
     for index in range(count):
-        fc = struct.unpack_from("<I", table, descriptors + index * 8 + 2)[0]
+        fc = struct.unpack_from("<I", table, descriptors + index * 8 + 2)[0] & 0x7FFFFFFF
         compressed = bool(fc & _FC_COMPRESSED)
         offset = (fc & ~_FC_COMPRESSED) // 2 if compressed else fc
-        if cps[index + 1] > cps[index]:
+        # the CPs of the pieces follow each other: a piece that goes back over CPs already read is left out, so the text
+        # is never read more than once whatever the table says
+        if cps[index + 1] > cps[index] >= (pieces[-1][1] if pieces else 0):
             pieces.append((cps[index], cps[index + 1], offset, compressed))
     return pieces
 
@@ -221,9 +238,10 @@ def _text(word: bytes, pieces: list[tuple[int, int, int, bool]], ccp_text: int) 
         raw = word[offset:offset + count * width]
         count = len(raw) // width
         if compressed:
-            characters.append(raw[:count].decode("cp1252", "replace"))
+            characters.append(raw[:count].decode("latin-1").translate(_CP1252))
         else:
-            characters.append(raw[:count * 2].decode("utf-16-le", "replace"))
+            # one string character per code unit, so that a string index stays a CP past a surrogate pair (`_whole`)
+            characters.append("".join(map(chr, array("H", raw[:count * 2]))))
         offsets.extend(range(offset, offset + count * width, width))
     return "".join(characters), offsets
 
@@ -261,7 +279,7 @@ class _Properties:
     row_end: bool
 
 
-def _paragraph_properties(word: bytes, table: bytes, plcf: tuple[int, int]) -> list[tuple[int, int, _Properties]]:
+def _paragraph_properties(word: bytes, table: bytes, plcf: tuple[int, int], data: bytes = b"") -> list[tuple[int, int, _Properties]]:
     """(stream offset start, end, properties) of the paragraph runs of the PAPX FKP pages, in order."""
     at, length = plcf
     if length < 12 or at + length > len(table):
@@ -280,13 +298,14 @@ def _paragraph_properties(word: bytes, table: bytes, plcf: tuple[int, int]) -> l
         fcs = struct.unpack_from(f"<{crun + 1}I", fkp, 0)
         for run in range(crun):
             offset = fkp[(crun + 1) * 4 + run * 13] * 2
-            runs.append((fcs[run], fcs[run + 1], _papx(fkp, offset)))
+            runs.append((fcs[run], fcs[run + 1], _papx(fkp, offset, data)))
     runs.sort(key=lambda run: run[0])
     return runs
 
 
-def _papx(fkp: bytes, offset: int) -> _Properties:
-    """The style and the table sprms of the PapxInFkp at `offset` of an FKP page."""
+def _papx(fkp: bytes, offset: int, data: bytes = b"") -> _Properties:
+    """The style and the table sprms of the PapxInFkp at `offset` of an FKP page; the properties too many for the page
+    are in the Data stream where sprmPHugePapx points (a wide table's row marks hold their TTP there)."""
     if offset == 0 or offset >= 511:
         return _Properties(0, False, False)
     size = fkp[offset]
@@ -302,31 +321,43 @@ def _papx(fkp: bytes, offset: int) -> _Properties:
     if end - start < 2:
         return _Properties(0, False, False)
     istd = struct.unpack_from("<H", fkp, start)[0]
+    in_table, row_end, huge = _table_sprms(fkp, start + 2, end)
+    if huge is not None and huge + 2 <= len(data):
+        length = struct.unpack_from("<H", data, huge)[0]
+        more_in_table, more_row_end, _ = _table_sprms(data, huge + 2, min(huge + 2 + length, len(data)))
+        in_table, row_end = in_table or more_in_table, row_end or more_row_end
+    return _Properties(istd, in_table, row_end)
+
+
+def _table_sprms(buffer: bytes, at: int, end: int) -> tuple[bool, bool, int | None]:
+    """(in a table, ends a row, offset of a huge PAPX in the Data stream) from the sprms between `at` and `end`."""
     in_table = row_end = False
-    at = start + 2
+    huge = None
     while at + 2 <= end:
-        sprm = struct.unpack_from("<H", fkp, at)[0]
+        sprm = struct.unpack_from("<H", buffer, at)[0]
         at += 2
         spra = sprm >> 13
         if spra == 6:  # variable: a byte of size, two for sprmTDefTable
             if sprm == _SPRM_DEF_TABLE:
                 if at + 2 > end:
                     break
-                operand = struct.unpack_from("<H", fkp, at)[0] + 1
+                operand = struct.unpack_from("<H", buffer, at)[0] + 1
             else:
-                if at >= end:
-                    break
-                operand = fkp[at] + 1
+                if at >= end or (sprm == _SPRM_CHG_TABS and buffer[at] == 255):
+                    break  # sprmPChgTabs of 255 is sized by its contents: the walk ends here
+                operand = buffer[at] + 1
         else:
             operand = _OPERAND[spra]
         if at + operand > end:
             break
         if sprm == _SPRM_IN_TABLE:
-            in_table = bool(fkp[at])
+            in_table = bool(buffer[at])
         elif sprm in (_SPRM_TTP, _SPRM_INNER_TTP):
-            row_end = row_end or bool(fkp[at])
+            row_end = row_end or bool(buffer[at])
+        elif sprm == _SPRM_HUGE_PAPX:
+            huge = struct.unpack_from("<I", buffer, at)[0]
         at += operand
-    return _Properties(istd, in_table, row_end)
+    return in_table, row_end, huge
 
 
 def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, _Properties]],
@@ -337,20 +368,26 @@ def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, 
     paragraphs = []
     current: list[str] = []
     markers = markers or {}
+    fields: list[bool] = []
+    hidden = 0  # paragraphs an open instruction has run over
     for index, char in enumerate(characters):
         if char not in "\r\x07":
             current.append(markers.get(index, char) if char == "\x02" else char)
             continue
         properties = _run_at(runs, starts, offsets[index]) if index < len(offsets) else None
-        text = _shown_text("".join(current))
+        text = _shown_text("".join(current), fields)
         current = []
+        hidden = hidden + 1 if fields and not all(fields) else 0
+        if hidden > _INSTRUCTION_PARAGRAPHS:
+            fields.clear()
+            hidden = 0
         if properties is None:
             properties = _Properties(0, char == "\x07", False)
         paragraphs.append(Paragraph(text=text, level=levels.get(properties.istd, 0),
                                     in_table=properties.in_table or char == "\x07", row_end=properties.row_end and char == "\x07",
                                     cell_end=char == "\x07"))
     if current:
-        paragraphs.append(Paragraph(text=_shown_text("".join(current))))
+        paragraphs.append(Paragraph(text=_shown_text("".join(current), fields)))
     return paragraphs
 
 
@@ -363,17 +400,35 @@ def _run_at(runs: list[tuple[int, int, _Properties]], starts: list[int], offset:
     return None
 
 
+# The bytes 0x80-0x9F of an 8-bit piece in Windows-1252; the five it leaves undefined stay themselves ([MS-DOC])
+_CP1252 = {byte: bytes([byte]).decode("cp1252") for byte in range(0x80, 0xA0) if byte not in (0x81, 0x8D, 0x8F, 0x90, 0x9D)}
+
+
+def _whole(text: str) -> str:
+    """The text with the surrogate pairs of UTF-16 pieces joined into their characters; a lone half is replaced."""
+    if not any("\ud800" <= char <= "\udfff" for char in text):
+        return text
+    return text.encode("utf-16-le", "surrogatepass").decode("utf-16-le", "replace")
+
+
 # Characters of the text that are marks, not text: a picture, a drawn object, a footnote or comment reference
 _MARKS = dict.fromkeys(map(ord, "\x01\x02\x05\x08\x1f"), None) | {0x0B: "\n", 0x0C: "\n", 0x0E: "\n", 0x1E: "-"}
 
 
-def _shown_text(text: str) -> str:
+# Paragraphs an open field's instruction may run over at most: past them the field is taken for one that never closes,
+# and what follows is shown (a damaged field would otherwise hide the rest of the document)
+_INSTRUCTION_PARAGRAPHS = 3
+
+
+def _shown_text(text: str, stack: list[bool] | None = None) -> str:
     """The text as shown: a field (0x13 instruction 0x14 result 0x15) by its result, nested fields alike; a field with no
-    result shows nothing; marks of pictures and references dropped."""
-    if "\x13" not in text:
-        return text.translate(_MARKS)
+    result shows nothing; marks of pictures and references dropped. `stack` (whether each open field's result has
+    begun) carries a field over a paragraph mark: an instruction that runs into the next paragraph hides it there too."""
+    if stack is None:
+        stack = []
+    if "\x13" not in text and not stack:
+        return _whole(text.translate(_MARKS))
     shown: list[str] = []
-    stack: list[bool] = []  # per open field: whether its result has begun
     for char in text:
         if char == "\x13":
             stack.append(False)
@@ -385,14 +440,14 @@ def _shown_text(text: str) -> str:
                 stack.pop()
         elif not stack or all(stack):
             shown.append(char)
-    return "".join(shown).translate(_MARKS)
+    return _whole("".join(shown).translate(_MARKS))
 
 
-def doc_blocks(paragraphs: list[Paragraph]) -> list[str | list[list[str]]]:
-    """The blocks of the document in order: a paragraph's text (`#` marks for a heading), or a table as rows of cells.
+def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | list[list[str]]]:
+    """The blocks of the document in order: a paragraph as (heading level, 0 for none, text), or a table as rows of cells.
     A cell holds the paragraphs up to its cell mark; a row ends at the mark of the row (TTP), whose own paragraph is no
     cell."""
-    blocks: list[str | list[list[str]]] = []
+    blocks: list[tuple[int, str] | list[list[str]]] = []
     rows: list[list[str]] = []
     row: list[str] = []
     cell: list[str] = []
@@ -421,7 +476,7 @@ def doc_blocks(paragraphs: list[Paragraph]) -> list[str | list[list[str]]]:
             rows = []
         text = paragraph.text.strip()
         if text:
-            blocks.append(f"{'#' * min(paragraph.level, 6)} {text}" if paragraph.level else text)
+            blocks.append((min(paragraph.level, 6), text))
     if cell:
         row.append("\n".join(part for part in cell if part))
     if row:

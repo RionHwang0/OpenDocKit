@@ -860,11 +860,14 @@ def hwpx_with_picture(section_body: str, *, header_extra: str = "") -> bytes:
 
 
 def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...] = (0, 1, 2),
-              footnotes: tuple[str, ...] = (), word6: bool = False) -> bytes:
+              footnotes: tuple[str, ...] = (), word6: bool = False, utf16: bool = False, huge_rows: bool = False,
+              lid: int = 0x0409, encoding: str = "cp1252") -> bytes:
     """A Word 97-2003 document ([MS-DOC]) built in memory: each (text, istd, kind) is one paragraph of the main text in
     the style `istd` (the style of built-in identifier `styles[istd]`: 1 to 9 are the headings), ended by a paragraph
     mark, or for `kind` "cell" by a cell mark, or for "row" by the mark of a row (an empty paragraph with the TTP sprm).
-    `\\x02` in a text is the reference of the next of `footnotes`. With `word6` a Word 6.0 / 95 file of the text only."""
+    `\\x02` in a text is the reference of the next of `footnotes`. With `word6` a Word 6.0 / 95 file of the text only (in
+    `encoding`, with the language `lid`); with `utf16` the text is one UTF-16 piece; with `huge_rows` the TTP sprm of each
+    row mark is in the Data stream, where sprmPHugePapx points, as Word writes the marks of wide tables."""
     import struct
 
     main = ""
@@ -872,11 +875,11 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
         main += text + ("\x07" if kind in ("cell", "row") else "\r")
     notes = "".join("\x02 " + note + "\r" for note in footnotes)
     text = main + notes
-    raw = text.encode("cp1252")
+    raw = text.encode("utf-16-le" if utf16 else encoding)
     text_at = 0x400
     if word6:
         fib = bytearray(0x400)
-        struct.pack_into("<HH", fib, 0, 0xA5DC, 0x65)
+        struct.pack_into("<HHHH", fib, 0, 0xA5DC, 0x65, 0, lid)
         struct.pack_into("<II", fib, 0x18, text_at, text_at + len(raw))
         struct.pack_into("<i", fib, 0x34, len(main))
         return ole_container({"WordDocument": bytes(fib) + raw})
@@ -884,12 +887,17 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     # FKP pages of the paragraph runs, after the text, on 512-byte boundaries
     word += bytes(-len(word) % 512)
     runs, at = [], text_at
+    data = bytearray()
     for paragraph_text, istd, kind in paragraphs:
-        size = len(paragraph_text) + 1
+        size = (len(paragraph_text.encode("utf-16-le")) + 2) if utf16 else len(paragraph_text) + 1
         grpprl = b""
         if kind in ("cell", "row", "in"):
             grpprl += struct.pack("<HB", 0x2416, 1)
-        if kind == "row":
+        if kind == "row" and huge_rows:
+            huge = struct.pack("<HB", 0x2416, 1) + struct.pack("<HB", 0x2417, 1)
+            grpprl = struct.pack("<HI", 0x6646, len(data))
+            data += struct.pack("<H", len(huge)) + huge
+        elif kind == "row":
             grpprl += struct.pack("<HB", 0x2417, 1)
         runs.append((at, at + size, struct.pack("<H", istd) + grpprl))
         at += size
@@ -919,8 +927,8 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
         places[index] = (len(table), len(blob))
         table.extend(blob)
 
-    add(33, b"\x02" + struct.pack("<I", 12 + 4) + struct.pack("<II", 0, len(text))
-        + struct.pack("<HIH", 0, (text_at * 2) | 0x40000000, 0))
+    add(33, b"\x02" + struct.pack("<I", 12 + 4) + struct.pack("<II", 0, len(raw) // 2 if utf16 else len(text))
+        + struct.pack("<HIH", 0, text_at if utf16 else (text_at * 2) | 0x40000000, 0))
     stsh = struct.pack("<H", 18) + struct.pack("<HH", len(styles), 10) + bytes(14)
     for sti in styles:
         std = struct.pack("<H", sti) + bytes(8) + struct.pack("<H", 0) + b"\x00\x00"
@@ -928,9 +936,12 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     add(1, stsh)
     add(13, struct.pack(f"<{len(plc_fcs) + 1}I", *[fc for fc, _, _ in plc_fcs], plc_fcs[-1][1])
         + struct.pack(f"<{len(plc_fcs)}I", *[pn for _, _, pn in plc_fcs]))
+    def units(value: str) -> int:
+        return len(value.encode("utf-16-le")) // 2 if utf16 else len(value)
+
     if footnotes:
-        refs = [index for index, char in enumerate(main) if char == "\x02"]
-        add(2, struct.pack(f"<{len(refs) + 1}I", *refs, len(main)) + struct.pack(f"<{len(refs)}H", *range(1, len(refs) + 1)))
+        refs = [units(main[:index]) for index, char in enumerate(main) if char == "\x02"]
+        add(2, struct.pack(f"<{len(refs) + 1}I", *refs, units(main)) + struct.pack(f"<{len(refs)}H", *range(1, len(refs) + 1)))
         starts, at = [], 0
         for note in footnotes:
             starts.append(at)
@@ -943,11 +954,15 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     at += 2 + 28
     struct.pack_into("<H", fib, at, 22)
     lw = at + 2
-    struct.pack_into("<ii", fib, lw + 12, len(main), len(notes))
+    main_units = len(main.encode("utf-16-le")) // 2 if utf16 else len(main)
+    struct.pack_into("<ii", fib, lw + 12, main_units, len(notes))
     at = lw + 88
     struct.pack_into("<H", fib, at, 93)
     blob = at + 2
     for index, (offset, length) in places.items():
         struct.pack_into("<II", fib, blob + index * 8, offset, length)
     word[:text_at] = fib
-    return ole_container({"WordDocument": bytes(word), "1Table": bytes(table)})
+    streams = {"WordDocument": bytes(word), "1Table": bytes(table)}
+    if data:
+        streams["Data"] = bytes(data)
+    return ole_container(streams)

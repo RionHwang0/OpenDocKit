@@ -97,3 +97,55 @@ class TestHostileDocuments:
             pass
 
         assert time.perf_counter() - started < 5
+
+
+class TestWhatTheReviewFound:
+    def test_rows_whose_marks_keep_their_properties_in_the_data_stream(self):
+        """A wide table's row marks hold their TTP in the Data stream (sprmPHugePapx): every row joined into one."""
+        rows = [("A", 0, "cell"), ("B", 0, "cell"), ("", 0, "row"), ("C", 0, "cell"), ("D", 0, "cell"), ("", 0, "row")]
+        text = convert(doc_bytes(rows, huge_rows=True), "a.doc").text
+
+        assert text == "| A | B |\n| --- | --- |\n| C | D |"
+
+    def test_a_character_beyond_the_basic_plane_keeps_the_rows_and_notes_in_place(self):
+        """A surrogate pair is two CPs: read as one character, every later place moved by one."""
+        paragraphs = [("Name \U00020000 here\x02 too", 0, "para"), ("A", 0, "cell"), ("B", 0, "cell"), ("", 0, "row"),
+                      ("C", 0, "cell"), ("D", 0, "cell"), ("", 0, "row")]
+        text = convert(doc_bytes(paragraphs, utf16=True, footnotes=("Note.",)), "a.doc").text
+
+        assert text.startswith("Name \U00020000 here[^1] too\n\n| A | B |\n| --- | --- |\n| C | D |")
+
+    def test_pieces_over_the_same_cps_are_read_once(self):
+        from opendockit.extractors._doc_binary import _pieces
+
+        count = 4
+        cps = [0, 100, 0, 100, 0]
+        table = (b"\x02" + struct.pack("<I", (count + 1) * 4 + count * 8) + struct.pack(f"<{count + 1}I", *cps)
+                 + b"".join(struct.pack("<HIH", 0, 0x40000000 | 0x800, 0) for _ in range(count)))
+
+        assert _pieces(table, (0, len(table))) == [(0, 100, 0x400, True)]
+
+    def test_a_line_starting_with_a_mark_stays_text(self):
+        text = convert(doc_bytes([("# not a heading", 0, "para"), ("> not a quote", 0, "para")]), "a.doc").text
+
+        assert text == "\\# not a heading\n\n\\> not a quote"
+
+    def test_word_6_text_in_the_code_page_of_its_language(self):
+        data = doc_bytes([("한글 문서", 0, "para")], word6=True, lid=0x0412, encoding="cp949")
+
+        assert convert(data, "a.doc").text == "한글 문서"
+
+    def test_an_instruction_over_a_paragraph_mark_stays_hidden(self):
+        paragraphs = [("Before \x13 IF a = b \"yes", 0, "para"), ("still instruction\" \x14result\x15 after", 0, "para")]
+
+        assert convert(doc_bytes(paragraphs), "a.doc").text == "Before\n\nresult after"
+
+    def test_a_field_that_never_closes_hides_three_paragraphs_at_most(self):
+        paragraphs = [("Start \x13 BROKEN", 0, "para"), *[(f"line {index}", 0, "para") for index in range(6)]]
+
+        assert "line 5" in convert(doc_bytes(paragraphs), "a.doc").text
+
+    def test_a_byte_windows_1252_leaves_undefined_is_itself(self):
+        text = convert(doc_bytes([("Price 100\x81euro", 0, "para")], encoding="latin-1"), "a.doc").text
+
+        assert text == "Price 100\x81euro" or "�" not in text

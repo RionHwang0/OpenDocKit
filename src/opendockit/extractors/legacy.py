@@ -34,7 +34,7 @@ from opendockit.extractors._ole import OleFile, OleStreams
 from opendockit.extractors._package import uncompressed_size
 from opendockit.extractors.docx import extract_docx
 from opendockit.extractors.pptx import extract_pptx
-from opendockit.markdown import join_blocks, render_table
+from opendockit.markdown import escape_block_marks, join_blocks, render_table
 from opendockit.models import ConvertOptions, Extraction, Section, SectionKind
 
 
@@ -607,15 +607,21 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
             if word[:2] == b"\xdc\xa5":
                 content = read_word6(word)
             else:
-                content = read_doc(word, streams.read(table_stream_name(word)))
+                data_stream = streams.read("Data") if streams.exists("Data") else b""
+                content = read_doc(word, streams.read(table_stream_name(word)), data_stream)
     except (OSError, DocFormatError, struct.error, ValueError) as exc:
         # what the reader in Python cannot read, LibreOffice may: the advice is the one given before it existed
         raise UnsupportedFormatError(_NOT_INSTALLED.format(name="Word", extension="doc", modern="DOCX")) from exc
+    # the document's own text may start a line with '#', '>' or '-': it is text, as in every other format (`escape_block_marks`)
     blocks = []
     for block in doc_blocks(content.paragraphs):
-        blocks.append(block if isinstance(block, str) else render_table(block))
-    blocks += content.boxes
-    blocks += [f"[^{label}]: {text}" for label, text in content.notes if text]
+        if isinstance(block, tuple):
+            level, text = block
+            blocks.append(f"{'#' * level} {text}" if level else escape_block_marks(text))
+        else:
+            blocks.append(render_table(block))
+    blocks += [escape_block_marks(text) for text in content.boxes]
+    blocks += [f"[^{label}]: {escape_block_marks(text)}" for label, text in content.notes if text]
     extraction = Extraction()
     extraction.sections.append(Section(SectionKind.DOCUMENT, 1, join_blocks(blocks)))
     extraction.warnings.append(NATIVE_WARNING)
