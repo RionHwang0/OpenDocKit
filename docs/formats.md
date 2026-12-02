@@ -29,6 +29,9 @@ Text flow:
 - Text drawn outside the clipping path in force is removed: the end of a cell cut off in a spreadsheet, the text of a frame cropped away in a layout program. Invisible text (the text layer of a scan) is kept.
 - Diagonal watermarks, fake bold and shadow duplicates are removed.
 - Word spacing is restored for text that was placed word by word without space characters.
+- Web links (link annotations with an `http`, `https` or `mailto` address) are written as `[text](url)` over the text they
+  cover (`keep_links`). A link whose text is its address, or part of it, keeps only the text. Links in table cells are
+  not written yet.
 - Page numbers in a dotted table of contents are kept; the dot leader is reduced to a single ` … `.
 - Footnotes are linked as `[^1]` and `[^1]: …` where the page proves it: a short footnote rule (drawn, or typed as a line of em dashes `——————` as in US Supreme
   Court opinions) with smaller notes under it,

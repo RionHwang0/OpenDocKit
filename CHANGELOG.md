@@ -43,6 +43,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **PDF: web links are written as `[text](url)`, as in every other format.** The address of a link annotation is written
+  over the text it covers (`keep_links`, on by default; `http`, `https` and `mailto` only). A link whose text shows its
+  own address keeps only the text, and links in table cells are not written yet. Of the distinct web addresses of 3,258
+  real PDFs, 61% were in no output and 25% are now. The public benchmark's references hold no links and its evaluator
+  compares link syntax as characters, so its overall score falls from 0.8931 to 0.8908;
+  `ConvertOptions(keep_links=False)` gives the text as before.
+
 - **The benchmark reads the 200 documents as new PDFs too.** LibreOffice saves each DOCX twin as a PDF with its tags
   and without them, and every tool is scored on both against the same references. On the tagged PDFs OpenDocKit scores
   0.976 (kordoc 0.931, Docling 0.916); without tags 0.929 (kordoc 0.931, Docling 0.916), with the highest table score

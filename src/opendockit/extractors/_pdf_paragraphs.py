@@ -10,6 +10,8 @@ import re
 import unicodedata
 
 from opendockit.extractors._hangul import _ATTACHMENT_LABEL, _CONTACT, _KOREAN_DATE, _WEEKDAY, korean_sentence_end
+from opendockit.extractors._inline import resolve_inline
+from opendockit.extractors._pdf_links import _mark_links
 from opendockit.extractors._pdf_model import (
     _BOLD_BODY_MAX_RATIO,
     _BOLD_HEADING_MIN_RATIO,
@@ -74,8 +76,8 @@ def _render_page(page: _Page, heading_levels: dict[tuple[float, bool], int], lin
                 continue  # the title of a bar, written with its label
             text = f"{'#' * _ATTACHMENT_BAR_LEVEL} {bars[index]}"
         else:
-            text = (f"{'#' * level} {_paragraph_text(paragraph, ' ')}" if level
-                    else escape_block_marks(_paragraph_text(paragraph)))
+            text = (f"{'#' * level} {_linked(_paragraph_text(paragraph, ' '), paragraph)}" if level
+                    else _linked(_paragraph_text(paragraph), paragraph, escape=True))
         items.append((paragraph.top, text, False))
         spans.append((min(line.x0 for line in paragraph.lines), max(line.x1 for line in paragraph.lines)))
         sizes.append((paragraph.lines[-1].bottom, len(paragraph.lines)))
@@ -589,6 +591,16 @@ def _weight_breaks(previous: _Line, line: _Line) -> bool:
         # A bold line that is itself a sentence ('Do not discard this notice!') closes the paragraph it is set in
         return previous.text.rstrip().endswith((".", "!", "?", ":", "。")) and not _ends_like_a_sentence(line.text.strip())
     return False
+
+
+def _linked(text: str, paragraph: _Paragraph, *, escape: bool = False) -> str:
+    """`text` with the web links of the paragraph's lines written as `[text](address)` (`_pdf_links`), and with `escape`
+    its block marks escaped (`escape_block_marks`) after the links are marked, so a link at the start of a line ('# not')
+    opens before the mark it holds."""
+    if not any(line.links for line in paragraph.lines):
+        return escape_block_marks(text) if escape else text
+    marked = _mark_links(text, paragraph.lines)
+    return resolve_inline(escape_block_marks(marked) if escape else marked, emphasis=False)
 
 
 def _paragraph_text(paragraph: _Paragraph, joint: str = "\n") -> str:
