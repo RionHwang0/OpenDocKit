@@ -96,9 +96,9 @@ Arm64 Python을 쓰는 Windows on Arm, 32비트 Python을 쓰는 Windows, Intel 
 없어서 pip가 소스에서 빌드하려 하는데, 여기에는 Rust와 C 빌드 도구가 필요합니다
 ([자세히](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/limitations.md#platforms)).
 
-선택 사항: 구형 `.ppt` 파일을 읽거나 구형 `.doc` 파일을 그림과 서식까지 읽으려면 [LibreOffice](https://www.libreoffice.org/)를
+선택 사항: 구형 `.doc`와 `.ppt` 파일을 그림과 서식까지 읽으려면 [LibreOffice](https://www.libreoffice.org/)를
 설치하세요 (`brew install --cask libreoffice`, `apt install libreoffice`, `winget install TheDocumentFoundation.LibreOffice`).
-그 밖의 형식과 `.doc`의 글, 표, 제목, 각주는 모두 OpenDocKit이 직접 읽습니다.
+그 밖의 형식, `.doc`의 글, 표, 제목, 각주, 그리고 `.ppt`의 글, 제목, 발표자 노트는 모두 OpenDocKit이 직접 읽습니다.
 
 ## 빠른 시작
 
@@ -282,7 +282,7 @@ opendockit-open-webui --host 0.0.0.0     # then in Open WebUI: Documents → Ext
 | TXT · Markdown | 문서 | 인코딩 감지 (UTF-8, CP949, UTF-16, Windows-1252) |
 | 이미지 | 문서 / 페이지 | JPEG, PNG, WebP, GIF, BMP, TIFF, AVIF, 그리고 `heic` 추가 기능으로 HEIC — 비전 모델이 설명 |
 
-구형 `.ppt`와 `.doc`의 그림·서식은 LibreOffice가 설치되어 있어야 하고, 나머지는 모두 OpenDocKit이 직접 읽습니다. 형식별로
+구형 `.doc`와 `.ppt`의 그림·서식은 LibreOffice가 설치되어 있어야 하고, 나머지는 모두 OpenDocKit이 직접 읽습니다. 형식별로
 무엇을 복원하는지는 [docs/formats.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/formats.md)에,
 무엇을 못 하는지는 [docs/limitations.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/limitations.md)에
 숨김없이 적어 두었습니다.
@@ -334,7 +334,7 @@ opendockit-open-webui --host 0.0.0.0     # then in Open WebUI: Documents → Ext
   [자체 회귀 테스트 문서](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md)에 들어 있습니다. OpenDocKit은 그중 100개로만 규칙을 만들고 나머지 100개는 돌리기만
   합니다. 표가 OpenDocKit의 가장 약한 PDF 점수입니다(0.803, kordoc 0.981). OCR이 없어서 스캔과 이미지는 직접 연결하는
   비전 모델(OpenAI, Claude, Gemini)이 필요합니다. Kreuzberg가 훨씬 빠르고, DOCX와 ODT는 Unstructured가 0.996으로 OpenDocKit의 0.992보다 높으며,
-  옛 `.ppt`는 LibreOffice를 거칩니다.
+  옛 `.doc`와 `.ppt`의 그림은 LibreOffice가 있어야 읽습니다.
 
 <p align="center">
   <img alt="통과한 구조 검사: OpenDocKit 49개 중 49, Docling 37, MarkItDown 31, Kreuzberg 29, kordoc 22, Unstructured 12"

@@ -95,9 +95,9 @@ pip install "opendockit[open-webui]"  # + Open WebUI 文档加载器
 会尝试从源码构建，这需要 Rust 和 C 编译工具链
 （[详情](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/limitations.md#platforms)）。
 
-可选：如需读取旧版 `.ppt` 文件，或连同图片和格式读取旧版 `.doc` 文件，请安装 [LibreOffice](https://www.libreoffice.org/)
+可选：如需连同图片和格式读取旧版 `.doc` 和 `.ppt` 文件，请安装 [LibreOffice](https://www.libreoffice.org/)
 （`brew install --cask libreoffice`、`apt install libreoffice`、`winget install TheDocumentFoundation.LibreOffice`）。
-其他所有格式，以及 `.doc` 的文本、表格、标题和脚注，都由 OpenDocKit 自己读取。
+其他所有格式、`.doc` 的文本、表格、标题和脚注，以及 `.ppt` 的文本、标题和演讲者备注，都由 OpenDocKit 自己读取。
 
 ## 快速开始
 
@@ -273,7 +273,7 @@ opendockit-open-webui --host 0.0.0.0     # then in Open WebUI: Documents → Ext
 | TXT · Markdown | 文档 | 编码检测（UTF-8、CP949、UTF-16、Windows-1252） |
 | 图片 | 文档 / 页 | JPEG、PNG、WebP、GIF、BMP、TIFF、AVIF，以及通过 `heic` 附加组件支持的 HEIC —— 由视觉模型描述 |
 
-旧版 `.ppt` 以及 `.doc` 的图片和格式需要安装 LibreOffice，其余格式都由 OpenDocKit 自己读取。每种格式能还原哪些内容，见
+旧版 `.doc` 和 `.ppt` 的图片和格式需要安装 LibreOffice，其余格式都由 OpenDocKit 自己读取。每种格式能还原哪些内容，见
 [docs/formats.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/formats.md)；它做不到的事情，如实列在
 [docs/limitations.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/limitations.md) 中。
 
@@ -322,7 +322,7 @@ OpenDocKit 在五种格式上都是 0.99。其他每个工具都有一种格式�
 - **落后之处。** PDF 基准上得分最高的是 kordoc（0.965）。它运行 OCR 模型，而且这 200 个文件属于它
   [自己的回归测试集](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md)；OpenDocKit 只用其中 100 个编写规则，另外 100 个只运行不查看。表格是 OpenDocKit
   最弱的 PDF 得分（0.803，对比 0.981）。它没有 OCR：扫描件和图片需要你接入的视觉模型（OpenAI、Claude 或 Gemini）。Kreuzberg 快得多，
-  Unstructured 在 DOCX 和 ODT 上得分 0.996，OpenDocKit 为 0.992；旧版 `.ppt` 要经过 LibreOffice。
+  Unstructured 在 DOCX 和 ODT 上得分 0.996，OpenDocKit 为 0.992；旧版 `.doc` 和 `.ppt` 的图片需要 LibreOffice。
 
 <p align="center">
   <img alt="通过的结构检查：OpenDocKit 49 项中通过 49，Docling 37，MarkItDown 31，Kreuzberg 29，kordoc 22，Unstructured 12"

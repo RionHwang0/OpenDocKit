@@ -1,0 +1,231 @@
+"""PowerPoint 97-2003 (.ppt) read in Python, for a machine without LibreOffice: the text of each slide in order, its
+title, and its speaker notes ([MS-PPT]). Pictures, tables (groups of shapes in this format), charts and formatting are
+not read: with LibreOffice installed the presentation goes through it as before (`legacy.extract_ppt`).
+
+The slides are found as PowerPoint finds them: the last edit named by the Current User stream, the chain of edits
+before it and their persist directories, the document's list of slides, and each slide's container. Every offset is
+checked against the stream, each edit and each record is visited once, and records, slides and characters are bounded.
+"""
+
+from dataclasses import dataclass, field
+import struct
+
+
+# Record types
+_DOCUMENT = 0x03E8
+_SLIDE = 0x03EE
+_NOTES = 0x03F0
+_SLIDE_ATOM = 0x03EF
+_SLIDE_PERSIST = 0x03F3
+_SLIDE_LIST = 0x0FF0
+_TEXT_HEADER = 0x0F9F
+_TEXT_CHARS = 0x0FA0
+_TEXT_BYTES = 0x0FA8
+_OUTLINE_TEXT_REF = 0x0F9E
+_USER_EDIT = 0x0FF5
+_PERSIST_DIRECTORY = 0x1772
+_CLIENT_TEXTBOX = 0xF00D
+# Text types of a TextHeaderAtom that are a slide's title
+_TITLE_TYPES = (0, 6)
+# Text types of a slide's body placeholders (bulleted by default)
+_BODY_TYPES = (1, 7, 8)
+# Bounds: edits in the chain, records walked, slides, bytes of text decoded in all, depth of containers
+_EDITS_MAX = 1000
+_RECORDS_MAX = 2_000_000
+_SLIDES_MAX = 10_000
+_CHARS_MAX = 20_000_000
+_DEPTH_MAX = 32
+
+
+class PptFormatError(Exception):
+    """The streams are no PowerPoint 97-2003 presentation this reader can read."""
+
+
+@dataclass(slots=True)
+class Slide:
+    """One slide: its title (None when it has none), its other texts in order as (whether a body placeholder's, text), and
+    its speaker notes."""
+
+    title: str | None = None
+    texts: list[tuple[bool, str]] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+
+def read_ppt(document: bytes, current_user: bytes) -> list[Slide]:
+    """The slides of a PowerPoint 97-2003 presentation, from its "PowerPoint Document" and "Current User" streams."""
+    persist = _persist_directory(document, _current_edit(current_user))
+    reader = _Records(document)
+    root = _record_at(document, persist.get(persist.pop(-1), -1), _DOCUMENT)
+    if root is None:
+        raise PptFormatError
+    slides_list = reader.slide_list(root)
+    notes_by_id = reader.notes_list(root)
+    slides = []
+    for persist_id, outline in slides_list[:_SLIDES_MAX]:
+        container = _record_at(document, persist.get(persist_id, -1), _SLIDE)
+        slide = Slide()
+        texts: list[tuple[int, str]] = []
+        notes_id = None
+        if container is not None:
+            texts, notes_id = reader.slide_texts(container, outline)
+        if not texts:
+            texts = outline  # the text kept in the list of slides, for a slide whose shapes hold none of their own
+        for kind, text in texts:
+            if kind in _TITLE_TYPES and slide.title is None:
+                slide.title = " ".join(text.split())
+            elif text.strip():
+                slide.texts.append((kind in _BODY_TYPES, text))
+        if notes_id and notes_id in notes_by_id:
+            notes = _record_at(document, persist.get(notes_by_id[notes_id], -1), _NOTES)
+            if notes is not None:
+                # every text box of the notes page: its body, or a text box of another kind (a deck that keeps its notes
+                # in a box of its own)
+                slide.notes = [text for _, text in reader.slide_texts(notes, [])[0] if text.strip()]
+        slides.append(slide)
+    return slides
+
+
+def _current_edit(current_user: bytes) -> int:
+    """The offset of the last UserEditAtom, from the CurrentUserAtom."""
+    if len(current_user) < 20:
+        raise PptFormatError
+    record_type = struct.unpack_from("<H", current_user, 2)[0]
+    if record_type != 0x0FF6:
+        raise PptFormatError
+    return struct.unpack_from("<I", current_user, 16)[0]
+
+
+def _persist_directory(document: bytes, edit: int) -> dict[int, int]:
+    """persist id → offset in the PowerPoint Document stream, the newest edit's entries over the older ones."""
+    entries: dict[int, int] = {}
+    seen: set[int] = set()
+    document_id = None
+    while edit and edit not in seen and len(seen) < _EDITS_MAX:
+        seen.add(edit)
+        atom = _record_at(document, edit, _USER_EDIT)
+        if atom is None or atom[2] - atom[1] < 20:
+            break
+        start = atom[1]
+        offset_last_edit, offset_directory, doc_ref = struct.unpack_from("<III", document, start + 8)
+        if document_id is None:
+            document_id = doc_ref
+        directory = _record_at(document, offset_directory, _PERSIST_DIRECTORY)
+        if directory is not None:
+            at, end = directory[1], directory[2]
+            while at + 4 <= end:
+                head = struct.unpack_from("<I", document, at)[0]
+                first, count = head & 0xFFFFF, head >> 20
+                at += 4
+                for index in range(count):
+                    if at + 4 > end:
+                        break
+                    entries.setdefault(first + index, struct.unpack_from("<I", document, at)[0])
+                    at += 4
+        edit = offset_last_edit
+    if document_id is None:
+        raise PptFormatError
+    entries[-1] = document_id  # where read_ppt finds the document's id
+    return entries
+
+
+def _header(document: bytes, at: int) -> tuple[int, int, int, int] | None:
+    """(version, instance, type, length) of the record header at `at`, or None when it does not fit."""
+    if at < 0 or at + 8 > len(document):
+        return None
+    word, record_type, length = struct.unpack_from("<HHI", document, at)
+    return word & 0xF, word >> 4, record_type, length
+
+
+def _record_at(document: bytes, at: int, wanted: int) -> tuple[int, int, int] | None:
+    """(type, body start, body end) of the record of type `wanted` at `at`, or None."""
+    header = _header(document, at)
+    if header is None or header[2] != wanted:
+        return None
+    end = at + 8 + header[3]
+    return (wanted, at + 8, end) if end <= len(document) else None
+
+
+class _Records:
+    """The walks over records of one stream, with one budget of records for all of them."""
+
+    def __init__(self, document: bytes) -> None:
+        self._document = document
+        self._walked = 0
+        # characters decoded in all: slides of the list that name the same container decode its text once more each
+        self._decoded = 0
+
+    def _children(self, start: int, end: int, depth: int = 0):
+        """(version, instance, type, body start, body end) of every record under the body from `start` to `end`, depth
+        first, within the budget."""
+        stack = [(start, end, depth)]
+        while stack:
+            at, stop, level = stack.pop()
+            pending = []
+            while at + 8 <= stop and self._walked < _RECORDS_MAX:
+                self._walked += 1
+                version, instance, record_type, length = _header(self._document, at)
+                body, after = at + 8, at + 8 + length
+                if after > stop:
+                    break
+                pending.append((version, instance, record_type, body, after))
+                at = after
+            for record in pending:
+                yield record
+                if record[0] == 0xF and level < _DEPTH_MAX:
+                    yield from self._children(record[3], record[4], level + 1)
+
+    def slide_list(self, root: tuple[int, int, int]) -> list[tuple[int, list[tuple[int, str]]]]:
+        """(persist id, texts kept in the list) of each slide of the document's list of slides (instance 0)."""
+        slides: list[tuple[int, list[tuple[int, str]]]] = []
+        for version, instance, record_type, body, end in self._children(root[1], root[2]):
+            if record_type == _SLIDE_LIST and instance == 0:
+                kind = 4
+                for _, _, inner, start, stop in self._children(body, end):
+                    if inner == _SLIDE_PERSIST and stop - start >= 4:
+                        slides.append((struct.unpack_from("<I", self._document, start)[0], []))
+                    elif inner == _TEXT_HEADER and stop - start >= 4 and slides:
+                        kind = struct.unpack_from("<I", self._document, start)[0]
+                    elif inner in (_TEXT_CHARS, _TEXT_BYTES) and slides:
+                        slides[-1][1].append((kind, self._text(inner, start, stop)))
+                break
+        return slides
+
+    def notes_list(self, root: tuple[int, int, int]) -> dict[int, int]:
+        """slide id of a notes page → its persist id, from the document's list of notes (instance 2): a slide names its
+        notes by that id (SlideAtom.notesIdRef)."""
+        found: dict[int, int] = {}
+        for _, instance, record_type, body, end in self._children(root[1], root[2]):
+            if record_type == _SLIDE_LIST and instance == 2:
+                for _, _, inner, start, stop in self._children(body, end):
+                    if inner == _SLIDE_PERSIST and stop - start >= 16:
+                        persist_id, _, _, slide_id = struct.unpack_from("<IIII", self._document, start)
+                        found.setdefault(slide_id, persist_id)
+                break
+        return found
+
+    def slide_texts(self, container: tuple[int, int, int], outline: list[tuple[int, str]]) -> tuple[list[tuple[int, str]], int | None]:
+        """(text type, text) of the text boxes of a slide or notes container in their order, and the persist id of its
+        notes. A text box that refers to the list of slides (OutlineTextRefAtom) takes that text."""
+        texts: list[tuple[int, str]] = []
+        notes_id = None
+        for _, _, record_type, body, end in self._children(container[1], container[2]):
+            if record_type == _SLIDE_ATOM and end - body >= 20:
+                notes_id = struct.unpack_from("<I", self._document, body + 16)[0] or None
+            elif record_type == _CLIENT_TEXTBOX:
+                kind = 4
+                for _, _, inner, start, stop in self._children(body, end):
+                    if inner == _TEXT_HEADER and stop - start >= 4:
+                        kind = struct.unpack_from("<I", self._document, start)[0]
+                    elif inner in (_TEXT_CHARS, _TEXT_BYTES):
+                        texts.append((kind, self._text(inner, start, stop)))
+                    elif inner == _OUTLINE_TEXT_REF and stop - start >= 4:
+                        index = struct.unpack_from("<I", self._document, start)[0]
+                        if index < len(outline):
+                            texts.append(outline[index])
+        return texts, notes_id
+
+    def _text(self, record_type: int, start: int, end: int) -> str:
+        raw = self._document[start:min(end, start + max(0, _CHARS_MAX - self._decoded))]
+        self._decoded += len(raw)
+        text = raw.decode("utf-16-le", "replace") if record_type == _TEXT_CHARS else raw.decode("cp1252", "replace")
+        return text.replace("\r", "\n").replace("\x0b", "\n")
