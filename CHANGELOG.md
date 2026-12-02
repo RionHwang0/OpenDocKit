@@ -61,6 +61,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **WMF and EMF pictures keep their words.** A chart, a diagram or an object's icon kept as a Windows metafile
+  cannot be drawn here and was left as `[Image]`. Without alt text it is now `[Image: …]` with the text the picture
+  draws — chart labels, the boxes of a diagram, the caption of an icon — in the code page of each font. 38 of the 58
+  metafiles of the office test corpora draw text.
+
 - **Word 97-2003 (.doc) files are read without LibreOffice.** A machine without LibreOffice refused every .doc. A reader
   in Python now takes its text, paragraphs, tables, headings, footnotes and endnotes, field results and text boxes, with
   one warning that pictures, headers and footers, numbering and formatting are left out; Word 6.0 / 95 files give their
