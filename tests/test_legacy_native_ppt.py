@@ -69,3 +69,44 @@ class TestDamagedPresentations:
 
         assert len(slides) == 2000
         assert sum(len(text) for slide in slides for _, text in slide.texts) <= 1_000_000
+
+
+class TestWhatTheReviewFound:
+    def test_an_empty_placeholder_in_the_list_keeps_the_later_references_in_place(self):
+        """An OutlineTextRefAtom counts the TextHeaderAtoms of the list: an empty placeholder (a header with no text) moved
+        every later reference by one, and the last one fell out of the list."""
+        deck = [("Sextupole", [(1, None), (8, "Opposite generic")], None)]
+
+        assert convert(ppt_bytes(deck, outline=True), "deck.ppt").text == "## Slide 1: Sextupole\n\n- Opposite generic"
+
+    def test_text_boxes_naming_one_entry_again_and_again_write_it_once(self):
+        slides = read_ppt(*ppt_bytes([("T", [(4, "x" * 10_000)], None)], outline=True, references=500, streams=True))
+
+        assert sum(len(text) for slide in slides for _, text in slide.texts) == 10_000
+
+    def test_slide_number_boxes_are_not_text_or_notes(self):
+        """The slide-number field is the character `*` beside its atom: it ended every notes page as `> Speaker notes: *`."""
+        text = convert(ppt_bytes([("One", [(4, "Body")], None), ("Two", [], "Real notes.")], numbered=True), "deck.ppt").text
+
+        assert text == "## Slide 1: One\n\nBody\n\n## Slide 2: Two\n\n> Speaker notes: Real notes."
+
+    def test_a_hidden_slide_is_marked_as_in_pptx(self):
+        text = convert(ppt_bytes(_DECK, hidden=frozenset({1})), "deck.ppt").text
+
+        assert "## Slide 2: Plan (hidden)" in text and "## Slide 1: Goals\n" in text
+
+    def test_edits_naming_one_directory_read_it_once(self, monkeypatch):
+        from opendockit.extractors import _ppt_binary
+
+        read = []
+        original = _ppt_binary._record_at
+
+        def counting(document, at, wanted):
+            if wanted == _ppt_binary._PERSIST_DIRECTORY:
+                read.append(at)
+            return original(document, at, wanted)
+
+        monkeypatch.setattr(_ppt_binary, "_record_at", counting)
+        slides = read_ppt(*ppt_bytes(_DECK, edits=200, streams=True))
+
+        assert len(slides) == 2 and len(read) == 1

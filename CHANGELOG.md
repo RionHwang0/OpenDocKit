@@ -69,7 +69,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **PowerPoint 97-2003 (.ppt) files are read without LibreOffice.** They were refused too. Each slide's title, texts and
   speaker notes are now read in Python and written as from a PPTX, with one warning that pictures, charts, equations
-  and formatting are left out. On 207 public government presentations it keeps 98.3% of the words the LibreOffice route
+  and formatting are left out. On 207 public government presentations it keeps 98.5% of the words the LibreOffice route
   writes, in 0.7 s against 369 s.
 
 - **PDF: web links are written as `[text](url)`, as in every other format.** The address of a link annotation is written

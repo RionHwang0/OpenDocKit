@@ -660,6 +660,9 @@ def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
         notes = [line.strip() for text in slide.notes for line in text.split("\n") if line.strip()]
         if notes and options.include_speaker_notes:
             blocks.append("> Speaker notes: " + "\n> ".join(notes))
-        extraction.sections.append(Section(SectionKind.SLIDE, index, "\n\n".join(block for block in blocks if block), slide.title))
+        title = slide.title
+        if slide.hidden:
+            title = f"{title} (hidden)" if title else "(hidden)"  # as the PPTX route marks it
+        extraction.sections.append(Section(SectionKind.SLIDE, index, "\n\n".join(block for block in blocks if block), title))
     extraction.warnings.append(NATIVE_PPT_WARNING)
     return extraction

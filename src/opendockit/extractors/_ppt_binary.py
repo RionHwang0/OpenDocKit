@@ -25,6 +25,9 @@ _OUTLINE_TEXT_REF = 0x0F9E
 _USER_EDIT = 0x0FF5
 _PERSIST_DIRECTORY = 0x1772
 _CLIENT_TEXTBOX = 0xF00D
+_SLIDE_INFO = 0x03F9
+# The atoms of fields in a text box: slide number, date and time, generic date, header, footer, RTF date
+_FIELDS = frozenset((0x0FD8, 0x0FF7, 0x0FF8, 0x0FF9, 0x0FFA, 0x1015))
 # Text types of a TextHeaderAtom that are a slide's title
 _TITLE_TYPES = (0, 6)
 # Text types of a slide's body placeholders (bulleted by default)
@@ -49,6 +52,7 @@ class Slide:
     title: str | None = None
     texts: list[tuple[bool, str]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    hidden: bool = False
 
 
 def read_ppt(document: bytes, current_user: bytes) -> list[Slide]:
@@ -68,6 +72,7 @@ def read_ppt(document: bytes, current_user: bytes) -> list[Slide]:
         notes_id = None
         if container is not None:
             texts, notes_id = reader.slide_texts(container, outline)
+            slide.hidden = reader.hidden
         if not texts:
             texts = outline  # the text kept in the list of slides, for a slide whose shapes hold none of their own
         for kind, text in texts:
@@ -99,6 +104,8 @@ def _persist_directory(document: bytes, edit: int) -> dict[int, int]:
     """persist id → offset in the PowerPoint Document stream, the newest edit's entries over the older ones."""
     entries: dict[int, int] = {}
     seen: set[int] = set()
+    directories: set[int] = set()  # a directory named by several edits is read once
+    entries_max = len(document) // 4  # an entry takes four bytes of the stream at least
     document_id = None
     while edit and edit not in seen and len(seen) < _EDITS_MAX:
         seen.add(edit)
@@ -109,7 +116,8 @@ def _persist_directory(document: bytes, edit: int) -> dict[int, int]:
         offset_last_edit, offset_directory, doc_ref = struct.unpack_from("<III", document, start + 8)
         if document_id is None:
             document_id = doc_ref
-        directory = _record_at(document, offset_directory, _PERSIST_DIRECTORY)
+        directory = None if offset_directory in directories else _record_at(document, offset_directory, _PERSIST_DIRECTORY)
+        directories.add(offset_directory)
         if directory is not None:
             at, end = directory[1], directory[2]
             while at + 4 <= end:
@@ -117,7 +125,7 @@ def _persist_directory(document: bytes, edit: int) -> dict[int, int]:
                 first, count = head & 0xFFFFF, head >> 20
                 at += 4
                 for index in range(count):
-                    if at + 4 > end:
+                    if at + 4 > end or len(entries) >= entries_max:
                         break
                     entries.setdefault(first + index, struct.unpack_from("<I", document, at)[0])
                     at += 4
@@ -151,42 +159,41 @@ class _Records:
     def __init__(self, document: bytes) -> None:
         self._document = document
         self._walked = 0
+        self.hidden = False  # whether the last container read by `slide_texts` is a hidden slide
         # characters decoded in all: slides of the list that name the same container decode its text once more each
         self._decoded = 0
 
     def _children(self, start: int, end: int, depth: int = 0):
         """(version, instance, type, body start, body end) of every record under the body from `start` to `end`, depth
         first, within the budget."""
-        stack = [(start, end, depth)]
-        while stack:
-            at, stop, level = stack.pop()
-            pending = []
-            while at + 8 <= stop and self._walked < _RECORDS_MAX:
-                self._walked += 1
-                version, instance, record_type, length = _header(self._document, at)
-                body, after = at + 8, at + 8 + length
-                if after > stop:
-                    break
-                pending.append((version, instance, record_type, body, after))
-                at = after
-            for record in pending:
-                yield record
-                if record[0] == 0xF and level < _DEPTH_MAX:
-                    yield from self._children(record[3], record[4], level + 1)
+        at = start
+        while at + 8 <= end and self._walked < _RECORDS_MAX:
+            self._walked += 1
+            version, instance, record_type, length = _header(self._document, at)
+            body, after = at + 8, at + 8 + length
+            if after > end:
+                break
+            yield version, instance, record_type, body, after
+            if version == 0xF and depth < _DEPTH_MAX:
+                yield from self._children(body, after, depth + 1)
+            at = after
 
     def slide_list(self, root: tuple[int, int, int]) -> list[tuple[int, list[tuple[int, str]]]]:
         """(persist id, texts kept in the list) of each slide of the document's list of slides (instance 0)."""
         slides: list[tuple[int, list[tuple[int, str]]]] = []
         for version, instance, record_type, body, end in self._children(root[1], root[2]):
             if record_type == _SLIDE_LIST and instance == 0:
-                kind = 4
+                # one entry per TextHeaderAtom, empty when no text follows it (an empty placeholder): an OutlineTextRefAtom
+                # counts the headers, so a placeholder without text moved every later reference by one
                 for _, _, inner, start, stop in self._children(body, end):
                     if inner == _SLIDE_PERSIST and stop - start >= 4:
+                        if len(slides) >= _SLIDES_MAX:
+                            break
                         slides.append((struct.unpack_from("<I", self._document, start)[0], []))
                     elif inner == _TEXT_HEADER and stop - start >= 4 and slides:
-                        kind = struct.unpack_from("<I", self._document, start)[0]
-                    elif inner in (_TEXT_CHARS, _TEXT_BYTES) and slides:
-                        slides[-1][1].append((kind, self._text(inner, start, stop)))
+                        slides[-1][1].append((struct.unpack_from("<I", self._document, start)[0], ""))
+                    elif inner in (_TEXT_CHARS, _TEXT_BYTES) and slides and slides[-1][1] and not slides[-1][1][-1][1]:
+                        slides[-1][1][-1] = (slides[-1][1][-1][0], self._text(inner, start, stop))
                 break
         return slides
 
@@ -208,21 +215,43 @@ class _Records:
         notes. A text box that refers to the list of slides (OutlineTextRefAtom) takes that text."""
         texts: list[tuple[int, str]] = []
         notes_id = None
+        used: set[int] = set()
+        self.hidden = False
         for _, _, record_type, body, end in self._children(container[1], container[2]):
-            if record_type == _SLIDE_ATOM and end - body >= 20:
+            if record_type == _SLIDE_INFO and end - body >= 12:
+                # SSSlideInfoAtom: bit 0x4 of its flags hides the slide in the show
+                self.hidden = bool(struct.unpack_from("<H", self._document, body + 10)[0] & 0x04)
+            elif record_type == _SLIDE_ATOM and end - body >= 20:
                 notes_id = struct.unpack_from("<I", self._document, body + 16)[0] or None
             elif record_type == _CLIENT_TEXTBOX:
                 kind = 4
+                box: list[tuple[int, str]] = []
+                fields = False
                 for _, _, inner, start, stop in self._children(body, end):
                     if inner == _TEXT_HEADER and stop - start >= 4:
                         kind = struct.unpack_from("<I", self._document, start)[0]
                     elif inner in (_TEXT_CHARS, _TEXT_BYTES):
-                        texts.append((kind, self._text(inner, start, stop)))
+                        box.append((kind, self._text(inner, start, stop)))
                     elif inner == _OUTLINE_TEXT_REF and stop - start >= 4:
                         index = struct.unpack_from("<I", self._document, start)[0]
-                        if index < len(outline):
-                            texts.append(outline[index])
+                        # each entry of the list once: a thousand boxes naming one long text wrote it a thousand times
+                        if index < len(outline) and index not in used and self._emit(len(outline[index][1])):
+                            used.add(index)
+                            box.append(outline[index])
+                    elif inner in _FIELDS:
+                        fields = True
+                # a box holding only fields (a slide number, a date: the character `*` beside the field's atom) is page
+                # furniture, as in PPTX (`pptx._holds_only_fields`)
+                if not (fields and all(not text.replace("*", "").strip() for _, text in box)):
+                    texts.extend(box)
         return texts, notes_id
+
+    def _emit(self, count: int) -> bool:
+        """Charge `count` characters taken again from the list of slides against the bound on text."""
+        if self._decoded + count > _CHARS_MAX:
+            return False
+        self._decoded += count
+        return True
 
     def _text(self, record_type: int, start: int, end: int) -> str:
         raw = self._document[start:min(end, start + max(0, _CHARS_MAX - self._decoded))]

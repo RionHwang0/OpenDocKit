@@ -969,22 +969,32 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
 
 
 def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]], *, outline: bool = False,
-              listed: list[int] | None = None, edit_loop: bool = False, streams: bool = False):
+              listed: list[int] | None = None, edit_loop: bool = False, streams: bool = False, numbered: bool = False,
+              hidden: frozenset[int] = frozenset(), edits: int = 1, references: int = 1):
     """A PowerPoint 97-2003 presentation ([MS-PPT]) built in memory: each (title, [(text type, text)], notes) is a slide
     whose text boxes hold its title (text type 0) and its texts, with a notes page holding `notes`. With `outline` the
     slide texts are kept in the document's list of slides and the text boxes refer to them (OutlineTextRefAtom). `listed`
     gives the slides of the list by their index (a damaged list that names one slide again and again); with `edit_loop`
     the last edit names itself as the edit before it. With `streams` the two streams are returned as they are, for a
-    presentation too large for `ole_container`."""
+    presentation too large for `ole_container`. A text None is an empty placeholder (a TextHeaderAtom with no text after
+    it). `numbered` adds to each slide and notes page a slide-number box (`*` beside a SlideNumberMCAtom); `hidden` names
+    the slides (by index) hidden in the show; `edits` chains that many edits that all name the one persist directory;
+    `references` gives each text box that many OutlineTextRefAtoms to its entry."""
     import struct
 
     def record(record_type: int, body: bytes, *, instance: int = 0, container: bool = False) -> bytes:
         return struct.pack("<HHI", (0xF if container else 0) | instance << 4, record_type, len(body)) + body
 
-    def text_box(kind: int, text: str, reference: int | None = None) -> bytes:
+    def text_box(kind: int, text: str | None, reference: int | None = None) -> bytes:
         inner = record(0x0F9F, struct.pack("<I", kind))
-        inner += record(0x0F9E, struct.pack("<I", reference)) if reference is not None else record(0x0FA0, text.encode("utf-16-le"))
+        if reference is not None:
+            inner += record(0x0F9E, struct.pack("<I", reference)) * references
+        elif text is not None:
+            inner += record(0x0FA0, text.encode("utf-16-le"))
         return record(0xF00D, inner, container=True)
+
+    number_box = record(0xF00D, record(0x0F9F, struct.pack("<I", 4)) + record(0x0FA0, "*".encode("utf-16-le"))
+                        + record(0x0FD8, struct.pack("<I", 0)), container=True) if numbered else b""
 
     stream = bytearray()
     offsets: dict[int, int] = {}
@@ -995,13 +1005,14 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
         notes_slide_id = 0x100 + index if notes else 0
         boxes = b"".join(text_box(kind, text, number if outline else None) for number, (kind, text) in enumerate(all_texts))
         atom = record(0x03EF, struct.pack("<IIIIIHH", 0, 0, 0, 0x80000000, notes_slide_id, 0, 0))
+        info = record(0x03F9, struct.pack("<IIBBHI", 0, 0, 0, 0, 0x04, 0)) if index in hidden else b""
         offsets[persist] = len(stream)
-        stream += record(0x03EE, atom + boxes, container=True)
+        stream += record(0x03EE, atom + info + boxes + number_box, container=True)
         slide_ids.append((persist, all_texts))
         persist += 1
         if notes:
             offsets[persist] = len(stream)
-            stream += record(0x03F0, text_box(2, notes), container=True)
+            stream += record(0x03F0, text_box(2, notes) + number_box, container=True)
             notes_ids.append((persist, notes_slide_id))
             persist += 1
     slide_list = b""
@@ -1010,7 +1021,8 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
         slide_list += record(0x03F3, struct.pack("<IIIII", persist_id, 0, len(all_texts), 0x100 + number, 0))
         if outline:
             for kind, text in all_texts:
-                slide_list += record(0x0F9F, struct.pack("<I", kind)) + record(0x0FA0, text.encode("utf-16-le"))
+                slide_list += record(0x0F9F, struct.pack("<I", kind))
+                slide_list += record(0x0FA0, text.encode("utf-16-le")) if text is not None else b""
     notes_list = b"".join(record(0x03F3, struct.pack("<IIIII", persist_id, 0, 0, slide_id, 0)) for persist_id, slide_id in notes_ids)
     document = record(0x0FF0, slide_list, instance=0, container=True)
     if notes_list:
@@ -1022,8 +1034,12 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
         directory += struct.pack("<II", persist_id | 1 << 20, offsets[persist_id])
     directory_at = len(stream)
     stream += record(0x1772, directory)
-    edit_at = len(stream)
-    stream += record(0x0FF5, struct.pack("<IHBBIIII", 0, 0, 0, 3, edit_at if edit_loop else 0, directory_at, 1, persist))
+    previous = 0
+    for _ in range(edits):
+        edit_at = len(stream)
+        stream += record(0x0FF5, struct.pack("<IHBBIIII", 0, 0, 0, 3, edit_at if edit_loop else previous, directory_at, 1,
+                                             persist))
+        previous = edit_at
     current = record(0x0FF6, struct.pack("<III", 0x14, 0xE391C05F, edit_at) + bytes(8))
     if streams:
         return bytes(stream), current
