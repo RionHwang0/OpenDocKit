@@ -51,8 +51,8 @@ result.warnings    # what was skipped or approximated, in plain sentences
 Most converters handle the happy path. OpenDocKit is built for the files people actually upload.
 
 - **Structure is kept.** Merged table cells, multi-column PDFs, borderless tables, nested lists, footnotes,
-  speaker notes, native charts as data tables, SmartArt as nested lists, Word / PowerPoint / Hancom equations as LaTeX,
-  links and bold / italic as Markdown.
+  speaker notes, native charts as data tables, SmartArt as nested lists, Word / PowerPoint / Hancom equations (also Equation Editor
+  3.0 and MathType objects) as LaTeX, links and bold / italic as Markdown.
 - **First-class Korean documents.** A from-scratch HWP 5.x parser, HWPX, CP949 detection, NFC normalization, and the
   form-heavy tables Korean offices produce. Most general-purpose converters cannot read these at all.
 - **Detects by content, not extension.** An HTML table saved as `.xls`, a CSV with a title block, an MHTML page named

@@ -41,6 +41,7 @@ from opendockit.extractors._inline import (
     resolve_strikes,
 )
 from opendockit.extractors._lists import HAND_TYPED_BULLET, MAX_LEVEL, cell_level_mark, format_number, list_item_prefix, start_number
+from opendockit.extractors._mtef import charged, is_equation, ole_equation_latex
 from opendockit.extractors._notation import (
     OLE_PLACEHOLDER,
     TableBudget,
@@ -802,6 +803,11 @@ def _render_shape(shape: object, options: ConvertOptions, extraction: Extraction
     if _has_chartex(shape._element):
         return [_chartex_text(shape._element, shape.part, written.room(extraction, options), extraction.warnings) or "[Chart]"]
     if next(shape._element.iter(f"{{{_PRESENTATION}}}oleObj"), None) is not None:
+        # An equation object (Equation Editor 3.0, MathType) is written as LaTeX like an Office equation (`_mtef`; Pinned
+        # by: test_mtef.py::TestInDocuments)
+        latex = _ole_equation(shape)
+        if latex:
+            return [f"${latex}$"]
         # When no preview picture can be registered (image extraction is off or there is no preview), a placeholder and a count
         # warning are left, as for HWP and HWPX. Pasted sheets and documents vanished without a trace
         # (Pinned by: test_office_chart_units_and_ole.py::TestOfficeOleObjectPlaceholders).
@@ -861,6 +867,27 @@ def _chartex_is_readable(element: object, part: object) -> bool:
         chart_space = parse_part(chart_part.blob)
         chart_part._converter_chartex_readable = chart_space is not None and bool(render_chartex(chart_space, room=0))
     return chart_part._converter_chartex_readable
+
+
+def _ole_equation(shape: object) -> str | None:
+    """The LaTeX of an equation object (p:oleObj whose progId is an equation's), or None."""
+    ole = next(shape._element.iter(f"{{{_PRESENTATION}}}oleObj"))
+    rel_id = ole.get(f"{{{_RELATIONSHIPS}}}id")
+    if not is_equation(ole.get("progId")) or not rel_id:
+        return None
+    try:
+        part = shape.part.related_part(rel_id)
+        blob = part.blob
+    except (KeyError, AttributeError):
+        return None
+    if not blob:
+        return None
+    # read once per part, as a VML drawing is (`_ole_preview`)
+    cached = part.__dict__.get("_converter_equation", False)
+    if cached is False:
+        cached = part.__dict__["_converter_equation"] = ole_equation_latex(blob)
+    # the budget of the presentation's equation text, kept on its package
+    return charged(shape.part.package.__dict__.setdefault("_converter_equation_budget", {}), cached)
 
 
 def _ole_preview(shape: object) -> bytes | None:

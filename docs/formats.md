@@ -77,6 +77,8 @@ Section unit: the whole document. Macro-enabled documents (.docm) and templates 
 - Text boxes.
 - Footnotes and endnotes, numbered in order of first reference as `[^1]` and `[^endnote1]`.
 - **Word equations → LaTeX**. The deleted side of tracked changes is excluded; double-struck and script letters become `\mathbb` and `\mathcal`.
+  Equation Editor 3.0 and MathType objects are read from their own data and written in the same notation (also in PPTX
+  and in a `.ppt` read without LibreOffice).
 - Form fields (check boxes, drop-downs).
 - Ruby text.
 - Word enclosed characters (EQ fields → ㉑, ☑ and so on).
@@ -360,9 +362,9 @@ Section unit: document (`.doc`), slide (`.ppt`). These binary formats are read *
   body). Pictures, headers and footers, list numbering and formatting are not read, and one warning says so. On 254
   public government documents it keeps 99.6% of the words the LibreOffice route writes, about a hundred times faster.
   Without LibreOffice a `.ppt` (PowerPoint 97-2003) is read in Python too: each slide's title, its texts (a body
-  placeholder's paragraphs as a bulleted list) and its speaker notes, as from a PPTX. Pictures, charts, equations and
-  formatting are not read, and one warning says so. On 207 public government presentations it keeps 98.5% of the words
-  the LibreOffice route writes (most of the rest are equations, which LibreOffice writes as LaTeX), in 0.7 s against
+  placeholder's paragraphs as a bulleted list), its equations (Equation Editor 3.0 and MathType, as LaTeX) and its
+  speaker notes, as from a PPTX. Pictures, charts and formatting are not read, and one warning says so. On 207 public government presentations it keeps 99.0% of the words
+  the LibreOffice route writes, in 0.7 s against
   369 s. A file either reader cannot read is rejected with `UnsupportedFormatError` and advice to install LibreOffice
   or save the file as DOCX / PPTX. Set `OPENDOCKIT_SOFFICE=` (empty) to switch the bridge off so that no subprocess is
   ever started; both are then read in Python.

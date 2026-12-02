@@ -9,6 +9,9 @@ checked against the stream, each edit and each record is visited once, and recor
 
 from dataclasses import dataclass, field
 import struct
+import zlib
+
+from opendockit.extractors._mtef import is_equation, ole_equation_latex
 
 
 # Record types
@@ -28,6 +31,18 @@ _CLIENT_TEXTBOX = 0xF00D
 _SLIDE_INFO = 0x03F9
 # The atoms of fields in a text box: slide number, date and time, generic date, header, footer, RTF date
 _FIELDS = frozenset((0x0FD8, 0x0FF7, 0x0FF8, 0x0FF9, 0x0FFA, 0x1015))
+_EX_OBJ_LIST = 0x0409
+_EX_EMBED = 0x0FCC
+_EX_OLE_OBJ = 0x0FC3
+_EX_OBJ_REF = 0x0BC1
+_CSTRING = 0x0FBA
+_OLE_STORAGE = 0x1011
+# The text type given to an equation read from an OLE object on the slide
+_EQUATION = -1
+# An equation object's storage is decompressed to this size at most (real ones are a few kilobytes)
+_STORAGE_MAX = 4_000_000
+# and all the storages of a presentation to this size together
+_INFLATED_MAX = 64_000_000
 # Text types of a TextHeaderAtom that are a slide's title
 _TITLE_TYPES = (0, 6)
 # Text types of a slide's body placeholders (bulleted by default)
@@ -46,11 +61,12 @@ class PptFormatError(Exception):
 
 @dataclass(slots=True)
 class Slide:
-    """One slide: its title (None when it has none), its other texts in order as (whether a body placeholder's, text), and
-    its speaker notes."""
+    """One slide: its title (None when it has none), its other texts in order as (role, text) — the role "body" for a body
+    placeholder's paragraphs, "equation" for the LaTeX of an equation object, "text" for any other — and its speaker
+    notes."""
 
     title: str | None = None
-    texts: list[tuple[bool, str]] = field(default_factory=list)
+    texts: list[tuple[str, str]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     hidden: bool = False
 
@@ -64,6 +80,7 @@ def read_ppt(document: bytes, current_user: bytes) -> list[Slide]:
         raise PptFormatError
     slides_list = reader.slide_list(root)
     notes_by_id = reader.notes_list(root)
+    reader.equations = reader.equation_objects(root, persist)
     slides = []
     for persist_id, outline in slides_list[:_SLIDES_MAX]:
         container = _record_at(document, persist.get(persist_id, -1), _SLIDE)
@@ -79,7 +96,7 @@ def read_ppt(document: bytes, current_user: bytes) -> list[Slide]:
             if kind in _TITLE_TYPES and slide.title is None:
                 slide.title = " ".join(text.split())
             elif text.strip():
-                slide.texts.append((kind in _BODY_TYPES, text))
+                slide.texts.append(("equation" if kind == _EQUATION else "body" if kind in _BODY_TYPES else "text", text))
         if notes_id and notes_id in notes_by_id:
             notes = _record_at(document, persist.get(notes_by_id[notes_id], -1), _NOTES)
             if notes is not None:
@@ -162,6 +179,8 @@ class _Records:
         self.hidden = False  # whether the last container read by `slide_texts` is a hidden slide
         # characters decoded in all: slides of the list that name the same container decode its text once more each
         self._decoded = 0
+        self.equations: dict[int, str] = {}  # object id → LaTeX of the equation objects (`equation_objects`)
+        self._inflate_left = _INFLATED_MAX  # bytes the storages of the whole presentation may decompress to
 
     def _children(self, start: int, end: int, depth: int = 0):
         """(version, instance, type, body start, body end) of every record under the body from `start` to `end`, depth
@@ -223,6 +242,11 @@ class _Records:
                 self.hidden = bool(struct.unpack_from("<H", self._document, body + 10)[0] & 0x04)
             elif record_type == _SLIDE_ATOM and end - body >= 20:
                 notes_id = struct.unpack_from("<I", self._document, body + 16)[0] or None
+            elif record_type == _EX_OBJ_REF and end - body >= 4:
+                latex = self.equations.get(struct.unpack_from("<I", self._document, body)[0])
+                # charged against the bound on text: a reference is 12 bytes and its equation up to 20,000 characters
+                if latex and self._emit(len(latex)):
+                    texts.append((_EQUATION, f"${latex}$"))
             elif record_type == _CLIENT_TEXTBOX:
                 kind = 4
                 box: list[tuple[int, str]] = []
@@ -252,6 +276,52 @@ class _Records:
             return False
         self._decoded += count
         return True
+
+    def equation_objects(self, root: tuple[int, int, int], persist: dict[int, int]) -> dict[int, str]:
+        """object id → LaTeX of each embedded OLE object of the document whose ProgID is an equation's (ExObjList →
+        ExEmbed → ExOleObjAtom, its storage found through the persist directory, decompressed when stored so)."""
+        found: dict[int, str] = {}
+        by_storage: dict[int, str | None] = {}  # several objects may name one storage: it is read once
+        for _, _, record_type, body, end in self._children(root[1], root[2]):
+            if record_type != _EX_OBJ_LIST:
+                continue
+            for _, _, kind, start, stop in self._children(body, end):
+                if kind != _EX_EMBED:
+                    continue
+                atom, prog_id = None, None
+                for _, instance, inner, first, last in self._children(start, stop):
+                    if inner == _EX_OLE_OBJ and last - first >= 20:
+                        atom = struct.unpack_from("<IIIII", self._document, first)
+                    elif inner == _CSTRING and instance == 2:
+                        prog_id = self._document[first:last].decode("utf-16-le", "replace")
+                if atom is None or not is_equation(prog_id) or atom[2] in found:
+                    continue
+                if atom[4] not in by_storage:
+                    container = self._storage(persist.get(atom[4], -1))
+                    by_storage[atom[4]] = ole_equation_latex(container) if container else None
+                latex = by_storage[atom[4]]
+                if latex:
+                    found[atom[2]] = latex
+            break
+        return found
+
+    def _storage(self, at: int) -> bytes | None:
+        """The compound file kept by an ExOleObjStg record: as it is (instance 0), or decompressed (instance 1: its size,
+        then zlib), at most `_STORAGE_MAX` bytes."""
+        header = _header(self._document, at)
+        if header is None or header[2] != _OLE_STORAGE or at + 8 + header[3] > len(self._document):
+            return None
+        body = self._document[at + 8:at + 8 + header[3]]
+        if header[1] != 1:
+            return body
+        if len(body) < 4 or struct.unpack_from("<I", body, 0)[0] > min(_STORAGE_MAX, self._inflate_left):
+            return None
+        try:
+            container = zlib.decompressobj().decompress(body[4:], min(_STORAGE_MAX, self._inflate_left))
+        except zlib.error:
+            return None
+        self._inflate_left -= len(container)
+        return container
 
     def _text(self, record_type: int, start: int, end: int) -> str:
         raw = self._document[start:min(end, start + max(0, _CHARS_MAX - self._decoded))]

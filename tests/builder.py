@@ -970,7 +970,8 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
 
 def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]], *, outline: bool = False,
               listed: list[int] | None = None, edit_loop: bool = False, streams: bool = False, numbered: bool = False,
-              hidden: frozenset[int] = frozenset(), edits: int = 1, references: int = 1):
+              hidden: frozenset[int] = frozenset(), edits: int = 1, references: int = 1,
+              objects: dict[int, tuple[bytes, str, bool]] | None = None):
     """A PowerPoint 97-2003 presentation ([MS-PPT]) built in memory: each (title, [(text type, text)], notes) is a slide
     whose text boxes hold its title (text type 0) and its texts, with a notes page holding `notes`. With `outline` the
     slide texts are kept in the document's list of slides and the text boxes refer to them (OutlineTextRefAtom). `listed`
@@ -979,7 +980,8 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
     presentation too large for `ole_container`. A text None is an empty placeholder (a TextHeaderAtom with no text after
     it). `numbered` adds to each slide and notes page a slide-number box (`*` beside a SlideNumberMCAtom); `hidden` names
     the slides (by index) hidden in the show; `edits` chains that many edits that all name the one persist directory;
-    `references` gives each text box that many OutlineTextRefAtoms to its entry."""
+    `references` gives each text box that many OutlineTextRefAtoms to its entry. `objects` puts on a slide (by index) an
+    embedded OLE object: (its compound file, its ProgID, whether its storage is compressed)."""
     import struct
 
     def record(record_type: int, body: bytes, *, instance: int = 0, container: bool = False) -> bytes:
@@ -1006,8 +1008,12 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
         boxes = b"".join(text_box(kind, text, number if outline else None) for number, (kind, text) in enumerate(all_texts))
         atom = record(0x03EF, struct.pack("<IIIIIHH", 0, 0, 0, 0x80000000, notes_slide_id, 0, 0))
         info = record(0x03F9, struct.pack("<IIBBHI", 0, 0, 0, 0, 0x04, 0)) if index in hidden else b""
+        shape = b""
+        if objects and index in objects:  # a shape whose client data names the object (ExObjRefAtom)
+            shape = record(0xF004, record(0xF011, record(0x0BC1, struct.pack("<I", 100 + index)), container=True),
+                           container=True)
         offsets[persist] = len(stream)
-        stream += record(0x03EE, atom + info + boxes + number_box, container=True)
+        stream += record(0x03EE, atom + info + boxes + shape + number_box, container=True)
         slide_ids.append((persist, all_texts))
         persist += 1
         if notes:
@@ -1025,6 +1031,21 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
                 slide_list += record(0x0FA0, text.encode("utf-16-le")) if text is not None else b""
     notes_list = b"".join(record(0x03F3, struct.pack("<IIIII", persist_id, 0, 0, slide_id, 0)) for persist_id, slide_id in notes_ids)
     document = record(0x0FF0, slide_list, instance=0, container=True)
+    embeds = b""
+    stored: dict[bytes, int] = {}  # objects of the same bytes share one storage
+    for index, (container_bytes, prog_id, compressed) in sorted((objects or {}).items()):
+        import zlib
+
+        if container_bytes not in stored:
+            body = struct.pack("<I", len(container_bytes)) + zlib.compress(container_bytes) if compressed else container_bytes
+            offsets[persist] = len(stream)
+            stream += record(0x1011, body, instance=1 if compressed else 0)
+            stored[container_bytes] = persist
+            persist += 1
+        atom = record(0x0FC3, struct.pack("<IIIIII", 0, 0, 100 + index, 0, stored[container_bytes], 0))
+        embeds += record(0x0FCC, atom + record(0x0FBA, prog_id.encode("utf-16-le"), instance=2), container=True)
+    if embeds:
+        document += record(0x0409, embeds, container=True)
     if notes_list:
         document += record(0x0FF0, notes_list, instance=2, container=True)
     offsets[1] = len(stream)
@@ -1044,3 +1065,59 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
     if streams:
         return bytes(stream), current
     return ole_container({"PowerPoint Document": bytes(stream), "Current User": current})
+
+
+# MTEF ("Equation Native" of Equation Editor 3.0 and MathType), built record by record. Versions 2 and 3 put the record
+# type and its options in one byte; version 5 gives each a byte.
+def mtef_char(char: str, typeface: int = 3, *, embellishments: tuple[int, ...] = (), version: int = 3) -> bytes:
+    """A CHAR record: `typeface` as MTEF numbers it (3 variable, 6 symbol, 1 text, 2 function …)."""
+    import struct
+
+    if version == 5:
+        body = bytes((2, 0x01 if embellishments else 0, typeface + 128)) + struct.pack("<H", ord(char))
+        return body + b"".join(bytes((6, 0, kind)) for kind in embellishments) + (b"\x00" if embellishments else b"")
+    head = bytes((0x22 if embellishments else 0x02, typeface + 128))
+    if version == 2:
+        value = char.encode("latin-1")
+    else:
+        value = struct.pack("<H", ord(char))
+    # Equation Editor 3.0 ends each embellishment with an END of its own, then the list with another; MTEF 2 only the list
+    each_end = b"\x00" if version == 3 else b""
+    return head + value + b"".join(bytes((6, kind)) + each_end for kind in embellishments) + (b"\x00" if embellishments else b"")
+
+
+def mtef_text(text: str, typeface: int = 3, *, version: int = 3) -> bytes:
+    return b"".join(mtef_char(char, typeface, version=version) for char in text)
+
+
+def mtef_line(*items: bytes, version: int = 3) -> bytes:
+    """A LINE record holding `items`; with none, a null line (a slot left empty)."""
+    if not items:
+        return b"\x01\x01" if version == 5 else b"\x11"
+    return (b"\x01\x00" if version == 5 else b"\x01") + b"".join(items) + b"\x00"
+
+
+def mtef_template(selector: int, variation: int, *parts: bytes, version: int = 3) -> bytes:
+    return (b"\x03\x00" if version == 5 else b"\x03") + bytes((selector, variation, 0)) + b"".join(parts) + b"\x00"
+
+
+def mtef_matrix(rows: int, columns: int, *cells: bytes, version: int = 3) -> bytes:
+    parts = bytes((2 * (rows + 1) + 7) // 8) + bytes((2 * (columns + 1) + 7) // 8)
+    return (b"\x05\x00" if version == 5 else b"\x05") + bytes((0, 1, 1, rows, columns)) + parts + b"".join(cells) + b"\x00"
+
+
+def mtef_equation(*items: bytes, version: int = 3, before: bytes = b"") -> bytes:
+    """An equation: its header, the records `before` (definitions, sizes), a full-size record and one line of `items`."""
+    if version == 5:
+        header = b"\x05\x01\x00\x04\x00DSMT4\x00\x00"
+    else:
+        header = bytes((version, 1, 1, 3, 0))
+    return header + before + b"\x0a" + mtef_line(*items, version=version) + b"\x00"
+
+
+def equation_object(mtef: bytes) -> bytes:
+    """The compound file of an OLE equation object: an "Equation Native" stream of a 28-byte header and the MTEF."""
+    import struct
+
+    header = struct.pack("<HIHIIII", 28, 0x00020000, 0xC1C6, len(mtef), 0, 0, 0)[:28].ljust(28, b"\x00")
+    return ole_container({"Equation Native": header + mtef})

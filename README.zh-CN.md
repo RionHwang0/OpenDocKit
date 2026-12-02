@@ -51,7 +51,8 @@ result.warnings    # 被跳过或近似处理的内容，用平实的句子说�
 大多数转换工具只照顾理想情况。OpenDocKit 面向的是人们实际上传的文件。
 
 - **结构原样保留。** 合并单元格、多栏 PDF、无边框表格、嵌套列表、脚注和演讲者备注都会保留；
-  原生图表转成数据表，SmartArt 转成嵌套列表，Word / PowerPoint / Hancom（韩文办公软件）的公式转成 LaTeX，
+  原生图表转成数据表，SmartArt 转成嵌套列表，Word / PowerPoint / Hancom（韩文办公软件）的公式（包括公式编辑器 3.0
+  和 MathType 对象）转成 LaTeX，
   链接和粗体 / 斜体转成 Markdown。
 - **对韩文文档提供一流支持。** 从零实现的 HWP 5.x 解析器、HWPX、CP949 编码检测、NFC 规范化，
   以及韩国办公环境中常见的表单式表格。大多数通用转换工具根本读不了这些文件。
