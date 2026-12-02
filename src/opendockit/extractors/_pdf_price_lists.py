@@ -6,6 +6,7 @@ Runs after the other searches for tables, on the lines they left: a statement or
 looked at again.
 """
 
+from dataclasses import replace
 import re
 from statistics import median
 
@@ -28,6 +29,8 @@ _DESCRIPTION_LINES_MAX = 4
 _DESCRIPTION_GAP = 1.5
 # A header over the prices stands this many line heights above the first item at most
 _HEADER_REACH = 2.5
+# How far apart the pieces of an item may stand (line heights)
+_PIECE_GAP = 3.0
 # Words of an item line at most: an item names a thing, it is no paragraph
 _ITEM_WORDS_MAX = 12
 
@@ -39,6 +42,7 @@ def _extract_price_lists(page: _Page) -> None:
         return
     lines = sorted(page.lines, key=lambda line: (line.top, line.x0))
     rows = []
+    pieces: dict[int, list[_Line]] = {}
     for value in lines:
         if not _PRICES.fullmatch(value.text):
             continue
@@ -46,7 +50,15 @@ def _extract_price_lists(page: _Page) -> None:
         beside = [line for line in lines if line is not value and line.x1 < value.x0 - value.height
                   and line.top <= middle <= line.bottom and not _PRICES.fullmatch(line.text)]
         if beside:
-            item = max(beside, key=lambda line: line.x1)  # the text right before the prices
+            # the text right before the prices, and the pieces of the row that go on to its left ('6.' before 'pokój')
+            chain = [max(beside, key=lambda line: line.x1)]
+            for line in sorted(beside, key=lambda line: -line.x1):
+                if line is not chain[-1] and chain[-1].x0 - line.x1 <= chain[-1].height * _PIECE_GAP and line.x1 <= chain[-1].x0 + 1:
+                    chain.append(line)
+            chain.reverse()
+            item = chain[-1] if len(chain) == 1 else replace(chain[-1], x0=chain[0].x0, text=" ".join(line.text for line in chain),
+                                                              top=min(line.top for line in chain), bottom=max(line.bottom for line in chain))
+            pieces[id(item)] = chain
             rows.append((item, value))
     groups: dict[tuple[float, float], list[tuple[_Line, _Line]]] = {}
     for item, value in rows:
@@ -62,7 +74,7 @@ def _extract_price_lists(page: _Page) -> None:
         places = [order[id(value)] for _, value in group]
         if places[-1] - places[0] != len(places) - 1:
             continue
-        table, used = _price_table(group, lines, taken)
+        table, used = _price_table(group, lines, taken, pieces)
         if table is not None:
             page.tables.append(table)
             taken.update(id(original) for line in used for original in _original_lines_of(line))
@@ -70,8 +82,9 @@ def _extract_price_lists(page: _Page) -> None:
         page.lines = [line for line in page.lines if id(line) not in taken]
 
 
-def _price_table(group: list[tuple[_Line, _Line]], lines: list[_Line], taken: set[int]) -> tuple[_Table | None, list[_Line]]:
-    if len(group) < _ROWS_MIN or any(id(line) in taken for row in group for line in row):
+def _price_table(group: list[tuple[_Line, _Line]], lines: list[_Line], taken: set[int],
+                 pieces: dict[int, list[_Line]]) -> tuple[_Table | None, list[_Line]]:
+    if len(group) < _ROWS_MIN or any(id(line) in taken for item, value in group for line in (*pieces[id(item)], value)):
         return None, []
     prices = [price for _, value in group for price in _ONE.findall(value.text)]
     if sum(1 for price in prices if re.search(r"[$€£¥₩]|EUR|USD|GBP|CHF|kr|[.,]\d{2}$", price)) < len(prices) * _PRICED_SHARE:
@@ -123,7 +136,7 @@ def _price_table(group: list[tuple[_Line, _Line]], lines: list[_Line], taken: se
         cell = "\n".join([item.text, *(line.text for line in notes)])
         amounts = _ONE.findall(value.text)
         grid.append([cell, *amounts, *[""] * (width - len(amounts))][:width + 1])
-        used += [item, value, *notes]
+        used += [*pieces[id(item)], value, *notes]
     header = _header(group, lines, width, height, taken)
     if header is not None:
         cells, header_lines = header
@@ -161,9 +174,11 @@ def _header(group: list[tuple[_Line, _Line]], lines: list[_Line], width: int, he
     above = [line for line in lines if id(line) not in taken and first.top - height * _HEADER_REACH <= line.top < first.top - 1]
     if not above:
         return None
-    over = [line for line in above if line.x1 > value.x0 - height * 2 and not _PRICES.fullmatch(line.text)]
+    left = min(value.x0 for _, value in group) - height * 2
+    right = max(value.x1 for _, value in group) + height
+    over = [line for line in above if left <= (line.x0 + line.x1) / 2 <= right and not _PRICES.fullmatch(line.text)]
     words = " ".join(line.text for line in sorted(over, key=lambda line: line.x0)).split()
-    if len(words) != width or any(len(word) > 12 for word in words):
+    if len(words) != width or any(len(word) > 12 or not re.search(r"[^\W\d_]", word) for word in words):
         return None
     name = [line for line in above if abs(line.x0 - first.x0) <= height and line.x1 < value.x0]
     return [name[-1].text if name else "", *words], over + name[-1:]
