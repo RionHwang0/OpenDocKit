@@ -988,6 +988,25 @@ class TestDatesAreNoHeadings:
 
         assert "# Wednesday, September 22, 2021" in text
 
+    def test_dates_that_head_the_sections_of_a_report_are_headings(self):
+        """A monthly report heads its sections with dates: two different ones set as headings make them headings."""
+        text = _text([(80, "January 2024", 16, "Times-Bold"), *_body(110), (180, "February 2024", 16, "Times-Bold"), *_body(210)])
+
+        assert "# January 2024" in text and "# February 2024" in text
+
+    @pytest.mark.parametrize("date", ["JULY 2009 \u2014 JUNE 2010", "Dec 2019 to Jan 2020", "June 2023.", "3 setiembre 2021"])
+    def test_ranges_and_stops_are_dates(self, date):
+        text = _text([(80, "Annual Report", 20, "Times-Bold"), (110, date, 14, "Times-Roman"), *_body(140)])
+
+        assert f"# {date}" not in text.replace("## ", "# ")
+
+    def test_the_choice_does_not_leak_into_the_next_document(self):
+        from opendockit.extractors._pdf_paragraphs import _DATES_HEAD_SECTIONS
+
+        _text([(80, "January 2024", 16, "Times-Bold"), *_body(110), (180, "February 2024", 16, "Times-Bold"), *_body(210)])
+
+        assert _DATES_HEAD_SECTIONS.get() is False
+
     def test_a_year_alone_is_still_a_heading(self):
         """The years of a timeline are its headings."""
         text = _text([(80, "2023", 16, "Times-Bold"), *_body(110), (180, "2024", 16, "Times-Bold"), *_body(210)])

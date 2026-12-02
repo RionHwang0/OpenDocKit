@@ -127,7 +127,14 @@ from opendockit.extractors._pdf_model import (
     _visual_rows,
 )
 from opendockit.extractors._pdf_outline import _mark_outline_headings, _outline_titles
-from opendockit.extractors._pdf_paragraphs import _heading_levels, _keep_proven_line_ends, _read_tables_from_the_right, _render_page
+from opendockit.extractors._pdf_paragraphs import (
+    _DATES_HEAD_SECTIONS,
+    _dates_head_sections,
+    _heading_levels,
+    _keep_proven_line_ends,
+    _read_tables_from_the_right,
+    _render_page,
+)
 from opendockit.extractors._pdf_pdfium_pages import _PAGES_FOLLOWED, _pdfium_slots, _PdfiumPages, _resolved
 from opendockit.extractors._pdf_pdfminer import (
     _CELL_CLIPS,
@@ -678,15 +685,18 @@ def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBud
     for page in pages:
         _mark_outline_headings(page.lines, outline.get(page.number - 1, []))
     line_gap = _typical_line_gap(pages)
-    heading_levels = _heading_levels(pages, body_size, line_gap)
+    # set for this document's headings and pages only, and put back whatever happens (`_dates_head_sections`)
+    dates = _DATES_HEAD_SECTIONS.set(_dates_head_sections(pages, body_size, line_gap))
 
     scanned = []
     unrendered: list[int] = []  # pages with an untrusted text layer whose whole-page picture was not rendered (picture budget)
     undrawable: list[int] = []  # the same, where the page could not be rendered at all
     has_cid = False
     # Once the limit is exceeded no pictures are rendered (that leads on to image decoding and vision model calls, all of it wasted).
-    renderer = _PageRenderer(data, options) if options.extract_images and not extraction.exceeded else None
+    renderer = None
     try:
+        heading_levels = _heading_levels(pages, body_size, line_gap)
+        renderer = _PageRenderer(data, options) if options.extract_images and not extraction.exceeded else None
         for page in pages:
             skipped = renderer.skipped if renderer else 0
             images = _page_images(page, renderer, extraction) if renderer else []
@@ -700,6 +710,7 @@ def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBud
                 scanned.append(page.number)
             extraction.sections.append(Section(SectionKind.PAGE, page.number, text))
     finally:
+        _DATES_HEAD_SECTIONS.reset(dates)
         if renderer:
             renderer.close()
 

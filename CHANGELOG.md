@@ -11,7 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **PDF: a date alone is no heading.** The date on the cover of a report or over a letter ('June 2023', 'Le 19 janvier
   2021', '29. März 2019') was set large and written as a heading of the text. A line that is only a date with its month,
   in seven languages, is now body text; a year alone (a timeline) and a date led by its weekday (the day of a programme)
-  are left as they were. On the benchmark heading structure rises from 0.835 to 0.838.
+  are left as they were, and so are the dates of a document that heads its sections with them (a monthly report). On the
+  benchmark heading structure rises from 0.835 to 0.838.
 
 - **PDF: the outline names the headings.** A PDF's bookmarks are its author's own list of headings, yet of the outline
   titles of 2,604 real PDFs only 38% were written as headings. A line whose text is the title of an outline entry
