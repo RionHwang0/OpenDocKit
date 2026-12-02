@@ -1234,6 +1234,7 @@ def _bold_body(pages: list[_Page]) -> bool:
         for line in page.lines:
             total += len(line.text)
             bold += len(line.text) if line.bold else 0
+        total, bold = total + page.listed_chars[0], bold + page.listed_chars[1]
     return bool(total) and bold >= total * _BOLD_BODY_MAX_RATIO
 
 

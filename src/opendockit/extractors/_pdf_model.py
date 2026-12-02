@@ -360,6 +360,9 @@ class _Page:
     text_view: tuple[float, float, float, float] | None = None
     # The characters in the cells of the page's ruled tables, counted by their size in half points (`_body_font_size`)
     cell_sizes: dict[float, int] = field(default_factory=dict)
+    # Characters, and bold ones, of the body lines a price list took into a table (`_pdf_price_lists`): still body text
+    # when the document is asked whether it sets its body in bold (`_bold_body`)
+    listed_chars: tuple[int, int] = (0, 0)
     # Number of characters removed as hidden text (outside the visible area, size 0, copies, watermarks) on a page without a single
     # line. Decides whether to swap in pdfium's simple extraction.
     hidden_chars: int = 0

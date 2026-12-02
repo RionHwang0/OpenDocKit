@@ -59,8 +59,12 @@ src/opendockit/
     ├── _pdf_row_joins.py # pieces of one row drawn apart: fragments, leader dots, markers, side-by-side pairs
     ├── _pdf_continued_tables.py # header lines joined, headers and open cells carried over a page break
     ├── _pdf_label_values.py # label and value lines
+    ├── _pdf_record_tables.py # tables without rules whose rows stand apart by white, as slides set them
+    ├── _pdf_price_lists.py # price lists without rules: items, their descriptions and prices far to the right
     ├── _pdf_reading_order.py # columns, alternating sides, lone lines, sidebars, captions
     ├── _pdf_footnotes.py # raised marks linked to the notes under a footnote rule, where the page proves it
+    ├── _pdf_links.py # web links of the link annotations, marked on the lines they cover
+    ├── _pdf_outline.py # the outline (bookmarks): its titles found on their pages as headings
     ├── _pdf_paragraphs.py # lines and tables of a page → Markdown: paragraphs, headings, pictures in cells
     ├── _pdf_margins.py # repeated headers, footers and page numbers; body font size and line gap
     ├── _html_base.py # tag sets, limits and rendering state shared by the HTML modules; placeholders for finished text

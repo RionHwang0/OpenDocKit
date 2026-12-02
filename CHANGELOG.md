@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: a price list keeps each price with its item.** A menu, a fee schedule or a bill sets each item's price far to
+  the right, often with a line of description under the item and no rules: read line by line, the prices came apart from
+  their items and stood together after the text. Such a list is now a table of items, with their descriptions, and
+  prices, under the header over the prices where there is one. On the data tables of tagged office PDFs the table score
+  rises from 0.71 to 0.73 on documents kept apart from the rules; no scorecard moves.
+
 - **PDF: a date alone is no heading.** The date on the cover of a report or over a letter ('June 2023', 'Le 19 janvier
   2021', '29. März 2019') was set large and written as a heading of the text. A line that is only a date with its month,
   in seven languages, is now body text; a year alone (a timeline) and a date led by its weekday (the day of a programme)
