@@ -17,6 +17,7 @@ from opendockit.markdown import render_table
 _AMOUNT = r"(?:[$€£¥₩]\s?\d[\d,.']*|\d[\d,.']*\s?(?:€|EUR|USD|GBP|CHF|kr)|\d{1,3}(?:[.,]\d{3})*[.,]\d{2})"
 _PRICES = re.compile(rf"\s*{_AMOUNT}(?:\s+{_AMOUNT}){{0,3}}\s*")
 _ONE = re.compile(_AMOUNT)
+_WORD = re.compile(r"[^\W\d_]{2}")
 # Rows of a list at least, the share of its prices that hold a currency sign or decimals at least (a column of page
 # numbers or years is no price list), and how far apart the edges of a column may be (points)
 _ROWS_MIN = 3
@@ -53,8 +54,15 @@ def _extract_price_lists(page: _Page) -> None:
                    (item.x0, value.x1))
         groups.setdefault(key, []).append((item, value))
     taken: set[int] = set()
+    order = {id(value): index for index, (_, value) in enumerate(sorted(rows, key=lambda row: row[1].top))}
     for group in groups.values():
-        table, used = _price_table(sorted(group, key=lambda row: row[0].top), lines, taken)
+        group = sorted(group, key=lambda row: row[0].top)
+        # the rows of a list follow each other: a priced row of another column between two of them makes a statement of
+        # several levels ('Income' over 'Event Registration' over 'Total Income'), which the other searches read
+        places = [order[id(value)] for _, value in group]
+        if places[-1] - places[0] != len(places) - 1:
+            continue
+        table, used = _price_table(group, lines, taken)
         if table is not None:
             page.tables.append(table)
             taken.update(id(original) for line in used for original in _original_lines_of(line))
@@ -68,6 +76,13 @@ def _price_table(group: list[tuple[_Line, _Line]], lines: list[_Line], taken: se
     prices = [price for _, value in group for price in _ONE.findall(value.text)]
     if sum(1 for price in prices if re.search(r"[$€£¥₩]|EUR|USD|GBP|CHF|kr|[.,]\d{2}$", price)) < len(prices) * _PRICED_SHARE:
         return None, []
+    items = [item.text.strip() for item, _ in group]
+    # the items are things, named in words and mostly by different names: not a unit repeated down a column ('ACRES'),
+    # not formulas ('= 1.68')
+    if sum(1 for text in items if _WORD.search(text)) < len(items) or len(set(items)) < len(items) * 0.7:
+        return None, []
+    if _ticks(prices):
+        return None, []
     counts = [len(_ONE.findall(value.text)) for _, value in group]
     width = max(set(counts), key=counts.count)
     if counts.count(width) < len(counts) * 0.7 or any(len(item.text.split()) > _ITEM_WORDS_MAX for item, _ in group):
@@ -78,16 +93,28 @@ def _price_table(group: list[tuple[_Line, _Line]], lines: list[_Line], taken: se
     if gaps and max(gaps) > max(median(gaps) * 3, height * 6):
         return None, []  # two lists, or a list and a later one: each is found on its own (`_ROWS_MIN`)
 
+    def under(item: _Line, until: float) -> list[_Line]:
+        return [line for line in lines if item.top + 1 < line.top < until - 1 and id(line) not in taken
+                and abs(line.x0 - left) <= height and line.x1 < value_left and not _PRICES.fullmatch(line.text)]
+
     def description(item: _Line, until: float) -> list[_Line]:
+        """The lines under an item that describe it: set apart from the items (smaller, or in another weight or
+        slant), right under it and each under the one before."""
         found, bottom = [], item.bottom
-        for line in lines:
-            if (line.top > item.top + 1 and line.top < until - 1 and id(line) not in taken and abs(line.x0 - left) <= height
-                    and line.x1 < value_left and not _PRICES.fullmatch(line.text) and line.top - bottom <= height * _DESCRIPTION_GAP):
-                found.append(line)
-                bottom = line.bottom
-                if len(found) >= _DESCRIPTION_LINES_MAX:
-                    break
+        for line in under(item, until):
+            if not _set_apart(line, item) or line.top - bottom > height * _DESCRIPTION_GAP:
+                break
+            found.append(line)
+            bottom = line.bottom
+            if len(found) >= _DESCRIPTION_LINES_MAX:
+                break
         return found
+
+    # A line like the items with no price between two of them is an item without a price, or the first line of a name
+    # whose price stands at its last: the list is no list of priced items, and is left to the text
+    for (item, _), (after, _) in zip(group, group[1:], strict=False):
+        if any(not _set_apart(line, item) for line in under(item, after.top)):
+            return None, []
 
     grid, used = [], []
     for index, (item, value) in enumerate(group):
@@ -106,6 +133,24 @@ def _price_table(group: list[tuple[_Line, _Line]], lines: list[_Line], taken: se
     return _Table(top=min(line.top for line in used), bottom=max(line.bottom for line in used),
                   x0=min(line.x0 for line in used), x1=max(line.x1 for line in used),
                   text=render_table(grid), rows=grid, spans=()), [line for line in lines if id(line) in taken_lines]
+
+
+def _set_apart(line: _Line, item: _Line) -> bool:
+    """Whether a line is set apart from an item line: smaller, or in another weight or slant."""
+    return line.size < item.size - 0.3 or line.bold != item.bold or line.italic != item.italic
+
+
+def _ticks(prices: list[str]) -> bool:
+    """Whether the numbers step evenly up or down (the scale of a chart, '$2.0', '$1.0', '$0.0'): no prices."""
+    numbers = []
+    for price in prices:
+        digits = re.sub(r"[^\d.,]", "", price).replace(",", ".")
+        try:
+            numbers.append(float(digits if digits.count(".") <= 1 else digits.replace(".", "", digits.count(".") - 1)))
+        except ValueError:
+            return False
+    steps = {round(b - a, 6) for a, b in zip(numbers, numbers[1:], strict=False)}
+    return len(numbers) >= 3 and len(steps) == 1 and 0 not in steps
 
 
 def _header(group: list[tuple[_Line, _Line]], lines: list[_Line], width: int, height: float,
