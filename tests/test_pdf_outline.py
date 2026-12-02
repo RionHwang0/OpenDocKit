@@ -7,6 +7,7 @@ import pytest
 
 from opendockit import convert
 
+
 _BODY = "The body text goes on here for a while, as the text of a report does, with no heading in it."
 
 
