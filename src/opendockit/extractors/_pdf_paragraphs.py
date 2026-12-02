@@ -71,6 +71,8 @@ def _render_page(page: _Page, heading_levels: dict[tuple[float, bool], int], lin
         key = _heading_key(paragraph, heading_levels, body_size, side_by_side, previous, numbered)
         previous = paragraph
         level = heading_levels[key] if key else 0
+        if all(line.outline_level for line in paragraph.lines):
+            level = min(line.outline_level for line in paragraph.lines)  # the author's own heading (`_pdf_outline`)
         if index in bars:
             if not bars[index]:
                 continue  # the title of a bar, written with its label
@@ -555,6 +557,8 @@ def _group_paragraphs(lines: list[_Line], line_gap: float) -> list[_Paragraph]:
 
 def _continues(previous: _Line, line: _Line, line_gap: float) -> bool:
     """Whether `line` is in the same paragraph as `previous`. `line_gap` is the ratio of the usual line gap to the line height."""
+    if line.outline_level != previous.outline_level or line.outline_entry != previous.outline_entry:
+        return False  # the title of an outline entry is a paragraph of its own (`_pdf_outline`)
     if line.footnote_start or line.footnote != previous.footnote:
         # Each linked note is a paragraph of its own: a footnote definition joined to the body line above it, or to the note
         # before it, would not start a definition in Markdown. The wrapped lines of a note stay with it whatever their spacing —

@@ -126,6 +126,7 @@ from opendockit.extractors._pdf_model import (
     _space_at_end,
     _visual_rows,
 )
+from opendockit.extractors._pdf_outline import _mark_outline_headings, _outline_titles
 from opendockit.extractors._pdf_paragraphs import _heading_levels, _keep_proven_line_ends, _read_tables_from_the_right, _render_page
 from opendockit.extractors._pdf_pdfium_pages import _PAGES_FOLLOWED, _pdfium_slots, _PdfiumPages, _resolved
 from opendockit.extractors._pdf_pdfminer import (
@@ -353,6 +354,7 @@ def _extract_pdf(data: bytes, options: ConvertOptions, budget: _InflateBudget) -
 
 def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBudget) -> Extraction:
     extraction = Extraction()
+    outline: dict[int, list[tuple[int, str, float | None, int]]] = {}
     simple_form_values = _SimpleFormValues(_FORM_POSITIONS.get())
     try:
         pdf = _open_pdfplumber(data)
@@ -368,6 +370,7 @@ def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBud
     else:
         with pdf:
             total = len(pdf.pages)
+            outline = _outline_titles(pdf.doc, pdf.pages)
             # (counted by their objects: looking through the objects, pdfminer lists a page once for each cross-reference
             # section that names it)
             unreached = _pages_out_of_reach(data, pdf.doc.catalog.get("Pages"), len({page.page_obj.pageid for page in pdf.pages}))
@@ -672,6 +675,8 @@ def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBud
     _carry_table_headers(pages)
     _link_footnotes(pages)
     _keep_proven_line_ends(pages)
+    for page in pages:
+        _mark_outline_headings(page.lines, outline.get(page.number - 1, []))
     line_gap = _typical_line_gap(pages)
     heading_levels = _heading_levels(pages, body_size, line_gap)
 
