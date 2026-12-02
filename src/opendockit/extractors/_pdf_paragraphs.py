@@ -698,6 +698,19 @@ _HeadingKey = tuple[float, bool]
 _QUOTED_LINE = re.compile(r"""["“'‘].*["”'’]""", re.DOTALL)
 
 
+# The months in the languages of Western Europe, written out or cut short
+_MONTHS = (r"jan(?:uary|uar|vier|eiro|uari)?|feb(?:ruary|ruar|rero|braio|ruari)?|f[ée]v(?:rier)?|fev(?:ereiro)?|ene(?:ro)?|gen(?:naio)?"
+           r"|mar(?:ch|s|zo|ço|co)?|m[äa]rz|maart|apr(?:il|ile)?|avr(?:il)?|abr(?:il)?|may|mai|mayo|maggio|maio|mei"
+           r"|june?|juin|juni|junio|giugno|junho|july?|juil(?:let)?|juli|julio|luglio|julho|aug(?:ust|ustus)?|ao[ûu]t|ago(?:sto)?"
+           r"|sep(?:t(?:ember|embre|iembre|embro)?)?|set(?:tembre|embro)?|oct(?:ober|obre|ubre)?|okt(?:ober)?|ott(?:obre)?|out(?:ubro)?"
+           r"|nov(?:ember|embre|iembre|embro)?|dec(?:ember)?|d[ée]c(?:embre)?|dez(?:ember|embro)?|dic(?:iembre|embre)?")
+_A_DATE = (rf"(?:\d{{1,2}}(?:st|nd|rd|th|er)?\.?\s+(?:de\s+)?)?(?:{_MONTHS})\.?,?\s+(?:de\s+)?(?:\d{{1,2}}(?:st|nd|rd|th)?,?\s+)?\d{{4}}")
+# A line that is a date with its month and nothing else ('June 2023', 'Le 19 janvier 2021', '29. März 2019', 'Março de
+# 2021', 'JULY 2009 - JUNE 2010'), after 'le' / 'den' at most. A date led by its weekday ('Wednesday, September 22, 2021')
+# heads the day of a programme and is left to the other rules
+_DATE_ONLY = re.compile(rf"(?i)(?:(?:le|den|am|el)\s+)?{_A_DATE}(?:\s*[-–]\s*{_A_DATE})?")
+
+
 def _heading_shaped(paragraph: _Paragraph, body_size: float = 0.0) -> bool:
     """A paragraph that is short (two lines, three for a large title, see below; 100 characters at most; a line holding
     only the section number, '3.' or 'III.',
@@ -720,6 +733,8 @@ def _heading_shaped(paragraph: _Paragraph, body_size: float = 0.0) -> bool:
     if any(line.among_entries for line in paragraph.lines):
         return False
     if not _has_letter(text) and not _YEAR.fullmatch(text.strip()):
+        return False
+    if _DATE_ONLY.fullmatch(text.strip()):
         return False
     counted = [line for line in paragraph.lines if not _LONE_SECTION_NUMBER.match(line.text.strip())]
     largest = max(line.size for line in paragraph.lines)
