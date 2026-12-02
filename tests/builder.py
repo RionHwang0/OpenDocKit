@@ -881,7 +881,7 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
         fib = bytearray(0x400)
         struct.pack_into("<HHHH", fib, 0, 0xA5DC, 0x65, 0, lid)
         struct.pack_into("<II", fib, 0x18, text_at, text_at + len(raw))
-        struct.pack_into("<i", fib, 0x34, len(main))
+        struct.pack_into("<i", fib, 0x34, len(main.encode(encoding)))  # a CP of Word 6 is a byte (fcMin + CP)
         return ole_container({"WordDocument": bytes(fib) + raw})
     word = bytearray(text_at) + raw
     # FKP pages of the paragraph runs, after the text, on 512-byte boundaries

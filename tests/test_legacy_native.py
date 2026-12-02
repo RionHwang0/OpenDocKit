@@ -149,3 +149,54 @@ class TestWhatTheReviewFound:
         text = convert(doc_bytes([("Price 100\x81euro", 0, "para")], encoding="latin-1"), "a.doc").text
 
         assert text == "Price 100\x81euro" or "�" not in text
+
+
+class TestWhatTheSecondReviewFound:
+    def test_a_heading_style_over_a_line_break_is_text(self):
+        """A paragraph in a heading style that breaks its line is body text (as in DOCX): its second line cannot start
+        a heading or a quote."""
+        text = convert(doc_bytes([("Title\x0b# Injected\x0b> quote", 1, "para")]), "a.doc").text
+
+        assert text == "Title\n\\# Injected\n\\> quote"
+
+    def test_pieces_over_the_same_bytes_read_no_more_than_the_stream(self):
+        from opendockit.extractors._doc_binary import _text
+
+        word = b"x" * 1000
+        pieces = [(index * 1000, (index + 1) * 1000, 0, True) for index in range(500)]
+        characters, offsets = _text(word, pieces, 500_000)
+
+        assert len(characters) <= len(word) and len(offsets) == len(characters)
+
+    def test_word_6_pieces_over_the_same_bytes_join_no_more_than_its_text(self):
+        """A fast-saved Word 6 file: its pieces are joined only until its text is complete."""
+        import tracemalloc
+
+        data = bytearray(doc_bytes([("short text", 0, "para")], word6=True))
+        start = data.find(b"\xdc\xa5")
+        count = 1500
+        table = (b"\x02" + struct.pack("<I", (count + 1) * 4 + count * 8)
+                 + struct.pack(f"<{count + 1}I", *[index * 40000 for index in range(count + 1)])
+                 + b"".join(struct.pack("<HIH", 0, 0x400, 0) for _ in range(count)))
+        word_end = len(data)
+        struct.pack_into("<H", data, start + 10, 0x0004)
+        # the piece table at the end of the WordDocument stream is not where this container keeps it: built afresh
+        word = bytes(data[start:start + 0x400]) + b"short text\r" + bytes(0x200)
+        word = bytearray(word)
+        struct.pack_into("<II", word, 0x160, len(word), len(table))
+        word = bytes(word) + table
+        from opendockit.extractors._doc_binary import read_word6
+
+        tracemalloc.start()
+        content = read_word6(word)
+        peak = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
+
+        assert "short text" in content.paragraphs[0].text and peak < 20_000_000
+        assert word_end
+
+    def test_a_field_in_a_footnote_over_a_paragraph_mark_stays_hidden(self):
+        note = 'a \x13 HYPERLINK "http://x" \\l\r more_instr \x14result\x15 end'
+        text = convert(doc_bytes([("See\x02 this.", 0, "para")], footnotes=(note,)), "a.doc").text
+
+        assert text.endswith("[^1]: a result end")

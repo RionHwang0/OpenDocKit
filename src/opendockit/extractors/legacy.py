@@ -32,7 +32,7 @@ from opendockit.exceptions import (
 from opendockit.extractors._doc_binary import DocFormatError, doc_blocks, read_doc, read_word6, table_stream_name
 from opendockit.extractors._ole import OleFile, OleStreams
 from opendockit.extractors._package import uncompressed_size
-from opendockit.extractors.docx import extract_docx
+from opendockit.extractors.docx import _HEADING_MAX_CHARS, extract_docx
 from opendockit.extractors.pptx import extract_pptx
 from opendockit.markdown import escape_block_marks, join_blocks, render_table
 from opendockit.models import ConvertOptions, Extraction, Section, SectionKind
@@ -617,7 +617,9 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
     for block in doc_blocks(content.paragraphs):
         if isinstance(block, tuple):
             level, text = block
-            blocks.append(f"{'#' * level} {text}" if level else escape_block_marks(text))
+            # as in DOCX: a heading-styled paragraph that breaks its line or runs past a title's length is body text
+            heading = level and "\n" not in text and len(text) <= _HEADING_MAX_CHARS
+            blocks.append(f"{'#' * level} {text}" if heading else escape_block_marks(text))
         else:
             blocks.append(render_table(block))
     blocks += [escape_block_marks(text) for text in content.boxes]

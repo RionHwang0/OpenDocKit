@@ -13,6 +13,8 @@ from array import array
 from dataclasses import dataclass
 import struct
 
+from opendockit.extractors._encoding import decode_text
+
 
 # The FIB (File Information Block) at the start of the WordDocument stream
 _WORD_IDENT = 0xA5EC
@@ -24,13 +26,6 @@ _FC_FND_REF, _FC_FND_TXT, _FC_END_REF, _FC_END_TXT = 2, 3, 46, 47
 # Word 6.0 / 95: its identifier, and the flag of a file saved fast (its text in pieces)
 _WORD6_IDENT = 0xA5DC
 _FLAG_COMPLEX = 0x0004
-# The code page of a Word 6.0 / 95 file by the primary language of its lid (its text is one byte a character, or two in
-# the East Asian code pages)
-_WORD6_CODE_PAGES = {0x12: "cp949", 0x11: "cp932", 0x04: "gbk", 0x19: "cp1251", 0x02: "cp1251", 0x22: "cp1251",
-                     0x08: "cp1253", 0x1F: "cp1254", 0x0D: "cp1255", 0x01: "cp1256", 0x05: "cp1250", 0x15: "cp1250",
-                     0x0E: "cp1250", 0x1A: "cp1250", 0x24: "cp1250", 0x18: "cp1250", 0x1E: "cp874", 0x2A: "cp1258",
-                     0x25: "cp1257", 0x26: "cp1257", 0x27: "cp1257"}
-_DOUBLE_BYTE = frozenset(("cp949", "cp932", "gbk"))
 _LW_CCP_TEXT = 3
 # A piece of the piece table whose fc has this bit holds 8-bit characters at half the offset
 _FC_COMPRESSED = 0x40000000
@@ -95,7 +90,7 @@ def read_doc(word: bytes, table: bytes, data: bytes = b"") -> DocContent:
                 markers[cp] = f"[^{label}]"
                 notes.append((label, text))
     boxes_text = characters[starts[5]:starts[5] + counts[5]]
-    boxes = [text for text in (_shown_text(part).strip() for part in boxes_text.replace("\x07", "\r").split("\r")) if text]
+    boxes = [text for text in _shown_paragraphs(boxes_text.replace("\x07", "\r").split("\r")) if text]
     paragraphs = _paragraphs(characters[:text_end], offsets[:text_end], properties, styles, markers)
     return DocContent(paragraphs, notes, boxes)
 
@@ -110,15 +105,18 @@ def read_word6(word: bytes) -> DocContent:
     ccp_text = min(struct.unpack_from("<i", word, 0x34)[0], _CHARS_MAX)
     if ccp_text < 0:
         raise DocFormatError
-    encoding = _WORD6_CODE_PAGES.get(struct.unpack_from("<H", word, 6)[0] & 0x3FF, "cp1252")
     if flags & _FLAG_COMPLEX:
-        pieces = [(start, end, offset, True) for start, end, offset, _ in _pieces(word, struct.unpack_from("<II", word, 0x160))]
-        raw = b"".join(word[offset:offset + (end - start)] for start, end, offset, _ in pieces)[:ccp_text]
+        raw = bytearray()
+        for start, end, offset, _ in _pieces(word, struct.unpack_from("<II", word, 0x160)):
+            raw += word[offset:offset + min(end - start, ccp_text - len(raw))]
+            if len(raw) >= ccp_text:
+                break
+        raw = bytes(raw)
     else:
-        # in the East Asian code pages a character may take two bytes: ccpText counts characters
-        raw = word[fc_min:fc_min + ccp_text * (2 if encoding in _DOUBLE_BYTE else 1)]
-    characters = (raw.decode(encoding, "replace")[:ccp_text] if encoding != "cp1252"
-                  else raw.decode("latin-1").translate(_CP1252))
+        raw = word[fc_min:fc_min + ccp_text]
+    # the lid of a Word 6 file is the language of the Word that wrote it, not of its text: the code page is read from
+    # the text itself (`decode_text`), a CP being a byte of it (fcMin + CP)
+    characters = decode_text(raw)[0]
     paragraphs = [Paragraph(text=_shown_text(part)) for part in characters.replace("\x07", "\r").split("\r")]
     return DocContent(paragraphs, [], [])
 
@@ -142,7 +140,7 @@ def _note_texts(table: bytes, plc: tuple[int, int], story: str) -> list[str]:
     texts = []
     for start, end in zip(cps, cps[1:], strict=False):
         part = story[start:end] if 0 <= start <= end else ""
-        texts.append(" ".join(text for text in (_shown_text(piece).strip() for piece in part.split("\r")) if text))
+        texts.append(" ".join(text for text in _shown_paragraphs(part.split("\r")) if text))
     return texts
 
 
@@ -229,12 +227,15 @@ def _text(word: bytes, pieces: list[tuple[int, int, int, bool]], ccp_text: int) 
     """The characters of the main document (CPs 0 to `ccp_text`) and the stream offset of each, for its properties."""
     characters: list[str] = []
     offsets: list[int] = []
-    wanted = min(ccp_text, _CHARS_MAX)
+    # a stream holds no more characters than its bytes: pieces at other CPs over the same bytes read them once in all
+    wanted = min(ccp_text, _CHARS_MAX, len(word))
+    total = 0
     for start, end, offset, compressed in pieces:
         if start >= wanted:
             break
-        count = min(end, wanted) - start
         width = 1 if compressed else 2
+        count = min(end, wanted) - start
+        count = min(count, max(0, wanted - total))
         raw = word[offset:offset + count * width]
         count = len(raw) // width
         if compressed:
@@ -243,6 +244,9 @@ def _text(word: bytes, pieces: list[tuple[int, int, int, bool]], ccp_text: int) 
             # one string character per code unit, so that a string index stays a CP past a surrogate pair (`_whole`)
             characters.append("".join(map(chr, array("H", raw[:count * 2]))))
         offsets.extend(range(offset, offset + count * width, width))
+        total += count
+        if total >= wanted:
+            break
     return "".join(characters), offsets
 
 
@@ -441,6 +445,19 @@ def _shown_text(text: str, stack: list[bool] | None = None) -> str:
         elif not stack or all(stack):
             shown.append(char)
     return _whole("".join(shown).translate(_MARKS))
+
+
+def _shown_paragraphs(parts: list[str]) -> list[str]:
+    """The shown text of each paragraph of a story, a field carried over its paragraph marks as in the main document."""
+    fields: list[bool] = []
+    shown, hidden = [], 0
+    for part in parts:
+        shown.append(_shown_text(part, fields).strip())
+        hidden = hidden + 1 if fields and not all(fields) else 0
+        if hidden > _INSTRUCTION_PARAGRAPHS:
+            fields.clear()
+            hidden = 0
+    return shown
 
 
 def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | list[list[str]]]:
