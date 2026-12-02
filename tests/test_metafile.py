@@ -52,10 +52,10 @@ class TestWmf:
         """lfCharSet 1 is the code page of the system that drew it: a face such as Microsoft YaHei names it, otherwise the
         bytes are guessed (`decode_text`). Read as Windows-1252, a Chinese file name came out `ÐÂ½¨ÎÄ±¾ÎÄµµ`."""
         named = wmf_bytes([("新建文本文档".encode("gbk"), 0, 0, "Microsoft YaHei UI", 1)])
-        guessed = wmf_bytes([("매출 보고서 2024년 1분기 실적".encode("cp949"), 0, 0, "Arial", 1)])
+        guessed = wmf_bytes([("매출 보고서 2024년 1분기 실적과 전망".encode("cp949"), 0, 0, "Arial", 1)])
 
         assert metafile_text(named) == "新建文本文档"
-        assert metafile_text(guessed) == "매출 보고서 2024년 1분기 실적"
+        assert metafile_text(guessed) == "매출 보고서 2024년 1분기 실적과 전망"
 
     def test_text_out_and_a_file_without_the_placeable_header(self):
         assert metafile_text(wmf_bytes([(b"Total", 0, 0, "Arial", 0)], placeable=False, extended=False)) == "Total"
@@ -109,3 +109,42 @@ class TestInDocuments:
         data = _pptx_with_picture(emf_bytes([("0 10 20", 0, 0)]), alt="Sales by region")
 
         assert "[Image: Sales by region]" in convert(data, "a.pptx").text
+
+
+class TestWhatTheReviewFound:
+    def test_a_freed_slot_of_the_object_table_is_taken_again(self):
+        """Objects take the lowest free slot (kept in a heap: searching the table was quadratic, 126 s for 38 KB)."""
+        import struct
+
+        def record(function: int, body: bytes) -> bytes:
+            return struct.pack("<IH", (6 + len(body)) // 2, function) + body
+
+        logfont = struct.pack("<hhhhhBBBBBBBB", -20, 0, 0, 0, 400, 0, 0, 0, 204, 0, 0, 0, 0) + b"Arial\x00"
+        records = (record(0x02FA, bytes(10)) + record(0x02FA, bytes(10)) + record(0x01F0, struct.pack("<H", 0))
+                   + record(0x02FB, logfont) + record(0x012D, struct.pack("<H", 0))
+                   + record(0x0A32, struct.pack("<hhhH", 0, 0, 4, 0) + "Итог".encode("cp1251")) + struct.pack("<IH", 3, 0))
+        data = struct.pack("<HHHIHIH", 1, 9, 0x0300, (18 + len(records)) // 2, 3, 64, 0) + records
+
+        assert metafile_text(data) == "Итог"
+
+    def test_short_text_of_an_unknown_code_page_is_left_out(self):
+        """A guess from a few bytes is no guess: `Итого` in the default character set came out as CJK."""
+        assert metafile_text(wmf_bytes([("Итого".encode("cp1251"), 0, 0, "Arial", 1), (b"2024", 0, 50, "Arial", 1)])) == "2024"
+
+    def test_a_font_named_in_its_own_language_names_its_code_page(self):
+        assert metafile_text(wmf_bytes([("销售额".encode("gbk"), 0, 0, "宋体".encode("gbk").decode("latin-1"), 1)])) == "销售额"
+
+    def test_a_shadow_is_written_once(self):
+        texts = [("Fully public", 0, 0), ("Fully public", 24, 23), ("Cooperatives", 0, 200), ("Cooperatives", 24, 223)]
+
+        assert metafile_text(emf_bytes(texts)) == "Fully public Cooperatives"
+
+    def test_rotated_letters_drawn_one_by_one_are_one_word(self):
+        letters = [(char, 30, 300 - 11 * index, "Arial", 0, [0], False, 900) for index, char in enumerate("Rate")]
+
+        assert metafile_text(emf_bytes(letters)) == "Rate"
+
+    def test_advances_and_rises_of_eto_pdy(self):
+        pieces = [("Sa", 100, 50, "Arial", 0, [10, 0, 10, 0], False, 0, 0x2000), ("les", 120, 50, "Arial", 0, [10, 10, 10])]
+
+        assert metafile_text(emf_bytes(pieces)) == "Sales"

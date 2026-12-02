@@ -19,6 +19,7 @@ Records, pieces and characters are bounded; a picture that is no metafile, or on
 """
 
 import codecs
+import heapq
 import struct
 
 from opendockit.extractors._encoding import decode_text
@@ -33,7 +34,7 @@ _PICTURE_FONTS = ("wingdings", "webdings", "marlett", "zapf dingbats", "zapfding
 # Character set of a font (lfCharSet) → code page
 _CODE_PAGES = {0: "cp1252", 128: "cp932", 129: "cp949", 130: "johab", 134: "gbk", 136: "big5", 161: "cp1253", 162: "cp1254",
                163: "cp1258", 177: "cp1255", 178: "cp1256", 186: "cp1257", 204: "cp1251", 222: "cp874", 238: "cp1250",
-               77: "mac_roman"}
+               77: "mac_roman", 255: "cp437"}
 _SYMBOL_CHARSET = 2
 _DEFAULT_CHARSET = 1  # "the code page of the system": told by the face when it names one, else guessed from the bytes
 # Faces that name the code page of a font of the default character set
@@ -42,6 +43,13 @@ _FACE_CODE_PAGES = (("yahei", "gbk"), ("simsun", "gbk"), ("simhei", "gbk"), ("ns
                     ("gulim", "cp949"), ("dotum", "cp949"), ("batang", "cp949"), ("gungsuh", "cp949"),
                     ("malgun", "cp949"), ("ms gothic", "cp932"), ("ms mincho", "cp932"), ("ms pgothic", "cp932"),
                     ("ms pmincho", "cp932"), ("meiryo", "cp932"), ("yu gothic", "cp932"), ("yu mincho", "cp932"))
+# The same fonts by their own names (a WMF keeps the name in the font's code page, an EMF in UTF-16)
+_NATIVE_FACES = (("宋体", "gbk"), ("新宋体", "gbk"), ("黑体", "gbk"), ("微软雅黑", "gbk"), ("楷体", "gbk"), ("仿宋", "gbk"),
+                 ("新細明體", "big5"), ("細明體", "big5"), ("微軟正黑體", "big5"), ("굴림", "cp949"), ("돋움", "cp949"),
+                 ("바탕", "cp949"), ("궁서", "cp949"), ("맑은 고딕", "cp949"), ("ＭＳ ゴシック", "cp932"),
+                 ("ＭＳ 明朝", "cp932"), ("ＭＳ Ｐゴシック", "cp932"), ("メイリオ", "cp932"))
+# Bytes of default-character-set text below which a guess of their code page is not trusted: the text is left out
+_GUESS_MIN = 32
 _GLYPH_INDEX = 0x0010
 
 
@@ -56,21 +64,33 @@ def metafile_text(data: bytes) -> str:
     # bytes in a font of the default character set whose face names no code page: one guess from all of them together
     unknown = [text for *_, font, text in pieces if isinstance(text, bytes) and font.code_page is None]
     guessed = _guessed_code_page(b"\n".join(unknown)) if unknown else "cp1252"
-    return _joined([(x, y, end, font.height, text.decode(font.code_page or guessed, "replace") if isinstance(text, bytes)
-                     else text) for x, y, end, font, text in pieces])
+    # a guess from a few bytes is no guess: `Итого` came out `ﾈ懟胛` as the picture's text; such text is left out
+    trusted = guessed if sum(len(text) for text in unknown) >= _GUESS_MIN else None
+    readable = []
+    for x, y, end, font, text in pieces:
+        if isinstance(text, bytes):
+            page = font.code_page or trusted
+            if page is None:
+                continue
+            text = text.decode(page, "replace")
+        readable.append((x, y, end, font, text))
+    return _joined(readable)
 
 
 class _Font:
-    __slots__ = ("code_page", "height", "symbol", "skipped")
+    __slots__ = ("code_page", "height", "rotated", "symbol", "skipped")
 
-    def __init__(self, face: str, charset: int, height: int) -> None:
-        name = face.strip().lower()
+    def __init__(self, face: str | bytes, charset: int, height: int, escapement: int = 0) -> None:
+        native = next((page for own, page in _NATIVE_FACES
+                       if face == own or (isinstance(face, bytes) and face == own.encode(page, "ignore"))), None)
+        name = (face.decode("latin-1") if isinstance(face, bytes) else face).strip().lower()
         self.symbol = name == "symbol"
         self.skipped = name.startswith(_PICTURE_FONTS) or (charset == _SYMBOL_CHARSET and not self.symbol)
         self.code_page: str | None = _CODE_PAGES.get(charset, "cp1252")
         if charset == _DEFAULT_CHARSET:
-            self.code_page = next((page for part, page in _FACE_CODE_PAGES if part in name), None)
+            self.code_page = native or next((page for part, page in _FACE_CODE_PAGES if part in name), None)
         self.height = abs(height) or 1
+        self.rotated = escapement % 3600 != 0  # text drawn along a slanted or upright baseline (an axis title)
 
     def decode(self, raw: bytes) -> str | bytes:
         """The text of 8-bit characters, or the bytes themselves when the code page is to be guessed (`metafile_text`)."""
@@ -107,8 +127,9 @@ def _emf_pieces(data: bytes) -> list[tuple[int, int, int | None, int, str]]:
             handle = struct.unpack_from("<I", data, at + 8)[0]
             height = struct.unpack_from("<i", data, at + 12)[0]
             charset = data[at + 12 + 23]
+            escapement = struct.unpack_from("<i", data, at + 12 + 8)[0]
             face = data[at + 12 + 28:at + 12 + 92].decode("utf-16-le", "replace").split("\x00")[0]
-            fonts[handle] = _Font(face, charset, height)
+            fonts[handle] = _Font(face, charset, height, escapement)
         elif kind == 37 and size >= 12:  # EMR_SELECTOBJECT
             handle = struct.unpack_from("<I", data, at + 8)[0]
             if handle in fonts:
@@ -125,12 +146,15 @@ def _emf_pieces(data: bytes) -> list[tuple[int, int, int | None, int, str]]:
             dx_offset = struct.unpack_from("<I", data, at + 72)[0]
             width = 2 if kind == 84 else 1
             if not options & _GLYPH_INDEX and not font.skipped and 0 < count and offset + count * width <= size:
+                whole = count
+                count = min(count, _CHARS_MAX * 2)  # no more is kept: a 20 MB string cost 15 s and 411 MB to guess
                 raw = data[at + offset:at + offset + count * width]
                 # lone halves of a pair are kept: a character drawn in two pieces is whole again once they are joined
                 text = font.mapped(raw.decode("utf-16-le", "surrogatepass")) if kind == 84 else font.decode(raw)
                 end = None
-                if 0 < dx_offset and dx_offset + 4 * count <= size:
-                    end = x + sum(struct.unpack_from(f"<{count}i", data, at + dx_offset))
+                pairs = 2 if options & 0x2000 else 1  # ETO_PDY: an advance and a rise per character
+                if 0 < dx_offset and dx_offset + 4 * pairs * whole <= size:
+                    end = x + sum(struct.unpack_from(f"<{pairs * count}i", data, at + dx_offset)[::pairs])
                 pieces.append((x, y, end, font, text))
         elif kind == 14:  # EMR_EOF
             break
@@ -147,6 +171,7 @@ def _wmf_pieces(data: bytes) -> list[tuple[int, int, int | None, int, str]]:
     objects = struct.unpack_from("<H", data, at + 10)[0]
     at += header_words * 2
     table: list[object | None] = [None] * min(objects, 65535)
+    free = list(range(len(table)))  # the free slots, lowest first: searching the table for one was quadratic (126 s)
     font = _PLAIN
     pieces = []
     for _ in range(_RECORDS_MAX):
@@ -164,28 +189,29 @@ def _wmf_pieces(data: bytes) -> list[tuple[int, int, int | None, int, str]]:
             if function == 0x02FB and size >= 6 + 18:
                 height = struct.unpack_from("<h", data, body)[0]
                 charset = data[body + 13]
-                face = data[body + 18:at + size].split(b"\x00")[0].decode("latin-1")
-                created = _Font(face, charset, height)
-            free = next((index for index, slot in enumerate(table) if slot is None), None)
-            if free is not None:
-                table[free] = created
+                escapement = struct.unpack_from("<h", data, body + 4)[0]
+                face = data[body + 18:at + size].split(b"\x00")[0]
+                created = _Font(face, charset, height, escapement)
+            if free:
+                table[heapq.heappop(free)] = created
         elif function == 0x012D and size >= 8:  # META_SELECTOBJECT
             index = struct.unpack_from("<H", data, body)[0]
             if index < len(table) and isinstance(table[index], _Font):
                 font = table[index]
         elif function == 0x01F0 and size >= 8:  # META_DELETEOBJECT
             index = struct.unpack_from("<H", data, body)[0]
-            if index < len(table):
+            if index < len(table) and table[index] is not None:
                 if table[index] is font:
                     font = _PLAIN
                 table[index] = None
+                heapq.heappush(free, index)
         elif function == 0x0521 and size >= 8:  # META_TEXTOUT: length, string (even), y, x
             length = struct.unpack_from("<h", data, body)[0]
             start = body + 2
             padded = length + length % 2
             if 0 < length and start + padded + 4 <= at + size and not font.skipped:
                 y, x = struct.unpack_from("<hh", data, start + padded)
-                pieces.append((x, y, None, font, font.decode(data[start:start + length])))
+                pieces.append((x, y, None, font, font.decode(data[start:start + min(length, _CHARS_MAX * 2)])))
         elif function == 0x0A32 and size >= 14:  # META_EXTTEXTOUT: y, x, length, options, [rectangle], string, [dx]
             y, x, length, options = struct.unpack_from("<hhhH", data, body)
             start = body + 8 + (8 if options & 0x0006 else 0)
@@ -194,7 +220,7 @@ def _wmf_pieces(data: bytes) -> list[tuple[int, int, int | None, int, str]]:
                 dx_at = start + length + length % 2
                 if dx_at + 2 * length <= at + size:
                     end = x + sum(struct.unpack_from(f"<{length}h", data, dx_at))
-                pieces.append((x, y, end, font, font.decode(data[start:start + length])))
+                pieces.append((x, y, end, font, font.decode(data[start:start + min(length, _CHARS_MAX * 2)])))
         at += size
     return pieces
 
@@ -208,26 +234,39 @@ def _guessed_code_page(raw: bytes) -> str:
         return "cp1252"
 
 
-def _joined(pieces: list[tuple[int, int, int | None, int, str]]) -> str:
+def _joined(pieces: list[tuple[int, int, int | None, "_Font", str]]) -> str:
     """The pieces as one line, in drawing order: a piece that begins where the one before it on the same line ends is
-    joined to it (unless one of them has a space at that end), any other is set apart by a space."""
+    joined to it (unless one of them has a space at that end), any other is set apart by a space.
+
+    A piece drawn again a little off its place with the same text (a shadow) is written once. Text in a rotated font
+    (an axis title) drawn letter by letter is joined while each step along its baseline stays under an em per letter of
+    the piece before: its advances are often all zero, and read along x its letters came apart (`M a tu ra tio n`).
+    Known accepted gap: such text loses the spaces between its words where a space is narrower than the step allows."""
     out: list[str] = []
     previous = None
     total = 0
-    for x, y, end, height, text in pieces:
+    for x, y, end, font, text in pieces:
+        height = font.height
         text = "".join(char for char in text if (char.isprintable() or 0xD800 <= ord(char) <= 0xDFFF)
                        and not 0xE000 <= ord(char) <= 0xF8FF)
         if not text.strip():
             previous = None
             continue
+        words = " ".join(text.split())
+        if previous is not None and words == previous[5] and abs(x - previous[0]) <= 2 * height \
+                and abs(y - previous[1]) <= 2 * height:
+            continue  # a shadow of the piece before
         touching = (previous is not None and previous[2] is not None and abs(y - previous[1]) <= height / 2
                     and abs(x - previous[2]) <= max(height / 4, 1) and not previous[3] and not text[0].isspace())
-        words = " ".join(text.split())
+        same_rotated_font = previous is not None and font.rotated and previous[4].rotated and previous[4].height == height
+        if same_rotated_font and not previous[3] and not text[0].isspace():
+            step = max(abs(x - previous[0]), abs(y - previous[1]))
+            touching = touching or 0 < step <= height * len(previous[5])
         # the second half of a character drawn in two pieces goes with the first, wherever it is drawn
         halves = bool(out) and 0xD800 <= ord(out[-1][-1]) <= 0xDBFF and 0xDC00 <= ord(words[0]) <= 0xDFFF
         out.append(words if touching or halves or not out else " " + words)
         total += len(out[-1])
-        previous = (x, y, end, text[-1].isspace())
+        previous = (x, y, end, text[-1].isspace(), font, words)
         if total >= _CHARS_MAX:
             break
     line = "".join(out)[:_CHARS_MAX].strip()

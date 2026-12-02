@@ -1124,7 +1124,8 @@ def equation_object(mtef: bytes) -> bytes:
 
 
 def emf_bytes(texts: list[tuple], *, unicode: bool = True) -> bytes:
-    """An EMF that draws `texts`, each (text, x, y) or (text, x, y, face, charset, advances, glyph_indices): a font
+    """An EMF that draws `texts`, each (text, x, y) or (text, x, y, face, charset, advances, glyph_indices, escapement,
+    options): a font
     (EMR_EXTCREATEFONTINDIRECTW) is created and selected before each text, which is drawn with EMR_EXTTEXTOUTW (or A when
     not `unicode`). `advances` gives the dx array (one advance per character)."""
     import struct
@@ -1132,20 +1133,20 @@ def emf_bytes(texts: list[tuple], *, unicode: bool = True) -> bytes:
     records = []
     for number, item in enumerate(texts, start=1):
         text, x, y, *given = item
-        face, charset, advances, glyphs = (*given, *("Arial", 0, None, False)[len(given):])
-        logfont = struct.pack("<iiiiiBBBBBBBB", -20, 0, 0, 0, 400, 0, 0, 0, charset, 0, 0, 0, 0)
+        face, charset, advances, glyphs, escapement, options = (*given, *("Arial", 0, None, False, 0, 0)[len(given):])
+        logfont = struct.pack("<iiiiiBBBBBBBB", -20, 0, escapement, 0, 400, 0, 0, 0, charset, 0, 0, 0, 0)
         logfont += face.encode("utf-16-le")[:62].ljust(64, b"\x00")
         body = struct.pack("<I", number) + logfont
         records.append(struct.pack("<II", 82, 8 + len(body)) + body)
         records.append(struct.pack("<III", 37, 12, number))
         raw = text.encode("utf-16-le", "surrogatepass") if unicode else text.encode("cp1252" if charset == 0 else "latin-1")
         count = len(raw) // (2 if unicode else 1)
+        options |= 0x10 if glyphs else 0
         string_at = 76
         padded = raw + b"\x00" * (-len(raw) % 4)
-        dx = struct.pack(f"<{count}i", *advances) if advances else b""
+        dx = struct.pack(f"<{len(advances)}i", *advances) if advances else b""
         dx_at = string_at + len(padded) if advances else 0
-        body = (bytes(16) + struct.pack("<Iff", 1, 1.0, 1.0) + struct.pack("<iiIII", x, y, count, string_at,
-                                                                          0x10 if glyphs else 0)
+        body = (bytes(16) + struct.pack("<Iff", 1, 1.0, 1.0) + struct.pack("<iiIII", x, y, count, string_at, options)
                 + bytes(16) + struct.pack("<I", dx_at) + padded + dx)
         records.append(struct.pack("<II", 84 if unicode else 83, 8 + len(body)) + body)
     records.append(struct.pack("<IIIII", 14, 20, 0, 0, 20))
