@@ -71,7 +71,7 @@ class TestOutlineMatching:
         lines = [_Line(top=10, bottom=20, x0=0, x1=100, text="Restrictions on Land Ownership", size=10),
                  _Line(top=22, bottom=32, x0=0, x1=100, text="by Foreigners", size=10),
                  _Line(top=40, bottom=50, x0=0, x1=300, text=_BODY, size=10)]
-        _mark_outline_headings(lines, [(2, _squeezed("Restrictions on Land Ownership by Foreigners"))])
+        _mark_outline_headings(lines, [(2, _squeezed("Restrictions on Land Ownership by Foreigners"), None, 0)])
 
         assert [line.outline_level for line in lines] == [2, 2, 0]
 
@@ -119,3 +119,79 @@ class TestOutlinesOfHostileFiles:
         objects[9] = b"<< /Names [(scope) [3 0 R /XYZ 0 800 0]] >>"
 
         assert convert(_raw(objects), "a.pdf").sections[0].text.startswith("# Scope of the work")
+
+
+def _page_of_lines(items: list[tuple[float, str, float, str]], outline: list[tuple[str, int, float | None]]) -> bytes:
+    """A page drawing each (y from the top, text, size, font), with outline entries (title, depth, top it points at or
+    None for the top of the page)."""
+    from reportlab.pdfgen import canvas
+
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer)
+    for y, text, size, font in items:
+        pdf.setFont(font, size)
+        pdf.drawString(72, 842 - y, text)
+    for index, (title, depth, top) in enumerate(outline):
+        key = f"k{index}"
+        if top is None:
+            pdf.bookmarkPage(key)
+        else:
+            pdf.bookmarkPage(key, fit="XYZ", left=0, top=842 - top, zoom=0)
+        pdf.addOutlineEntry(title, key, level=depth)
+    pdf.save()
+    return buffer.getvalue()
+
+
+def _body(top: float, lines: int = 3) -> list[tuple[float, str, float, str]]:
+    return [(top + 12 * index, _BODY, 10, "Helvetica") for index in range(lines)]
+
+
+class TestWhichPlaceOfATitle:
+    def test_a_word_that_ends_a_paragraph_is_no_title(self):
+        """'left for the / discussion.': the place goes on with a sentence; the heading under it is the title."""
+        items = [*_body(60), (96, "The open questions of the method are left for the", 10, "Helvetica"),
+                 (108, "discussion.", 10, "Helvetica"), (130, "Discussion", 12, "Helvetica-Bold"), *_body(150)]
+        text = convert(_page_of_lines(items, [("Discussion", 0, None)]), "a.pdf").sections[0].text
+
+        assert "left for the\ndiscussion." in text
+        assert "# Discussion\n" in text
+
+    def test_a_running_head_with_the_title_of_its_section_is_no_heading(self):
+        """Small print over the page holds the title of its section: the larger heading below is the title."""
+        items = [(30, "1.2 METHODS", 8, "Helvetica"), *_body(60), (110, "1.2 Methods", 14, "Helvetica-Bold"), *_body(130)]
+        text = convert(_page_of_lines(items, [("1.2 Methods", 0, None)]), "a.pdf").sections[0].text
+
+        assert "\n# 1.2 Methods\n" in text and "# 1.2 METHODS" not in text
+
+    def test_the_place_nearest_the_destination_is_taken(self):
+        """A lead-in names the parts in the body's letters; the entries point at the headings further down."""
+        items = [(60, "In this part:", 10, "Helvetica"), (72, "Background", 10, "Helvetica"), *_body(96),
+                 (150, "Background", 10, "Helvetica"), *_body(170)]
+        text = convert(_page_of_lines(items, [("Background", 0, 140.0)]), "a.pdf").sections[0].text
+
+        assert "In this part:\nBackground\n" in text
+        assert "# Background\n\n" + _BODY in text
+
+    def test_two_titles_of_one_depth_side_by_side_stay_two(self):
+        items = [(60, "1.1 Purpose", 10, "Helvetica"), (74, "1.2 Scope", 10, "Helvetica"), *_body(96)]
+        text = convert(_page_of_lines(items, [("1.1 Purpose", 0, None), ("1.2 Scope", 0, None)]), "a.pdf").sections[0].text
+
+        assert text.startswith("# 1.1 Purpose\n\n# 1.2 Scope\n\n")
+
+
+class TestNameTreesOfHostileFiles:
+    @pytest.mark.timing
+    def test_a_name_tree_whose_nodes_share_their_kids_takes_no_time(self):
+        """Nodes that all share one array of 20,000 kids pointing back at them: every node pushed every kid again."""
+        import time
+
+        objects = _page_objects(b"<< /First 8 0 R >>", b"/Names << /Dests 9 0 R >> ")
+        objects[8] = b"<< /Title (Scope of the work) /Dest (scope) >>"
+        objects[9] = b"<< /Kids 10 0 R >>"
+        objects[10] = b"[" + b" ".join(b"%d 0 R" % (11 + index % 4000) for index in range(20000)) + b"]"
+        for index in range(4000):
+            objects[11 + index] = b"<< /Kids 10 0 R >>"
+        started = time.perf_counter()
+        convert(_raw(objects), "a.pdf")
+
+        assert time.perf_counter() - started < 5

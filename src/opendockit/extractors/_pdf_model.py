@@ -208,6 +208,8 @@ class _Line:
     italic: bool = False
     # The depth of the outline entry whose title this line is, or is part of (`_pdf_outline`); 0 for none
     outline_level: int = 0
+    # The number of that outline entry, so that two titles of one depth side by side stay two
+    outline_entry: int = -1
     # The (text, address, place in the text) of the web links over the line (`_pdf_links._attach_links`)
     links: tuple[tuple[str, str, int], ...] = ()
     # Whether the last glyph drawn on the line is a space: True when it is, False when the line draws its spaces as glyphs and

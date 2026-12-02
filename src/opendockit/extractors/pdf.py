@@ -354,7 +354,7 @@ def _extract_pdf(data: bytes, options: ConvertOptions, budget: _InflateBudget) -
 
 def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBudget) -> Extraction:
     extraction = Extraction()
-    outline: dict[int, list[tuple[int, str]]] = {}
+    outline: dict[int, list[tuple[int, str, float | None, int]]] = {}
     simple_form_values = _SimpleFormValues(_FORM_POSITIONS.get())
     try:
         pdf = _open_pdfplumber(data)
@@ -370,7 +370,7 @@ def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBud
     else:
         with pdf:
             total = len(pdf.pages)
-            outline = _outline_titles(pdf.doc, [page.page_obj.pageid for page in pdf.pages])
+            outline = _outline_titles(pdf.doc, pdf.pages)
             # (counted by their objects: looking through the objects, pdfminer lists a page once for each cross-reference
             # section that names it)
             unreached = _pages_out_of_reach(data, pdf.doc.catalog.get("Pages"), len({page.page_obj.pageid for page in pdf.pages}))

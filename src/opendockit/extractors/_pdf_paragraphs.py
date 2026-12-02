@@ -557,7 +557,7 @@ def _group_paragraphs(lines: list[_Line], line_gap: float) -> list[_Paragraph]:
 
 def _continues(previous: _Line, line: _Line, line_gap: float) -> bool:
     """Whether `line` is in the same paragraph as `previous`. `line_gap` is the ratio of the usual line gap to the line height."""
-    if line.outline_level != previous.outline_level:
+    if line.outline_level != previous.outline_level or line.outline_entry != previous.outline_entry:
         return False  # the title of an outline entry is a paragraph of its own (`_pdf_outline`)
     if line.footnote_start or line.footnote != previous.footnote:
         # Each linked note is a paragraph of its own: a footnote definition joined to the body line above it, or to the note
