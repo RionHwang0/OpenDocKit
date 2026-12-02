@@ -1180,18 +1180,21 @@ def _bold_body(pages: list[_Page]) -> bool:
 # The number of a section in front of its title: a Roman numeral or a capital letter with '.' or ')', or Arabic numbers
 # with a dot between or after them ('IV.', 'B)', '3.', '2.1', '1.2.3.'), then the title
 _SECTION_TITLE = re.compile(r"^(?:[IVXLC]{1,6}[.)]|[A-Z][.)]|\d{1,2}(?:\.\d{1,2}){1,3}\.?|\d{1,2}[.)])\s+(?P<title>\S.*)$")
-# A title after a section number has this many words at most
+# A title after a section number has this many words at most, and the text under it starts this many times its size
+# below it at most
 _SECTION_TITLE_WORDS = 12
+_SECTION_TITLE_GAP = 2.0
 # An initial before a name ('J. M. Salvany', 'M. Schmidt, W. Kessel'): a line of names, and its 'M.' no section number
 _INITIALS = re.compile(r"(?:^|\s)[A-Z]\.\s+[A-Z]")
 
 
 def _number_kind(text: str) -> tuple[str, int]:
-    """The kind of a section number in front of a text: Roman, letter or Arabic, and how many numbers it has ('2.1' two)."""
+    """The kind of a section number in front of a text, and how many numbers it has ('2.1' two): Arabic, a single letter
+    ('B.', 'C.', 'I.': a list of letters reaches the Roman ones) or a Roman number of two letters or more ('II.')."""
     number = text.strip().split(maxsplit=1)[0].rstrip(".)")
     if number.replace(".", "").isdigit():
         return "arabic", number.count(".") + 1
-    return ("roman" if set(number) <= set("IVXLC") else "letter"), 1
+    return ("letter" if len(number) == 1 else "roman"), 1
 
 
 def _numbered_headings(paragraphs: list[_Paragraph], body_size: float) -> frozenset[int]:
@@ -1206,6 +1209,7 @@ def _numbered_headings(paragraphs: list[_Paragraph], body_size: float) -> frozen
     if not body_size:
         return frozenset()
     found = set()
+    letters_found: list[tuple[int, str, str]] = []
     for index, paragraph in enumerate(paragraphs):
         if len(paragraph.lines) != 1 or index + 1 >= len(paragraphs):
             continue
@@ -1220,6 +1224,8 @@ def _numbered_headings(paragraphs: list[_Paragraph], body_size: float) -> frozen
             continue
         following = paragraphs[index + 1]
         first = following.lines[0]
+        if first.top - line.bottom > line.size * _SECTION_TITLE_GAP:
+            continue  # far over the text: a running head
         if first.text.lstrip()[:1].islower():
             continue  # the sentence goes on in the next line: an item of a list, wrapped
         # the next item of a numbered list: a number of the same kind right under it
@@ -1243,6 +1249,15 @@ def _numbered_headings(paragraphs: list[_Paragraph], body_size: float) -> frozen
                 or (len(letters) >= 4 and all(char.isupper() for char in letters))):
             continue
         found.add(id(paragraph))
+        if _number_kind(line.text)[0] == "letter":
+            letters_found.append((id(paragraph), line.text.strip()[0], title))
+    # A letter is a section number only beside the next or the one before it on the page ('A.' and 'B.'): alone, it is the
+    # initial of a name ('A. Johnson' under a title). 'I.' in capitals over a section is the first Roman number.
+    marks = {letter for _, letter, _ in letters_found}
+    for key, letter, title in letters_found:
+        if (chr(ord(letter) - 1) not in marks and chr(ord(letter) + 1) not in marks
+                and not (letter in "IVXLC" and title.isupper())):
+            found.discard(key)
     return frozenset(found)
 
 
@@ -1278,7 +1293,9 @@ def _heading_levels(pages: list[_Page], body_size: float, line_gap: float) -> di
         for paragraph in paragraphs:
             if _is_heading(paragraph, body_size, side_by_side):
                 keys.add((_heading_size(paragraph), False))
-            elif (bold_allowed and _is_bold_heading(paragraph, body_size, side_by_side, previous)) or id(paragraph) in numbered:
+            elif (bold_allowed and _is_bold_heading(paragraph, body_size, side_by_side, previous)) or (
+                    id(paragraph) in numbered and _heading_shaped(paragraph, body_size) and not _is_numbered_caption(paragraph)
+                    and not any(id(line) in side_by_side for line in paragraph.lines)):
                 keys.add((_heading_size(paragraph), True))
             previous = paragraph
     ranked = sorted(keys, key=lambda key: (-key[0], key[1]))

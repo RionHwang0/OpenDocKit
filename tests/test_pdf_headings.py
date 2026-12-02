@@ -885,6 +885,9 @@ class TestSmallCapitals:
         acronym = [("C", 14.0), ("C", 14.0), ("T", 14.0), ("V", 14.0)]
         assert _small_caps_size(chars([*word, (" ", 11.0), *acronym])) == 14.0  # a word in full capitals among them
         assert _small_caps_size(chars(acronym)) == 0.0  # one size: no small capitals
+        story = [("T", 14.0), ("H", 10.0), ("E", 10.0), (" ", 10.0), *[(letter, 10.0) for letter in "STORY"], (" ", 10.0),
+                 *[(letter, 10.0) for letter in "BEGINS"]]
+        assert _small_caps_size(chars(story)) == 0.0  # a raised initial over a line in capitals
         assert _small_caps_size(list(reversed(chars([*word, (" ", 11.0), *word])))) == 14.0  # in any order
         small_word = [("O", 11.0), ("F", 11.0)]
         assert _small_caps_size(chars([*word, (" ", 11.0), *small_word, (" ", 11.0), *word])) == 14.0  # 'OF' in the text
@@ -900,10 +903,12 @@ class TestNumberedTitlesAtTheBodySize:
     def test_a_numbered_title_over_its_body_is_a_heading(self):
         """In capitals, or slanted: the titles of a paper's sections and subsections."""
         text = _text([(100, "II. RELATED WORK", 10, "Times-Roman"), *_body(120),
-                      (190, "A. Citizens Sourcing and Reporting", 10, "Times-Italic"), *_body(210)])
+                      (190, "A. Citizens Sourcing and Reporting", 10, "Times-Italic"), *_body(210),
+                      (280, "B. Motivational Theory", 10, "Times-Italic"), *_body(300)])
 
         assert "# II. RELATED WORK\n" in text.replace("## ", "# ")
         assert "# A. Citizens Sourcing and Reporting\n" in text.replace("## ", "# ")
+        assert "# B. Motivational Theory\n" in text.replace("## ", "# ")
 
     def test_a_numbered_line_in_the_letters_of_the_body_is_no_heading(self):
         """In the body's own letters, at its left edge, a numbered line is part of the text: capitals, a slanted face or a
@@ -923,6 +928,26 @@ class TestNumberedTitlesAtTheBodySize:
     def test_a_line_whose_sentence_goes_on_is_no_heading(self):
         """The next line starts in small letters: the item wraps, it is no title over a body."""
         text = _text([(100, "3. WAIT TO SEE WHETHER", 10, "Times-Roman"), *_body(120, lines=["the plan works " * 6] * 3)])
+
+        assert "#" not in text
+
+    def test_a_letter_alone_is_the_initial_of_a_name(self):
+        """'A. Johnson' centred under a title is its author: a letter numbers a section beside the next or the one before."""
+        text = _text([(60, "On the Dynamics of Systems", 16, "Times-Bold"), (90, "A. Johnson", 10, "Times-Italic"), *_body(110)])
+
+        assert "A. Johnson" in text and "# A. Johnson" not in text.replace("## ", "# ")
+
+    def test_a_list_of_letters_reaching_c_is_a_list(self):
+        """'C.' after 'B.' is the next letter, not a Roman hundred: the two are items of one list."""
+        text = _text([(100, "B. Methods and Data", 10, "Times-Italic"),
+                      (115, "C. Results of the whole experiment, as measured on every sample we have", 10, "Times-Italic"),
+                      *_body(135)])
+
+        assert "#" not in text
+
+    def test_a_running_head_far_over_the_text_is_no_heading(self):
+        """A numbered title in the top margin, far over the first line of the page, is the running head."""
+        text = _text([(40, "2. METHODS", 10, "Times-Roman"), *_body(80)])
 
         assert "#" not in text
 

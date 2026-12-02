@@ -1234,7 +1234,8 @@ def _small_caps_size(chars: list[dict]) -> float:
     and it was read as the first line of the paragraph under it (benchmark 01030000000147). Taken only where every
     letter is a capital, there are two sizes, `_SMALL_CAPS_RATIO` apart, and every word starts with a larger letter and
     goes on in smaller ones, or is all in larger ones (an initial, 'CCTV') or all in smaller ones (a small word of the
-    text, 'OF'), and one word at least is of the first kind
+    text, 'OF'), and half the words of two letters or more at least are of the first kind (one is a raised initial over a
+    line in capitals, 'T' + 'HE STORY BEGINS')
     (Pinned by: test_pdf_headings.py::TestSmallCapitals)."""
     letters = [char for char in chars if char["text"].isalpha()]
     if len(letters) < 4 or not all(char["text"].isupper() for char in letters):
@@ -1262,7 +1263,9 @@ def _small_caps_size(chars: list[dict]) -> float:
         if not sizes[0] or any(sizes[1:]):
             return 0.0  # a larger letter inside a word
         small_capped += 1
-    return large if small_capped else 0.0
+    # most words start large: one ('T' raised before 'HE STORY BEGINS…') is a raised initial over a line in capitals
+    spelled = sum(1 for word in words if len(word) > 1)
+    return large if small_capped and small_capped * 2 >= spelled else 0.0
 
 
 def _read_page(page: object, placement_fit: tuple[float, float] | None = None) -> _Page:
