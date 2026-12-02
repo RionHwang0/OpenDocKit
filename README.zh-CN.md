@@ -95,9 +95,9 @@ pip install "opendockit[open-webui]"  # + Open WebUI 文档加载器
 会尝试从源码构建，这需要 Rust 和 C 编译工具链
 （[详情](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/limitations.md#platforms)）。
 
-可选：如需读取旧版 `.doc` 和 `.ppt` 文件，请安装 [LibreOffice](https://www.libreoffice.org/)
+可选：如需读取旧版 `.ppt` 文件，或连同图片和格式读取旧版 `.doc` 文件，请安装 [LibreOffice](https://www.libreoffice.org/)
 （`brew install --cask libreoffice`、`apt install libreoffice`、`winget install TheDocumentFoundation.LibreOffice`）。
-其他所有格式都由 OpenDocKit 自己读取。
+其他所有格式，以及 `.doc` 的文本、表格、标题和脚注，都由 OpenDocKit 自己读取。
 
 ## 快速开始
 
@@ -113,7 +113,7 @@ print(result.text)
 print(result.char_count, result.exceeded)        # 输出的大小，以及是否因达到上限而停止
 ```
 
-`convert` 是同步的、离线的，并且结果是确定的（唯一的例外：`.doc` 和 `.ppt` 会启动本地的 LibreOffice 进程）。
+`convert` 是同步的、离线的，并且结果是确定的（唯一的例外：安装了 LibreOffice 时，`.doc` 和 `.ppt` 会启动本地的 LibreOffice 进程）。
 图片收集在 `result.images` 中，正文里每张图片原来的位置保留一个 `[Image]` 占位符。
 
 ### 用视觉模型描述图片
@@ -267,13 +267,13 @@ opendockit-open-webui --host 0.0.0.0     # then in Open WebUI: Documents → Ext
 | ODT · ODS · ODP | 文档 / 工作表 / 幻灯片 | 直接读取文件包：标题、列表、合并单元格、图表、公式 → LaTeX、演讲者备注 |
 | RTF | 文档 | 内置解析器：旧式代码页（CP949）、带合并单元格的表格、列表、脚注、图片 |
 | EPUB | 文档 | 按阅读顺序排列的章节、书中内嵌的图片、元数据 |
-| DOC · PPT | 文档 / 幻灯片 | 安装了 LibreOffice 时通过它转换，然后按 DOCX / PPTX 读取 |
+| DOC · PPT | 文档 / 幻灯片 | 安装了 LibreOffice 时通过它转换，然后按 DOCX / PPTX 读取；未安装时 `.doc` 由 Python 读取（文本、表格、标题、脚注） |
 | HTML · MHTML | 文档 | 带 rowspan/colspan 的表格、展开布局用表格、MathML → LaTeX、移除隐藏元素 |
 | 电子邮件（`.eml`、mbox） | 文档 | 邮件头、HTML 或纯文本正文、转发的邮件、日历邀请 |
 | TXT · Markdown | 文档 | 编码检测（UTF-8、CP949、UTF-16、Windows-1252） |
 | 图片 | 文档 / 页 | JPEG、PNG、WebP、GIF、BMP、TIFF、AVIF，以及通过 `heic` 附加组件支持的 HEIC —— 由视觉模型描述 |
 
-旧版 `.doc` 和 `.ppt` 需要安装 LibreOffice，其余格式都由 OpenDocKit 自己读取。每种格式能还原哪些内容，见
+旧版 `.ppt` 以及 `.doc` 的图片和格式需要安装 LibreOffice，其余格式都由 OpenDocKit 自己读取。每种格式能还原哪些内容，见
 [docs/formats.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/formats.md)；它做不到的事情，如实列在
 [docs/limitations.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/limitations.md) 中。
 
@@ -322,7 +322,7 @@ OpenDocKit 在五种格式上都是 0.99。其他每个工具都有一种格式�
 - **落后之处。** PDF 基准上得分最高的是 kordoc（0.965）。它运行 OCR 模型，而且这 200 个文件属于它
   [自己的回归测试集](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md)；OpenDocKit 只用其中 100 个编写规则，另外 100 个只运行不查看。表格是 OpenDocKit
   最弱的 PDF 得分（0.803，对比 0.981）。它没有 OCR：扫描件和图片需要你接入的视觉模型（OpenAI、Claude 或 Gemini）。Kreuzberg 快得多，
-  Unstructured 在 DOCX 和 ODT 上得分 0.996，OpenDocKit 为 0.992；旧版 `.doc` / `.ppt` 要经过 LibreOffice。
+  Unstructured 在 DOCX 和 ODT 上得分 0.996，OpenDocKit 为 0.992；旧版 `.ppt` 要经过 LibreOffice。
 
 <p align="center">
   <img alt="通过的结构检查：OpenDocKit 49 项中通过 49，Docling 37，MarkItDown 31，Kreuzberg 29，kordoc 22，Unstructured 12"

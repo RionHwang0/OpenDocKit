@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import tempfile
@@ -28,11 +29,13 @@ from opendockit.exceptions import (
     EncryptedDocumentError,
     UnsupportedFormatError,
 )
+from opendockit.extractors._doc_binary import DocFormatError, doc_blocks, read_doc, read_word6, table_stream_name
 from opendockit.extractors._ole import OleFile, OleStreams
 from opendockit.extractors._package import uncompressed_size
 from opendockit.extractors.docx import extract_docx
 from opendockit.extractors.pptx import extract_pptx
-from opendockit.models import ConvertOptions, Extraction
+from opendockit.markdown import join_blocks, render_table
+from opendockit.models import ConvertOptions, Extraction, Section, SectionKind
 
 
 if os.name == "nt":
@@ -118,6 +121,12 @@ _CURRENT_USER_TOKEN_OFFSET = 12
 _CURRENT_USER_ENCRYPTED_TOKEN = 0xF3D1C4DF
 
 
+# The document was read without LibreOffice, by the reader in Python (`extract_doc_natively`)
+NATIVE_WARNING = ("The Word 97-2003 document was read without LibreOffice: its text, tables, headings, notes and text boxes "
+                  "are kept; pictures, headers and footers, list numbering and formatting are not. Install LibreOffice to "
+                  "read the rest.")
+
+
 class ConversionTimeout(Exception):
     """LibreOffice did not finish within `CONVERSION_TIMEOUT`. Raised by the runner; never leaves this module."""
 
@@ -128,6 +137,8 @@ class ProgramNotStarted(Exception):
 
 
 def extract_doc(data: bytes, options: ConvertOptions) -> Extraction:
+    if find_soffice() is None and not _is_encrypted_doc(data):
+        return extract_doc_natively(data, options)
     return _extract_through_libreoffice(data, options, name="Word", extension="doc", target="docx",
                                         output_filter="MS Word 2007 XML", encrypted=_is_encrypted_doc, extract=extract_docx)
 
@@ -582,3 +593,30 @@ def _is_encrypted_ppt(data: bytes) -> bool:
     if head is None or len(head) < _CURRENT_USER_TOKEN_OFFSET + 4:
         return False
     return int.from_bytes(head[_CURRENT_USER_TOKEN_OFFSET:_CURRENT_USER_TOKEN_OFFSET + 4], "little") == _CURRENT_USER_ENCRYPTED_TOKEN
+
+
+def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
+    """A Word 97-2003 or Word 6.0 / 95 document read in Python (`_doc_binary`), for a machine without LibreOffice: its
+    text, paragraphs, tables, headings by the built-in heading styles, notes and text boxes, and one warning that names
+    what is not read (pictures, headers and footers, numbering, formatting). A file it cannot read gets the advice given
+    before it existed: install LibreOffice, or save the file as DOCX (Pinned by: test_legacy_native.py)."""
+    try:
+        with OleFile(BytesIO(data)) as ole:
+            streams = OleStreams(ole, len(data))
+            word = streams.read("WordDocument")
+            if word[:2] == b"\xdc\xa5":
+                content = read_word6(word)
+            else:
+                content = read_doc(word, streams.read(table_stream_name(word)))
+    except (OSError, DocFormatError, struct.error, ValueError) as exc:
+        # what the reader in Python cannot read, LibreOffice may: the advice is the one given before it existed
+        raise UnsupportedFormatError(_NOT_INSTALLED.format(name="Word", extension="doc", modern="DOCX")) from exc
+    blocks = []
+    for block in doc_blocks(content.paragraphs):
+        blocks.append(block if isinstance(block, str) else render_table(block))
+    blocks += content.boxes
+    blocks += [f"[^{label}]: {text}" for label, text in content.notes if text]
+    extraction = Extraction()
+    extraction.sections.append(Section(SectionKind.DOCUMENT, 1, join_blocks(blocks)))
+    extraction.warnings.append(NATIVE_WARNING)
+    return extraction
