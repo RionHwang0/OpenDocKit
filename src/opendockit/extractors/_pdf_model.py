@@ -206,6 +206,8 @@ class _Line:
     bold: bool = False
     # Whether the line is set in a slanted face (`_is_italic_line`)
     italic: bool = False
+    # The (text, address) of the web links over the line (`_pdf_links._attach_links`)
+    links: tuple[tuple[str, str], ...] = ()
     # Whether the last glyph drawn on the line is a space: True when it is, False when the line draws its spaces as glyphs and
     # ends without one, None when it draws none or was built from other lines. A generator that writes the space a line was
     # broken at leaves none where it broke the line inside a word (`_pdf_paragraphs._breaks_inside_a_word`).

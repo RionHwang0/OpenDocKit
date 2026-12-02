@@ -100,6 +100,7 @@ from opendockit.extractors._pdf_footnotes import _link_footnotes
 from opendockit.extractors._pdf_forms import _annotated_attachments, _form_values, _has_xfa, _named_attachments
 from opendockit.extractors._pdf_glyph_repair import _Glyphs, _pdfium_glyphs, _repair_replacement_chars
 from opendockit.extractors._pdf_gutter_tables import _extract_gutter_tables
+from opendockit.extractors._pdf_links import _attach_links
 from opendockit.extractors._pdf_margins import (
     _body_font_size,
     _edge_rows,
@@ -468,6 +469,8 @@ def _extract_pdf(data: bytes, options: ConvertOptions, budget: _InflateBudget) -
                                 read = _read_page_from(ungrouped if page.page_number in dense | grids else pdf, page, placement_fit)
                             finally:
                                 _PAGE_GLYPHS.reset(token)
+                            if options.keep_links:
+                                _attach_links(page, read)
                             if budget.ungrouped_layouts > ungrouped_before:
                                 # Too much text-box grouping (`_PAGE_GROUPING_COST`). The page was read from `pdf` with the bound
                                 # in force, so it is read again from there (`crammed` is not in `dense`, which picks `ungrouped`)

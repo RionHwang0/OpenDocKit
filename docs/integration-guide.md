@@ -34,7 +34,7 @@ This page is a summary for people building an upload screen on top of OpenDocKit
 
 ### Notation
 
-- Links come out as `[text](url)` and bold / italic as `**bold**` / `*italic*` in Word, PowerPoint, Hangul (HWP / HWPX), HTML, mail, OpenDocument text and slides, RTF and EPUB (`keep_links`, `keep_emphasis`, both on by default). **The marks and addresses count toward `char_count`.** Only `http`, `https` and `mailto` addresses are written; other links keep their text. PDF and spreadsheet cells carry neither.
+- Links come out as `[text](url)` and bold / italic as `**bold**` / `*italic*` in Word, PowerPoint, Hangul (HWP / HWPX), HTML, mail, OpenDocument text and slides, RTF and EPUB, and links in PDF (`keep_links`, `keep_emphasis`, both on by default). **The marks and addresses count toward `char_count`.** Only `http`, `https` and `mailto` addresses are written; other links keep their text. PDF carries no emphasis, and spreadsheet cells neither.
 - Superscripts and subscripts come out as `10^6`, `10^{-3}`, `H_2O` (an ordinal after a number, `21st`, is left as is).
   - In PDF they are inferred from character size and position, so they can be wrong, and they are not marked inside table cells.
 - A vertically merged table cell repeats its value on every row below, up to 100 characters; a longer value is written in its first row only. A table with horizontal merges (HWP, HWPX, DOCX, PPTX, HTML, ODT, ODP, RTF, EPUB, and a ruled or tagged table of a PDF) comes out as an HTML table (`rowspan`, `colspan`); the tags count toward the character count.
