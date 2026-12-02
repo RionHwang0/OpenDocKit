@@ -653,9 +653,12 @@ def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
     extraction = Extraction()
     for index, slide in enumerate(slides, start=1):
         blocks = []
-        for bulleted, text in slide.texts:
+        for role, text in slide.texts:
+            if role == "equation":
+                blocks.append(text)  # LaTeX whose own syntax characters are escaped (`_mtef`)
+                continue
             lines = [line.strip() for line in text.split("\n") if line.strip()]
-            blocks.append("\n".join(f"- {escape_block_marks(line)}" for line in lines) if bulleted
+            blocks.append("\n".join(f"- {escape_block_marks(line)}" for line in lines) if role == "body"
                           else "\n\n".join(escape_block_marks(line) for line in lines))
         notes = [line.strip() for text in slide.notes for line in text.split("\n") if line.strip()]
         if notes and options.include_speaker_notes:

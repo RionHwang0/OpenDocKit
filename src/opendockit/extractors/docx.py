@@ -38,6 +38,7 @@ from opendockit.extractors._docx_runs import (
     _CHARTEX,
     _DIAGRAM,
     _MC,
+    _O,
     _V,
     _VANISH,
     _children,
@@ -69,6 +70,7 @@ from opendockit.extractors._inline import (
     resolve_inline,
 )
 from opendockit.extractors._lists import HAND_TYPED_BULLET, Numbering, cell_level_mark, is_placeholder_only, list_item_prefix
+from opendockit.extractors._mtef import is_equation, ole_equation_latex
 from opendockit.extractors._notation import (
     COMMENT_TARGET_MAX,
     OLE_PLACEHOLDER,
@@ -939,13 +941,28 @@ class _DocxRenderer:
     def _ole_marker(self, element: etree._Element) -> str:
         """Preview picture (v:imagedata / a:blip) of an OLE object (a pasted Excel sheet or document). When image extraction is off or
         there is no preview, `[OLE object]` is left and counted, as for HWP/HWPX. It vanished with neither a trace nor a warning
-        (Pinned by: test_office_chart_units_and_ole.py::TestOfficeOleObjectPlaceholders). The object's content is not read."""
+        (Pinned by: test_office_chart_units_and_ole.py::TestOfficeOleObjectPlaceholders). The object's content is not read,
+        except an equation's (Equation Editor 3.0, MathType), which is written as LaTeX like an Office equation
+        (`_mtef`; Pinned by: test_mtef.py::TestInDocuments)."""
+        latex = self._ole_equation(element)
+        if latex:
+            return f" ${latex}$ "
         preview = next(element.iter(f"{{{_A}}}blip", f"{{{_V}}}imagedata"), None)
         marker = self.image_marker(preview) if preview is not None else ""
         if marker.strip():
             return marker
         self.unread_ole += 1
         return f" {OLE_PLACEHOLDER} "
+
+    def _ole_equation(self, element: etree._Element) -> str | None:
+        """The LaTeX of an equation object (o:OLEObject or w:objectEmbed whose ProgID is an equation's), or None."""
+        embedded = next(element.iter(f"{{{_O}}}OLEObject", _w("objectEmbed")), None)
+        if embedded is None or not is_equation(embedded.get("ProgID") or embedded.get(_w("progId"))):
+            return None
+        rel_id = embedded.get(f"{{{_R}}}id")
+        part = self._part.related_parts.get(rel_id) if rel_id else None
+        blob = getattr(part, "blob", None)
+        return ole_equation_latex(blob) if blob else None
 
     def _object_block(self, element: etree._Element) -> str:
         """Chart (c:chart, cx:chart) or SmartArt (dgm:relIds) inside a paragraph → a separate block. An empty string if the part

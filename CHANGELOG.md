@@ -67,10 +67,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   text. On 254 public government documents it keeps 99.6% of the words the LibreOffice route writes, about a hundred
   times faster. With LibreOffice installed the document still goes through it.
 
-- **PowerPoint 97-2003 (.ppt) files are read without LibreOffice.** They were refused too. Each slide's title, texts and
-  speaker notes are now read in Python and written as from a PPTX, with one warning that pictures, charts, equations
-  and formatting are left out. On 207 public government presentations it keeps 98.5% of the words the LibreOffice route
+- **PowerPoint 97-2003 (.ppt) files are read without LibreOffice.** They were refused too. Each slide's title, texts,
+  equations and speaker notes are now read in Python and written as from a PPTX, with one warning that pictures, charts
+  and formatting are left out. On 207 public government presentations it keeps 99.0% of the words the LibreOffice route
   writes, in 0.7 s against 369 s.
+
+- **Equation Editor 3.0 and MathType equations are written as LaTeX.** In DOCX, PPTX and .ppt such an equation was a
+  picture, or `[OLE object]` with pictures off. It is now read from its own data and written like a Word equation
+  (`$\frac{a^2}{b}$`). On the 508 equations of 21 public government presentations, 506 are read (the other 2 are
+  empty), and every one that the LibreOffice route also writes is read the same or more completely.
 
 - **PDF: web links are written as `[text](url)`, as in every other format.** The address of a link annotation is written
   over the text it covers (`keep_links`, on by default; `http`, `https` and `mailto` only). A link whose text shows its
