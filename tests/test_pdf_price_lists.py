@@ -93,3 +93,69 @@ class TestWhatStaysText:
         items = [(name, [], [page]) for name, page in (("Introduction", "3"), ("Methods", "7"), ("Results", "12"), ("Discussion", "19"))]
 
         assert "| --- |" not in convert(_menu(items), "a.pdf", _PLAIN).text
+
+
+def _drawn(ops: list[tuple[str, float, float, float, str, bool]]) -> str:
+    """A page drawing each (font, size, x, y, text, right-aligned at x)."""
+    from reportlab.pdfgen import canvas
+
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer)
+    for font, size, x, y, text, right in ops:
+        pdf.setFont(font, size)
+        (pdf.drawRightString if right else pdf.drawString)(x, y, text)
+    pdf.save()
+    return convert(buffer.getvalue(), "a.pdf", _PLAIN).text
+
+
+def _rows(names: list[tuple[str, str]], y: float, font: str = "Helvetica", size: float = 12) -> list[tuple]:
+    return [op for index, (name, price) in enumerate(names)
+            for op in ((font, size, 72, y - index * 18, name, False), (font, size, 540, y - index * 18, price, True))]
+
+
+class TestWhatTheReviewFound:
+    def test_a_price_on_the_description_line_leaves_the_list_as_text(self):
+        """The bold name over each description holds the item: the rows cannot be told apart, nothing moves."""
+        ops = []
+        for index, (name, note, price) in enumerate([("Scampi", "lightly breaded", "£11.95"), ("Haddock", "deep fried", "£11.25"),
+                                                     ("Seabass", "grilled with lemon", "£14.95")]):
+            y = 740 - index * 36
+            ops += [("Helvetica-Bold", 12, 72, y, name, False), ("Helvetica-Oblique", 10, 72, y - 14, note, False),
+                    ("Helvetica", 10, 540, y - 14, price, True)]
+
+        assert "| --- |" not in _drawn(ops)
+
+    def test_section_titles_part_the_list_and_stay_in_place(self):
+        ops = [("Helvetica-Bold", 12, 72, 760, "STARTERS", False), *_rows([("Soup", "£5.50"), ("Prawns", "£7.25"), ("Mushrooms", "£6.00")], 740),
+               ("Helvetica-Bold", 12, 72, 670, "MAINS", False), *_rows([("Fish", "£12.50"), ("Pie", "£13.95"), ("Risotto", "£11.00")], 650)]
+        text = _drawn(ops)
+
+        assert text.index("STARTERS") < text.index("| Soup |") < text.index("MAINS") < text.index("| Fish |")
+        assert "<br>MAINS" not in text and "# STARTERS" in text and "# MAINS" in text
+
+    def test_a_note_under_the_last_item_stays_text(self):
+        ops = [*_rows([("Scampi", "£11.95"), ("Haddock", "£11.25"), ("Seabass", "£14.95")], 740),
+               ("Helvetica-Oblique", 9, 72, 692, "All prices include VAT at the current rate.", False)]
+        text = _drawn(ops)
+
+        assert "| Seabass | £14.95 |" in text and "\n\nAll prices include VAT" in text
+
+    def test_a_title_with_its_price_stays_one_line_over_the_list(self):
+        ops = [("Helvetica-Bold", 20, 72, 780, "Set lunch", False), ("Helvetica-Bold", 20, 540, 780, "£25.00", True),
+               *_rows([("Soup", "£5.50"), ("Pie", "£7.25"), ("Tart", "£6.00")], 740)]
+        text = _drawn(ops)
+
+        assert "# Set lunch £25.00" in text and "| Soup | £5.50 |" in text
+
+    def test_the_first_line_of_the_next_name_is_no_description(self):
+        """A line nearer the next item than the one above is the first line of its name: the list stays text."""
+        ops = []
+        y = 740.0
+        for first, second, price in [("Chicken breast with a", "creamy sauce", "£12.50"), ("Slow roasted pork", "with cider", "£14.00"),
+                                     ("Wild mushroom and", "truffle risotto", "£11.25")]:
+            ops += [("Helvetica-Oblique", 10, 72, y, first, False)]
+            y -= 13
+            ops += [("Helvetica-Bold", 12, 72, y, second, False), ("Helvetica", 12, 540, y, price, True)]
+            y -= 20
+
+        assert "| --- |" not in _drawn(ops)

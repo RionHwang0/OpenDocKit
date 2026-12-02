@@ -6,6 +6,7 @@ Runs after the other searches for tables, on the lines they left: a statement or
 looked at again.
 """
 
+from bisect import bisect_left, bisect_right
 from dataclasses import replace
 import re
 from statistics import median
@@ -24,9 +25,11 @@ _WORD = re.compile(r"[^\W\d_]{2}")
 _ROWS_MIN = 3
 _PRICED_SHARE = 0.6
 _EDGE = 3.0
-# Lines of description under an item at most, and how far below the line above each starts at most (line heights)
-_DESCRIPTION_LINES_MAX = 4
+# How far below the line above a line of description starts at most, and how far it may be set in (line heights)
 _DESCRIPTION_GAP = 1.5
+_DESCRIPTION_INDENT = 4.0
+# Lines of a page at most for the search (as `_pdf_record_tables`), and lines looked at to place the prices at most
+_PAGE_LINES_MAX = 1500
 # A header over the prices stands this many line heights above the first item at most
 _HEADER_REACH = 2.5
 # How far apart the pieces of an item may stand (line heights)
@@ -38,16 +41,19 @@ _ITEM_WORDS_MAX = 12
 def _extract_price_lists(page: _Page) -> None:
     """Make tables of the price lists of the page and take their lines out of the body flow (Pinned by:
     test_pdf_price_lists.py)."""
-    if page.simple or len(page.lines) < _ROWS_MIN * 2:
+    if page.simple or not _ROWS_MIN * 2 <= len(page.lines) <= _PAGE_LINES_MAX:
         return
     lines = sorted(page.lines, key=lambda line: (line.top, line.x0))
+    tops = [line.top for line in lines]
+    tallest = max((line.height for line in lines if line.height == line.height), default=0.0)
     rows = []
     pieces: dict[int, list[_Line]] = {}
     for value in lines:
         if not _PRICES.fullmatch(value.text):
             continue
         middle = (value.top + value.bottom) / 2
-        beside = [line for line in lines if line is not value and line.x1 < value.x0 - value.height
+        near = lines[bisect_left(tops, middle - tallest):bisect_right(tops, middle)]
+        beside = [line for line in near if line is not value and line.x1 < value.x0 - value.height
                   and line.top <= middle <= line.bottom and not _PRICES.fullmatch(line.text)]
         if beside:
             # the text right before the prices, and the pieces of the row that go on to its left ('6.' before 'pokój')
@@ -66,6 +72,7 @@ def _extract_price_lists(page: _Page) -> None:
                    (item.x0, value.x1))
         groups.setdefault(key, []).append((item, value))
     taken: set[int] = set()
+    outliers: list[tuple[_Line, _Line]] = []
     order = {id(value): index for index, (_, value) in enumerate(sorted(rows, key=lambda row: row[1].top))}
     for group in groups.values():
         group = sorted(group, key=lambda row: row[0].top)
@@ -74,15 +81,80 @@ def _extract_price_lists(page: _Page) -> None:
         places = [order[id(value)] for _, value in group]
         if places[-1] - places[0] != len(places) - 1:
             continue
-        table, used = _price_table(group, lines, taken, pieces)
-        if table is not None:
-            page.tables.append(table)
-            taken.update(id(original) for line in used for original in _original_lines_of(line))
+        for run in (runs := _runs(group, lines, tops, taken, pieces)):
+            table, used = _price_table(run, lines, tops, taken, pieces)
+            if table is not None:
+                page.tables.append(table)
+                taken.update(id(original) for line in used for original in _original_lines_of(line))
+                kept = {id(row[0]) for run in runs for row in run}
+                outliers += [row for row in group if id(row[0]) not in kept and len(pieces[id(row[0])]) == 1]
     if taken:
+        listed = [line for line in page.lines if id(line) in taken]
+        page.listed_chars = (page.listed_chars[0] + sum(len(line.text) for line in listed),
+                             page.listed_chars[1] + sum(len(line.text) for line in listed if line.bold))
         page.lines = [line for line in page.lines if id(line) not in taken]
+        # a row left out of its list for being set otherwise (a title with its price) is one line, as the rows of its
+        # list would have made it (`_join_row_fragments`)
+        for item, value in outliers:
+            if id(value) not in taken and id(item) in {id(line) for line in page.lines}:
+                joined = replace(item, text=f"{item.text} {value.text}", x1=value.x1, joined=(*pieces[id(item)], value))
+                page.lines = [joined if line is item else line for line in page.lines if line is not value]
 
 
-def _price_table(group: list[tuple[_Line, _Line]], lines: list[_Line], taken: set[int],
+def _between(lines: list[_Line], tops: list[float], top: float, bottom: float, x0: float, x1: float) -> list[_Line]:
+    """The lines starting between `top` and `bottom` that reach into the band from `x0` to `x1`."""
+    return [line for line in lines[bisect_right(tops, top):bisect_left(tops, bottom)] if line.x1 > x0 and line.x0 < x1]
+
+
+def _runs(group: list[tuple[_Line, _Line]], lines: list[_Line], tops: list[float], taken: set[int],
+          pieces: dict[int, list[_Line]]) -> list[list[tuple[_Line, _Line]]]:
+    """The group cut where something other than the description of the item above stands between two rows: a section
+    title ('Mains' centred over the list, or in another weight), a name set more boldly than the items (the price stood
+    on its description line). None when a line set as the items are stands between two of them without a price. The
+    rows whose item is set otherwise than most (a title with a price over the list) are left out."""
+    sizes = sorted(item.size for item, _ in group)
+    common_size = sizes[len(sizes) // 2]
+    bold = sum(1 for item, _ in group if item.bold) * 2 > len(group)
+    runs: list[list[tuple[_Line, _Line]]] = [[]]
+    right = max(value.x1 for _, value in group)
+    for index, (item, value) in enumerate(group):
+        if abs(item.size - common_size) > 1.0 or item.bold != bold:
+            runs.append([])
+            continue
+        if runs[-1]:
+            above, _ = runs[-1][-1]
+            members = {id(line) for row in runs[-1] for line in (*pieces[id(row[0])], row[1])} | {id(line) for line in pieces[id(item)]}
+            between = [line for line in _between(lines, tops, above.top + 0.5, item.top - 0.5, above.x0 - above.height, right)
+                       if id(line) not in members and id(line) not in taken and line is not value]
+            foreign = [line for line in between if not _describes(line, above)]
+            described = [line for line in between if _describes(line, above)]
+            if described and not foreign:
+                last = max(described, key=lambda line: line.bottom)
+                previous = max((line.bottom for line in described if line.bottom < last.top), default=above.bottom)
+                if item.top - last.bottom < (last.top - previous) * 0.75:
+                    return []  # it hangs on the next item: the first line of its name, not a description of this one
+            # a line set as the items are, in their column, with no price: an item without one, or the first line of a
+            # name whose price stands at its last - the rows cannot be told apart, and the list stays text
+            if any(abs(line.size - above.size) <= 0.3 and line.bold == above.bold and line.italic == above.italic
+                   and abs(line.x0 - above.x0) <= above.height for line in foreign):
+                return []
+            if foreign:
+                runs.append([])
+        runs[-1].append((item, value))
+    return [run for run in runs if len(run) >= _ROWS_MIN]
+
+
+def _describes(line: _Line, item: _Line) -> bool:
+    """Whether a line under an item can be its description: in its column, set in from it a little at most, and less
+    prominent - smaller, or as large but not bold under a bold item, or slanted under an upright one."""
+    if _PRICES.fullmatch(line.text) or not item.x0 - item.height <= line.x0 <= item.x0 + item.height * _DESCRIPTION_INDENT:
+        return False
+    if line.size < item.size - 0.3:
+        return True
+    return abs(line.size - item.size) <= 0.3 and ((item.bold and not line.bold) or (line.italic and not item.italic))
+
+
+def _price_table(group: list[tuple[_Line, _Line]], lines: list[_Line], tops: list[float], taken: set[int],
                  pieces: dict[int, list[_Line]]) -> tuple[_Table | None, list[_Line]]:
     if len(group) < _ROWS_MIN or any(id(line) in taken for item, value in group for line in (*pieces[id(item)], value)):
         return None, []
@@ -101,42 +173,34 @@ def _price_table(group: list[tuple[_Line, _Line]], lines: list[_Line], taken: se
     if counts.count(width) < len(counts) * 0.7 or any(len(item.text.split()) > _ITEM_WORDS_MAX for item, _ in group):
         return None, []
     height = median(item.height for item, _ in group)
-    left, value_left = group[0][0].x0, min(value.x0 for _, value in group)
     gaps = [below[0].top - above[0].bottom for above, below in zip(group, group[1:], strict=False)]
     if gaps and max(gaps) > max(median(gaps) * 3, height * 6):
         return None, []  # two lists, or a list and a later one: each is found on its own (`_ROWS_MIN`)
+    value_left = min(value.x0 for _, value in group)
 
-    def under(item: _Line, until: float) -> list[_Line]:
-        return [line for line in lines if item.top + 1 < line.top < until - 1 and id(line) not in taken
-                and abs(line.x0 - left) <= height and line.x1 < value_left and not _PRICES.fullmatch(line.text)]
-
-    def description(item: _Line, until: float) -> list[_Line]:
-        """The lines under an item that describe it: set apart from the items (smaller, or in another weight or
-        slant), right under it and each under the one before."""
+    def description(item: _Line, until: float, most: int) -> list[_Line]:
+        """The lines right under an item that describe it, each under the one before, `most` at most."""
         found, bottom = [], item.bottom
-        for line in under(item, until):
-            if not _set_apart(line, item) or line.top - bottom > height * _DESCRIPTION_GAP:
+        for line in _between(lines, tops, item.top + 0.5, until - 0.5, item.x0 - height, value_left):
+            if len(found) >= most or id(line) in taken or line.x1 >= value_left or line.top - bottom > height * _DESCRIPTION_GAP:
+                break
+            if not _describes(line, item):
                 break
             found.append(line)
             bottom = line.bottom
-            if len(found) >= _DESCRIPTION_LINES_MAX:
-                break
         return found
 
-    # A line like the items with no price between two of them is an item without a price, or the first line of a name
-    # whose price stands at its last: the list is no list of priced items, and is left to the text
-    for (item, _), (after, _) in zip(group, group[1:], strict=False):
-        if any(not _set_apart(line, item) for line in under(item, after.top)):
-            return None, []
-
+    notes = [description(item, group[index + 1][0].top, len(lines)) for index, (item, _) in enumerate(group[:-1])]
+    # under the last item as many lines at most as under any other: a note under the list ('All prices include VAT')
+    last = group[-1][0]
+    notes.append(description(last, last.bottom + height * _DESCRIPTION_GAP * (max(map(len, notes), default=0) + 1),
+                             max(map(len, notes), default=0)))
     grid, used = [], []
-    for index, (item, value) in enumerate(group):
-        until = group[index + 1][0].top if index + 1 < len(group) else item.bottom + height * (_DESCRIPTION_GAP + 1) * _DESCRIPTION_LINES_MAX
-        notes = description(item, until)
-        cell = "\n".join([item.text, *(line.text for line in notes)])
+    for (item, value), described in zip(group, notes, strict=True):
+        cell = "\n".join([item.text, *(line.text for line in described)])
         amounts = _ONE.findall(value.text)
         grid.append([cell, *amounts, *[""] * (width - len(amounts))][:width + 1])
-        used += [*pieces[id(item)], value, *notes]
+        used += [*pieces[id(item)], value, *described]
     header = _header(group, lines, width, height, taken)
     if header is not None:
         cells, header_lines = header
@@ -146,11 +210,6 @@ def _price_table(group: list[tuple[_Line, _Line]], lines: list[_Line], taken: se
     return _Table(top=min(line.top for line in used), bottom=max(line.bottom for line in used),
                   x0=min(line.x0 for line in used), x1=max(line.x1 for line in used),
                   text=render_table(grid), rows=grid, spans=()), [line for line in lines if id(line) in taken_lines]
-
-
-def _set_apart(line: _Line, item: _Line) -> bool:
-    """Whether a line is set apart from an item line: smaller, or in another weight or slant."""
-    return line.size < item.size - 0.3 or line.bold != item.bold or line.italic != item.italic
 
 
 def _ticks(prices: list[str]) -> bool:
