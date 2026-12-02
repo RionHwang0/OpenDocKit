@@ -20,6 +20,8 @@ Section unit: page (`<!-- Page N -->`). Design notes: [decisions/pdf.md](decisio
 Text flow:
 
 - Reading order, including two-column layouts, two-column layouts with wide line or paragraph spacing, and side-by-side text boxes.
+- Headings named by the document's outline (bookmarks): a line whose text is the title of an entry pointing at its page is a
+  heading at the entry's depth.
 - Paragraphs, and headings inferred from font size and weight (a short bold line at about the body size, such as
   `5. The dynamics`, is a heading too).
 - A Korean word that a PDF made by Hangul broke across two lines is written as one word again.

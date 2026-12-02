@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: the outline names the headings.** A PDF's bookmarks are its author's own list of headings, yet of the outline
+  titles of 2,604 real PDFs only 38% were written as headings. A line whose text is the title of an outline entry
+  pointing at its page is now a heading at the entry's depth, whatever its size: 57% are. Against the headings tagged in
+  office PDFs the F1 rises from 0.563 to 0.599; the Korean pairs' heading score from 0.825 to 0.859. The public
+  benchmark's PDFs carry no outline and do not move.
+
 - **PDF: section titles at the size of the body are headings.** Papers and reports often set their numbered section
   titles at the size and weight of the body ('I. INTRODUCTION' centred, 'A. Citizens Sourcing and Reporting' in
   italics), and a title in small capitals was measured at the size of its smaller letters: such titles were read as body
