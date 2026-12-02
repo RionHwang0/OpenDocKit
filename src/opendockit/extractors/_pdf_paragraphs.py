@@ -61,11 +61,12 @@ def _render_page(page: _Page, heading_levels: dict[tuple[float, bool], int], lin
     boxes: list[tuple[float, float, float, float]] = []  # (top, bottom, x0, x1) of paragraphs. Tables and pictures are not included
     paragraphs = _group_paragraphs(page.lines, line_gap)
     side_by_side = _side_by_side_lines(page.lines, paragraphs, body_size) if heading_levels else frozenset()
+    numbered = _numbered_headings(paragraphs, body_size) if heading_levels else frozenset()
     previous = None
     first_top = min([paragraph.top for paragraph in paragraphs] + [table.top for table in page.tables], default=0.0)
     bars = _attachment_bars(paragraphs, first_top, body_size)
     for index, paragraph in enumerate(paragraphs):
-        key = _heading_key(paragraph, heading_levels, body_size, side_by_side, previous)
+        key = _heading_key(paragraph, heading_levels, body_size, side_by_side, previous, numbered)
         previous = paragraph
         level = heading_levels[key] if key else 0
         if index in bars:
@@ -1176,8 +1177,78 @@ def _bold_body(pages: list[_Page]) -> bool:
     return bool(total) and bold >= total * _BOLD_BODY_MAX_RATIO
 
 
+# The number of a section in front of its title: a Roman numeral or a capital letter with '.' or ')', or Arabic numbers
+# with a dot between or after them ('IV.', 'B)', '3.', '2.1', '1.2.3.'), then the title
+_SECTION_TITLE = re.compile(r"^(?:[IVXLC]{1,6}[.)]|[A-Z][.)]|\d{1,2}(?:\.\d{1,2}){1,3}\.?|\d{1,2}[.)])\s+(?P<title>\S.*)$")
+# A title after a section number has this many words at most
+_SECTION_TITLE_WORDS = 12
+# An initial before a name ('J. M. Salvany', 'M. Schmidt, W. Kessel'): a line of names, and its 'M.' no section number
+_INITIALS = re.compile(r"(?:^|\s)[A-Z]\.\s+[A-Z]")
+
+
+def _number_kind(text: str) -> tuple[str, int]:
+    """The kind of a section number in front of a text: Roman, letter or Arabic, and how many numbers it has ('2.1' two)."""
+    number = text.strip().split(maxsplit=1)[0].rstrip(".)")
+    if number.replace(".", "").isdigit():
+        return "arabic", number.count(".") + 1
+    return ("roman" if set(number) <= set("IVXLC") else "letter"), 1
+
+
+def _numbered_headings(paragraphs: list[_Paragraph], body_size: float) -> frozenset[int]:
+    """The ids of the one-line paragraphs at about the body size that are numbered section titles: a section number and a
+    short title with a capital first, no sentence, no value and no initial before a name, over a body paragraph that is not
+    the next item of the same kind of number and does not go on in small letters; the title stands at the body's left edge
+    or centred over it, and is set apart from it by capitals, a slanted or bold face or its place in the middle.
+
+    The section titles of papers and reports are often at the size and weight of the body ('I. INTRODUCTION' centred,
+    'A. Citizens Sourcing and Reporting' slanted): a paper had none of its 19 tagged headings (Pinned by:
+    test_pdf_headings.py::TestNumberedTitlesAtTheBodySize)."""
+    if not body_size:
+        return frozenset()
+    found = set()
+    for index, paragraph in enumerate(paragraphs):
+        if len(paragraph.lines) != 1 or index + 1 >= len(paragraphs):
+            continue
+        line = paragraph.lines[0]
+        match = _SECTION_TITLE.match(line.text.strip())
+        if not match or not body_size * 0.9 <= line.size <= body_size * _HEADING_SIZE_RATIO:
+            continue
+        title = match.group("title").strip()
+        words = title.split()
+        if (len(words) > _SECTION_TITLE_WORDS or not title[0].isupper() or title[-1] in ".,;:" or not _has_letter(title)
+                or _is_value_text(title) or _CAPTION_LABEL.match(line.text.lstrip()) or _INITIALS.search(title)):
+            continue
+        following = paragraphs[index + 1]
+        first = following.lines[0]
+        if first.text.lstrip()[:1].islower():
+            continue  # the sentence goes on in the next line: an item of a list, wrapped
+        # the next item of a numbered list: a number of the same kind right under it
+        after = _SECTION_TITLE.match(first.text.strip())
+        if after and _number_kind(line.text) == _number_kind(first.text):
+            continue
+        if len(following.lines) < 2 and first.x1 - first.x0 < (line.x1 - line.x0) * 1.5:
+            continue
+        # the body is under the title, which stands at its left edge or at its middle: a numbered line set in from the
+        # body is an item of a list, and one beside the next text a cell of a table
+        left, right = min(body.x0 for body in following.lines), max(body.x1 for body in following.lines)
+        if first.top < line.bottom - 1 or line.x1 <= left or line.x0 >= right:
+            continue
+        centred = abs((line.x0 + line.x1) - (left + right)) / 2 <= line.size
+        if abs(line.x0 - left) > line.size * 0.5 and not centred:
+            continue
+        # and is set apart from the body by its letters: in capitals, slanted or centred over it. A numbered line in the
+        # body's own letters at its left edge is an item of the text (`test_pdf_headings.py::TestBoldHeadings`)
+        letters = [char for char in title if char.isalpha()]
+        if not (line.bold or line.italic or (centred and abs(line.x0 - left) > line.size * 0.5)
+                or (len(letters) >= 4 and all(char.isupper() for char in letters))):
+            continue
+        found.add(id(paragraph))
+    return frozenset(found)
+
+
 def _heading_key(paragraph: _Paragraph, heading_levels: dict[_HeadingKey, int], body_size: float,
-                 side_by_side: frozenset[int] = frozenset(), previous: _Paragraph | None = None) -> _HeadingKey | None:
+                 side_by_side: frozenset[int] = frozenset(), previous: _Paragraph | None = None,
+                 numbered: frozenset[int] = frozenset()) -> _HeadingKey | None:
     """The level key of a paragraph that is a heading: its size when that is a heading size of the document, otherwise
     (size, True) when the document has bold headings at about the body size and the paragraph is one. None for body text."""
     if not _heading_shaped(paragraph, body_size) or any(id(line) in side_by_side for line in paragraph.lines) or _is_numbered_caption(paragraph):
@@ -1185,7 +1256,7 @@ def _heading_key(paragraph: _Paragraph, heading_levels: dict[_HeadingKey, int], 
     size = _heading_size(paragraph)
     if (size, False) in heading_levels:
         return None if _slightly_larger_text(paragraph, body_size) else (size, False)
-    if (size, True) in heading_levels and _is_bold_heading(paragraph, body_size, side_by_side, previous):
+    if (size, True) in heading_levels and (_is_bold_heading(paragraph, body_size, side_by_side, previous) or id(paragraph) in numbered):
         return (size, True)
     return None
 
@@ -1202,10 +1273,12 @@ def _heading_levels(pages: list[_Page], body_size: float, line_gap: float) -> di
         paragraphs = _group_paragraphs(page.lines, line_gap)
         side_by_side = _side_by_side_lines(page.lines, paragraphs, body_size)
         previous = None
+        # a document that sets its body in bold has no headings at the body size: a numbered one would open them to every bold line
+        numbered = _numbered_headings(paragraphs, body_size) if bold_allowed else frozenset()
         for paragraph in paragraphs:
             if _is_heading(paragraph, body_size, side_by_side):
                 keys.add((_heading_size(paragraph), False))
-            elif bold_allowed and _is_bold_heading(paragraph, body_size, side_by_side, previous):
+            elif (bold_allowed and _is_bold_heading(paragraph, body_size, side_by_side, previous)) or id(paragraph) in numbered:
                 keys.add((_heading_size(paragraph), True))
             previous = paragraph
     ranked = sorted(keys, key=lambda key: (-key[0], key[1]))

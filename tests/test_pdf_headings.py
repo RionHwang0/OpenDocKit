@@ -828,3 +828,119 @@ class TestTitlesOfThreeLines:
 
         assert _heading_shaped(_Paragraph(lines), 10.5) and not _heading_shaped(_Paragraph(lines))
         assert not _heading_shaped(_Paragraph(lines), 13.5) and _heading_shaped(_Paragraph(lines[:2]))
+
+
+def _small_caps_pdf(title: str, large: float = 14.0, small: float = 11.0, top: float = 100.0) -> bytes:
+    """A page with `title` drawn as small capitals over a body at the size of the small ones: each word's first letter at
+    `large`, its other letters as capitals at `small`."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=A4)
+    text = pdf.beginText(72, A4[1] - top)
+    for index, word in enumerate(title.split()):
+        if index:
+            text.setFont("Helvetica", small)
+            text.textOut(" ")
+        text.setFont("Helvetica", large)
+        text.textOut(word[0].upper())
+        text.setFont("Helvetica", small)
+        text.textOut(word[1:].upper())
+    pdf.drawText(text)
+    for index, line in enumerate(_BODY):
+        pdf.setFont("Helvetica", small)
+        pdf.drawString(72, A4[1] - top - 22 - index * small * 1.25, line)
+    pdf.save()
+    return buffer.getvalue()
+
+
+class TestSmallCapitals:
+    """A heading in small capitals draws each word's first letter at the size of the font and the rest as capitals made
+    smaller: by the median the line had the size of the body and was read as the first line of the paragraph under it."""
+
+    def test_a_title_in_small_capitals_is_a_heading(self):
+        text = convert(_small_caps_pdf("3. Recollection of national initiatives"), "a.pdf").sections[0].text
+
+        assert "# 3. RECOLLECTION OF NATIONAL INITIATIVES\n" in text
+
+    def test_capitals_of_one_size_are_the_body(self):
+        """A line in capitals of one size, the size of the body, is no heading by its size."""
+        text = convert(_small_caps_pdf("Recollection of national initiatives", large=11.0), "a.pdf").sections[0].text
+
+        assert "# RECOLLECTION" not in text
+
+    def test_the_size_is_measured_by_the_first_letters(self):
+        from opendockit.extractors.pdf import _small_caps_size
+
+        def chars(sizes: list[tuple[str, float]]) -> list[dict]:
+            found, x = [], 0.0
+            for text, size in sizes:
+                found.append({"text": text, "size": size, "x0": x, "x1": x + size * 0.6})
+                x += size * 0.6
+            return found
+
+        word = [("R", 14.0), ("E", 11.0), ("C", 11.0)]
+        assert _small_caps_size(chars([*word, (" ", 11.0), *word])) == 14.0
+        acronym = [("C", 14.0), ("C", 14.0), ("T", 14.0), ("V", 14.0)]
+        assert _small_caps_size(chars([*word, (" ", 11.0), *acronym])) == 14.0  # a word in full capitals among them
+        assert _small_caps_size(chars(acronym)) == 0.0  # one size: no small capitals
+        assert _small_caps_size(list(reversed(chars([*word, (" ", 11.0), *word])))) == 14.0  # in any order
+        small_word = [("O", 11.0), ("F", 11.0)]
+        assert _small_caps_size(chars([*word, (" ", 11.0), *small_word, (" ", 11.0), *word])) == 14.0  # 'OF' in the text
+        assert _small_caps_size(chars([("R", 11.0), ("E", 14.0), ("C", 11.0), ("A", 11.0)])) == 0.0  # larger inside a word
+        assert _small_caps_size(chars([("R", 14.0), ("e", 11.0), ("c", 11.0), ("a", 11.0)])) == 0.0  # not all capitals
+        assert _small_caps_size(chars([("R", 14.0), ("E", 7.0), ("C", 7.0), ("A", 7.0)])) == 0.0  # too far apart
+
+
+class TestNumberedTitlesAtTheBodySize:
+    """A paper or report numbers its section titles and sets them at the size and weight of the body ('I. INTRODUCTION',
+    'A. Citizens Sourcing and Reporting'): only the number and the shape tell them."""
+
+    def test_a_numbered_title_over_its_body_is_a_heading(self):
+        """In capitals, or slanted: the titles of a paper's sections and subsections."""
+        text = _text([(100, "II. RELATED WORK", 10, "Times-Roman"), *_body(120),
+                      (190, "A. Citizens Sourcing and Reporting", 10, "Times-Italic"), *_body(210)])
+
+        assert "# II. RELATED WORK\n" in text.replace("## ", "# ")
+        assert "# A. Citizens Sourcing and Reporting\n" in text.replace("## ", "# ")
+
+    def test_a_numbered_line_in_the_letters_of_the_body_is_no_heading(self):
+        """In the body's own letters, at its left edge, a numbered line is part of the text: capitals, a slanted face or a
+        place in the middle set a title apart."""
+        text = _text([(100, "A. Citizens Sourcing and Reporting", 10, "Times-Roman"), *_body(120)])
+
+        assert "#" not in text
+
+    def test_a_numbered_list_is_no_heading(self):
+        """The next item under it, with a number of the same kind, makes a list, however long the items are."""
+        text = _text([(100, "1. Embodying sustainability values", 10, "Times-Roman"),
+                      (125, "2. Embracing complexity in sustainability, as the framework puts it for every", 10, "Times-Roman"),
+                      (137.5, "learner and every teacher alike", 10, "Times-Roman"), *_body(165)])
+
+        assert "#" not in text
+
+    def test_a_line_whose_sentence_goes_on_is_no_heading(self):
+        """The next line starts in small letters: the item wraps, it is no title over a body."""
+        text = _text([(100, "3. WAIT TO SEE WHETHER", 10, "Times-Roman"), *_body(120, lines=["the plan works " * 6] * 3)])
+
+        assert "#" not in text
+
+    def test_a_line_of_names_is_no_heading(self):
+        """'M.' before a name is an initial: 'M. Schmidt, W. Kessel' under a title names its authors."""
+        text = _text([(100, "M. SCHMIDT, W. KESSEL", 10, "Times-Roman"), *_body(120)])
+
+        assert "#" not in text
+
+    def test_a_numbered_sentence_is_no_heading(self):
+        text = _text([(100, "1. Add the flour and stir.", 10, "Times-Roman"), *_body(120)])
+
+        assert "#" not in text
+
+    def test_a_numbered_line_set_in_from_the_body_is_an_item(self):
+        """A heading stands at the left edge of its body or at its middle; a numbered line set in is a list item."""
+        lines = [(100, "2. The Lost Homeland", 10, "Times-Roman", 90.0)]
+        lines += [(120 + index * 12.5, line, 10, "Times-Roman", 72.0) for index, line in enumerate(_BODY)]
+        text = convert(_pdf_at(lines), "a.pdf").sections[0].text
+
+        assert "#" not in text

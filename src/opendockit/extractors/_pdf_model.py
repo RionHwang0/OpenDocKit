@@ -204,6 +204,8 @@ class _Line:
     # the body size is told from the body only by this (`_is_bold_heading`); lines built from other lines leave it False,
     # but a number or bullet joined to its item, which has the weight of the item (`_pdf_row_joins._join_row_fragments`).
     bold: bool = False
+    # Whether the line is set in a slanted face (`_is_italic_line`)
+    italic: bool = False
     # Whether the last glyph drawn on the line is a space: True when it is, False when the line draws its spaces as glyphs and
     # ends without one, None when it draws none or was built from other lines. A generator that writes the space a line was
     # broken at leaves none where it broke the line inside a word (`_pdf_paragraphs._breaks_inside_a_word`).
@@ -234,6 +236,19 @@ def _is_bold_line(chars: list[dict]) -> bool:
         return False
     bold = sum(1 for char in letters if _BOLD_FONT.search(str(char.get("fontname", "")).rpartition("+")[2]))
     return bold >= len(letters) * _BOLD_LINE_RATIO
+
+
+# Font names of a slanted face ('Times-Italic', 'TimesNewRomanPS-ItalicMT', 'Helvetica-Oblique', 'Arial,BoldItalic')
+_ITALIC_FONT = re.compile(r"(?i:italic|oblique)|-It\b|-BoldIt\b")
+
+
+def _is_italic_line(chars: list[dict]) -> bool:
+    """Whether at least `_BOLD_LINE_RATIO` of the letters and digits of a line are drawn in a slanted face (`_ITALIC_FONT`)."""
+    letters = [char for char in chars if _is_word_char(char.get("text", ""))]
+    if not letters:
+        return False
+    slanted = sum(1 for char in letters if _ITALIC_FONT.search(str(char.get("fontname", "")).rpartition("+")[2]))
+    return slanted >= len(letters) * _BOLD_LINE_RATIO
 
 
 def _original_lines_of(line: _Line) -> tuple[_Line, ...]:
