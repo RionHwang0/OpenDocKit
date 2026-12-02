@@ -344,6 +344,14 @@ class _SimpleFormValues:
 
 
 def _extract_pdf(data: bytes, options: ConvertOptions, budget: _InflateBudget) -> Extraction:
+    links = _KEEP_LINKS.set(options.keep_links)
+    try:
+        return _extract_pdf_pages(data, options, budget)
+    finally:
+        _KEEP_LINKS.reset(links)
+
+
+def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBudget) -> Extraction:
     extraction = Extraction()
     simple_form_values = _SimpleFormValues(_FORM_POSITIONS.get())
     try:
@@ -469,8 +477,7 @@ def _extract_pdf(data: bytes, options: ConvertOptions, budget: _InflateBudget) -
                                 read = _read_page_from(ungrouped if page.page_number in dense | grids else pdf, page, placement_fit)
                             finally:
                                 _PAGE_GLYPHS.reset(token)
-                            if options.keep_links:
-                                _attach_links(page, read)
+
                             if budget.ungrouped_layouts > ungrouped_before:
                                 # Too much text-box grouping (`_PAGE_GROUPING_COST`). The page was read from `pdf` with the bound
                                 # in force, so it is read again from there (`crammed` is not in `dense`, which picks `ungrouped`)
@@ -1049,14 +1056,26 @@ def _simple_page(page: pdfium.PdfPage, index: int) -> _Page:
 _PAGE_GLYPHS: ContextVar[Callable[[], _Glyphs] | None] = ContextVar("_PAGE_GLYPHS", default=None)
 
 
+# Whether the pages being read get their web links (`ConvertOptions.keep_links`, set for one document by `_extract_pdf`)
+_KEEP_LINKS: ContextVar[bool] = ContextVar("_KEEP_LINKS", default=False)
+
+
 def _read_page_from(source: object, page: object, placement_fit: tuple[float, float] | None) -> _Page:
     """Reads `page` from the `source` document. If that is another document (the one with text-box grouping off), the same page of
-    that document is opened, read and closed."""
+    that document is opened, read and closed. Under `_KEEP_LINKS` the web links are set on the lines from the page that was read
+    (`_attach_links`): its characters are laid out already."""
+    links = _KEEP_LINKS.get()
     if source is page.pdf:
-        return _read_page(page, placement_fit)
+        read = _read_page(page, placement_fit)
+        if links:
+            _attach_links(page, read.lines)
+        return read
     other = source.pages[page.page_number - 1]
     try:
-        return _read_page(other, placement_fit)
+        read = _read_page(other, placement_fit)
+        if links:
+            _attach_links(other, read.lines)
+        return read
     finally:
         other.close()
 

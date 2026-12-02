@@ -3,6 +3,8 @@ other reader writes links (`ConvertOptions.keep_links`, docs/decisions/inline-fo
 
 from io import BytesIO
 
+import pytest
+
 from opendockit import ConvertOptions, convert
 
 
@@ -75,3 +77,105 @@ class TestLinks:
         text = convert(_page(lines, links), "a.pdf").sections[0].text
 
         assert "](" not in text
+
+    def test_a_word_of_the_text_in_its_address_is_a_link(self):
+        line = "Download the report or follow us on GitHub today."
+        links = [(0, "report", "https://example.org/files/annual-report.pdf"), (0, "GitHub", "https://github.com/acme")]
+        text = convert(_page([(100, line)], links), "a.pdf").sections[0].text
+
+        assert text == ("Download the [report](https://example.org/files/annual-report.pdf) or follow us on "
+                        "[GitHub](https://github.com/acme) today.")
+
+
+class TestPlaces:
+    def test_the_link_is_on_the_word_under_it_not_an_earlier_one(self):
+        line = "The report and the report of the board."
+        data = _page([(100, line)], [(0, "report of", "https://e.org/x")])
+        text = convert(data, "a.pdf").sections[0].text
+
+        assert text == "The report and the [report of](https://e.org/x) the board."
+
+    def test_the_same_word_on_the_next_line_takes_the_link_of_that_line(self):
+        lines = [(100, "The report is late and the"), (113.5, "report of the board is here.")]
+        text = convert(_page(lines, [(1, "report", "https://e.org/x")]), "a.pdf").sections[0].text
+
+        assert "The report is late and the\n[report](https://e.org/x) of the board" in text
+
+    def test_links_listed_out_of_order_are_both_written(self):
+        line = "See the guide and the appendix for details."
+        links = [(0, "appendix", "https://e.org/b"), (0, "guide", "https://e.org/a")]
+        text = convert(_page([(100, line)], links), "a.pdf").sections[0].text
+
+        assert text == "See the [guide](https://e.org/a) and the [appendix](https://e.org/b) for details."
+
+    def test_the_text_cannot_open_a_link_of_its_own(self):
+        """The characters the inline marks are made of are taken out of the document's text first."""
+        from opendockit.extractors._inline import resolve_inline
+        from opendockit.extractors._pdf_links import _mark_links
+        from opendockit.extractors._pdf_model import _Line
+
+        line = _Line(top=0, bottom=10, x0=0, x1=100, text="Report and \x12click\x13javascript:alert(1)\x14 here", size=10,
+                     links=(("Report", "https://example.org/r", 0),))
+        written = resolve_inline(_mark_links(line.text, [line]), emphasis=False)
+
+        assert written == "[Report](https://example.org/r) and clickjavascript:alert(1) here"
+
+
+class TestHostileFiles:
+    def _raw(self, annotation: bytes, extra: dict[int, bytes] | None = None) -> bytes:
+        objects = {1: b"<< /Type /Catalog /Pages 2 0 R >>", 2: b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                   3: b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> "
+                      b"/Contents 5 0 R /Annots [6 0 R] >>",
+                   4: b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>", 6: annotation, **(extra or {})}
+        content = b"BT /F1 11 Tf 72 700 Td (Read the full report here.) Tj ET"
+        objects[5] = b"<< /Length %d >>\nstream\n" % len(content) + content + b"\nendstream"
+        out, offsets = bytearray(b"%PDF-1.7\n"), {}
+        for number in sorted(objects):
+            offsets[number] = len(out)
+            out += b"%d 0 obj\n" % number + objects[number] + b"\nendobj\n"
+        size = max(objects) + 1
+        xref = len(out)
+        out += b"xref\n0 %d\n0000000000 65535 f \n" % size
+        for number in range(1, size):
+            out += (b"%010d 00000 n \n" % offsets[number]) if number in offsets else b"0000000000 65535 f \n"
+        out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (size, xref)
+        return bytes(out)
+
+    @pytest.mark.timing
+    def test_objects_that_point_twice_to_the_next_take_no_time(self):
+        """An annotation key leading to objects that each point twice to the next: resolved all the way down (pdfplumber's
+        `page.hyperlinks`), forty levels never ended."""
+        import time
+
+        extra = {20 + level: b"[%d 0 R %d 0 R]" % (21 + level, 21 + level) for level in range(40)}
+        extra[60] = b"1"
+        data = self._raw(b"<< /Type /Annot /Subtype /Link /Rect [72 695 200 712] /Foo 20 0 R "
+                         b"/A << /S /URI /URI (https://example.org/) >> >>", extra)
+
+        started = time.perf_counter()
+        text = convert(data, "a.pdf").sections[0].text
+
+        assert time.perf_counter() - started < 5
+        assert "](https://example.org/)" in text
+
+    @pytest.mark.timing
+    def test_many_links_over_the_whole_page_take_linear_time(self):
+        """Five hundred links each covering the whole page: every line looked at every character for each (two minutes)."""
+        import time
+
+        from reportlab.lib.pagesizes import A4
+        from reportlab.pdfgen import canvas
+
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer, pagesize=A4)
+        pdf.setFont("Helvetica", 5)
+        for row in range(115):
+            pdf.drawString(20, A4[1] - 20 - row * 7, "word " * 40)
+        for index in range(500):
+            pdf.linkURL(f"https://example.org/{index}", (0, 0, A4[0], A4[1]), relative=0)
+        pdf.save()
+
+        started = time.perf_counter()
+        convert(buffer.getvalue(), "a.pdf")
+
+        assert time.perf_counter() - started < 10
