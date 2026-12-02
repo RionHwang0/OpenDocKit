@@ -41,6 +41,8 @@ _OLE_STORAGE = 0x1011
 _EQUATION = -1
 # An equation object's storage is decompressed to this size at most (real ones are a few kilobytes)
 _STORAGE_MAX = 4_000_000
+# and all the storages of a presentation to this size together
+_INFLATED_MAX = 64_000_000
 # Text types of a TextHeaderAtom that are a slide's title
 _TITLE_TYPES = (0, 6)
 # Text types of a slide's body placeholders (bulleted by default)
@@ -178,6 +180,7 @@ class _Records:
         # characters decoded in all: slides of the list that name the same container decode its text once more each
         self._decoded = 0
         self.equations: dict[int, str] = {}  # object id → LaTeX of the equation objects (`equation_objects`)
+        self._inflate_left = _INFLATED_MAX  # bytes the storages of the whole presentation may decompress to
 
     def _children(self, start: int, end: int, depth: int = 0):
         """(version, instance, type, body start, body end) of every record under the body from `start` to `end`, depth
@@ -241,7 +244,8 @@ class _Records:
                 notes_id = struct.unpack_from("<I", self._document, body + 16)[0] or None
             elif record_type == _EX_OBJ_REF and end - body >= 4:
                 latex = self.equations.get(struct.unpack_from("<I", self._document, body)[0])
-                if latex:
+                # charged against the bound on text: a reference is 12 bytes and its equation up to 20,000 characters
+                if latex and self._emit(len(latex)):
                     texts.append((_EQUATION, f"${latex}$"))
             elif record_type == _CLIENT_TEXTBOX:
                 kind = 4
@@ -277,6 +281,7 @@ class _Records:
         """object id → LaTeX of each embedded OLE object of the document whose ProgID is an equation's (ExObjList →
         ExEmbed → ExOleObjAtom, its storage found through the persist directory, decompressed when stored so)."""
         found: dict[int, str] = {}
+        by_storage: dict[int, str | None] = {}  # several objects may name one storage: it is read once
         for _, _, record_type, body, end in self._children(root[1], root[2]):
             if record_type != _EX_OBJ_LIST:
                 continue
@@ -291,8 +296,10 @@ class _Records:
                         prog_id = self._document[first:last].decode("utf-16-le", "replace")
                 if atom is None or not is_equation(prog_id) or atom[2] in found:
                     continue
-                container = self._storage(persist.get(atom[4], -1))
-                latex = ole_equation_latex(container) if container else None
+                if atom[4] not in by_storage:
+                    container = self._storage(persist.get(atom[4], -1))
+                    by_storage[atom[4]] = ole_equation_latex(container) if container else None
+                latex = by_storage[atom[4]]
                 if latex:
                     found[atom[2]] = latex
             break
@@ -307,12 +314,14 @@ class _Records:
         body = self._document[at + 8:at + 8 + header[3]]
         if header[1] != 1:
             return body
-        if len(body) < 4 or struct.unpack_from("<I", body, 0)[0] > _STORAGE_MAX:
+        if len(body) < 4 or struct.unpack_from("<I", body, 0)[0] > min(_STORAGE_MAX, self._inflate_left):
             return None
         try:
-            return zlib.decompressobj().decompress(body[4:], _STORAGE_MAX)
+            container = zlib.decompressobj().decompress(body[4:], min(_STORAGE_MAX, self._inflate_left))
         except zlib.error:
             return None
+        self._inflate_left -= len(container)
+        return container
 
     def _text(self, record_type: int, start: int, end: int) -> str:
         raw = self._document[start:min(end, start + max(0, _CHARS_MAX - self._decoded))]

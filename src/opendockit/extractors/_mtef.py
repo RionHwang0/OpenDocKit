@@ -37,10 +37,14 @@ _EXPAND, _MARKER, _SPACE = 22, 23, 24
 
 # Embellishments → (LaTeX command around the character, or text written after it)
 _EMBELLISHMENTS = {
-    2: ("\\dot", ""), 3: ("\\ddot", ""), 4: ("\\dddot", ""), 5: ("", "'"), 6: ("", "''"), 7: ("", "\u2035"),
+    2: ("\\dot", ""), 3: ("\\ddot", ""), 4: ("\\dddot", ""), 5: ("", "'"), 6: ("", "''"),
     8: ("\\tilde", ""), 9: ("\\hat", ""), 10: ("\\not", ""), 11: ("\\vec", ""), 12: ("\\overleftarrow", ""),
     13: ("\\overleftrightarrow", ""), 14: ("\\vec", ""), 15: ("\\overleftarrow", ""), 17: ("\\bar", ""),
-    18: ("", "'''"), 19: ("\\overset{\u2322}", ""), 20: ("\\overset{\u2323}", ""), 29: ("\\underline", ""),
+    18: ("", "'''"), 19: ("\\overset{\u2322}", ""), 20: ("\\overset{\u2323}", ""), 21: ("\\cancel", ""),
+    22: ("\\cancel", ""), 23: ("\\cancel", ""), 24: ("\\ddddot", ""), 25: ("\\underset{.}", ""),
+    26: ("\\underset{..}", ""), 27: ("\\underset{...}", ""), 28: ("\\underset{....}", ""), 29: ("\\underline", ""),
+    30: ("\\underset{\\sim}", ""), 31: ("\\underset{\u2322}", ""), 32: ("\\underset{\u2323}", ""),
+    33: ("\\underrightarrow", ""), 34: ("\\underleftarrow", ""), 35: ("\\underleftrightarrow", ""),
 }
 
 # Characters that write nothing: MTCode's spaces and the marks of empty slots
@@ -101,6 +105,22 @@ class _Matrix:
     cells: list[_Line] = field(default_factory=list)
 
 
+# Characters of LaTeX one document may take from its equation objects: past them an equation keeps its preview, as before
+# it was read. Objects naming one large equation again and again wrote it every time (30 million characters from 39 KB)
+DOCUMENT_LATEX_MAX = 1_000_000
+
+
+def charged(budget: dict, latex: str | None) -> str | None:
+    """`latex` when the document's budget of equation text (`budget["left"]`, set on first use) still holds it, else None."""
+    if not latex:
+        return None
+    left = budget.setdefault("left", DOCUMENT_LATEX_MAX)
+    if len(latex) > left:
+        return None
+    budget["left"] = left - len(latex)
+    return latex
+
+
 def is_equation(prog_id: str | None) -> bool:
     """Whether an OLE object's ProgID is an equation's: Equation Editor 3.0 (`Equation.3`) and MathType (`Equation.DSMT4` …)."""
     return bool(prog_id) and prog_id.strip().lower().startswith("equation.")
@@ -117,7 +137,7 @@ def ole_equation_latex(container: bytes) -> str | None:
             if not streams.exists("Equation Native"):
                 return None
             return equation_native_latex(streams.read("Equation Native"))
-    except (OSError, ValueError, struct.error, IndexError):
+    except (OSError, ValueError, OverflowError, struct.error, IndexError):  # olefile: OverflowError for a huge sector shift
         return None
 
 
@@ -326,7 +346,7 @@ class _Reader:
             typeface = self._byte() - 128
             byte = self._byte()
             symbolic = typeface in _SYMBOL_TYPEFACES or typeface in self._symbol_fonts
-            text = _SYMBOL.get(byte, "") if symbolic else bytes((byte,)).decode(self._code_page)
+            text = _SYMBOL.get(byte, "") if symbolic else bytes((byte,)).decode(self._code_page, "replace")
             value = ord(text) if text else byte
             embellished = options & 0x02
         else:
@@ -383,7 +403,7 @@ def _write_line(items: list, depth: int) -> str:
                 run += items[index].char
                 index += 1
             # text as an Office equation writes it (`_omml`): literal, its spaces kept
-            pieces.append(literal(run))
+            pieces.append("".join(_MORE_ESCAPES.get(char, char) for char in literal(run)))
             continue
         if isinstance(item, _Char) and item.typeface == _FUNCTION and item.char.isalpha():
             word = ""
@@ -391,7 +411,9 @@ def _write_line(items: list, depth: int) -> str:
                     and items[index].char.isalpha() and not items[index].embellishments:
                 word += items[index].char
                 index += 1
-            pieces.append(word + " ")
+            # set apart from a letter, digit or closing bracket before it, as `_omml` sets a function apart (`a_n cos x`)
+            before = " " if pieces and pieces[-1][-1:] and (pieces[-1][-1].isalnum() or pieces[-1][-1] in ")]}") else ""
+            pieces.append(before + word + " ")
             if not word:
                 pieces.append(_write_char(item))
                 index += 1
@@ -402,14 +424,20 @@ def _write_line(items: list, depth: int) -> str:
 
 
 def _write_char(char: _Char) -> str:
-    if char.typeface in (_MARKER, _SPACE) or ord(char.char) in _SILENT or 0xE000 <= ord(char.char) <= 0xF8FF:
-        # spaces, markers, and glyphs of MathType's own fonts (the expanding bars of a fence are U+EC07 and U+EC08): a
-        # fence or an operator then takes the symbol its template names
+    if char.typeface == _SPACE or ord(char.char) in _SILENT:
+        # MathType's spaces are one space: dropped, `for 2<->2 P` read `for2<->2P`
+        return " "
+    if char.typeface == _MARKER or 0xE000 <= ord(char.char) <= 0xF8FF:
+        # markers, and glyphs of MathType's own fonts (the expanding bars of a fence are U+EC07 and U+EC08): a fence or
+        # an operator then takes the symbol its template names
         return ""
     text = _fence(char.char)
     for embellishment in char.embellishments:
         command, after = _EMBELLISHMENTS.get(embellishment, ("", ""))
-        text = f"{command}{{{text}}}" if command else text + after
+        if embellishment == 7:
+            text = "\u2035" + text  # a backwards prime stands before its character
+        else:
+            text = f"{command}{{{text}}}" if command else text + after
     return text
 
 
@@ -417,8 +445,13 @@ def _write_char(char: _Char) -> str:
 _ANGLES = str.maketrans({"\u2329": "\u27e8", "\u232a": "\u27e9", "\u3008": "\u27e8", "\u3009": "\u27e9"})
 
 
+# Characters LaTeX reads as syntax beyond `_omml._literal`'s: `&` splits a matrix row, `~` is a space (in equations it
+# stands for "similar to", U+223C), `_` and `^` start scripts
+_MORE_ESCAPES = {"&": "\\&", "~": "\u223c", "_": "\\_", "^": "\\^{}"}
+
+
 def _fence(char: str) -> str:
-    return {"{": "\\{", "}": "\\}"}.get(char) or literal(char.translate(_ANGLES))
+    return {"{": "\\{", "}": "\\}"}.get(char) or _MORE_ESCAPES.get(char) or literal(char.translate(_ANGLES))
 
 
 def _slots(template: _Template, depth: int) -> tuple[list[str], list[str]]:
@@ -444,7 +477,7 @@ def _write_template(template: _Template, depth: int) -> str:
         return f"{left}{main}{right}"
     if name == "root":
         index = _slot(slots, 1)
-        return f"\\sqrt[{index}]{{{main}}}" if index else f"\\sqrt{{{main}}}"
+        return f"\\sqrt[{_optional(index)}]{{{main}}}" if index else f"\\sqrt{{{main}}}"
     if name == "fraction":
         if kind[1] == "slash" or (_is_v5(template) and template.variation & 0x02):
             return f"{_group(main)}/{_group(_slot(slots, 1))}"
@@ -481,12 +514,22 @@ def _write_template(template: _Template, depth: int) -> str:
         command = kind[1] if not _is_v5(template) else _v5_arrow(template.variation)
         filled = [slot for slot in (_slot(slots, 0), _slot(slots, 1)) if slot]
         if not _is_v5(template) and template.variation == 1:
-            return f"\\{command}[{main}]{{}}"
+            return f"\\{command}[{_optional(main)}]{{}}"
+        if _is_v5(template):
+            top = _slot(slots, 0) if template.variation & 0x04 else ""
+            bottom = _slot(slots, 1 if template.variation & 0x04 else 0) if template.variation & 0x08 else ""
+            return f"\\{command}[{_optional(bottom)}]{{{top}}}" if bottom else f"\\{command}{{{top}}}"
         if len(filled) == 2:
-            return f"\\{command}[{filled[1]}]{{{filled[0]}}}"
+            return f"\\{command}[{_optional(filled[1])}]{{{filled[0]}}}"
         return f"\\{command}{{{filled[0] if filled else ''}}}"
     if name == "over":
-        command = kind[1] if not _is_v5(template) else _v5_vector(template.variation)
+        if _is_v5(template):
+            command = _v5_vector(template.variation)
+        elif template.selector in (46, 47):  # Equation Editor 3.0: 0 points left, 1 right, 2 both ways
+            side = "under" if template.selector == 46 else "over"
+            command = f"\\{side}" + {0: "leftarrow", 2: "leftrightarrow"}.get(template.variation, "rightarrow")
+        else:
+            command = kind[1]
         return f"{command}{{{main}}}"
     if name == "division":
         quotient = _slot(slots, 1)
@@ -516,9 +559,18 @@ def _fence_sides(template: _Template, kind: tuple, chars: list[str]) -> tuple[st
 
 
 def _v5_arrow(variation: int) -> str:
-    if variation & 0x03:  # double or harpoon
-        return "xrightleftharpoons" if variation & 0x02 else "xleftrightarrow"
-    return "xleftarrow" if variation & 0x10 and not variation & 0x20 else "xrightarrow"
+    if variation & 0x02:  # harpoons
+        return "xrightleftharpoons"
+    if variation & 0x01:  # a pair of arrows
+        return "xrightleftarrows"
+    if variation & 0x10 and variation & 0x20:
+        return "xleftrightarrow"
+    return "xleftarrow" if variation & 0x10 else "xrightarrow"
+
+
+def _optional(text: str) -> str:
+    """An optional argument in braces when it holds a bracket, which would end it."""
+    return f"{{{text}}}" if "]" in text or "[" in text else text
 
 
 def _v5_vector(variation: int) -> str:

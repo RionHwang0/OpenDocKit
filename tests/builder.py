@@ -1032,15 +1032,18 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
     notes_list = b"".join(record(0x03F3, struct.pack("<IIIII", persist_id, 0, 0, slide_id, 0)) for persist_id, slide_id in notes_ids)
     document = record(0x0FF0, slide_list, instance=0, container=True)
     embeds = b""
+    stored: dict[bytes, int] = {}  # objects of the same bytes share one storage
     for index, (container_bytes, prog_id, compressed) in sorted((objects or {}).items()):
         import zlib
 
-        body = struct.pack("<I", len(container_bytes)) + zlib.compress(container_bytes) if compressed else container_bytes
-        offsets[persist] = len(stream)
-        stream += record(0x1011, body, instance=1 if compressed else 0)
-        atom = record(0x0FC3, struct.pack("<IIIIII", 0, 0, 100 + index, 0, persist, 0))
+        if container_bytes not in stored:
+            body = struct.pack("<I", len(container_bytes)) + zlib.compress(container_bytes) if compressed else container_bytes
+            offsets[persist] = len(stream)
+            stream += record(0x1011, body, instance=1 if compressed else 0)
+            stored[container_bytes] = persist
+            persist += 1
+        atom = record(0x0FC3, struct.pack("<IIIIII", 0, 0, 100 + index, 0, stored[container_bytes], 0))
         embeds += record(0x0FCC, atom + record(0x0FBA, prog_id.encode("utf-16-le"), instance=2), container=True)
-        persist += 1
     if embeds:
         document += record(0x0409, embeds, container=True)
     if notes_list:

@@ -7,6 +7,7 @@ import pytest
 from opendockit import ConvertOptions, convert
 from opendockit.extractors import legacy
 from opendockit.extractors._mtef import equation_native_latex, mtef_latex, ole_equation_latex
+from opendockit.extractors._ppt_binary import read_ppt
 from tests import builder
 from tests.builder import (
     equation_object,
@@ -181,3 +182,62 @@ class TestInDocuments:
         data = ppt_bytes([("Sheet", [], None)], objects={0: (equation_object(_EQUATION), "Excel.Sheet.8", False)})
 
         assert convert(data, "deck.ppt").text == "## Slide 1: Sheet"
+
+
+class TestWhatTheReviewFound:
+    def test_a_container_olefile_overflows_on_keeps_the_document(self):
+        """A huge mini sector shift makes olefile raise OverflowError: it rejected the whole DOCX or PPTX."""
+        container = bytearray(equation_object(_EQUATION))
+        struct.pack_into("<H", container, 0x20, 63)
+
+        assert ole_equation_latex(bytes(container)) is None
+
+    def test_a_function_is_set_apart_from_what_comes_before(self):
+        equation = mtef_equation(mtef_text("n"), mtef_text("ln", 2), mtef_char("λ", 4))
+
+        assert mtef_latex(equation) == "n ln λ"
+
+    def test_mathtypes_spaces_are_spaces(self):
+        equation = mtef_equation(mtef_text("for", 1), mtef_char("\ueb04", 24), mtef_text("2"), mtef_char("\uef02", 24),
+                                 mtef_text("P"))
+
+        assert mtef_latex(equation) == "for 2 P"
+
+    def test_characters_latex_reads_as_syntax_are_escaped(self):
+        equation = mtef_equation(mtef_text("R&D", 1), mtef_char("~", 6), mtef_text("a_b", 1))
+
+        assert mtef_latex(equation) == "R\\&D∼a\\_b"
+
+    def test_an_optional_argument_holding_a_bracket_is_braced(self):
+        root = mtef_template(_ROOT, 1, mtef_line(mtef_text("x")), mtef_line(mtef_char("[", 2), mtef_text("n"),
+                                                                             mtef_char("]", 2)))
+
+        assert mtef_latex(mtef_equation(root)) == "\\sqrt[{[n]}]{x}"
+
+    @pytest.mark.parametrize(("variation", "command"), [(0, "overleftarrow"), (1, "overrightarrow"),
+                                                        (2, "overleftrightarrow")])
+    def test_the_over_arrow_of_equation_editor_3_points_as_its_variation_says(self, variation, command):
+        arrow = mtef_template(47, variation, mtef_line(mtef_text("AB")))
+
+        assert mtef_latex(mtef_equation(arrow)) == f"\\{command}{{AB}}"
+
+    def test_equation_text_of_a_document_is_bounded(self, monkeypatch):
+        """Objects naming one equation again and again wrote it every time; past the budget an equation keeps its
+        preview, as before it was read."""
+        from opendockit.extractors import _mtef
+
+        monkeypatch.setattr(_mtef, "DOCUMENT_LATEX_MAX", 20)
+        budget: dict = {}
+
+        assert [_mtef.charged(budget, "x" * 8) for _ in range(3)] == ["x" * 8, "x" * 8, None]
+
+    def test_a_ppt_storage_named_by_many_objects_is_read_once(self, monkeypatch):
+        from opendockit.extractors import _ppt_binary
+
+        opened = []
+        original = _ppt_binary.ole_equation_latex
+        monkeypatch.setattr(_ppt_binary, "ole_equation_latex", lambda data: opened.append(1) or original(data))
+        shared = (equation_object(_EQUATION), "Equation.3", True)
+        slides = read_ppt(*ppt_bytes([("A", [], None), ("B", [], None)], objects={0: shared, 1: shared}, streams=True))
+
+        assert [slide.texts for slide in slides] == [[("equation", "$E=mc^2$")]] * 2 and len(opened) == 1

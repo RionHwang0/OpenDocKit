@@ -41,7 +41,7 @@ from opendockit.extractors._inline import (
     resolve_strikes,
 )
 from opendockit.extractors._lists import HAND_TYPED_BULLET, MAX_LEVEL, cell_level_mark, format_number, list_item_prefix, start_number
-from opendockit.extractors._mtef import is_equation, ole_equation_latex
+from opendockit.extractors._mtef import charged, is_equation, ole_equation_latex
 from opendockit.extractors._notation import (
     OLE_PLACEHOLDER,
     TableBudget,
@@ -876,10 +876,18 @@ def _ole_equation(shape: object) -> str | None:
     if not is_equation(ole.get("progId")) or not rel_id:
         return None
     try:
-        blob = shape.part.related_part(rel_id).blob
+        part = shape.part.related_part(rel_id)
+        blob = part.blob
     except (KeyError, AttributeError):
         return None
-    return ole_equation_latex(blob) if blob else None
+    if not blob:
+        return None
+    # read once per part, as a VML drawing is (`_ole_preview`)
+    cached = part.__dict__.get("_converter_equation", False)
+    if cached is False:
+        cached = part.__dict__["_converter_equation"] = ole_equation_latex(blob)
+    # the budget of the presentation's equation text, kept on its package
+    return charged(shape.part.package.__dict__.setdefault("_converter_equation_budget", {}), cached)
 
 
 def _ole_preview(shape: object) -> bytes | None:

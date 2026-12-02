@@ -70,7 +70,7 @@ from opendockit.extractors._inline import (
     resolve_inline,
 )
 from opendockit.extractors._lists import HAND_TYPED_BULLET, Numbering, cell_level_mark, is_placeholder_only, list_item_prefix
-from opendockit.extractors._mtef import is_equation, ole_equation_latex
+from opendockit.extractors._mtef import charged, is_equation, ole_equation_latex
 from opendockit.extractors._notation import (
     COMMENT_TARGET_MAX,
     OLE_PLACEHOLDER,
@@ -188,6 +188,7 @@ class _DocxRenderer:
         self._main_part = document.part
         self._extraction = extraction
         self.unread_chunks = 0  # count of imported content no extractor can read (RTF, embedded Word documents …). Reported as a warning
+        self._equation_budget: dict = {}  # equation text written so far (`_mtef.charged`)
         self.unread_ole = 0  # count of OLE objects (w:object) left as a bare placeholder with no preview picture. Reported as a warning
         self.omitted_rows = 0  # count of rows dropped by the table grid cell limit (`TableGrid.omitted_rows`). Reported as a warning
         self.placeholders = _placeholder_texts(self._part)  # glossary docPart name → placeholder text (`_keep_filled_placeholders`)
@@ -962,7 +963,13 @@ class _DocxRenderer:
         rel_id = embedded.get(f"{{{_R}}}id")
         part = self._part.related_parts.get(rel_id) if rel_id else None
         blob = getattr(part, "blob", None)
-        return ole_equation_latex(blob) if blob else None
+        if not blob:
+            return None
+        # read once per part: two thousand objects naming one part parsed it two thousand times (43 s for 39 KB)
+        cached = part.__dict__.get("_converter_equation", False)
+        if cached is False:
+            cached = part.__dict__["_converter_equation"] = ole_equation_latex(blob)
+        return charged(self._equation_budget, cached)
 
     def _object_block(self, element: etree._Element) -> str:
         """Chart (c:chart, cx:chart) or SmartArt (dgm:relIds) inside a paragraph → a separate block. An empty string if the part
