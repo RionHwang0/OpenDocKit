@@ -157,6 +157,7 @@ from opendockit.extractors._pdf_pdfminer import (
 )
 from opendockit.extractors._pdf_pieces import _place_xobject_lines, _rejoined_lines
 from opendockit.extractors._pdf_placed_runs import _repair_placed_runs
+from opendockit.extractors._pdf_price_lists import _extract_price_lists
 from opendockit.extractors._pdf_reading_order import (
     _read_alternating_sides_in_turn,
     _read_columns_in_turn,
@@ -673,6 +674,7 @@ def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBud
         _extract_aligned_tables(page)
         _extract_banded_tables(page)
         _extract_record_tables(page)
+        _extract_price_lists(page)
         _read_tables_from_the_right(page)
         _join_row_fragments(page)
         _read_columns_in_turn(page)
