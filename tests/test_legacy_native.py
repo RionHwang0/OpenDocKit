@@ -614,6 +614,92 @@ class TestHostileCharacterProperties:
         assert _character_sprms(_sprm(_ITALIC, 1) + struct.pack("<H", _BOLD), 0, 5) == [(_ITALIC, 1)]
 
 
+_HIDDEN, _DELETED = 0x083C, 0x0800
+
+
+class TestHiddenAndDeletedText:
+    """Pinned for docs/decisions/legacy-office.md: hidden text and text deleted with the changes tracked are left out
+    of the native .doc reader's text, as DOCX leaves out w:vanish and w:del."""
+
+    @pytest.mark.parametrize("sprm", [_HIDDEN, _DELETED])
+    @pytest.mark.parametrize("operand", [1, 0x81])
+    def test_text_that_is_gone_is_not_written(self, sprm, operand):
+        text = _formatted("The price is 100 120 euros.", ("100 ", _sprm(sprm, operand)))
+
+        assert text == "The price is 120 euros."
+
+    def test_text_that_says_it_is_shown_is_written(self):
+        text = _formatted("The price is 100 euros.", ("100", _sprm(_HIDDEN, 0)), ("euros", _sprm(_DELETED, 0x80)))
+
+        assert text == "The price is 100 euros."
+
+    def test_text_shown_in_a_hidden_style_is_written_and_what_only_the_style_hides_is_too(self):
+        # (hiding that a style alone gives is not followed, as in DOCX: only what a run says)
+        text = _formatted("Shown and styled.", ("Shown", _sprm(_HIDDEN, 0x81)), istd=3, styles=(0, 0, 0, 0),
+                          style_looks={3: (1, _NO_BASE, _sprm(_HIDDEN, 1), 0)})
+
+        assert text == "Shown and styled."
+
+    def test_the_look_of_what_is_left(self):
+        text = _formatted("A bold gone word here.", ("bold", _sprm(_BOLD, 1)), ("gone ", _sprm(_BOLD, 1) + _sprm(_HIDDEN, 1)),
+                          ("word", _sprm(_BOLD, 1)))
+
+        assert text == "A **bold word** here."
+
+    def test_a_paragraph_of_nothing_else_is_not_written(self):
+        document = doc_bytes([("Kept.", 0, "para"), ("Deleted.", 0, "para"), ("Kept too.", 0, "para")],
+                             looks=((6, 15, _sprm(_DELETED, 1)),))
+
+        assert convert(document, "a.doc").text == "Kept.\n\nKept too."
+
+    def test_a_paragraph_whose_mark_is_gone_runs_on_into_the_next(self):
+        paragraphs = [("Threats: b", 2, "para"), ("biological ones.", 0, "para"), ("Next", 0, "para"), ("Last", 0, "para")]
+        document = doc_bytes(paragraphs, looks=((10, 12, _sprm(_DELETED, 1)), (32, 33, _sprm(_HIDDEN, 1))))
+
+        # (the paragraph is the one whose mark is left: body text here, not the heading of the first; a hidden mark
+        # ends its paragraph all the same)
+        assert convert(document, "a.doc").text == "Threats: biological ones.\n\nNext\n\nLast"
+
+    def test_a_deleted_paragraph_between_two_tables_keeps_them_two(self):
+        row = [("A", 0, "cell"), ("B", 0, "cell"), ("", 0, "row")]
+        document = doc_bytes([*row, ("", 0, "para"), *row, ("x", 0, "para"), ("C", 0, "in"), ("D", 0, "cell"), ("E", 0, "cell"),
+                              ("", 0, "row")], looks=((5, 6, _sprm(_DELETED, 1)), (11, 13, _sprm(_DELETED, 1)), (14, 15, _sprm(_DELETED, 1))))
+
+        table = "| A | B |\n| --- | --- |"
+        assert convert(document, "a.doc").text == f"{table}\n\n{table}\n\n| C<br>D | E |\n| --- | --- |"
+
+    def test_the_mark_of_a_cell_that_is_gone_still_ends_the_cell_and_text_after_the_last_mark_is_kept(self):
+        paragraphs = [("A", 0, "cell"), ("B", 0, "cell"), ("", 0, "row"), ("End", 0, "para")]
+        document = doc_bytes(paragraphs, looks=((1, 2, _sprm(_DELETED, 1)), (9, 10, _sprm(_DELETED, 1))))
+
+        assert convert(document, "a.doc").text == "| A | B |\n| --- | --- |\n\nEnd"
+
+    def test_a_deleted_heading_and_a_cell(self):
+        paragraphs = [("Old title", 1, "para"), ("Title", 1, "para"), ("A", 0, "cell"), ("old", 0, "cell"), ("", 0, "row"),
+                      ("B", 0, "cell"), ("new", 0, "cell"), ("", 0, "row")]
+        document = doc_bytes(paragraphs, looks=((0, 10, _sprm(_DELETED, 1)), (18, 21, _sprm(_HIDDEN, 1))))
+
+        assert convert(document, "a.doc").text == "# Title\n\n| A | |\n| --- | --- |\n| B | new |"
+
+    def test_a_link_whose_text_is_gone_and_a_hidden_instruction(self):
+        text = "See \x13 HYPERLINK \"http://example.org/\" \x14the page\x15 and \x13 HYPERLINK \"http://example.com/\" \x14old\x15."
+        first = text.index(" HYPERLINK")
+        document = doc_bytes([(text, 0, "para")], looks=((first, text.index("\x14"), _sprm(_HIDDEN, 1)),
+                                                         (text.index("old"), text.index("old") + 3, _sprm(_DELETED, 1))))
+
+        assert convert(document, "a.doc").text == "See [the page](http://example.org/) and ."
+
+    def test_in_a_note_and_a_text_box(self):
+        note, box = "A note with old words.", "A box with old words."
+        document = doc_bytes([("Text\x02.", 0, "para")], footnotes=(note,), boxes=((box, 0),),
+                             looks=((9 + note.index("old"), 9 + note.index("words"), _sprm(_DELETED, 1)),
+                                    (10 + len(note) + box.index("old"), 10 + len(note) + box.index("words"), _sprm(_HIDDEN, 1))))
+
+        text = convert(document, "a.doc").text
+
+        assert "A box with words." in text and "[^1]: A note with words." in text
+
+
 def _nine(*first: tuple) -> tuple[tuple, ...]:
     """The nine levels of a list definition: those given, then '%n.' in digits."""
     return tuple(first) + tuple((0, f"%{place}.", 1) for place in range(len(first) + 1, 10))
@@ -724,20 +810,16 @@ class TestLists:
 
         assert text == "10 A\n\n20 B\n\n100% C"
 
-    @pytest.mark.parametrize("gone", [_sprm(0x083C, 1), _sprm(0x083C, 0x81), _sprm(0x0800, 0x81)])
-    def test_a_hidden_or_a_deleted_paragraph_is_no_item(self, gone):
+    @pytest.mark.parametrize(("gone", "expected"), [(_sprm(0x083C, 1), "1. One\n2. Mark\n3. Two"),
+                                                     (_sprm(0x083C, 0x81), "1. One\n2. Mark\n3. Two"),
+                                                     (_sprm(0x0800, 0x81), "1. One\n2. MarkTwo")])
+    def test_a_hidden_or_a_deleted_paragraph_is_no_item(self, gone, expected):
         document = doc_bytes([("One", 0, "para"), ("Gone", 0, "para"), ("Mark", 0, "para"), ("Two", 0, "para")],
                              items={0: (1, 0), 1: (1, 0), 2: (1, 0), 3: (1, 0)}, list_definitions=(_OUTLINE, _BULLETS),
                              looks=((4, 9, gone), (13, 14, gone)))
 
-        # (the text of such a paragraph is still written, a known gap; one whose mark alone is gone is an item)
-        assert convert(document, "a.doc").text == "1. One\n\nGone\n\n2. Mark\n3. Two"
-
-    def test_text_that_is_gone_is_written_as_it_was(self):
-        text = "A bold word here."
-        gone = _formatted(text, ("bold word", _sprm(_BOLD, 1) + _sprm(0x083C, 1)), ("here", _sprm(0x0800, 1)))
-
-        assert gone == "A **bold word** here."
+        # (a paragraph whose mark alone is hidden is an item; one whose mark is deleted runs on into the next)
+        assert convert(document, "a.doc").text == expected
 
     def test_a_number_text_is_text(self):
         definitions = (_nine((_DECIMAL, "# %1", 1), (_DECIMAL, "> %2", 1)), ((_DECIMAL, "%1.\n# In\rto\x0b\x13it", 1),))

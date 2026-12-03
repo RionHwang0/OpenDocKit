@@ -71,8 +71,8 @@ _NUMBER_FORMATS = {0: "decimal", 1: "upperRoman", 2: "lowerRoman", 3: "upperLett
 _FC_PLCF_BTE_CHPX = 12
 _SPRM_ISS, _SPRM_CHARACTER_STYLE = 0x2A48, 0x4A30
 _BOLD, _ITALIC, _STRUCK, _SUPER, _SUB = 1, 2, 4, 8, 16
-# hidden text (sprmCFVanish) and text deleted with the changes tracked (sprmCFRMarkDel): read to know the list items
-# that are not there for who reads the document, never written as a look
+# hidden text (sprmCFVanish) and text deleted with the changes tracked (sprmCFRMarkDel): not written (`_written`), and
+# a paragraph of it is no item of a list
 _VANISHED, _DELETED = 32, 64
 _GONE = _VANISHED | _DELETED
 _TOGGLES = {0x0835: _BOLD, 0x0836: _ITALIC, 0x0837: _STRUCK, 0x2A53: _STRUCK, 0x083C: _VANISHED, 0x0800: _DELETED}
@@ -463,6 +463,7 @@ def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, 
     markers = markers or {}
     fields: list[bool] = []
     hidden = 0  # paragraphs an open instruction has run over
+    carried: list[str] = []  # the texts of the paragraphs before whose marks are gone
 
     def between(start: int, end: int) -> "str | list[str]":
         """The characters of a paragraph, the marks of its notes written as their labels (one piece a character)."""
@@ -479,14 +480,32 @@ def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, 
             properties = _Properties(0, char == "\x07", False)
         written = looks.of(offsets, first, index, properties.istd) if looks is not None and current else None
         text = _shown_text(current, fields, written, links)
-        item = items.of(properties) if items is not None else None
-        if item is not None and looks is not None and looks.vanished(offsets, first, index + 1, properties.istd):
-            item = None
         first = index + 1
         hidden = hidden + 1 if fields and not all(fields) else 0
         if hidden > _INSTRUCTION_PARAGRAPHS:
             fields.clear()
             hidden = 0
+        item = items.of(properties) if items is not None else None
+        if looks is not None and looks.some_gone and index < len(offsets):
+            gone = looks.gone_at(offsets[index], properties.istd)
+            # A paragraph whose mark is deleted runs on into the next, as Word shows the document once the change is
+            # taken: the 'B' left of a deleted line stood alone before 'iological threats', and a deleted chapter
+            # title was an empty heading that counted. Outside a table: the paragraphs of a cell stay its own
+            # (Pinned by: test_legacy_native.py::TestHiddenAndDeletedText)
+            in_table = properties.in_table or char == "\x07"
+            if gone & _DELETED and not in_table:
+                carried.append(text)
+                continue
+            if carried:
+                if in_table:
+                    paragraphs.append(Paragraph(text="".join(carried)))
+                else:
+                    text = "".join(carried) + text
+                carried.clear()
+            # A hidden mark ends its paragraph all the same (one document hides the marks of a run of numbered
+            # paragraphs, and they are paragraphs in LibreOffice too); a paragraph hidden whole is no item of a list
+            if gone and item is not None and not text.strip():
+                item = None
         paragraphs.append(Paragraph(text=text, level=levels.get(properties.istd, 0),
                                     in_table=properties.in_table or char == "\x07", row_end=properties.row_end and char == "\x07",
                                     cell_end=char == "\x07", item=item))
@@ -494,7 +513,9 @@ def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, 
         last = min(len(characters), len(offsets))
         written = looks.of(offsets, first, last, looks.style_at(offsets[last - 1])) if looks is not None and first < last else None
         tail = between(first, len(characters))
-        paragraphs.append(Paragraph(text=_shown_text(tail, fields, written if written and len(written) == len(tail) else None, links)))
+        carried.append(_shown_text(tail, fields, written if written and len(written) == len(tail) else None, links))
+    if carried:
+        paragraphs.append(Paragraph(text="".join(carried)))
     return paragraphs
 
 
@@ -795,6 +816,8 @@ class _Looks:
         self._stressed = stressed
         self._kept = ~hidden
         self._seen: dict[tuple[int, int], int] = {}  # (run, paragraph style) → look
+        # whether any run says that its text is hidden or deleted: in few documents, and only they are asked of each mark
+        self.some_gone = any(_TOGGLES.get(sprm, 0) & _GONE for run in runs for sprm, _ in run[2])
 
     def style_at(self, offset: int) -> int:
         """The style of the paragraph that holds the character at `offset`; 0, the style of body text, when none does."""
@@ -819,23 +842,16 @@ class _Looks:
             look |= self._styles.get(named, 0) & ~own & (_BOLD | _ITALIC)
         return look & self._kept | _looked(sprms, under) & _GONE
 
-    def vanished(self, offsets: list[int], first: int, end: int, istd: int) -> bool:
-        """Is the paragraph at `offsets[first:end]`, its mark the last of them, hidden or deleted text from end to
-        end? Such a paragraph is not there for who reads the document, and no item of a list. Only what a run says is read: the
-        mark is looked at first, and a paragraph whose mark is shown is not walked."""
-        runs, starts, seen = self._runs, self._starts, self._seen
-        end = min(end, len(offsets))
-        for place in range(end - 1, first - 1, -1):
-            offset = offsets[place]
-            index = bisect_right(starts, offset) - 1
-            if index < 0 or not runs[index][0] <= offset < runs[index][1]:
-                return False
-            look = seen.get((index, istd), -1)
-            if look < 0:
-                look = seen[index, istd] = self._look(index, istd)
-            if not look & _GONE:
-                return False
-        return first < end
+    def gone_at(self, offset: int, istd: int) -> int:
+        """Whether the character at `offset`, in a paragraph of the style `istd`, is hidden (`_VANISHED`) or deleted
+        (`_DELETED`) text; 0 when it is neither."""
+        index = bisect_right(self._starts, offset) - 1
+        if index < 0 or not self._runs[index][0] <= offset < self._runs[index][1]:
+            return 0
+        look = self._seen.get((index, istd), -1)
+        if look < 0:
+            look = self._seen[index, istd] = self._look(index, istd)
+        return look & _GONE
 
     def of(self, offsets: list[int], first: int, end: int, istd: int) -> list[int] | None:
         """The look of each character at `offsets[first:end]` in a paragraph of the style `istd`; None when every one
@@ -865,7 +881,6 @@ class _Looks:
                     look = seen.get((index, istd), -1)
                     if look < 0:
                         look = seen[index, istd] = self._look(index, istd)
-                    look &= ~_GONE
                     marked = marked or look != 0
                 else:
                     # up to the next run that holds properties
@@ -1011,9 +1026,12 @@ def _shown_text(text: "str | list[str]", stack: list[bool] | None = None, looks:
 
 def _written(text: str, look: int) -> str:
     """`text` between the temporary marks of its look, as the other formats set them (`_docx_runs`): the script inside,
-    then the strike-through, then bold and italic."""
+    then the strike-through, then bold and italic. Text that is hidden or deleted is not written, as DOCX leaves
+    out a run with w:vanish and a w:del (Pinned by: test_legacy_native.py::TestHiddenAndDeletedText)."""
     if not look:
         return text
+    if look & _GONE:
+        return ""
     if look & (_SUPER | _SUB):
         text = mark_script(text, SUPERSCRIPT if look & _SUPER else SUBSCRIPT)
     if look & _STRUCK:
