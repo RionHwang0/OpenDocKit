@@ -42,7 +42,7 @@ from pdfplumber.page import PDFPageAggregatorWithMarkedContent
 
 from opendockit.exceptions import DocumentTooLargeError
 from opendockit.extractors._pdf_bidi import _RIGHT_TO_LEFT, _is_mark
-from opendockit.extractors._pdf_model import _SYMBOL_BULLETS
+from opendockit.extractors._pdf_model import _ARTIFACT, _SYMBOL_BULLETS
 from opendockit.extractors._symbols import symbol_glyph
 
 
@@ -1433,10 +1433,12 @@ def _begin_tag_nested(self: PDFPageAggregatorWithMarkedContent, tag: object, pro
     item = getattr(self, "cur_item", None)
     stack = self.__dict__.setdefault(_TAGS, [])
     stack.append((self.cur_tag, self.cur_mcid, _actual_text(props), item, len(item._objs) if item is not None else 0))
-    around = self.cur_mcid
+    around, outside = self.cur_mcid, self.cur_tag == _ARTIFACT
     _begin_tag_flat(self, tag, props)
     if self.cur_mcid is None:
         self.cur_mcid = around
+    if outside:
+        self.cur_tag = _ARTIFACT  # a sequence inside an artifact is part of it (`_pdf_margins._marked_keys`)
     return None
 
 

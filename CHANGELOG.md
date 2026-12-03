@@ -31,6 +31,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: the header and footer a document marks as such are written once.** What a PDF marks as no part of its content
+  (`/Artifact`) and repeats on two pages or more, wherever it stands on them, keeps its first copy where it is and
+  loses the later ones: a title four lines deep over each page, the footer of a two-page letter. Page numbers marked so
+  go from every page. On 4,157 tagged real PDFs 1,483 repeated lines go from 246 documents; nothing is added or moved,
+  and no word besides page counts is lost. No scorecard moves.
+
 - **PDF: an outline title over several lines is one heading, also beside other text.** A title in a box beside the
   text, or over two lines of one column of a paper, has the other column's lines between its own down the page and was
   not found; a title whose lines stood far apart came out as two or three headings ('# 1' / '# Introduction'). Titles are
