@@ -29,6 +29,7 @@ from opendockit.extractors._html_base import (
     builder_for_document,
     parse_html,
 )
+from opendockit.extractors._html_css import hide_by_style_rules
 from opendockit.extractors._html_dom import (
     _closed_after,
     _closed_at_the_end,
@@ -486,6 +487,7 @@ def _extract(text: str, encoding: str, options: ConvertOptions,
         metadata["title"] = title
 
     _reopen_raw_text_elements(soup, _closed_at_the_end(text) if closed is None else closed)
+    hide_by_style_rules(soup)
     cut = frozenset() if whole else _open_at_the_end(soup)
     openers: set[int] = set()
     folded = _folded_answers(soup, cut, openers)

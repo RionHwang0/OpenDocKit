@@ -122,6 +122,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **HTML: what a `<style>` rule hides is hidden.** An element hidden by a class or an id (`.hidden { display: none }`)
+  was read as body text, because only the `style` attribute of an element was looked at: the hidden link farm of a
+  hacked page, the trap field of a form, cookie notices, privacy dialogs, 'scroll to top'. A rule that names one
+  element by its class or id and sets `display: none` outside any `@media` now hides it, unless another rule of the
+  page could show it again, one of its other classes says it is shown (`d-md-block`, `md:flex`), or it holds the main
+  content or half the text of the page. A folded answer hidden this way is kept as before. Of 2,300 pages of the web
+  140 change, 74 of them by losing a hidden link farm; no line appears or changes except by losing hidden words. The
+  pass takes 1.5% of the conversion time of a page.
 - **WMF and EMF pictures keep their words.** A chart, a diagram or an object's icon kept as a Windows metafile
   cannot be drawn here and was left as `[Image]`. Without alt text it is now `[Image: …]` with the text the picture
   draws — chart labels, the boxes of a diagram, the caption of an icon — in the code page of each font. 38 of the 58
