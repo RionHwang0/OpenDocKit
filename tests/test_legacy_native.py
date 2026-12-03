@@ -4,7 +4,7 @@ import struct
 
 import pytest
 
-from opendockit import convert
+from opendockit import ConvertOptions, convert
 from opendockit.exceptions import UnsupportedFormatError
 from opendockit.extractors import legacy
 from tests.builder import doc_bytes, ole_container
@@ -200,3 +200,130 @@ class TestWhatTheSecondReviewFound:
         text = convert(doc_bytes([("See\x02 this.", 0, "para")], footnotes=(note,)), "a.doc").text
 
         assert text.endswith("[^1]: a result end")
+
+
+class TestHyperlinks:
+    """The result of a HYPERLINK field is a link to the address its instruction names (`_doc_binary._shown_text`)."""
+
+    @staticmethod
+    def _text(*paragraphs: tuple[str, int, str], options: ConvertOptions | None = None, **kwargs) -> str:
+        return convert(doc_bytes(list(paragraphs), **kwargs), "a.doc", options or ConvertOptions()).text
+
+    def test_the_result_of_a_hyperlink_field_is_a_link(self):
+        """Of 254 public government documents 62 hold such fields, 239 in all: each was its text alone."""
+        text = self._text(('See \x13 HYPERLINK "http://www.ed.gov/pubs/" \x14the list of publications\x15 for more.', 0, "para"))
+
+        assert text == "See [the list of publications](http://www.ed.gov/pubs/) for more."
+
+    def test_a_bookmark_of_the_address_is_its_fragment_and_a_bookmark_alone_is_no_link(self):
+        text = self._text(('\x13 HYPERLINK "http://example.org/a" \\l "part2" \x14Part two\x15 and '
+                           '\x13 HYPERLINK \\l "intro" \x14the introduction\x15', 0, "para"))
+
+        assert text == "[Part two](http://example.org/a#part2) and the introduction"
+
+    @pytest.mark.parametrize("address", ["javascript:alert(1)", "file:///etc/passwd", "C:\\\\reports\\\\a.doc"])
+    def test_an_address_that_is_not_kept_leaves_the_text(self, address):
+        assert self._text((f'\x13 HYPERLINK "{address}" \x14the report\x15', 0, "para")) == "the report"
+
+    def test_a_link_in_a_cell_in_a_heading_and_in_a_note(self):
+        link = '\x13 HYPERLINK "http://example.org/x" \x14here\x15'
+        text = self._text((f"Title {link}", 1, "para"), (f"Cell {link}", 0, "cell"), ("Other", 0, "cell"), ("", 0, "row"),
+                          ("Text\x02", 0, "para"), footnotes=(f"Note {link}",))
+
+        assert "# Title [here](http://example.org/x)" in text
+        assert "| Cell [here](http://example.org/x) | Other |" in text
+        assert "Note [here](http://example.org/x)" in text
+
+    def test_links_are_text_when_they_are_not_kept(self):
+        text = self._text(('\x13 HYPERLINK "http://example.org/x" \x14here\x15', 0, "para"), options=ConvertOptions(keep_links=False))
+
+        assert text == "here"
+
+    def test_a_field_inside_the_result_is_shown_by_its_result_in_the_link(self):
+        text = self._text(('\x13 HYPERLINK "http://example.org/x" \x14page \x13 PAGE \x147\x15 of it\x15', 0, "para"))
+
+        assert text == "[page 7 of it](http://example.org/x)"
+
+    def test_a_hyperlink_inside_another_field_is_text(self):
+        text = self._text(('\x13 REF a \x14see \x13 HYPERLINK "http://example.org/x" \x14here\x15 now\x15', 0, "para"))
+
+        assert text == "see here now"
+
+    def test_a_link_that_runs_over_a_paragraph_mark_is_text(self):
+        text = self._text(('\x13 HYPERLINK "http://example.org/x" \x14first', 0, "para"), ("second\x15 after", 0, "para"))
+
+        assert text == "first\n\nsecond after"
+
+    def test_the_text_of_a_document_cannot_forge_a_link(self):
+        """The control characters between which a link is written (`_inline`) are no text of a document."""
+        text = self._text(("click \x12here\x13http://evil.example/\x14 now \x0f\x10\x11", 0, "para"), word6=True)
+
+        assert "evil.example" not in text or "](" not in text
+        assert not any(ord(char) < 0x20 and char not in "\n\t" for char in text)
+
+    def test_text_that_would_close_the_link_is_escaped(self):
+        text = self._text(('\x13 HYPERLINK "http://example.org/x" \x14a](http://evil.example) [b\x15', 0, "para"))
+
+        assert "(http://example.org/x)" in text and "](http://evil.example)" not in text.replace("\\]", "")
+
+    def test_an_instruction_of_any_length_is_read_once(self):
+        long = "x" * 6_000
+        text = self._text((f'\x13 HYPERLINK "http://example.org/{long}" \x14here\x15', 0, "para"))
+
+        assert text == "here"  # the address is cut with the instruction: no link to half an address
+
+    def test_an_address_without_quotes_cut_with_its_instruction_is_no_link_either(self):
+        text = self._text((f'\x13 HYPERLINK http://example.org/{"x" * 6_000} \x14here\x15 and '
+                           f'\x13 HYPERLINK {" " * 4_070}http://example.org/abc.exe?real=1 \x14there\x15', 0, "para"))
+
+        assert text == "here and there"
+
+    @pytest.mark.parametrize("result", ["", "\x01", " \x0b "])
+    def test_a_link_that_shows_nothing_is_nothing(self, result):
+        """A linked picture, an empty result: the marks of the link made a heading of nothing ('##') and an empty note."""
+        link = f'\x13 HYPERLINK "http://example.org/x" \x14{result}\x15'
+        text = self._text(("Before", 0, "para"), (link, 2, "para"), ("After\x02", 0, "para"), footnotes=(link,))
+
+        assert text == "Before\n\nAfter[^1]"
+
+    @pytest.mark.parametrize("result", ["Chapter one\x0b", "\x0bChapter one", " Chapter one \x0c"])
+    def test_a_line_break_at_the_end_of_a_linked_heading_is_outside_the_link(self, result):
+        link = f'\x13 HYPERLINK "http://example.org/x" \x14{result}\x15'
+
+        assert self._text((link, 1, "para")) == "# [Chapter one](http://example.org/x)"
+        assert self._text((link, 1, "para"), options=ConvertOptions(keep_links=False)) == "# Chapter one"
+
+    def test_a_heading_is_as_long_as_its_text_not_as_its_address(self):
+        link = f'\x13 HYPERLINK "http://example.org/{"a" * 300}" \x14Chapter one\x15'
+
+        assert self._text((link, 1, "para")).startswith("# [Chapter one](http://example.org/aaa")
+
+    def test_a_mark_of_a_link_inside_the_result_is_no_text(self):
+        """0x12 opens a link between the temporary marks: in the text of a document it is a control character."""
+        text = self._text(('\x13 HYPERLINK "http://example.org/x" \x14he\x12re\x0f\x10\x11\x15', 0, "para"))
+
+        assert text == "[here](http://example.org/x)"
+
+    def test_an_address_with_a_space_in_its_host_is_no_link(self):
+        """'http:// www.nps.gov/volunteer' in a real document: written as 'http://%20www…' it led nowhere."""
+        text = self._text(('\x13 HYPERLINK "http:// www.example.org/volunteer" \x14www.example.org/volunteer\x15 '
+                           '\x13 HYPERLINK "http://example.org/my file.pdf" \x14file\x15', 0, "para"))
+
+        assert text == "www.example.org/volunteer [file](http://example.org/my%20file.pdf)"
+
+    def test_links_in_cells_headings_and_notes_are_text_when_they_are_not_kept(self):
+        link = '\x13 HYPERLINK "http://example.org/x" \x14here\x15'
+        text = self._text((f"Title {link}", 1, "para"), (f"Cell {link}", 0, "cell"), ("Other", 0, "cell"), ("", 0, "row"),
+                          ("Text\x02", 0, "para"), footnotes=(f"Note {link}",), options=ConvertOptions(keep_links=False))
+
+        assert "example.org" not in text and "# Title here" in text and "| Cell here | Other |" in text and "Note here" in text
+
+    def test_a_field_inside_the_instruction_makes_no_link(self):
+        text = self._text(('\x13 HYPERLINK "http://example.org/\x13 REF a \x14b\x15" \x14here\x15', 0, "para"))
+
+        assert text == "here"
+
+    def test_a_result_of_control_characters_alone_is_no_link(self):
+        text = self._text(('a \x13 HYPERLINK "http://example.org/x" \x14\x03\x04\x15 b', 0, "para"))
+
+        assert "](" not in text and "example.org" not in text
