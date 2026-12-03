@@ -124,7 +124,8 @@ def read_ppt(document: bytes, current_user: bytes) -> list[Slide]:
             if notes is not None:
                 # every text box of the notes page: its body, or a text box of another kind (a deck that keeps its notes
                 # in a box of its own)
-                slide.notes = [text for _, text in reader.slide_texts(notes, [])[0] if isinstance(text, str) and text.strip()]
+                slide.notes = [text for _, text in reader.slide_texts(notes, [], tables=False)[0]
+                               if isinstance(text, str) and text.strip()]
         slides.append(slide)
     return slides
 
@@ -139,8 +140,8 @@ def _edges(values: list[int]) -> list[int]:
 
 
 def _edge_at(edges: list[int], value: int) -> int:
-    """The number of the last edge at or before `value` (within `_EDGE_TOLERANCE`), 0 at least."""
-    return max(bisect_right(edges, value + _EDGE_TOLERANCE) - 1, 0)
+    """The number of the edge (`_edges`) that `value`, one of the values it was made from, is."""
+    return max(bisect_right(edges, value) - 1, 0)
 
 
 def _current_edit(current_user: bytes) -> int:
@@ -265,11 +266,12 @@ class _Records:
                 break
         return found
 
-    def slide_texts(self, container: tuple[int, int, int],
-                    outline: list[tuple[int, str]]) -> tuple[list[tuple[int, "str | Table"]], int | None]:
+    def slide_texts(self, container: tuple[int, int, int], outline: list[tuple[int, str]], *,
+                    tables: bool = True) -> tuple[list[tuple[int, "str | Table"]], int | None]:
         """(text type, text) of the text boxes of a slide or notes container in their order, and the persist id of its
         notes. A text box that refers to the list of slides (OutlineTextRefAtom) takes that text. A group of shapes that
-        is a table is one entry, (`_TABLE`, its `Table`), in place of the text boxes of its cells."""
+        is a table is one entry, (`_TABLE`, its `Table`), in place of the text boxes of its cells; without `tables` (a notes page,
+        whose text is written as lines) its cells are text boxes like any other."""
         texts: list[tuple[int, str | Table]] = []
         notes_id = None
         used: set[int] = set()
@@ -279,7 +281,7 @@ class _Records:
             if body < read_to:
                 continue
             if record_type == _SHAPE_GROUP:
-                table = self._table(body, end, outline, used)
+                table = self._table(body, end, outline, used) if tables else None
                 if table is not None:
                     texts.append((_TABLE, table))
                     read_to = end
@@ -338,12 +340,15 @@ class _Records:
         at = body
         while at + 8 <= end:
             _, count, record_type, length = _header(self._document, at)
+            after = at + 8 + length
+            if after > end:
+                break
             if record_type in _SHAPE_PROPERTIES:
                 for place in range(min(count, length // 6)):
                     name, value = struct.unpack_from("<HI", self._document, at + 8 + 6 * place)
                     if name & 0x3FFF == _TABLE_PROPERTIES:
                         return bool(value & 1)
-            at += 8 + length
+            at = after
         return False
 
     def _table(self, body: int, end: int, outline: list[tuple[int, str]], used: set[int]) -> Table | None:
@@ -351,22 +356,33 @@ class _Records:
         box are its cells, set on the rows and columns their edges make.
 
         PowerPoint keeps the cells from the last to the first, and nothing but its place says which row and column a
-        cell is in or how many it spans; read as text boxes in their order, a table was a list of its cells backwards."""
+        cell is in or how many it spans; read as text boxes in their order, a table was a list of its cells backwards.
+
+        Deliberate: the group is a table only when every text box in it is the one text box of a cell with a place, and
+        the cells are `_CELLS_MAX` at most. Otherwise it is read as before, its text boxes in their order: a text box
+        in a group inside the group, in a shape without a place or with an empty one, or in the first shape would be in
+        no cell, and its text was lost. Nothing is taken from the list of slides before that is known."""
         shapes = [(start, stop) for record_type, start, stop in self._shapes(body, end) if record_type == _SHAPE]
-        if len(shapes) < 2 or not self._is_table(*shapes[0]):
+        if len(shapes) < 2 or len(shapes) - 1 > _CELLS_MAX or not self._is_table(*shapes[0]):
             return None
-        placed: list[tuple[int, int, int, int, str]] = []
-        for start, stop in shapes[1:_CELLS_MAX + 1]:
-            anchor, text = None, None
+        cells: list[tuple[int, int, int, int, int, int]] = []
+        for start, stop in shapes[1:]:
+            anchor, box, boxes = None, None, 0
             for record_type, first, last in self._shapes(start, stop):
                 if record_type == _CHILD_ANCHOR and last - first >= 16:
                     anchor = struct.unpack_from("<iiii", self._document, first)
                 elif record_type == _CLIENT_TEXTBOX:
-                    text = "\n".join(piece for _, piece in self._text_box(first, last, outline, used))
-            if anchor is not None and text is not None and anchor[0] < anchor[2] and anchor[1] < anchor[3]:
-                placed.append((*anchor, text))
-        if not placed:
+                    box, boxes = (first, last), boxes + 1
+            if box is None:
+                continue  # a border line
+            if boxes > 1 or anchor is None or anchor[0] >= anchor[2] or anchor[1] >= anchor[3]:
+                return None
+            cells.append((*anchor, *box))
+        inside = sum(record_type == _CLIENT_TEXTBOX for _, _, record_type, _, _ in self._children(body, end))
+        if not cells or inside != len(cells):
             return None
+        placed = [(left, top, right, bottom, "\n".join(piece for _, piece in self._text_box(first, last, outline, used)))
+                  for left, top, right, bottom, first, last in cells]
         columns = _edges([left for left, _, _, _, _ in placed])
         rows = _edges([top for _, top, _, _, _ in placed])
         table = Table()

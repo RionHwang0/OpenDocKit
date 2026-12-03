@@ -30,6 +30,7 @@ from opendockit.exceptions import (
     UnsupportedFormatError,
 )
 from opendockit.extractors._doc_binary import DocFormatError, doc_blocks, read_doc, read_word6, table_stream_name
+from opendockit.extractors._notation import omitted_rows_warning
 from opendockit.extractors._ole import OleFile, OleStreams
 from opendockit.extractors._package import uncompressed_size
 from opendockit.extractors._ppt_binary import PptFormatError, read_ppt
@@ -663,6 +664,8 @@ def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
                     grid.place_or_next(row, column, "\n".join(line.strip() for line in cell.split("\n") if line.strip()),
                                        row_span=rows, col_span=columns)
                 blocks.append(grid.render())
+                if grid.omitted_rows():
+                    extraction.warnings.append(omitted_rows_warning(grid.omitted_rows()))
                 continue
             lines = [line.strip() for line in text.split("\n") if line.strip()]
             blocks.append("\n".join(f"- {escape_block_marks(line)}" for line in lines) if role == "body"

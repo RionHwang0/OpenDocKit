@@ -10,8 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **`.ppt` without LibreOffice: tables.** A table of a PowerPoint 97-2003 presentation read in Python is written as a
   table: it was a list of its cells from the last to the first. The rows, columns and merged cells come from the places
-  of the cells. All 36 presentations with a table among 207 public ones now have theirs, 584 of 607 rows the same as
-  through LibreOffice.
+  of the cells. All 36 presentations with a table among 207 public ones now have theirs, 584 of 607 rows the same text as
+  through LibreOffice. A group that holds text outside its cells is read as before, so no text is lost.
 
 ### Fixed
 

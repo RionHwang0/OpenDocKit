@@ -972,7 +972,8 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
               listed: list[int] | None = None, edit_loop: bool = False, streams: bool = False, numbered: bool = False,
               hidden: frozenset[int] = frozenset(), edits: int = 1, references: int = 1,
               objects: dict[int, tuple[bytes, str, bool]] | None = None,
-              tables: dict[int, list[tuple[int, int, int, int, str | None]]] | None = None, table_flag: int = 1):
+              tables: dict[int, list[tuple]] | None = None, table_flag: int = 1,
+              table_properties: bytes | None = None, table_first_text: str | None = None, notes_table: list[tuple] | None = None):
     """A PowerPoint 97-2003 presentation ([MS-PPT]) built in memory: each (title, [(text type, text)], notes) is a slide
     whose text boxes hold its title (text type 0) and its texts, with a notes page holding `notes`. With `outline` the
     slide texts are kept in the document's list of slides and the text boxes refer to them (OutlineTextRefAtom). `listed`
@@ -985,7 +986,10 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
     embedded OLE object: (its compound file, its ProgID, whether its storage is compressed). `tables` puts on a slide (by
     index) a table as PowerPoint keeps one: a group of shapes whose first says it is a table (`table_flag`, bit 0 of
     property 0x039F), then a shape for each (left, top, right, bottom, text) from the last cell to the first, with its
-    place in the group and its text box; a text None is a shape without a text box (a border line)."""
+    place in the group and its text box; a text None is a shape without a text box (a border line), a place None a shape
+    without one, an int text a reference to that entry of the list of slides, and a bytes entry is put in the group as
+    it is (a group inside it). `table_properties` replaces the record of the properties of the first shape (a damaged
+    one), `table_first_text` gives that shape a text box, and `notes_table` puts a table on each notes page."""
     import struct
 
     def record(record_type: int, body: bytes, *, instance: int = 0, container: bool = False) -> bytes:
@@ -1016,20 +1020,31 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
         if objects and index in objects:  # a shape whose client data names the object (ExObjRefAtom)
             shape = record(0xF004, record(0xF011, record(0x0BC1, struct.pack("<I", 100 + index)), container=True),
                            container=True)
+        def table_group(cells: list[tuple]) -> bytes:
+            properties = (record(0xF122, struct.pack("<HI", 0x039F, table_flag), instance=1)
+                          if table_properties is None else table_properties)
+            group = record(0xF004, record(0xF009, struct.pack("<iiii", 0, 0, 5000, 3000)) + properties
+                           + (text_box(4, table_first_text) if table_first_text is not None else b""), container=True)
+            for cell in reversed(cells):
+                if isinstance(cell, bytes):
+                    group += cell
+                    continue
+                *place, text = cell
+                box = b"" if text is None else text_box(4, None, text) if isinstance(text, int) else text_box(4, text)
+                anchor = record(0xF00F, struct.pack("<iiii", *place)) if place[0] is not None else b""
+                group += record(0xF004, anchor + box, container=True)
+            return record(0xF003, group, container=True)
+
         if tables and index in tables:
-            group = record(0xF004, record(0xF009, struct.pack("<iiii", 0, 0, 5000, 3000))
-                           + record(0xF122, struct.pack("<HI", 0x039F, table_flag), instance=1), container=True)
-            for left, top, right, bottom, text in reversed(tables[index]):
-                group += record(0xF004, record(0xF00F, struct.pack("<iiii", left, top, right, bottom))
-                                + (text_box(4, text) if text is not None else b""), container=True)
-            shape += record(0xF003, group, container=True)
+            shape += table_group(tables[index])
         offsets[persist] = len(stream)
         stream += record(0x03EE, atom + info + boxes + shape + number_box, container=True)
         slide_ids.append((persist, all_texts))
         persist += 1
         if notes:
             offsets[persist] = len(stream)
-            stream += record(0x03F0, text_box(2, notes) + number_box, container=True)
+            stream += record(0x03F0, text_box(2, notes) + (table_group(notes_table) if notes_table else b"") + number_box,
+                             container=True)
             notes_ids.append((persist, notes_slide_id))
             persist += 1
     slide_list = b""
