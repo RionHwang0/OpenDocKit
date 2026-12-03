@@ -214,13 +214,34 @@ def relink_lines(lines: list[_Line], entries: list[tuple[str, str, float, float,
             line.links = _without_overlaps(found)
 
 
+def _in_cells(links: list[tuple[str, str, float, float, float, float]], cells: tuple[tuple[int, float, float, float, float], ...],
+              from_the_right: bool) -> list[tuple[str, str, float, float, float, float]] | None:
+    """The links in the order a ruled table writes them, from the cell each lies in (`cells`: row written in, x0, top, x1,
+    bottom): by row, in a row by cell from the left (or the right), in a cell by line as `_in_cell_order` orders them —
+    links of one line whose middles differ a little (two fonts on one baseline) were swapped when ordered by height
+    (an independent review). None when a link lies in no cell or in more than one."""
+    by_cell: dict[tuple[float, float], list[tuple[str, str, float, float, float, float]]] = {}
+    for entry in links:
+        x, y = (entry[2] + entry[3]) / 2, (entry[4] + entry[5]) / 2
+        holding = [cell for cell in cells if cell[1] <= x <= cell[3] and cell[2] <= y <= cell[4]]
+        if len(holding) != 1:
+            return None
+        row, x0, _, x1, _ = holding[0]
+        by_cell.setdefault((row, -x1 if from_the_right else x0), []).append(entry)
+    ordered = []
+    for key in sorted(by_cell):
+        ordered += _in_cell_order(by_cell[key], from_the_right, check=False)
+    return ordered
+
+
 def _in_cell_order(links: list[tuple[str, str, float, float, float, float]],
-                   from_the_right: bool) -> list[tuple[str, str, float, float, float, float]] | None:
+                   from_the_right: bool, *, check: bool = True) -> list[tuple[str, str, float, float, float, float]] | None:
     """The links in the order a table writes its cells: rows from the top, a row being links whose lines overlap by half
     their height, and in a row from the left (or the right). None when that order is not certain: of two links to
     different addresses, one higher on the page and further right (left, from the right) may stand in the same row of the
     table as the other — a cell of two lines puts its second line lower than the first line of the next cell — and the
-    table writes the left one first (an independent review)."""
+    table writes the left one first (an independent review). With `check` off (the links of one cell) the order is given
+    as found."""
     rows: list[list[tuple[str, str, float, float, float, float]]] = []
     for entry in sorted(links, key=lambda entry: (entry[4] + entry[5]) / 2):
         middle = (entry[4] + entry[5]) / 2
@@ -229,7 +250,7 @@ def _in_cell_order(links: list[tuple[str, str, float, float, float, float]],
         else:
             rows.append([entry])
     rows = [sorted(row, key=lambda entry: entry[2], reverse=from_the_right) for row in rows]
-    if len({entry[1] for entry in links}) > 1:
+    if check and len({entry[1] for entry in links}) > 1:
         if len(links) > _ORDERED_MAX:
             return None
         sign = -1 if from_the_right else 1
@@ -250,14 +271,17 @@ def _occurrences(text: str, linked: str) -> list[int]:
 
 
 def link_table_text(text: str, box: tuple[float, float, float, float],
-                    entries: list[tuple[str, str, float, float, float, float]], *, from_the_right: bool = False) -> str:
+                    entries: list[tuple[str, str, float, float, float, float]], *, from_the_right: bool = False,
+                    cells: tuple[tuple[int, float, float, float, float], ...] = ()) -> str:
     """The written text of a table (`box`: x0, top, x1, bottom) with the links of the page that lie in it written in its
     cells. Tables are made from characters, lines and pieces in many ways, so the links are placed in the text written:
     each link's text is looked for in it, and the links of one text are placed only when the table holds that text as many
     times as there are links with it, in the order the table writes its cells — rows from the top (links whose lines
     overlap by half their height are one row, though their tops differ a little), and in a row from the left, or from the
     right in a table written from the right. A text the table holds more often or less often, or whose links to
-    different addresses have no certain order (`_in_cell_order`), is left as text. Links whose text holds the characters of
+    different addresses have no certain order, is left as text. In a ruled table whose rows are known (`cells`, from
+    `_pdf_paragraphs._link_cells`) the order is that of the cells the links lie in (`_in_cells`), certain; elsewhere it
+    is guessed from the links' places and left out when not certain (`_in_cell_order`). Links whose text holds the characters of
     the inline marks are left out, and table text past `_TABLE_WORK` characters searched keeps the rest as text
     (Pinned by: test_pdf_links.py::TestLinksInTables)."""
     x0, top, x1, bottom = box
@@ -274,7 +298,11 @@ def link_table_text(text: str, box: tuple[float, float, float, float],
         work += len(text)
         if work > _TABLE_WORK:
             break
-        ordered = _in_cell_order(links, from_the_right)
+        by_cells = None
+        if cells and len(links) <= _ORDERED_MAX:
+            work += len(links) * len(cells)
+            by_cells = _in_cells(links, cells, from_the_right) if work <= _TABLE_WORK else None
+        ordered = by_cells or _in_cell_order(links, from_the_right)
         if ordered is None or _MARK_CHARACTERS.search(linked):
             continue
         starts = _occurrences(text, linked)

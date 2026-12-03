@@ -300,16 +300,55 @@ class TestAddressWrittenOut:
 class TestLinksInTablesReviewed:
     """Found by an independent review."""
 
-    def test_links_of_one_text_whose_order_is_not_certain_stay_text(self):
+    def test_links_of_a_ruled_table_take_the_order_of_their_cells(self):
         """The left cell of a row holds two lines and its link is on the second, lower than the right cell's link to
-        another address: ordered by height the addresses were swapped."""
+        another address: ordered by height the addresses were swapped. The cells of a ruled table say which is first."""
         texts = [(76, 114, "Doc"), (76, 127, "Link"), (226, 114, "Link")]
         data = _placed(texts, [(1, "https://a.example/left"), (2, "https://b.example/right")],
                        grid=((72, 222, 372), (100, 140)))
 
         text = convert(data, "a.pdf").sections[0].text
 
-        assert "](" not in text and text.count("Link") == 2
+        assert "| Doc<br>[Link](https://a.example/left) | [Link](https://b.example/right) |" in text
+
+    def test_two_links_on_one_line_of_a_cell_keep_their_order_in_two_fonts(self):
+        """The right link in another font on the same baseline has its middle a little higher: ordered by height inside
+        the cell the two addresses were swapped."""
+        from reportlab.lib.pagesizes import A4
+        from reportlab.pdfgen import canvas
+
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer, pagesize=A4)
+        height = A4[1]
+        for y in (100, 130, 160):
+            pdf.line(72, height - y, 372, height - y)
+        for x in (72, 222, 372):
+            pdf.line(x, height - 100, x, height - 160)
+        pdf.setFont("Helvetica", 10)
+        for x, y, text in ((76, 118, "Name"), (226, 118, "Info"), (76, 148, "Doc"), (226, 148, "Link")):
+            pdf.drawString(x, height - y, text)
+        pdf.setFont("Courier", 10)
+        pdf.drawString(260, height - 148, "Link")
+        pdf.linkURL("https://a.example/first", (226, height - 151, 246, height - 138), relative=0)
+        pdf.linkURL("https://b.example/second", (260, height - 151, 285, height - 138), relative=0)
+        pdf.save()
+
+        text = convert(buffer.getvalue(), "a.pdf").sections[0].text
+
+        assert text.index("(https://a.example/first)") < text.index("(https://b.example/second)")
+
+    def test_links_of_one_text_whose_order_is_not_certain_stay_text(self):
+        """Without the cells, a link higher and further right than another to a different address may stand in the same
+        row of the table, and be written after it."""
+        from opendockit.extractors._pdf_links import link_table_text
+
+        entries = [("Link", "https://a.example/left", 76, 95, 121, 131), ("Link", "https://b.example/right", 226, 245, 108, 118)]
+        text = "| Doc<br>Link | Link |"
+
+        assert link_table_text(text, (72, 100, 372, 140), entries) == text
+        cells = ((0, 72, 100, 222, 140), (0, 222, 100, 372, 140))
+        assert link_table_text(text, (72, 100, 372, 140), entries, cells=cells) == (
+            "| Doc<br>[Link](https://a.example/left) | [Link](https://b.example/right) |")
 
     def test_a_link_over_a_line_with_a_low_rectangle_is_written_in_its_cell(self):
         """A rectangle tighter than the line's box covered the line yet started below its top: the link was recorded
