@@ -180,6 +180,60 @@ class TestWhichPlaceOfATitle:
         assert text.startswith("# 1.1 Purpose\n\n# 1.2 Scope\n\n")
 
 
+class TestNumberedTitles:
+    """The outline gives a section's title without its number, the page sets the number before it."""
+
+    def test_a_title_after_its_number_is_a_heading(self):
+        items = [(60, "2.6. Statistical Analysis", 10, "Helvetica"), *_body(80), (130, "III.3.3 Fundación de la Sidra", 10,
+                 "Helvetica"), *_body(150)]
+        outline = [("Statistical Analysis", 0, None), ("Fundación de la Sidra", 1, None)]
+        text = convert(_page_of_lines(items, outline), "a.pdf").sections[0].text
+
+        assert text.startswith("# 2.6. Statistical Analysis\n\n")
+        assert "\n## III.3.3 Fundación de la Sidra\n" in text
+
+    def test_a_word_before_the_title_is_no_number(self):
+        """'A Study of Rivers' is no number and its title: the article belongs to the sentence."""
+        items = [(60, "A Study of Rivers", 10, "Helvetica"), *_body(80)]
+        text = convert(_page_of_lines(items, [("Study of Rivers", 0, None)]), "a.pdf").sections[0].text
+
+        assert "#" not in text
+
+    def test_a_number_with_no_title_after_it_is_not_joined_to_the_title_under_it(self):
+        """'45 %' over 'Results': the figure is no section number, and the heading is the title alone."""
+        items = [*_body(60), (100, "45 %", 10, "Helvetica"), (114, "Results", 10, "Helvetica"), *_body(130)]
+        text = convert(_page_of_lines(items, [("Results", 0, None)]), "a.pdf").sections[0].text
+
+        assert "# Results\n" in text
+        assert "# 45" not in text
+
+    def test_a_numbered_list_naming_the_sections_does_not_take_the_title_of_its_heading(self):
+        """A lead-in lists '1. Background', '2. Methods'; the heading 'Background' further down holds the title, even
+        when the entry points at the top of the page, nearer the list."""
+        items = [(60, "This part covers:", 10, "Helvetica"), (74, "1. Background", 10, "Helvetica"),
+                 (88, "2. Methods", 10, "Helvetica"), *_body(110), (160, "Background", 10, "Helvetica"), *_body(180)]
+        for top in (None, 0.0):
+            text = convert(_page_of_lines(items, [("Background", 0, top)]), "a.pdf").sections[0].text
+
+            assert "\n# Background\n" in text
+            assert "# 1. Background" not in text
+
+    @pytest.mark.parametrize("line", ["1) Introduction", "(2) Introduction", "Ⅱ. Introduction", "B.1 Introduction",
+                                      "가. Introduction", "C) Introduction", "12.3.4 Introduction"])
+    def test_the_kinds_of_section_numbers(self, line):
+        from opendockit.extractors._pdf_outline import _SECTION_NUMBER
+
+        number = _SECTION_NUMBER.match(line)
+        assert number is not None and line[number.end():] == "Introduction"
+
+    @pytest.mark.parametrize("line", ["45 % of all", "A Study of Rivers", "I Love Rivers", "2023 Annual Report",
+                                      "3 – Results", "1.Introduction"])
+    def test_what_is_no_section_number(self, line):
+        from opendockit.extractors._pdf_outline import _SECTION_NUMBER
+
+        assert _SECTION_NUMBER.match(line) is None
+
+
 class TestNameTreesOfHostileFiles:
     def test_a_name_tree_whose_nodes_share_their_kids_resolves_each_object_once(self):
         """Nodes that all share one array of 20,000 kids pointing back at them: every node pushed every kid again (about
