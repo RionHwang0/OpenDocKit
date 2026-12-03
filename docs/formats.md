@@ -358,8 +358,9 @@ Section unit: document (`.doc`), slide (`.ppt`). These binary formats are read *
   The result carries one warning that it went through LibreOffice, and `format` is `doc` / `ppt`.
 - Each conversion starts LibreOffice, which takes from half a second to a few seconds, with a fixed 60-second limit.
 - Without LibreOffice a `.doc` (Word 97-2003, and the text of Word 6.0 / 95) is read in Python: its text, paragraphs,
-  tables, headings by the built-in heading styles, footnotes and endnotes as `[^n]`, field results, hyperlinks and text boxes (after
-  the body). Pictures, headers and footers, list numbering and formatting are not read, and one warning says so. On 254
+  tables, headings by the built-in heading styles, footnotes and endnotes as `[^n]`, field results, hyperlinks, bold, italic, strike-through, superscript and subscript
+  (read as in DOCX: what a run sets itself, and the character styles Strong and Emphasis) and text boxes (after
+  the body). Pictures, headers and footers and list numbering are not read, and one warning says so. On 254
   public government documents it keeps 99.6% of the words the LibreOffice route writes, about a hundred times faster.
   Without LibreOffice a `.ppt` (PowerPoint 97-2003) is read in Python too: each slide's title, its texts (a body
   placeholder's paragraphs as a bulleted list), its tables, its equations (Equation Editor 3.0 and MathType, as LaTeX)

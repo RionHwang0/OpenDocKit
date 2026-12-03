@@ -30,7 +30,13 @@ from opendockit.exceptions import (
     UnsupportedFormatError,
 )
 from opendockit.extractors._doc_binary import DocFormatError, doc_blocks, read_doc, read_word6, table_stream_name
-from opendockit.extractors._inline import plain_inline, resolve_inline
+from opendockit.extractors._inline import (
+    merge_emphasis_marks,
+    plain_inline,
+    resolve_inline,
+    resolve_scripts,
+    resolve_strikes,
+)
 from opendockit.extractors._notation import omitted_rows_warning
 from opendockit.extractors._ole import OleFile, OleStreams
 from opendockit.extractors._package import uncompressed_size
@@ -126,7 +132,7 @@ _CURRENT_USER_ENCRYPTED_TOKEN = 0xF3D1C4DF
 
 # The document was read without LibreOffice, by the reader in Python (`extract_doc_natively`)
 NATIVE_WARNING = ("The Word 97-2003 document was read without LibreOffice: its text, tables, headings, notes and text boxes "
-                  "are kept; pictures, headers and footers, list numbering and formatting are not. Install LibreOffice to "
+                  "are kept; pictures, headers and footers and list numbering are not. Install LibreOffice to "
                   "read the rest.")
 
 
@@ -606,10 +612,14 @@ def _is_encrypted_ppt(data: bytes) -> bool:
     return int.from_bytes(head[_CURRENT_USER_TOKEN_OFFSET:_CURRENT_USER_TOKEN_OFFSET + 4], "little") == _CURRENT_USER_ENCRYPTED_TOKEN
 
 
+# The temporary marks of strike-through and scripts (`_inline`), which the length of a heading does not count
+_STRIKE_AND_SCRIPT_MARKS = dict.fromkeys(range(0x02, 0x07))
+
+
 def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
     """A Word 97-2003 or Word 6.0 / 95 document read in Python (`_doc_binary`), for a machine without LibreOffice: its
     text, paragraphs, tables, headings by the built-in heading styles, notes and text boxes, and one warning that names
-    what is not read (pictures, headers and footers, numbering, formatting). A file it cannot read gets the advice given
+    what is not read (pictures, headers and footers, numbering). A file it cannot read gets the advice given
     before it existed: install LibreOffice, or save the file as DOCX (Pinned by: test_legacy_native.py)."""
     try:
         with OleFile(BytesIO(data)) as ole:
@@ -619,23 +629,40 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
                 content = read_word6(word)
             else:
                 data_stream = streams.read("Data") if streams.exists("Data") else b""
-                content = read_doc(word, streams.read(table_stream_name(word)), data_stream)
+                content = read_doc(word, streams.read(table_stream_name(word)), data_stream,
+                                   links=options.keep_links, emphasis=options.keep_emphasis)
     except (OSError, DocFormatError, struct.error, ValueError) as exc:
         # what the reader in Python cannot read, LibreOffice may: the advice is the one given before it existed
         raise UnsupportedFormatError(_NOT_INSTALLED.format(name="Word", extension="doc", modern="DOCX")) from exc
     # the document's own text may start a line with '#', '>' or '-': it is text, as in every other format (`escape_block_marks`)
-    # the result of a HYPERLINK field comes between the temporary marks of a link (`_doc_binary._shown_text`)
-    inline = resolve_inline if options.keep_links else plain_inline
+    # The text comes with the temporary marks of its links and of how its characters are written (`_doc_binary.
+    # _shown_text`), resolved here in the order DOCX resolves them (`_docx_runs`)
+    def inline(text: str, emphasis: bool = True) -> str:
+        if text.isprintable():  # no mark in it: most paragraphs
+            return text
+        return resolve_inline(resolve_scripts(resolve_strikes(merge_emphasis_marks(text))), emphasis=emphasis)
+
+    # Each paragraph by itself, before the paragraphs of a cell are joined: bold over the whole of one is how it is
+    # styled, not an emphasis inside its cell (`resolve_inline`)
+    for paragraph in content.paragraphs:
+        if paragraph.level and not paragraph.in_table:  # (a cell is no heading: `doc_blocks`)
+            # as in DOCX: a heading-styled paragraph that breaks its line or runs past a title's length is body text;
+            # a heading is not emphasized. Its length is that of its text, without its address and its marks
+            title = inline(paragraph.text, False).strip()
+            shown = plain_inline(paragraph.text).translate(_STRIKE_AND_SCRIPT_MARKS).strip()
+            if not title or "\n" in title or len(shown) > _HEADING_MAX_CHARS:
+                paragraph.level = 0
+            else:
+                paragraph.text = title
+                continue
+        paragraph.text = inline(paragraph.text)
     blocks = []
     for block in doc_blocks(content.paragraphs):
         if isinstance(block, tuple):
             level, text = block
-            # as in DOCX: a heading-styled paragraph that breaks its line or runs past a title's length is body text
-            plain = plain_inline(text)
-            heading = level and "\n" not in plain and len(plain) <= _HEADING_MAX_CHARS
-            blocks.append(f"{'#' * level} {inline(text)}" if heading else escape_block_marks(inline(text)))
+            blocks.append(f"{'#' * level} {text}" if level else escape_block_marks(text))
         else:
-            blocks.append(render_table([[inline(cell) for cell in row] for row in block]))
+            blocks.append(render_table(block))
     blocks += [escape_block_marks(inline(text)) for text in content.boxes]
     blocks += [f"[^{label}]: {escape_block_marks(inline(text))}" for label, text in content.notes if text]
     extraction = Extraction()
