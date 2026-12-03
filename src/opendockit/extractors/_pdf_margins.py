@@ -106,10 +106,9 @@ _TOKEN = re.compile(r"\S+")
 _DATA_REPEATS = 2
 # A line the document marks as no part of its content (`/Artifact`: a header, a footer, a page number) is a repeated line
 # when it stands on this many pages, wherever on the page; and only on a page where such lines hold less than one part in
-# `_MARKED_SHARE_MAX` of the characters (`_marked_lines`). `_MARKED_KEY` sets the keys of such rows apart.
+# `_MARKED_SHARE_MAX` of the characters (`_marked_lines`).
 _MARKED_PAGES_MIN = 2
 _MARKED_SHARE_MAX = 2
-_MARKED_KEY = "\x00"
 
 
 # The lines of a title that is all the text a document has outside its ruled tables (`_body_font_size`)
@@ -271,31 +270,93 @@ def _remove_repeated_margins(pages: list[_Page]) -> None:
                                   _SIDE_REPEAT_RATIO)
              for side in (0, 1)}
     removed = [repeated | sides[page.number % 2] for page in pages]
-    # What the document itself marks as no part of its content goes on two pages already, wherever it stands on them
-    marked = [_marked_keys(page, title_size, numbered) for page in pages]
-    on_pages = Counter(key for keys, _ in marked for key in keys)
-    standing = set()  # the marked rows a page that is not believed keeps where they stand
-    for (keys, believed), own, gone in zip(marked, per_page, removed, strict=True):
-        for key, lines in keys.items():
+    # What the document itself marks as no part of its content: read before the rows above go, so that a marked row the
+    # place of which removed it is known as one
+    marked = [_marked_rows(page, numbered) for page in pages]
+    _keep_the_first_copy(pages, per_page, removed, numbered)
+    for page, keys, gone in zip(pages, per_page, removed, strict=True):
+        drop = _dropped(keys, gone)
+        page.lines = [line for line in page.lines if id(line) not in drop]
+    _leave_out_marked_copies(pages, marked)
+
+
+def _marked_rows(page: _Page, numbered: set[int] | frozenset) -> dict[str, tuple[list[_Line], bool]]:
+    """The rows of a page that the document marks as no part of its content (`_Line.marked`: every piece of the row is in
+    `/Artifact`), under the text each is compared by, with whether the row says nothing but the number of its page.
+
+    Deliberate: the text of a marked row is compared as it is, down to its digits; only a piece that is a page number
+    or a page count is compared without them (`_is_page_number`, `_is_page_count`). 'Annex 1 to decree 14' and 'Annex 2
+    to decree 14', 'Total due 300 EUR' and 'Total due 400 EUR', marked on one page each, are two lines and no copies.
+    A row with a piece that is not marked beside its marked ones is no row of the page's furniture: the labels of a
+    form set as artifacts beside its values stay (Pinned by: test_pdf_marked_page_lines.py::TestWhatIsACopy)."""
+    if page.simple or not any(line.marked for line in page.lines):
+        return {}
+    rows: dict[str, tuple[list[_Line], bool]] = {}
+    for row in _visual_rows(page.lines):
+        if not all(line.marked for line in row):
+            continue
+        counts = [_is_page_number(line, numbered) or _is_page_count(line.text) for line in row]
+        key = "\t".join(_page_number_mask(line.text) if _is_page_number(line, numbered)
+                        else _page_number_blind(line.text) if count else " ".join(line.text.split())
+                        for line, count in zip(row, counts, strict=True))
+        lines, _ = rows.get(key, ([], False))
+        rows[key] = (lines + row, all(counts))  # rows of one text on a page are its copies together
+    return rows
+
+
+def _leave_out_marked_copies(pages: list[_Page], marked: list[dict[str, tuple[list[_Line], bool]]]) -> None:
+    """A row the document marks as no part of its content (`_marked_rows`) and that stands on `_MARKED_PAGES_MIN` pages or
+    more, wherever on them, is written once: its first copy stays the lines of its page that it is, where it stands,
+    and every later copy is left out when its page is written (`_Line.gone`). A row that says nothing but the number of
+    its page, a different one from page to page, is left out on every page.
+
+    The rule of the margins needs three pages and the top or bottom rows; the mark says what those only guess: a title
+    four lines deep over each page stands below the margin rows, and a letter of two pages has no third to prove a
+    repeat. Deliberate:
+
+    - The first copy stays whole and in place, on whatever page: its lines are the heading, the link and the numbers
+      they were. Kept by its new words, as the rows of the margins are (`_keep_the_first_copy`), a title of three lines
+      lost the middle one, a telephone number and a date went with every copy, the title of a newsletter was no heading
+      any more and its link was lost.
+    - A copy is left out when its page is written, not taken from the lines before the page is read: without it the
+      columns, tables and headings of 7 of 337 real documents were read otherwise (the end of a left column after the
+      right one).
+    - Only on a page where the marked lines are the lesser part (`_marked_lines`); the rows of another page stay and
+      count as copies.
+    - A row that the rule of the margins removed somewhere is treated by that rule: its first copy is written as that
+      rule writes it, and the copies it left (on a page where the row stood lower) go.
+
+    Known accepted gaps: a marked line inside a table stays; a marked footnote that stands on two pages leaves its
+    reference on the second; the labels of a form marked so above their values, not beside them, go from the second
+    page. Pinned by: test_pdf_marked_page_lines.py."""
+    if len(pages) < _MARKED_PAGES_MIN:
+        return
+    on_pages = Counter(key for rows in marked for key in rows)
+    if not any(count >= _MARKED_PAGES_MIN for count in on_pages.values()):
+        return
+    # A row shaped like a page number that reads the same on every page counts no pages: the year under a title
+    written: dict[str, set[str]] = {}
+    for rows in marked:
+        for key, (lines, counts) in rows.items():
+            if counts:
+                written.setdefault(key, set()).add(" ".join(line.text for line in lines))
+    same = {key for key, texts in written.items() if len(texts) == 1}
+    seen: set[str] = set()
+    placed: set[str] = set()  # the rows the rule of the margins removed on some page
+    left = []
+    for page, rows in zip(pages, marked, strict=True):
+        here = {id(line) for line in page.lines} if rows else set()
+        left.append(here)
+        placed.update(key for key, (lines, _) in rows.items() if any(id(line) not in here for line in lines))
+    for page, rows, here in zip(pages, marked, left, strict=True):
+        believed = bool(rows) and bool(_marked_lines(page))
+        for key, (lines, counts) in rows.items():
             if on_pages[key] < _MARKED_PAGES_MIN:
                 continue
-            if believed:
-                own[key] = lines
-                gone.add(key)
-            else:
-                standing.add(key)
-    stay = _keep_the_first_copy(pages, per_page, removed, numbered, standing)
-    for page, keys, gone in zip(pages, per_page, removed, strict=True):
-        drop = _dropped({key: lines for key, lines in keys.items() if not key.startswith(_MARKED_KEY)}, gone)
-        # A line that goes by its mark alone stays among the lines and is left out when the page is written
-        # (`_Line.gone`): taken out here, the columns and the tables of its page were read without it, and the last
-        # paragraph of a left column that ran below the right one, down to the footer beside it, was read after both
-        # (Pinned by: test_pdf_marked_page_lines.py::TestThePageIsReadAsItWas)
-        for key in gone:
-            for line in keys.get(key, ()) if key.startswith(_MARKED_KEY) else ():
-                line.gone = id(line) not in stay
-        page.lines = [line for line in page.lines if id(line) not in drop]
-
+            if key in seen or key in placed or (counts and key not in same):
+                for line in lines if believed else ():
+                    line.gone = True
+            seen.add(key)
 
 def _marked_lines(page: _Page) -> list[_Line]:
     """The lines of a page that the document marks as no part of its content (`_Line.marked`: a header, a footer, a page
@@ -313,18 +374,6 @@ def _marked_lines(page: _Page) -> list[_Line]:
     # with the ruled tables of the page: on a page that is one table the header is every line there is
     whole = sum(len(line.text) - line.text.count(" ") for line in page.lines) + sum(solid_length(table.text) for table in page.tables)
     return marked if held * _MARKED_SHARE_MAX < whole else []
-
-
-def _marked_keys(page: _Page, title_size: float, numbered: set[int] | frozenset) -> tuple[dict[str, list[_Line]], bool]:
-    """The rows of marked lines of a page (`_Line.marked`), each under the text it is compared by: that of a row in the
-    margin (`_row_key`), since the document says it is one, set apart from the keys of the rows found by their place.
-    And whether the page is believed (`_marked_lines`): the rows of one that is not stay on it, and count as copies of
-    the rows of the other pages (the cover of a letter, a page of its letterhead and three lines)."""
-    if page.simple:
-        return {}, False
-    marked = [line for line in page.lines if line.marked]
-    return ({_MARKED_KEY + _row_key(row, True, title_size, numbered): row for row in _visual_rows(marked)},
-            bool(_marked_lines(page)))
 
 
 def _remove_counted_page_numbers(pages: list[_Page]) -> None:
@@ -398,10 +447,9 @@ def _dropped(keys: dict[str, list[_Line]], gone: set[str]) -> set[int]:
 
 
 def _keep_the_first_copy(pages: list[_Page], per_page: list[dict[str, list[_Line]]], removed: list[set[str]],
-                         numbered: set[int] | frozenset, standing: set[str] | frozenset = frozenset()) -> set[int]:
+                         numbered: set[int] | frozenset) -> None:
     """Notes on its page (`head_lines`, `foot_lines`) the first copy of each repeated line that holds a word the text
-    left does not hold, and returns the ids of the lines that stay the lines of their page instead (the marked header
-    of the opening page). The line itself goes from the body flow with its other copies: left among the lines of its
+    left does not hold. The line itself goes from the body flow with its other copies: left among the lines of its
     page, the two pieces of a head row above a paper set in two columns came out between the two lines of its title.
 
     Deliberate: every copy of a repeated line used to go, the first too. In a document that is one long list or table
@@ -421,36 +469,30 @@ def _keep_the_first_copy(pages: list[_Page], per_page: list[dict[str, list[_Line
     and says so. What stays is written before the text of its page when it stood in the upper half of what is seen
     of the page, after it otherwise (Pinned by: test_pdf.py::TestRepeatedLineKeptOnce)."""
     if not any(removed):
-        return set()
+        return
     has_text = []
     for page, keys, gone in zip(pages, per_page, removed, strict=True):
         drop = _dropped(keys, gone)
         has_text.append(bool(page.tables) or any(id(line) not in drop for line in page.lines))
     pieces: dict[tuple[str, int], _Piece] = {}  # each piece of a repeated line, its copies set beside the first as they come
     for index, (keys, gone) in enumerate(zip(per_page, removed, strict=True)):
-        # A line that goes for its mark and for its place is one piece, that of its place: what was written of it
-        # before the marks were read is what is written of it
-        placed = _dropped({key: lines for key, lines in keys.items() if not key.startswith(_MARKED_KEY)}, gone)
         for key in gone:
             for place, line in enumerate(keys.get(key, ())):
-                if id(line) in placed and key.startswith(_MARKED_KEY):
-                    continue
                 piece = pieces.get((key, place))
                 if piece is None:
                     piece = pieces[key, place] = _Piece(line)
                 piece.set_beside(line)
                 if piece.home is None and has_text[index]:
                     piece.home = (index, line)
-    saying = [(piece.home, text, key.startswith(_MARKED_KEY) and key not in standing) for (key, _), piece in pieces.items()
-              if piece.home is not None and (text := piece.says(numbered))]
+    saying = [(piece.home, text) for piece in pieces.values() if piece.home is not None and (text := piece.says(numbered))]
     if not saying:
-        return set()
-    wanted = {word for _, text, _ in saying for word in _words(text)}
+        return
+    wanted = {word for _, text in saying for word in _words(text)}
     # A word is held by the text left as a word of its own, or inside a longer one for a reason of the language (`_STEM`,
     # `_UNSPACED`). One pass, a word of the text at a time: a line can be the whole text of a document
     stems = {word for word in wanted if not _UNSPACED.search(word) and (len(word) >= _STEM or _HANGUL.search(word))}
     unspaced = sorted(word for word in wanted if _UNSPACED.search(word))[:_UNSPACED_WORDS]
-    longest = max(map(len, wanted), default=0) + _HANGUL_ENDING
+    longest = max(map(len, wanted)) + _HANGUL_ENDING
     for page, keys, gone in zip(pages, per_page, removed, strict=True):
         for text in _left(page, _dropped(keys, gone)) if wanted else ():
             for match in _WORD.finditer(text):
@@ -466,30 +508,13 @@ def _keep_the_first_copy(pages: list[_Page], per_page: list[dict[str, list[_Line
                     stem = word[:-ending]
                     if stem in stems and (ending <= _ENDING or _HANGUL.search(stem)):
                         wanted.discard(stem)
-    written: set[str] = set()
-    opening = has_text.index(True) if True in has_text else -1
-    stay: set[int] = set()
-    for (index, line), text, by_mark in sorted(saying, key=lambda said: (said[0][0], said[0][1].top, said[0][1].x0)):
-        page = pages[index]
-        _, top, _, bottom = page.text_view or (0.0, 0.0, page.width, page.height)
-        head = (line.top + line.bottom) / 2 < (top + bottom) / 2
+    for (index, line), text in sorted(saying, key=lambda said: (said[0][0], said[0][1].top, said[0][1].x0)) if wanted else ():
         new = wanted.intersection(_words(text))
-        # What the document marks as the header of its first page stays whole, once: it is often the title of the
-        # document, in the words of its text (a decree named over each of its pages), and kept by its new words alone a
-        # title of three lines lost the middle one. Nothing is read before it, so it comes between no two lines of a
-        # sentence, which the head of a later page would. It stays the line of its page that it is, where it stands
-        # (the returned ids): written apart as text, the title of a newsletter was no heading any more and the link on
-        # a line of it was lost (Pinned by: test_pdf_marked_page_lines.py::TestWrittenOnce)
-        whole = by_mark and head and index == opening and text not in written
-        if not new and not whole:
-            continue
-        written.add(text)
-        wanted -= new  # the same words at the head and at the foot of the page stay once
-        if whole:
-            stay.add(id(line))
-        else:
-            (page.head_lines if head else page.foot_lines).append(text)
-    return stay
+        if new:
+            wanted -= new  # the same words at the head and at the foot of the page stay once
+            page = pages[index]
+            _, top, _, bottom = page.text_view or (0.0, 0.0, page.width, page.height)
+            (page.head_lines if (line.top + line.bottom) / 2 < (top + bottom) / 2 else page.foot_lines).append(text)
 
 
 def _left(page: _Page, drop: set[int]) -> Iterator[str]:
