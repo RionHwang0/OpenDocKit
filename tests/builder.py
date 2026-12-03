@@ -861,13 +861,18 @@ def hwpx_with_picture(section_body: str, *, header_extra: str = "") -> bytes:
 
 def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...] = (0, 1, 2),
               footnotes: tuple[str, ...] = (), word6: bool = False, utf16: bool = False, huge_rows: bool = False,
-              lid: int = 0x0409, encoding: str = "cp1252") -> bytes:
+              lid: int = 0x0409, encoding: str = "cp1252", looks: tuple[tuple[int, int, bytes], ...] = (),
+              style_looks: dict[int, tuple[int, int, bytes, int]] | None = None, footnote_istd: int | None = None) -> bytes:
     """A Word 97-2003 document ([MS-DOC]) built in memory: each (text, istd, kind) is one paragraph of the main text in
     the style `istd` (the style of built-in identifier `styles[istd]`: 1 to 9 are the headings), ended by a paragraph
     mark, or for `kind` "cell" by a cell mark, or for "row" by the mark of a row (an empty paragraph with the TTP sprm).
     `\\x02` in a text is the reference of the next of `footnotes`. With `word6` a Word 6.0 / 95 file of the text only (in
     `encoding`, with the language `lid`); with `utf16` the text is one UTF-16 piece; with `huge_rows` the TTP sprm of each
-    row mark is in the Data stream, where sprmPHugePapx points, as Word writes the marks of wide tables."""
+    row mark is in the Data stream, where sprmPHugePapx points, as Word writes the marks of wide tables.
+    Each of `looks` is (first character, the one after the last, character sprms) of a run of the text, the notes after
+    the main text; `style_looks` gives the style `istd` its (kind: 1 paragraph, 2 character; the style it is based on,
+    0x0FFF for none; character sprms; built-in identifier); with `footnote_istd` the paragraphs of the notes have that
+    style."""
     import struct
 
     main = ""
@@ -901,6 +906,11 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
             grpprl += struct.pack("<HB", 0x2417, 1)
         runs.append((at, at + size, struct.pack("<H", istd) + grpprl))
         at += size
+    if footnote_istd is not None:
+        for note in footnotes:
+            size = (len(note) + 3) * (2 if utf16 else 1)
+            runs.append((at, at + size, struct.pack("<H", footnote_istd)))
+            at += size
     pages, plc_fcs = [], []
     for start in range(0, len(runs), 20):
         chunk = runs[start:start + 20]
@@ -919,6 +929,29 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
         plc_fcs.append((chunk[0][0], chunk[-1][1], len(word) // 512 + len(pages)))
         pages.append(bytes(page))
     word += b"".join(pages)
+    # one FKP page of the character runs: the stretches between the runs given hold no properties
+    character_page = None
+    if looks:
+        width = 2 if utf16 else 1
+        edges = sorted({text_at, *(text_at + cp * width for first, last, _ in looks for cp in (first, last))})
+        sprms_at = {text_at + first * width: grpprl for first, _, grpprl in looks}
+        page = bytearray(512)
+        crun = len(edges) - 1
+        struct.pack_into(f"<{crun + 1}I", page, 0, *edges)
+        end = 511
+        for index, edge in enumerate(edges[:-1]):
+            grpprl = sprms_at.get(edge)
+            if grpprl is None:
+                continue
+            record = bytes([len(grpprl)]) + grpprl
+            end -= len(record)
+            end -= end % 2
+            assert end > (crun + 1) * 4 + crun
+            page[end:end + len(record)] = record
+            page[(crun + 1) * 4 + index] = end // 2
+        page[511] = crun
+        character_page = (edges[0], edges[-1], len(word) // 512)
+        word += bytes(page)
     # the table stream: the piece table, the styles, the bin table of the paragraph runs, the footnote PLCs
     table = bytearray()
     places: dict[int, tuple[int, int]] = {}
@@ -930,10 +963,18 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     add(33, b"\x02" + struct.pack("<I", 12 + 4) + struct.pack("<II", 0, len(raw) // 2 if utf16 else len(text))
         + struct.pack("<HIH", 0, text_at if utf16 else (text_at * 2) | 0x40000000, 0))
     stsh = struct.pack("<H", 18) + struct.pack("<HH", len(styles), 10) + bytes(14)
-    for sti in styles:
+    for istd, sti in enumerate(styles):
         std = struct.pack("<H", sti) + bytes(8) + struct.pack("<H", 0) + b"\x00\x00"
+        if style_looks and istd in style_looks:
+            kind, based_on, grpprl, sti = style_looks[istd]
+            upxs = [struct.pack("<H", istd), grpprl] if kind == 1 else [grpprl]
+            std = struct.pack("<HHHHH", sti, kind | based_on << 4, len(upxs), 0, 0) + struct.pack("<H", 0) + b"\x00\x00"
+            for upx in upxs:
+                std += bytes(len(std) % 2) + struct.pack("<H", len(upx)) + upx
         stsh += struct.pack("<H", len(std)) + std
     add(1, stsh)
+    if character_page is not None:
+        add(12, struct.pack("<III", character_page[0], character_page[1], character_page[2]))
     add(13, struct.pack(f"<{len(plc_fcs) + 1}I", *[fc for fc, _, _ in plc_fcs], plc_fcs[-1][1])
         + struct.pack(f"<{len(plc_fcs)}I", *[pn for _, _, pn in plc_fcs]))
     def units(value: str) -> int:

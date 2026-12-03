@@ -327,3 +327,190 @@ class TestHyperlinks:
         text = self._text(('a \x13 HYPERLINK "http://example.org/x" \x14\x03\x04\x15 b', 0, "para"))
 
         assert "](" not in text and "example.org" not in text
+
+
+def _sprm(code: int, value: int) -> bytes:
+    return struct.pack("<HB", code, value)
+
+
+_BOLD, _ITALIC, _STRUCK, _SCRIPT, _NAMED = 0x0835, 0x0836, 0x0837, 0x2A48, 0x4A30
+_NO_BASE = 0x0FFF
+
+
+def _looks(text: str, *runs: tuple[str, bytes]) -> tuple[tuple[int, int, bytes], ...]:
+    """The runs of `text` that hold each of the words given, with its sprms."""
+    return tuple((text.index(word), text.index(word) + len(word), sprms) for word, sprms in runs)
+
+
+def _formatted(text: str, *runs: tuple[str, bytes], options: ConvertOptions | None = None, **document) -> str:
+    return convert(doc_bytes([(text, document.pop("istd", 0), "para")], looks=_looks(text, *runs), **document), "a.doc",
+                   options or ConvertOptions()).text
+
+
+class TestCharacterFormatting:
+    """Pinned for docs/decisions/legacy-office.md: bold, italic, strike-through and scripts of the native .doc reader."""
+
+    def test_bold_italic_struck_and_scripts(self):
+        text = _formatted("A bold word, an italic one, both at once, a struck one, x2 and H2O.",
+                          ("bold", _sprm(_BOLD, 1)), ("italic", _sprm(_ITALIC, 1)),
+                          ("both at once", _sprm(_BOLD, 1) + _sprm(_ITALIC, 1)), ("struck", _sprm(_STRUCK, 1)),
+                          ("2 and", _sprm(_SCRIPT, 1)), ("2O", _sprm(_SCRIPT, 2)))
+
+        assert text == "A **bold** word, an *italic* one, ***both at once***, a ~~struck~~ one, x^{2 and} H_{2O}."
+
+    def test_a_double_strike_is_struck(self):
+        assert _formatted("An old price.", ("old", _sprm(0x2A53, 1))) == "An ~~old~~ price."
+
+    def test_runs_of_one_look_side_by_side_are_one_span(self):
+        text = "Three bold words here."
+        document = doc_bytes([(text, 0, "para")], looks=((6, 10, _sprm(_BOLD, 1)), (10, 16, _sprm(_BOLD, 1))))
+
+        assert convert(document, "a.doc").text == "Three **bold words** here."
+
+    def test_a_run_that_is_the_opposite_of_its_style(self):
+        # 0x81: bold where the style is not, plain where the style is bold
+        opposite = _sprm(_BOLD, 0x81)
+        bold_style = {1: (1, _NO_BASE, _sprm(_BOLD, 1), 0)}
+
+        assert _formatted("A word in it.", ("word", opposite)) == "A **word** in it."
+        assert _formatted("Label. The rest of it.", ("The rest of it.", opposite), istd=1, styles=(0, 0),
+                          style_looks=bold_style) == "Label. The rest of it."
+
+    def test_the_style_a_style_is_based_on_counts(self):
+        styles = {1: (1, _NO_BASE, _sprm(_BOLD, 1), 0), 2: (1, 1, b"", 0)}
+
+        assert _formatted("Label. The rest.", ("The rest.", _sprm(_BOLD, 0x81)), istd=2, styles=(0, 0, 0),
+                          style_looks=styles) == "Label. The rest."
+
+    def test_what_the_style_of_the_paragraph_gives_is_no_stress(self):
+        # as in DOCX: a caption style that is bold says what the paragraph is
+        bold_style = {1: (1, _NO_BASE, _sprm(_BOLD, 1), 0)}
+
+        assert _formatted("Figure 1. A caption with one word set apart.", ("word", _sprm(_ITALIC, 1)), istd=1, styles=(0, 0),
+                          style_looks=bold_style) == "Figure 1. A caption with one *word* set apart."
+
+    def test_a_run_as_its_style_has_it_sets_nothing(self):
+        bold_style = {1: (1, _NO_BASE, _sprm(_BOLD, 1), 0)}
+
+        assert _formatted("A word in it.", ("word", _sprm(_BOLD, 0x80)), istd=1, styles=(0, 0),
+                          style_looks=bold_style) == "A word in it."
+
+    def test_strong_and_emphasis_are_the_character_styles_followed(self):
+        styles = {1: (2, _NO_BASE, _sprm(_BOLD, 1), 87), 2: (2, _NO_BASE, _sprm(_ITALIC, 1), 88),
+                  3: (2, _NO_BASE, _sprm(_BOLD, 1), 0)}
+        named = [struct.pack("<HH", _NAMED, istd) for istd in (0, 1, 2, 3)]
+
+        text = _formatted("A strong word, a stressed one and a styled one.", ("strong", named[1]), ("stressed", named[2]),
+                          ("styled", named[3]), styles=(0, 0, 0, 0), style_looks=styles)
+
+        assert text == "A **strong** word, a *stressed* one and a styled one."
+
+    def test_a_run_turns_off_what_strong_gives(self):
+        styles = {1: (2, _NO_BASE, _sprm(_BOLD, 1), 87)}
+        run = struct.pack("<HH", _NAMED, 1) + _sprm(_BOLD, 0)
+
+        assert _formatted("A strong word.", ("strong", run), styles=(0, 0), style_looks=styles) == "A strong word."
+
+    def test_text_of_two_bytes_a_character(self):
+        text = "가격은 굵게 쓴다"
+
+        assert _formatted(text, ("굵게", _sprm(_BOLD, 1)), utf16=True) == "가격은 **굵게** 쓴다"
+
+    def test_a_paragraph_bold_from_end_to_end_is_not_marked(self):
+        # the rule of every format (inline-formatting.md): it is how the block is styled
+        text = "All of this is bold."
+
+        assert _formatted(text, (text, _sprm(_BOLD, 1))) == text
+
+    def test_a_run_over_two_paragraphs_marks_its_part_of_each(self):
+        document = doc_bytes([("First with an end", 0, "para"), ("and a start of the second.", 0, "para")],
+                             looks=((14, 23, _sprm(_BOLD, 1)),))
+
+        assert convert(document, "a.doc").text == "First with an **end**\n\n**and a** start of the second."
+
+    def test_cells_and_notes(self):
+        paragraphs = [("See the note\x02 here.", 0, "para"), ("Name", 0, "cell"), ("A big value", 0, "cell"), ("", 0, "row")]
+        note = "\x02 A note with a stress."
+        main = sum(len(text) + 1 for text, _, _ in paragraphs)
+        looks = ((paragraphs[0][0].index("note"), paragraphs[0][0].index("note") + 4, _sprm(_ITALIC, 1)),
+                 (27, 30, _sprm(_BOLD, 1)), (main + note.index("stress"), main + note.index("stress") + 6, _sprm(_BOLD, 1)))
+
+        text = convert(doc_bytes(paragraphs, footnotes=("A note with a stress.",), looks=looks), "a.doc").text
+
+        assert text == ("See the *note*[^1] here.\n\n| Name | A **big** value |\n| --- | --- |\n\n"
+                        "[^1]: A note with a **stress**.")
+
+    def test_a_note_is_read_against_the_style_of_its_paragraph(self):
+        # the note text style is bold here, and all of the note but its first words is set back: nothing is stressed
+        note = "Label. The rest of the note."
+        paragraph = "Text\x02."
+        start = len(paragraph) + 1 + 2 + note.index("The rest")
+        document = doc_bytes([(paragraph, 0, "para")], footnotes=(note,), styles=(0, 0), footnote_istd=1,
+                             style_looks={1: (1, _NO_BASE, _sprm(_BOLD, 1), 0)},
+                             looks=((start, start + len("The rest of the note."), _sprm(_BOLD, 0x81)),))
+
+        assert convert(document, "a.doc").text == "Text[^1].\n\n[^1]: Label. The rest of the note."
+
+    def test_a_heading_is_not_emphasized_and_keeps_its_scripts(self):
+        text = _formatted("The E=mc2 chapter", ("E=mc", _sprm(_BOLD, 1)), ("2", _sprm(_SCRIPT, 1)), istd=1)
+
+        assert text == "# The E=mc^2 chapter"
+
+    def test_emphasis_that_is_not_kept(self):
+        text = _formatted("A bold word and a struck one.", ("bold", _sprm(_BOLD, 1)), ("struck", _sprm(_STRUCK, 1)),
+                          options=ConvertOptions(keep_emphasis=False))
+
+        assert text == "A bold word and a ~~struck~~ one."
+
+    def test_a_link_inside_bold_and_bold_inside_a_link(self):
+        text = "See \x13 HYPERLINK \"http://example.org/\" \x14the whole page\x15 now."
+
+        assert _formatted(text, ("the whole page\x15 now", _sprm(_BOLD, 1))) == "See [**the whole page**](http://example.org/) **now**."
+        assert _formatted(text, ("whole", _sprm(_BOLD, 1))) == "See [the **whole** page](http://example.org/) now."
+
+    def test_an_instruction_is_not_marked(self):
+        text = "Page \x13 PAGE \x143\x15 of it."
+
+        assert _formatted(text, ("\x13 PAGE \x143", _sprm(_BOLD, 1))) == "Page **3** of it."
+
+    def test_the_text_of_a_document_cannot_forge_a_mark(self):
+        text = "A \x0ebold\x0f and \x10italic\x11, \x05struck\x06, \x02up\x03 \x04down\x03 word."
+
+        assert _formatted(text, ("word", _sprm(_ITALIC, 1))) == "A\nbold and italic, struck, up down *word*."
+
+
+class TestHostileCharacterProperties:
+    def _document(self, change) -> bytes:
+        text = "A bold word in a paragraph."
+        styles = {1: (1, 2, _sprm(_BOLD, 1), 0), 2: (1, 1, b"", 0)}
+        document = bytearray(doc_bytes([(text, 1, "para")], styles=(0, 0, 0), style_looks=styles,
+                                       looks=_looks(text, ("bold", _sprm(_BOLD, 0x81)))))
+        change(document)
+        return bytes(document)
+
+    def test_styles_based_on_each_other_end(self):
+        assert convert(self._document(lambda document: None), "a.doc").text == "A bold word in a paragraph."
+
+    def test_a_page_of_runs_cut_or_overrun_reads_the_text(self):
+        intact = self._document(lambda document: None)
+        page = intact.index(_sprm(_BOLD, 0x81)) // 512 * 512
+
+        def overrun(document: bytearray) -> None:
+            document[page + 511] = 200  # more runs than the page holds
+
+        def cut(document: bytearray) -> None:
+            at = document.index(_sprm(_BOLD, 0x81))
+            document[at - 1] = 250  # a size that runs past the page
+
+        def beyond(document: bytearray) -> None:
+            document[page + 12] = 255  # the properties at the last byte of the page
+
+        for change in (overrun, cut, beyond):
+            assert "word in a paragraph." in convert(self._document(change), "a.doc").text
+
+    def test_a_sprm_without_its_operand_ends_the_walk(self):
+        from opendockit.extractors._doc_binary import _character_sprms
+
+        assert _character_sprms(struct.pack("<H", _BOLD), 0, 2) == []
+        assert _character_sprms(struct.pack("<HB", 0xC600, 9) + bytes(3), 0, 6) == []
+        assert _character_sprms(_sprm(_ITALIC, 1) + struct.pack("<H", _BOLD), 0, 5) == [(_ITALIC, 1)]
