@@ -451,8 +451,10 @@ def _papx(fkp: bytes, offset: int, data: bytes = b"") -> _Properties:
                                                                                         min(huge + 2 + length, len(data)))
         in_table, row_end = in_table or more_in_table, row_end or more_row_end
         ilfo, ilvl = (more_ilfo if ilfo is None else ilfo), (more_ilvl if ilvl is None else ilvl)
-        cells = cells or more_cells
-    return _Properties(istd, in_table, row_end, ilfo, ilvl, cells if row_end else None)
+        # (what the Data stream says comes after what the page says: its cells are the row's, and what either does
+        # not read of the cells leaves the row without them)
+        cells = False if cells is False or more_cells is False else (more_cells or cells)
+    return _Properties(istd, in_table, row_end, ilfo, ilvl, (cells or None) if row_end else None)
 
 
 def _row_cells(operand: bytes) -> "RowCells | None":
@@ -474,12 +476,14 @@ def _row_cells(operand: bytes) -> "RowCells | None":
     return RowCells(edges, merges + (0,) * (count - held))
 
 
-def _table_sprms(buffer: bytes, at: int, end: int) -> "tuple[bool, bool, int | None, int | None, int | None, RowCells | None]":
+def _table_sprms(buffer: bytes, at: int, end: int) -> "tuple[bool, bool, int | None, int | None, int | None, RowCells | None | bool]":
     """(in a table, ends a row, offset of a huge PAPX in the Data stream, list, level in the list, the cells of the row)
     from the paragraph sprms between `at` and `end`; None for what none of them sets. A row inside a cell of another
-    table (its mark an inner one) and a row whose cells a later sprm changes have no cells here."""
+    table (its mark an inner one), a row whose cells a sprm changes and one whose definition cannot be read have
+    False for their cells: they are said, and not read."""
     in_table = row_end = inner = False
     huge = ilfo = ilvl = cells = None
+    said = False
     while at + 2 <= end:
         sprm = struct.unpack_from("<H", buffer, at)[0]
         at += 2
@@ -505,6 +509,7 @@ def _table_sprms(buffer: bytes, at: int, end: int) -> "tuple[bool, bool, int | N
         elif sprm & 0x1C00 == 0x1400:  # a sprm of a table
             if sprm == _SPRM_DEF_TABLE:
                 cells = _row_cells(bytes(buffer[at + 2:at + operand]))
+                said = True
             elif sprm in _SPRMS_OF_CELLS:
                 inner = True  # (the cells are not as the row defined them: the row is read without them)
         elif sprm == _SPRM_HUGE_PAPX:
@@ -514,7 +519,7 @@ def _table_sprms(buffer: bytes, at: int, end: int) -> "tuple[bool, bool, int | N
         elif sprm == _SPRM_ILVL:
             ilvl = buffer[at]
         at += operand
-    return in_table, row_end, huge, ilfo, ilvl, None if inner else cells
+    return in_table, row_end, huge, ilfo, ilvl, False if inner or (said and cells is None) else cells
 
 
 def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, _Properties]],

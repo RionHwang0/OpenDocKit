@@ -894,8 +894,8 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     and `style_items` the same to the paragraph style `istd`.
     `row_cells` gives the row mark at a paragraph index its sprmTDefTable: (the edges of its cells, one more than the
     cells[, how each cell is merged — the first two bytes of its TC80, fewer than the cells for a row that holds fewer
-    [, sprms written after it]]). `fonts` are the names of the font table (SttbfFfn), which a sprmCSymbol of `looks`
-    names by its place."""
+    [, sprms written after it[, sprms of the page when the row is written in the Data stream (`huge_rows`)]]]).
+    `fonts` are the names of the font table (SttbfFfn), which a sprmCSymbol of `looks` names by its place."""
     import struct
 
     main = ""
@@ -922,15 +922,16 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
         grpprl = _doc_item_sprms((items or {}).get(len(runs)))
         if kind in ("cell", "row", "in"):
             grpprl += struct.pack("<HB", 0x2416, 1)
-        defined = b""
+        defined = on_page = b""
         if kind == "row" and row_cells and len(runs) in row_cells:
             edges, *more = row_cells[len(runs)]
             content = bytes([len(edges) - 1]) + struct.pack(f"<{len(edges)}h", *edges)
             content += b"".join(struct.pack("<H", merge) + bytes(18) for merge in (more[0] if more else (0,) * (len(edges) - 1)))
             defined = struct.pack("<HH", 0xD608, len(content) + 1) + content + (more[1] if len(more) > 1 else b"")
+            on_page = more[2] if len(more) > 2 else b""
         if kind == "row" and huge_rows:
             huge = struct.pack("<HB", 0x2416, 1) + struct.pack("<HB", 0x2417, 1) + defined
-            grpprl = struct.pack("<HI", 0x6646, len(data))
+            grpprl = on_page + struct.pack("<HI", 0x6646, len(data))
             data += struct.pack("<H", len(huge)) + huge
         elif kind == "row":
             grpprl += struct.pack("<HB", 0x2417, 1) + defined
