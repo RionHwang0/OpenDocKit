@@ -104,6 +104,7 @@ from opendockit.extractors._pdf_links import _attach_links
 from opendockit.extractors._pdf_margins import (
     _body_font_size,
     _edge_rows,
+    _marked_lines,
     _remove_counted_page_numbers,
     _remove_repeated_margins,
     _typical_line_gap,
@@ -121,6 +122,7 @@ from opendockit.extractors._pdf_model import (
     _info_text,
     _is_bold_line,
     _is_italic_line,
+    _is_marked_line,
     _Line,
     _Page,
     _space_at_end,
@@ -685,7 +687,8 @@ def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBud
     _link_footnotes(pages)
     _keep_proven_line_ends(pages)
     for page in pages:
-        _mark_outline_headings(page.lines, outline.get(page.number - 1, []))
+        # not a line that goes as a header by its mark: the title it holds is looked for in the text of the page
+        _mark_outline_headings([line for line in page.lines if not line.gone], outline.get(page.number - 1, []))
     line_gap = _typical_line_gap(pages)
     # set for this document's headings and pages only, and put back whatever happens (`_dates_head_sections`)
     dates = _DATES_HEAD_SECTIONS.set(_dates_head_sections(pages, body_size, line_gap))
@@ -929,6 +932,12 @@ def _countable_chars(page: _Page, tally: _EdgeTally | None = None) -> int:
     if not page.simple:
         edge = {id(line) for row in _edge_rows(_visual_rows(lines)) for line in row}
         rim = [line for line in lines if id(line) in edge or _in_margin(line, page)]
+        if tally is None or tally.removes:
+            # What the document marks as a header or a footer goes when one more page holds it, wherever it stands
+            # (`_pdf_margins._marked_lines`): never counted
+            marked = {id(line) for line in _marked_lines(page, rim)}
+            lines = [line for line in lines if id(line) not in marked]
+            rim = [line for line in rim if id(line) not in marked]
         kept = {id(line) for line in rim}
         lines = [line for line in lines if id(line) not in kept]
         if tally is not None:
@@ -1454,7 +1463,8 @@ def _read_page(page: object, placement_fit: tuple[float, float] | None = None) -
         lines.append(_Line(top=top, bottom=bottom, x0=line["x0"], x1=line["x1"], text=_drawn_text(text),
                            size=size, parts=_gap_parts(inside, _drawn_text(text), size),
                            fine_parts=_gap_parts(inside, _drawn_text(text), size, _UNSPACED_GAP_RATIO),
-                           bold=_is_bold_line(inside), italic=_is_italic_line(inside), space_at_end=_space_at_end(inside)))
+                           bold=_is_bold_line(inside), italic=_is_italic_line(inside), space_at_end=_space_at_end(inside),
+                           marked=_is_marked_line(inside)))
         line_owners.append(owner)
     lines = _place_xobject_lines(lines, line_owners)
     _mark_checkboxes(page, lines, [bbox for bbox, _, _, _ in tables])
