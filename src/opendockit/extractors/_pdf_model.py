@@ -219,10 +219,24 @@ class _Line:
     # A line of a table of contents: an entry with its page number or a line among the entries
     # (`_pdf_row_joins._mark_the_entries`). No heading.
     among_entries: bool = False
+    # Every character of the line stands in what the document marks as no part of its content (`/Artifact`): a header, a
+    # footer, a page number (`_pdf_margins._marked_keys`). Lines built from other lines leave it False.
+    marked: bool = False
 
     @property
     def height(self) -> float:
         return max(self.bottom - self.top, 1.0)
+
+
+# The tag of what a document marks as no part of its content (`/Artifact BMC … EMC`, PDF 32000-1 14.8.2.2): the header and
+# the footer of a page, its number, a watermark.
+_ARTIFACT = "Artifact"
+
+
+def _is_marked_line(chars: list[dict]) -> bool:
+    """`_Line.marked` of a line drawn with the characters `chars`: all that can be seen of it is marked an artifact."""
+    seen = [char for char in chars if char.get("text", "").strip()]
+    return bool(seen) and all(char.get("tag") == _ARTIFACT for char in seen)
 
 
 def _space_at_end(chars: list[dict]) -> bool | None:
