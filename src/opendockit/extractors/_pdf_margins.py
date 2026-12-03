@@ -294,7 +294,7 @@ def _remove_repeated_margins(pages: list[_Page]) -> None:
         for key in gone:
             for line in keys.get(key, ()) if key.startswith(_MARKED_KEY) else ():
                 line.gone = id(line) not in stay
-        page.lines = [line for line in page.lines if id(line) not in drop or id(line) in stay]
+        page.lines = [line for line in page.lines if id(line) not in drop]
 
 
 def _marked_lines(page: _Page) -> list[_Line]:
@@ -427,13 +427,13 @@ def _keep_the_first_copy(pages: list[_Page], per_page: list[dict[str, list[_Line
         drop = _dropped(keys, gone)
         has_text.append(bool(page.tables) or any(id(line) not in drop for line in page.lines))
     pieces: dict[tuple[str, int], _Piece] = {}  # each piece of a repeated line, its copies set beside the first as they come
-    # A line that goes for its mark and for its place is one piece, the marked one
-    marked = {id(line) for keys, gone in zip(per_page, removed, strict=True)
-              for key in gone if key.startswith(_MARKED_KEY) for line in keys.get(key, ())}
     for index, (keys, gone) in enumerate(zip(per_page, removed, strict=True)):
+        # A line that goes for its mark and for its place is one piece, that of its place: what was written of it
+        # before the marks were read is what is written of it
+        placed = _dropped({key: lines for key, lines in keys.items() if not key.startswith(_MARKED_KEY)}, gone)
         for key in gone:
             for place, line in enumerate(keys.get(key, ())):
-                if id(line) in marked and not key.startswith(_MARKED_KEY):
+                if id(line) in placed and key.startswith(_MARKED_KEY):
                     continue
                 piece = pieces.get((key, place))
                 if piece is None:
