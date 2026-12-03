@@ -110,3 +110,67 @@ class TestWhatTheReviewFound:
         slides = read_ppt(*ppt_bytes(_DECK, edits=200, streams=True))
 
         assert len(slides) == 2 and len(read) == 1
+
+
+def _cells(rows: list[list[str]], *, widths: tuple[int, ...] = (800, 500, 500), height: int = 200) -> list[tuple]:
+    """The cells of a table of `rows`, each (left, top, right, bottom, text), column widths `widths`."""
+    lefts = [sum(widths[:column]) + 240 for column in range(len(widths) + 1)]
+    return [(lefts[column], 1100 + height * row, lefts[column + 1], 1100 + height * (row + 1), text)
+            for row, cells in enumerate(rows) for column, text in enumerate(cells)]
+
+
+class TestTables:
+    """A table is a group of shapes whose cells PowerPoint keeps from the last to the first, each with nothing but its
+    place to say which row and column it is in (`_ppt_binary._Records._table`)."""
+
+    _ROWS = [["", "Visitors", "Tide range"], ["Log mean TC", "0.19", "-0.43"], ["Log mean EC", "0.25", "-0.34"]]
+
+    def test_the_cells_are_set_on_the_rows_and_columns_their_places_make(self):
+        """Read as text boxes in their order, the table of a survey was '-0.34', '0.25', 'Log mean EC', … one under another."""
+        deck = [("Month long survey", [(4, "Before the table")], None)]
+        text = convert(ppt_bytes(deck, tables={0: _cells(self._ROWS)}), "deck.ppt").text
+
+        assert ("| | Visitors | Tide range |\n| --- | --- | --- |\n"
+                "| Log mean TC | 0.19 | -0.43 |\n| Log mean EC | 0.25 | -0.34 |") in text
+        assert text.count("0.25") == 1
+        assert text.index("Before the table") < text.index("Visitors")
+
+    def test_a_cell_over_two_columns_and_one_over_two_rows_span_them(self):
+        cells = [(240, 1100, 1840, 1300, "Counts by beach"),
+                 (240, 1300, 1040, 1700, "Santa Monica"), (1040, 1300, 1840, 1500, "17"), (1040, 1500, 1840, 1700, "21")]
+        text = convert(ppt_bytes([("Beaches", [], None)], tables={0: cells}), "deck.ppt").text
+
+        assert ('<tr><th colspan="2">Counts by beach</th></tr>\n<tr><td rowspan="2">Santa Monica</td><td>17</td></tr>\n'
+                "<tr><td>21</td></tr>") in text
+
+    def test_edges_a_unit_or_two_apart_are_one_edge(self):
+        cells = _cells(self._ROWS)
+        cells[4] = (cells[4][0] + 2, cells[4][1] - 1, cells[4][2], cells[4][3], cells[4][4])
+        text = convert(ppt_bytes([("Survey", [], None)], tables={0: cells}), "deck.ppt").text
+
+        assert "| Log mean TC | 0.19 | -0.43 |" in text
+
+    def test_the_lines_of_a_cell_stay_in_it_and_a_shape_without_text_is_no_cell(self):
+        cells = [*_cells([["Tier", "Steps"], ["One", "Survey\rSampling"]], widths=(500, 900)), (240, 1100, 1640, 1105, None)]
+        text = convert(ppt_bytes([("Tiers", [], None)], tables={0: cells}), "deck.ppt").text
+
+        assert "| One | Survey<br>Sampling |" in text
+
+    def test_a_group_that_is_no_table_gives_its_texts_in_their_order(self):
+        text = convert(ppt_bytes([("Survey", [], None)], tables={0: _cells(self._ROWS)}, table_flag=0), "deck.ppt").text
+
+        assert "|" not in text
+        assert text.index("-0.34") < text.index("Visitors")
+
+    def test_the_warning_names_tables_among_what_is_kept(self):
+        warning = convert(ppt_bytes([("Survey", [], None)], tables={0: _cells(self._ROWS)}), "deck.ppt").warnings[0]
+
+        assert "titles, tables and speaker notes" in warning and "pictures, charts and formatting are not" in warning
+
+    def test_the_cells_past_the_bound_are_left_out(self, monkeypatch):
+        from opendockit.extractors import _ppt_binary
+
+        monkeypatch.setattr(_ppt_binary, "_CELLS_MAX", 6)
+        text = convert(ppt_bytes([("Survey", [], None)], tables={0: _cells(self._ROWS)}), "deck.ppt").text
+
+        assert "Log mean EC" in text and "Visitors" not in text  # the cells are kept from the last to the first

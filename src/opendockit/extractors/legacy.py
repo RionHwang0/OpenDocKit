@@ -35,7 +35,7 @@ from opendockit.extractors._package import uncompressed_size
 from opendockit.extractors._ppt_binary import PptFormatError, read_ppt
 from opendockit.extractors.docx import _HEADING_MAX_CHARS, extract_docx
 from opendockit.extractors.pptx import extract_pptx
-from opendockit.markdown import escape_block_marks, join_blocks, render_table
+from opendockit.markdown import TableGrid, escape_block_marks, join_blocks, render_table
 from opendockit.models import ConvertOptions, Extraction, Section, SectionKind
 
 
@@ -129,9 +129,9 @@ NATIVE_WARNING = ("The Word 97-2003 document was read without LibreOffice: its t
 
 
 # The presentation was read without LibreOffice, by the reader in Python (`extract_ppt_natively`)
-NATIVE_PPT_WARNING = ("The PowerPoint 97-2003 presentation was read without LibreOffice: the text, titles and speaker notes "
-                      "of its slides are kept; pictures, tables, charts and formatting are not. Install LibreOffice to read "
-                      "the rest.")
+NATIVE_PPT_WARNING = ("The PowerPoint 97-2003 presentation was read without LibreOffice: the text, titles, tables and "
+                      "speaker notes of its slides are kept; pictures, charts and formatting are not. Install LibreOffice to "
+                      "read the rest.")
 
 
 class ConversionTimeout(Exception):
@@ -641,8 +641,8 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
 
 def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
     """A PowerPoint 97-2003 presentation read in Python (`_ppt_binary`), for a machine without LibreOffice: each slide's
-    title, texts (a body placeholder's paragraphs as a bulleted list) and speaker notes, and one warning that names what
-    is not read (pictures, tables, charts, formatting). A file it cannot read gets the advice given before it existed:
+    title, texts (a body placeholder's paragraphs as a bulleted list), tables and speaker notes, and one warning that names
+    what is not read (pictures, charts, formatting). A file it cannot read gets the advice given before it existed:
     install LibreOffice, or save the file as PPTX (Pinned by: test_legacy_native.py)."""
     try:
         with OleFile(BytesIO(data)) as ole:
@@ -656,6 +656,13 @@ def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
         for role, text in slide.texts:
             if role == "equation":
                 blocks.append(text)  # LaTeX whose own syntax characters are escaped (`_mtef`)
+                continue
+            if role == "table":
+                grid = TableGrid()
+                for row, column, rows, columns, cell in text.cells:
+                    grid.place_or_next(row, column, "\n".join(line.strip() for line in cell.split("\n") if line.strip()),
+                                       row_span=rows, col_span=columns)
+                blocks.append(grid.render())
                 continue
             lines = [line.strip() for line in text.split("\n") if line.strip()]
             blocks.append("\n".join(f"- {escape_block_marks(line)}" for line in lines) if role == "body"

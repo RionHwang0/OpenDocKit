@@ -1,12 +1,13 @@
 """PowerPoint 97-2003 (.ppt) read in Python, for a machine without LibreOffice: the text of each slide in order, its
-title, and its speaker notes ([MS-PPT]). Pictures, tables (groups of shapes in this format), charts and formatting are
-not read: with LibreOffice installed the presentation goes through it as before (`legacy.extract_ppt`).
+title, its tables (groups of shapes in this format, `_Records._table`) and its speaker notes ([MS-PPT]). Pictures, charts
+and formatting are not read: with LibreOffice installed the presentation goes through it as before (`legacy.extract_ppt`).
 
 The slides are found as PowerPoint finds them: the last edit named by the Current User stream, the chain of edits
 before it and their persist directories, the document's list of slides, and each slide's container. Every offset is
 checked against the stream, each edit and each record is visited once, and records, slides and characters are bounded.
 """
 
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
 import struct
 import zlib
@@ -29,6 +30,18 @@ _USER_EDIT = 0x0FF5
 _PERSIST_DIRECTORY = 0x1772
 _CLIENT_TEXTBOX = 0xF00D
 _SLIDE_INFO = 0x03F9
+# A table is a group of shapes ([MS-ODRAW] OfficeArtSpgrContainer) whose own shape, the first, says so: bit 0 of its
+# `tableProperties` (property 0x039F), among the properties of the shape (OfficeArtFOPT, OfficeArtTertiaryFOPT). Each cell
+# is a shape of the group with its place in it (OfficeArtChildAnchor: left, top, right, bottom) and its text box.
+_SHAPE_GROUP = 0xF003
+_SHAPE = 0xF004
+_SHAPE_PROPERTIES = (0xF00B, 0xF122)
+_CHILD_ANCHOR = 0xF00F
+_TABLE_PROPERTIES = 0x039F
+_TABLE = -2
+# Cells of one table at most, and how far apart (in the units of the anchors, 576 to the inch) two edges may be and be one
+_CELLS_MAX = 20_000
+_EDGE_TOLERANCE = 3
 # The atoms of fields in a text box: slide number, date and time, generic date, header, footer, RTF date
 _FIELDS = frozenset((0x0FD8, 0x0FF7, 0x0FF8, 0x0FF9, 0x0FFA, 0x1015))
 _EX_OBJ_LIST = 0x0409
@@ -60,13 +73,20 @@ class PptFormatError(Exception):
 
 
 @dataclass(slots=True)
+class Table:
+    """A table of a slide: each cell as (row, column, rows it spans, columns it spans, text), from the top left."""
+
+    cells: list[tuple[int, int, int, int, str]] = field(default_factory=list)
+
+
+@dataclass(slots=True)
 class Slide:
     """One slide: its title (None when it has none), its other texts in order as (role, text) — the role "body" for a body
-    placeholder's paragraphs, "equation" for the LaTeX of an equation object, "text" for any other — and its speaker
-    notes."""
+    placeholder's paragraphs, "equation" for the LaTeX of an equation object, "table" for a `Table`, "text" for any other
+    — and its speaker notes."""
 
     title: str | None = None
-    texts: list[tuple[str, str]] = field(default_factory=list)
+    texts: list[tuple[str, "str | Table"]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     hidden: bool = False
 
@@ -93,7 +113,9 @@ def read_ppt(document: bytes, current_user: bytes) -> list[Slide]:
         if not texts:
             texts = outline  # the text kept in the list of slides, for a slide whose shapes hold none of their own
         for kind, text in texts:
-            if kind in _TITLE_TYPES and slide.title is None:
+            if isinstance(text, Table):
+                slide.texts.append(("table", text))
+            elif kind in _TITLE_TYPES and slide.title is None:
                 slide.title = " ".join(text.split())
             elif text.strip():
                 slide.texts.append(("equation" if kind == _EQUATION else "body" if kind in _BODY_TYPES else "text", text))
@@ -102,9 +124,23 @@ def read_ppt(document: bytes, current_user: bytes) -> list[Slide]:
             if notes is not None:
                 # every text box of the notes page: its body, or a text box of another kind (a deck that keeps its notes
                 # in a box of its own)
-                slide.notes = [text for _, text in reader.slide_texts(notes, [])[0] if text.strip()]
+                slide.notes = [text for _, text in reader.slide_texts(notes, [])[0] if isinstance(text, str) and text.strip()]
         slides.append(slide)
     return slides
+
+
+def _edges(values: list[int]) -> list[int]:
+    """The distinct edges among `values` in order, two within `_EDGE_TOLERANCE` of each other being one."""
+    edges: list[int] = []
+    for value in sorted(values):
+        if not edges or value - edges[-1] > _EDGE_TOLERANCE:
+            edges.append(value)
+    return edges
+
+
+def _edge_at(edges: list[int], value: int) -> int:
+    """The number of the last edge at or before `value` (within `_EDGE_TOLERANCE`), 0 at least."""
+    return max(bisect_right(edges, value + _EDGE_TOLERANCE) - 1, 0)
 
 
 def _current_edit(current_user: bytes) -> int:
@@ -229,15 +265,25 @@ class _Records:
                 break
         return found
 
-    def slide_texts(self, container: tuple[int, int, int], outline: list[tuple[int, str]]) -> tuple[list[tuple[int, str]], int | None]:
+    def slide_texts(self, container: tuple[int, int, int],
+                    outline: list[tuple[int, str]]) -> tuple[list[tuple[int, "str | Table"]], int | None]:
         """(text type, text) of the text boxes of a slide or notes container in their order, and the persist id of its
-        notes. A text box that refers to the list of slides (OutlineTextRefAtom) takes that text."""
-        texts: list[tuple[int, str]] = []
+        notes. A text box that refers to the list of slides (OutlineTextRefAtom) takes that text. A group of shapes that
+        is a table is one entry, (`_TABLE`, its `Table`), in place of the text boxes of its cells."""
+        texts: list[tuple[int, str | Table]] = []
         notes_id = None
         used: set[int] = set()
         self.hidden = False
+        read_to = 0  # the end of the table read last: the records inside it are its cells
         for _, _, record_type, body, end in self._children(container[1], container[2]):
-            if record_type == _SLIDE_INFO and end - body >= 12:
+            if body < read_to:
+                continue
+            if record_type == _SHAPE_GROUP:
+                table = self._table(body, end, outline, used)
+                if table is not None:
+                    texts.append((_TABLE, table))
+                    read_to = end
+            elif record_type == _SLIDE_INFO and end - body >= 12:
                 # SSSlideInfoAtom: bit 0x4 of its flags hides the slide in the show
                 self.hidden = bool(struct.unpack_from("<H", self._document, body + 10)[0] & 0x04)
             elif record_type == _SLIDE_ATOM and end - body >= 20:
@@ -248,27 +294,88 @@ class _Records:
                 if latex and self._emit(len(latex)):
                     texts.append((_EQUATION, f"${latex}$"))
             elif record_type == _CLIENT_TEXTBOX:
-                kind = 4
-                box: list[tuple[int, str]] = []
-                fields = False
-                for _, _, inner, start, stop in self._children(body, end):
-                    if inner == _TEXT_HEADER and stop - start >= 4:
-                        kind = struct.unpack_from("<I", self._document, start)[0]
-                    elif inner in (_TEXT_CHARS, _TEXT_BYTES):
-                        box.append((kind, self._text(inner, start, stop)))
-                    elif inner == _OUTLINE_TEXT_REF and stop - start >= 4:
-                        index = struct.unpack_from("<I", self._document, start)[0]
-                        # each entry of the list once: a thousand boxes naming one long text wrote it a thousand times
-                        if index < len(outline) and index not in used and self._emit(len(outline[index][1])):
-                            used.add(index)
-                            box.append(outline[index])
-                    elif inner in _FIELDS:
-                        fields = True
-                # a box holding only fields (a slide number, a date: the character `*` beside the field's atom) is page
-                # furniture, as in PPTX (`pptx._holds_only_fields`)
-                if not (fields and all(not text.replace("*", "").strip() for _, text in box)):
-                    texts.extend(box)
+                texts.extend(self._text_box(body, end, outline, used))
         return texts, notes_id
+
+    def _text_box(self, body: int, end: int, outline: list[tuple[int, str]], used: set[int]) -> list[tuple[int, str]]:
+        """(text type, text) of the texts of one text box; none for a box of page furniture."""
+        kind = 4
+        box: list[tuple[int, str]] = []
+        fields = False
+        for _, _, inner, start, stop in self._children(body, end):
+            if inner == _TEXT_HEADER and stop - start >= 4:
+                kind = struct.unpack_from("<I", self._document, start)[0]
+            elif inner in (_TEXT_CHARS, _TEXT_BYTES):
+                box.append((kind, self._text(inner, start, stop)))
+            elif inner == _OUTLINE_TEXT_REF and stop - start >= 4:
+                index = struct.unpack_from("<I", self._document, start)[0]
+                # each entry of the list once: a thousand boxes naming one long text wrote it a thousand times
+                if index < len(outline) and index not in used and self._emit(len(outline[index][1])):
+                    used.add(index)
+                    box.append(outline[index])
+            elif inner in _FIELDS:
+                fields = True
+        # a box holding only fields (a slide number, a date: the character `*` beside the field's atom) is page
+        # furniture, as in PPTX (`pptx._holds_only_fields`)
+        if fields and all(not text.replace("*", "").strip() for _, text in box):
+            return []
+        return box
+
+    def _shapes(self, start: int, end: int):
+        """(type, body start, body end) of the records right under a container, within the budget of records."""
+        at = start
+        while at + 8 <= end and self._walked < _RECORDS_MAX:
+            self._walked += 1
+            _, _, record_type, length = _header(self._document, at)
+            body, after = at + 8, at + 8 + length
+            if after > end:
+                break
+            yield record_type, body, after
+            at = after
+
+    def _is_table(self, body: int, end: int) -> bool:
+        """Whether the shape from `body` to `end`, the first of a group, says the group is a table."""
+        at = body
+        while at + 8 <= end:
+            _, count, record_type, length = _header(self._document, at)
+            if record_type in _SHAPE_PROPERTIES:
+                for place in range(min(count, length // 6)):
+                    name, value = struct.unpack_from("<HI", self._document, at + 8 + 6 * place)
+                    if name & 0x3FFF == _TABLE_PROPERTIES:
+                        return bool(value & 1)
+            at += 8 + length
+        return False
+
+    def _table(self, body: int, end: int, outline: list[tuple[int, str]], used: set[int]) -> Table | None:
+        """The table a group of shapes is, or None when it is none: the shapes of the group with a place in it and a text
+        box are its cells, set on the rows and columns their edges make.
+
+        PowerPoint keeps the cells from the last to the first, and nothing but its place says which row and column a
+        cell is in or how many it spans; read as text boxes in their order, a table was a list of its cells backwards."""
+        shapes = [(start, stop) for record_type, start, stop in self._shapes(body, end) if record_type == _SHAPE]
+        if len(shapes) < 2 or not self._is_table(*shapes[0]):
+            return None
+        placed: list[tuple[int, int, int, int, str]] = []
+        for start, stop in shapes[1:_CELLS_MAX + 1]:
+            anchor, text = None, None
+            for record_type, first, last in self._shapes(start, stop):
+                if record_type == _CHILD_ANCHOR and last - first >= 16:
+                    anchor = struct.unpack_from("<iiii", self._document, first)
+                elif record_type == _CLIENT_TEXTBOX:
+                    text = "\n".join(piece for _, piece in self._text_box(first, last, outline, used))
+            if anchor is not None and text is not None and anchor[0] < anchor[2] and anchor[1] < anchor[3]:
+                placed.append((*anchor, text))
+        if not placed:
+            return None
+        columns = _edges([left for left, _, _, _, _ in placed])
+        rows = _edges([top for _, top, _, _, _ in placed])
+        table = Table()
+        for left, top, right, bottom, text in sorted(placed, key=lambda cell: (cell[1], cell[0])):
+            row, column = _edge_at(rows, top), _edge_at(columns, left)
+            # it spans the rows and the columns that start before it ends
+            table.cells.append((row, column, max(bisect_left(rows, bottom - _EDGE_TOLERANCE) - row, 1),
+                                max(bisect_left(columns, right - _EDGE_TOLERANCE) - column, 1), text))
+        return table
 
     def _emit(self, count: int) -> bool:
         """Charge `count` characters taken again from the list of slides against the bound on text."""

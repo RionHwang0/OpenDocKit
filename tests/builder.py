@@ -971,7 +971,8 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
 def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]], *, outline: bool = False,
               listed: list[int] | None = None, edit_loop: bool = False, streams: bool = False, numbered: bool = False,
               hidden: frozenset[int] = frozenset(), edits: int = 1, references: int = 1,
-              objects: dict[int, tuple[bytes, str, bool]] | None = None):
+              objects: dict[int, tuple[bytes, str, bool]] | None = None,
+              tables: dict[int, list[tuple[int, int, int, int, str | None]]] | None = None, table_flag: int = 1):
     """A PowerPoint 97-2003 presentation ([MS-PPT]) built in memory: each (title, [(text type, text)], notes) is a slide
     whose text boxes hold its title (text type 0) and its texts, with a notes page holding `notes`. With `outline` the
     slide texts are kept in the document's list of slides and the text boxes refer to them (OutlineTextRefAtom). `listed`
@@ -981,7 +982,10 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
     it). `numbered` adds to each slide and notes page a slide-number box (`*` beside a SlideNumberMCAtom); `hidden` names
     the slides (by index) hidden in the show; `edits` chains that many edits that all name the one persist directory;
     `references` gives each text box that many OutlineTextRefAtoms to its entry. `objects` puts on a slide (by index) an
-    embedded OLE object: (its compound file, its ProgID, whether its storage is compressed)."""
+    embedded OLE object: (its compound file, its ProgID, whether its storage is compressed). `tables` puts on a slide (by
+    index) a table as PowerPoint keeps one: a group of shapes whose first says it is a table (`table_flag`, bit 0 of
+    property 0x039F), then a shape for each (left, top, right, bottom, text) from the last cell to the first, with its
+    place in the group and its text box; a text None is a shape without a text box (a border line)."""
     import struct
 
     def record(record_type: int, body: bytes, *, instance: int = 0, container: bool = False) -> bytes:
@@ -1012,6 +1016,13 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
         if objects and index in objects:  # a shape whose client data names the object (ExObjRefAtom)
             shape = record(0xF004, record(0xF011, record(0x0BC1, struct.pack("<I", 100 + index)), container=True),
                            container=True)
+        if tables and index in tables:
+            group = record(0xF004, record(0xF009, struct.pack("<iiii", 0, 0, 5000, 3000))
+                           + record(0xF122, struct.pack("<HI", 0x039F, table_flag), instance=1), container=True)
+            for left, top, right, bottom, text in reversed(tables[index]):
+                group += record(0xF004, record(0xF00F, struct.pack("<iiii", left, top, right, bottom))
+                                + (text_box(4, text) if text is not None else b""), container=True)
+            shape += record(0xF003, group, container=True)
         offsets[persist] = len(stream)
         stream += record(0x03EE, atom + info + boxes + shape + number_box, container=True)
         slide_ids.append((persist, all_texts))
