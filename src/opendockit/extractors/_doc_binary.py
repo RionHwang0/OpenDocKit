@@ -521,7 +521,8 @@ def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, 
     markers = markers or {}
     fields: list[bool] = []
     hidden = 0  # paragraphs an open instruction has run over
-    carried: list[str] = []  # the texts of the paragraphs before whose marks are gone
+    carried: list[str] = []  # the texts of the paragraphs before whose marks are deleted
+    own: tuple[int, tuple[int, int] | None] = (0, None)  # the heading level and the list of the last of them
 
     def between(start: int, end: int) -> "str | list[str]":
         """The characters of a paragraph, the marks of its notes written as their labels (one piece a character)."""
@@ -553,10 +554,12 @@ def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, 
             in_table = properties.in_table or char == "\x07"
             if gone & _DELETED and not in_table:
                 carried.append(text)
+                own = (levels.get(properties.istd, 0), item)
                 continue
             if carried:
                 if in_table:
-                    paragraphs.append(Paragraph(text="".join(carried)))
+                    # nothing to run on into before a table: the paragraph is what it was
+                    paragraphs.append(Paragraph(text="".join(carried), level=own[0], item=own[1]))
                 else:
                     text = "".join(carried) + text
                 carried.clear()
@@ -573,8 +576,9 @@ def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, 
         written = looks.of(offsets, first, last, looks.style_at(offsets[last - 1])) if looks is not None and first < last else None
         tail = between(first, len(characters))
         carried.append(_shown_text(tail, fields, written if written and len(written) == len(tail) else None, links))
+        own = (0, None)
     if carried:
-        paragraphs.append(Paragraph(text="".join(carried)))
+        paragraphs.append(Paragraph(text="".join(carried), level=own[0], item=own[1]))
     return paragraphs
 
 
@@ -899,7 +903,7 @@ class _Looks:
         look = _looked(sprms, under) & own
         if named in self._stressed:
             look |= self._styles.get(named, 0) & ~own & (_BOLD | _ITALIC)
-        return look & self._kept | _looked(sprms, under) & _GONE
+        return look & self._kept  # (with `_GONE`, which `own` holds only when the run itself says so)
 
     def gone_at(self, offset: int, istd: int) -> int:
         """Whether the character at `offset`, in a paragraph of the style `istd`, is hidden (`_VANISHED`) or deleted

@@ -31,7 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **`.doc` without LibreOffice: hidden and deleted text is left out.** Text that is hidden, or deleted with the
   changes tracked, is no longer written, as in DOCX, and a paragraph whose mark is deleted runs on into the next. In
-  11 of 254 public documents 3,431 words leave, 3,421 of which the LibreOffice route does not write either.
+  11 of 254 public documents 3,431 words leave, 3,422 of which the LibreOffice route does not write either.
 
 - **`.doc` without LibreOffice: merged cells.** A table is drawn with the cells that cover several columns or rows,
   from the edges and the merge marks of each row, as the merged tables of every other format are. The tables of 52 of

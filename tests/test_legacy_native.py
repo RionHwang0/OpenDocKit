@@ -640,6 +640,30 @@ class TestHiddenAndDeletedText:
 
         assert text == "Shown and styled."
 
+    @pytest.mark.parametrize("run", [_sprm(_BOLD, 1), _sprm(_HIDDEN, 0x80), _sprm(_ITALIC, 1) + _sprm(_DELETED, 0x80)])
+    @pytest.mark.parametrize("sprm", [_HIDDEN, _DELETED])
+    def test_a_run_that_says_nothing_of_it_in_a_style_that_hides_is_written(self, sprm, run):
+        text = _formatted("Shown and styled.", ("and", run), options=ConvertOptions(keep_emphasis=False), istd=3,
+                          styles=(0, 0, 0, 0), style_looks={3: (1, _NO_BASE, _sprm(sprm, 1), 0)})
+
+        assert text == "Shown and styled."
+
+    def test_a_mark_in_a_style_that_deletes_joins_nothing_whatever_other_runs_say(self):
+        paragraphs = [("One", 3, "para"), ("Two", 3, "para"), ("Three", 0, "para")]
+        document = doc_bytes(paragraphs, styles=(0, 0, 0, 0), style_looks={3: (1, _NO_BASE, _sprm(_DELETED, 1), 0)},
+                             looks=((7, 8, _sprm(_BOLD, 1)), (8, 9, _sprm(_DELETED, 0))))
+
+        assert convert(document, "a.doc").text == "One\n\nTwo\n\nThree"
+
+    def test_inserted_text_is_written(self):
+        assert _formatted("An added word.", ("added ", _sprm(0x0801, 1))) == "An added word."
+
+    def test_a_paragraph_with_nothing_to_run_on_into_is_what_it_was(self):
+        paragraphs = [("Before", 1, "para"), ("A", 0, "cell"), ("B", 0, "cell"), ("", 0, "row"), ("Last", 2, "para")]
+        document = doc_bytes(paragraphs, looks=((6, 7, _sprm(_DELETED, 1)), (16, 17, _sprm(_DELETED, 1))))
+
+        assert convert(document, "a.doc").text == "# Before\n\n| A | B |\n| --- | --- |\n\n## Last"
+
     def test_the_look_of_what_is_left(self):
         text = _formatted("A bold gone word here.", ("bold", _sprm(_BOLD, 1)), ("gone ", _sprm(_BOLD, 1) + _sprm(_HIDDEN, 1)),
                           ("word", _sprm(_BOLD, 1)))
@@ -820,6 +844,13 @@ class TestLists:
 
         # (a paragraph whose mark alone is hidden is an item; one whose mark is deleted runs on into the next)
         assert convert(document, "a.doc").text == expected
+
+    def test_an_item_whose_text_is_deleted_and_whose_mark_is_not_still_counts(self):
+        document = doc_bytes([("One", 0, "para"), ("Gone", 0, "para"), ("Three", 0, "para")],
+                             items={0: (1, 0), 1: (1, 0), 2: (1, 0)}, list_definitions=(_OUTLINE, _BULLETS),
+                             looks=((4, 8, _sprm(0x0800, 1)),))
+
+        assert convert(document, "a.doc").text == "1. One\n3. Three"
 
     def test_a_number_text_is_text(self):
         definitions = (_nine((_DECIMAL, "# %1", 1), (_DECIMAL, "> %2", 1)), ((_DECIMAL, "%1.\n# In\rto\x0b\x13it", 1),))
