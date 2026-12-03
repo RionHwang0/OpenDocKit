@@ -179,3 +179,80 @@ class TestHostileFiles:
         convert(buffer.getvalue(), "a.pdf")
 
         assert time.perf_counter() - started < 10
+
+
+def _placed(texts: list[tuple[float, float, str]], links: list[tuple[int, str]], *, grid: tuple | None = None) -> bytes:
+    """A page drawing each (x, y from the top, text), with a link over the whole of text `index` for each (index, address);
+    with `grid` = (x positions, y positions from the top), the rules of a table drawn over it."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=A4)
+    pdf.setFont("Helvetica", 10)
+    for x, y, text in texts:
+        pdf.drawString(x, A4[1] - y, text)
+    for index, address in links:
+        x, y, text = texts[index]
+        pdf.linkURL(address, (x, A4[1] - y - 3, x + pdf.stringWidth(text, "Helvetica", 10), A4[1] - y + 10), relative=0)
+    if grid:
+        xs, ys = grid
+        for y in ys:
+            pdf.line(xs[0], A4[1] - y, xs[-1], A4[1] - y)
+        for x in xs:
+            pdf.line(x, A4[1] - ys[0], x, A4[1] - ys[-1])
+    pdf.save()
+    return buffer.getvalue()
+
+
+def _table(rows: list[list[str]], links: list[tuple[int, int, str]]) -> bytes:
+    """A ruled table of `rows` (three columns), with a link over the cell (row, column) for each (row, column, address)."""
+    xs, ys = (72, 222, 372, 522), [100 + 20 * index for index in range(len(rows) + 1)]
+    texts = [(xs[column] + 4, ys[row] + 14, cell) for row, cells in enumerate(rows) for column, cell in enumerate(cells)]
+    return _placed(texts, [(row * 3 + column, address) for row, column, address in links], grid=(xs, ys))
+
+
+class TestLinksOfLinesMadeLater:
+    def test_links_of_pieces_joined_into_one_row_are_kept(self):
+        """Pieces set far apart on one line are joined into one row after the links are set on them: the row was made
+        without them, and a footer of five links lost all five."""
+        texts = [(72, 700, "El Comercio"), (250, 700, "Burgosconecta"), (420, 700, "XL Semanal")]
+        data = _placed(texts, [(0, "https://elcomercio.es/"), (1, "https://burgosconecta.es/"), (2, "https://xlsemanal.com/")])
+
+        text = convert(data, "a.pdf").sections[0].text
+
+        assert "[El Comercio](https://elcomercio.es/)" in text and "[XL Semanal](https://xlsemanal.com/)" in text
+        assert "[Burgosconecta](https://burgosconecta.es/)" in text
+
+
+class TestLinksInTables:
+    _ROWS = [["Name", "Site", "Phone"], ["Library", "Opening hours", "555-0100"], ["Museum", "Opening hours", "555-0199"]]
+
+    def test_a_link_in_a_cell_is_written_in_it(self):
+        text = convert(_table(self._ROWS, [(1, 0, "https://library.example/")]), "a.pdf").sections[0].text
+
+        assert "| [Library](https://library.example/) |" in text
+
+    def test_one_text_linked_on_every_row_takes_each_rows_address(self):
+        links = [(1, 1, "https://library.example/hours"), (2, 1, "https://museum.example/hours")]
+        text = convert(_table(self._ROWS, links), "a.pdf").sections[0].text
+
+        assert text.index("(https://library.example/hours)") < text.index("(https://museum.example/hours)")
+        assert text.count("[Opening hours]") == 2
+
+    def test_a_text_the_table_holds_more_often_than_its_links_stays_text(self):
+        """Which of two cells holding one text the link was on is not known from the written table: it is left out."""
+        text = convert(_table(self._ROWS, [(2, 1, "https://museum.example/hours")]), "a.pdf").sections[0].text
+
+        assert "](" not in text and text.count("Opening hours") == 2
+
+    def test_links_of_one_row_whose_tops_differ_a_little_keep_the_order_of_the_row(self):
+        """Two cells side by side with the same text, linked to different addresses, the right one set two points higher
+        (cells centred vertically): sorted by their tops, the right cell's link went to the left cell."""
+        xs, ys = (72, 222, 372), (100, 130, 160)
+        texts = [(76, 118, "Salsa"), (226, 118, "Yoga"), (76, 148, "Click here"), (226, 146, "Click here")]
+        data = _placed(texts, [(2, "https://zoom.example/salsa"), (3, "https://zoom.example/yoga")], grid=(xs, ys))
+
+        text = convert(data, "a.pdf").sections[0].text
+
+        assert text.index("salsa)") < text.index("yoga)")

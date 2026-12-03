@@ -16,7 +16,7 @@ from urllib.parse import unquote
 from pdfminer.pdftypes import resolve1
 from pdfminer.psparser import PSLiteral
 
-from opendockit.extractors._inline import LINK_OPEN, link_close, link_target
+from opendockit.extractors._inline import LINK_OPEN, link_close, link_target, resolve_inline
 from opendockit.extractors._pdf_chars import _text_from_chars
 from opendockit.extractors._pdf_model import _Line
 
@@ -80,14 +80,19 @@ def _link_boxes(page: object) -> list[tuple[tuple[float, float, float, float], s
     return [] if len(found) > _LINKS_MAX else list(found.items())
 
 
-def _attach_links(page: object, lines: list[_Line]) -> None:
+def _attach_links(page: object, lines: list[_Line]) -> list[tuple[str, str, float, float, float, float]]:
     """Set on each line of `lines` (read from `page`) the (text, address, start) of the web links whose rectangles cover
     part of it: the text is the characters of the line whose middle lies in the rectangle, `start` where that text stands
     in the line's text (the occurrence nearest to the rectangle's place). A link whose text the line does not hold, or
-    whose text shows its own address (`_shows_its_address`), is left out (Pinned by: test_pdf_links.py::TestLinks)."""
-    links = _link_boxes(page) if lines else []
+    whose text shows its own address (`_shows_its_address`), is left out (Pinned by: test_pdf_links.py::TestLinks).
+
+    Gives back each link found as (text, address, x0, x1 of its characters, top, bottom of its line): the page keeps them
+    (`_Page.link_entries`), so that a line made later from these lines and a table cell get their links too
+    (`relink_lines`, `link_table_text`)."""
+    entries: list[tuple[str, str, float, float, float, float]] = []
+    links = _link_boxes(page)
     if not links:
-        return
+        return entries
     chars = sorted((char for char in page.chars if char.get("text") and math.isfinite(char["top"] + char["bottom"])),
                    key=lambda char: (char["top"] + char["bottom"]) / 2)
     middles = [(char["top"] + char["bottom"]) / 2 for char in chars]
@@ -107,20 +112,125 @@ def _attach_links(page: object, lines: list[_Line]) -> None:
                 own = [char for char in own if line.x0 - 1 <= (char["x0"] + char["x1"]) / 2 <= line.x1 + 1]
             work += len(own)
             if work > _LINK_WORK:
-                return
+                return entries
             inside = [char for char in own if x0 <= (char["x0"] + char["x1"]) / 2 <= x1]
             text = _text_from_chars(inside).strip() if inside else ""
             start = _place_in(line, text, x0) if text else -1
             if start >= 0 and not _shows_its_address(text, url):
                 found.append((text, url, start))
+                entries.append((text, url, min(char["x0"] for char in inside), max(char["x1"] for char in inside),
+                                line.top, line.bottom))
         if found:
-            found.sort(key=lambda link: link[2])
-            kept, end = [], 0
-            for link in found:  # overlapping links: the first keeps its text
-                if link[2] >= end:
-                    kept.append(link)
-                    end = link[2] + len(link[0])
-            line.links = tuple(kept)
+            line.links = _without_overlaps(found)  # overlapping links: the first keeps its text
+    # A link over no line of the page: its characters were taken before lines were made (the cells of a ruled table are
+    # read from the characters). It is kept with the characters under it, one line of them, for the table it is in.
+    placed = {(entry[1], entry[4]) for entry in entries}
+    for (x0, top, x1, bottom), url in links:
+        if any(link_url == url and top - 1 <= line_top <= bottom + 1 for link_url, line_top in placed):
+            continue
+        under = chars[bisect_left(middles, top):bisect_right(middles, bottom)]
+        work += len(under)
+        if work > _LINK_WORK:
+            break
+        inside = [char for char in under if x0 <= (char["x0"] + char["x1"]) / 2 <= x1]
+        if not inside or max(char["bottom"] for char in inside) - min(char["top"] for char in inside) > 2 * max(
+                char["bottom"] - char["top"] for char in inside):
+            continue  # nothing under it, or more than one line of text: no single place to write it
+        text = _text_from_chars(inside).strip()
+        if text and not _shows_its_address(text, url):
+            entries.append((text, url, min(char["x0"] for char in inside), max(char["x1"] for char in inside),
+                            min(char["top"] for char in inside), max(char["bottom"] for char in inside)))
+    return entries
+
+
+def _without_overlaps(found: list[tuple[str, str, int]]) -> tuple[tuple[str, str, int], ...]:
+    """The links of a line in their order, of overlapping ones the first."""
+    kept, end = [], 0
+    for link in sorted(found, key=lambda link: link[2]):
+        if link[2] >= end:
+            kept.append(link)
+            end = link[2] + len(link[0])
+    return tuple(kept)
+
+
+def relink_lines(lines: list[_Line], entries: list[tuple[str, str, float, float, float, float]]) -> None:
+    """Give the lines without links the links of the page (`entries`, from `_attach_links`) that lie on them: a line made
+    later from the lines the links were set on — a row of pieces joined (`_pdf_row_joins`), cells joined, a line split into
+    pieces — was made without them, and a row of five links in a footer lost all five. A link belongs to a line when the
+    middle of its line lies inside the line's height and its characters inside its width; its text is placed in the line's
+    text as `_attach_links` places it (Pinned by: test_pdf_links.py::TestLinksOfLinesMadeLater)."""
+    if not entries:
+        return
+    entries = sorted(entries, key=lambda entry: (entry[4] + entry[5]) / 2)
+    middles = [(entry[4] + entry[5]) / 2 for entry in entries]
+    for line in lines:
+        if line.links or not line.text:
+            continue
+        nearby = entries[bisect_left(middles, line.top - 1):bisect_right(middles, line.bottom + 1)]
+        found = [(text, url, _place_in(line, text, x0)) for text, url, x0, x1, _, _ in nearby
+                 if line.x0 - 1 <= x0 and x1 <= line.x1 + 1]
+        found = [link for link in found if link[2] >= 0]
+        if found:
+            line.links = _without_overlaps(found)
+
+
+def _in_cell_order(links: list[tuple[str, str, float, float, float, float]],
+                   from_the_right: bool) -> list[tuple[str, str, float, float, float, float]]:
+    """The links in the order a table writes its cells: rows from the top, a row being links whose lines overlap by half
+    their height, and in a row from the left (or the right)."""
+    rows: list[list[tuple[str, str, float, float, float, float]]] = []
+    for entry in sorted(links, key=lambda entry: (entry[4] + entry[5]) / 2):
+        middle = (entry[4] + entry[5]) / 2
+        if rows and middle - (rows[-1][0][4] + rows[-1][0][5]) / 2 <= (rows[-1][0][5] - rows[-1][0][4]) / 2:
+            rows[-1].append(entry)
+        else:
+            rows.append([entry])
+    return [entry for row in rows for entry in sorted(row, key=lambda entry: entry[2], reverse=from_the_right)]
+
+
+# A link's text inside a table: where it stands, not inside a word or a link already written
+def _occurrences(text: str, linked: str) -> list[int]:
+    pattern = re.compile(rf"(?<![\w\[]){re.escape(linked)}(?![\w\]])")
+    spans = [(match.start(), match.end()) for match in re.finditer(r"\[[^\]\n]*\]\([^)\n]*\)", text)]
+    return [match.start() for match in pattern.finditer(text)
+            if not any(start <= match.start() < end for start, end in spans)]
+
+
+def link_table_text(text: str, box: tuple[float, float, float, float],
+                    entries: list[tuple[str, str, float, float, float, float]], *, from_the_right: bool = False) -> str:
+    """The written text of a table (`box`: x0, top, x1, bottom) with the links of the page that lie in it written in its
+    cells. Tables are made from characters, lines and pieces in many ways, so the links are placed in the text written:
+    each link's text is looked for in it, and the links of one text are placed only when the table holds that text as many
+    times as there are links with it, in the order the table writes its cells — rows from the top (links whose lines
+    overlap by half their height are one row, though their tops differ a little), and in a row from the left, or from the
+    right in a table written from the right. A text the table holds more often or less often is left as text
+    (Pinned by: test_pdf_links.py::TestLinksInTables)."""
+    x0, top, x1, bottom = box
+    inside = [entry for entry in entries
+              if x0 - 1 <= entry[2] and entry[3] <= x1 + 1 and top - 1 <= (entry[4] + entry[5]) / 2 <= bottom + 1]
+    if not inside:
+        return text
+    by_text: dict[str, list[tuple[str, str, float, float, float, float]]] = {}
+    for entry in inside:
+        by_text.setdefault(entry[0], []).append(entry)
+    places: list[tuple[int, str, str]] = []
+    for linked, links in by_text.items():
+        links = _in_cell_order(links, from_the_right)
+        starts = _occurrences(text, linked)
+        if len(starts) != len(links):
+            continue
+        places += [(start, linked, entry[1]) for start, entry in zip(starts, links, strict=True)]
+    if not places:
+        return text
+    pieces, position = [], 0
+    for start, linked, url in sorted(places):
+        if start < position:
+            continue
+        pieces.append(text[position:start])
+        pieces.append(resolve_inline(f"{LINK_OPEN}{linked}{link_close(url)}", emphasis=False))
+        position = start + len(linked)
+    pieces.append(text[position:])
+    return "".join(pieces)
 
 
 def _place_in(line: _Line, text: str, x0: float) -> int:
