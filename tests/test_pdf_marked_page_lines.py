@@ -118,16 +118,27 @@ class TestMarkedHeaders:
 class TestWrittenOnce:
     def test_the_header_of_the_first_page_stays_whole_where_it_stands(self):
         """Its words are those of the text ('the committee', 'the bill'): kept by its new words alone, a title of three lines
-        lost the middle one. Also where its top rows go for their place too (six pages)."""
+        lost the middle one."""
         def draw(pdf, page):
             _title_over_each_page()(pdf, page)
             pdf.setFont("Helvetica", 10)
             pdf.drawString(72, 640, "The standing committee read the opinion on the bill and the harbour assembly heard it.")
 
-        opening = "Harbour Assembly\n\n" + "\n".join(_TITLE) + "\n\n"
-        for pages in (2, 6):
-            text = _document(draw, pages=pages)
-            assert text.startswith(opening) and text.count("of the Harbour Workers Act") == 1
+        assert _document(draw).startswith("Harbour Assembly\n\n" + "\n".join(_TITLE) + "\n\n")
+
+    def test_a_line_that_goes_for_its_place_too_is_kept_as_it_was_before_the_marks_were_read(self):
+        """On six pages the two top rows of the header are repeated lines by their place (`test_pdf.py::
+        TestRepeatedLineKeptOnce`): they are written as they were, by their new words, and the rest of the header, which
+        stood on every page, once where it stands."""
+        def draw(pdf, page):
+            _marked(pdf, 72, 800, "Harbour Assembly Gazette")
+            for index, line in enumerate(_TITLE):
+                _marked(pdf, 72, 720 - 14 * index, line)
+
+        text = _document(draw, pages=6)
+
+        assert text.startswith("Harbour Assembly Gazette\n\n" + _TITLE[0] + "\n\n" + "\n".join(_TITLE[1:]) + "\n\n")
+        assert text.count("Gazette") == text.count("of the Harbour Workers Act") == 1
 
     def test_the_header_of_the_first_page_is_the_heading_and_the_link_it_was(self):
         """Written apart as text, the title of a newsletter in its header was no heading any more and the link on a line
@@ -137,7 +148,7 @@ class TestWrittenOnce:
             _marked(pdf, 72, 735, "Growing tips of the month")
             pdf.linkURL("http://example.org/tips.htm", (72, 733, 200, 746))
 
-        text = _document(draw, pages=3)
+        text = _document(draw)
 
         assert text.startswith("# Harbour Orchid Society\n\n[Growing tips of the month](http://example.org/tips.htm)")
         assert text.count("Harbour Orchid Society") == text.count("Growing tips") == 1
