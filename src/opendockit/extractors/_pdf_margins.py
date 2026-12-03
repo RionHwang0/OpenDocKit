@@ -340,13 +340,16 @@ _NUMBER = re.compile(r"\d+")
 # The numbers of pages count on by this much a page at most (`_counts_on`): the slides of a handout, several a page,
 # are numbered one by one
 _COUNT_STEP_MAX = 16
+_COUNT_RESTARTS = 4
 
 
 def _counts_on(written: list[tuple[int, str]]) -> bool:
     """Do the numbers of a piece, each with the page it stands on, in the order of the pages, count on with them? One
     of the numbers it is written with ('2018/03', '25.05.2021 | Seite 2', 'Page 3 of 10') grows from each to the
-    next, by no more than `_COUNT_STEP_MAX` a page, and stays or grows on one page (its number at the top and at
-    the foot; the two slides of a page of a handout). '300' and '400', or numbers that go down, count nothing. A
+    next, by no more than `_COUNT_STEP_MAX` a page, and stays or grows by one on one page (its number at the top and
+    at the foot; the two slides of a page of a handout — the numbers along the axis of a chart, marked on page after
+    page, go their own way: '2', '3', '18', '19'), but for one step in `_COUNT_RESTARTS` at most, where the numbers
+    start again (two forms of ten pages in one file). '300' and '400', or numbers that go up and down, count nothing. A
     piece without digits is a roman numeral, proven before it comes here (`_counting_roman_numerals`)."""
     numbers = [(page, [int(number) for number in _NUMBER.findall(text)]) for page, text in written]
     width = len(numbers[0][1])
@@ -357,8 +360,9 @@ def _counts_on(written: list[tuple[int, str]]) -> bool:
     for place in range(width):
         steps = [(page - before, values[place] - before_values[place])
                  for (before, before_values), (page, values) in zip(numbers, numbers[1:], strict=False)]
-        if (any(step for _, step in steps)
-                and all((1 if pages else 0) <= step <= _COUNT_STEP_MAX * max(pages, 1) for pages, step in steps)):
+        fits = sum(1 <= step <= _COUNT_STEP_MAX * pages if pages else step in (0, 1) for pages, step in steps)
+        # (one step in `_COUNT_RESTARTS` may break the count: the numbers start again with each part of a document)
+        if any(step for _, step in steps) and (len(steps) - fits) * _COUNT_RESTARTS <= len(steps):
             return True
     return False
 

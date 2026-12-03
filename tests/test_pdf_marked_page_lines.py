@@ -256,6 +256,27 @@ class TestWhatIsACopy:
         assert text.count("Minutes of the council") == 1
         assert not any(number in text for number in numbers)
 
+    def test_numbers_that_start_again_with_a_second_part_count_on(self):
+        def draw(pdf, page):
+            _marked(pdf, 72, 660, "Form of the harbour office")
+            _marked(pdf, 400, 660, f"Page {page % 3 + 1}/3")
+
+        text = _document(draw, pages=6, top=600)
+
+        assert text.count("Form of the harbour office") == 1 and "Page" not in text
+
+    def test_numbers_marked_along_a_chart_are_no_page_numbers(self):
+        """Each stood on both pages beside others and went as the number of its page."""
+        ticks = [["52", "68", "78"], ["53", "69", "79"]]
+
+        def draw(pdf, page):
+            for index, tick in enumerate(ticks[page]):
+                _marked(pdf, 72, 760 - 150 * index, tick)
+
+        lines = _document(draw, top=250).split("\n")
+
+        assert all(tick in lines for page in ticks for tick in page)
+
     def test_the_slides_of_a_handout_two_a_page_are_numbered_one_by_one(self):
         def draw(pdf, page):
             for index, y in enumerate((700, 380)):
