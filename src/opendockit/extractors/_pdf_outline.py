@@ -7,6 +7,7 @@ The outline and the named destinations are walked by hand, each object once and 
 outline that points back at itself never ends.
 """
 
+import bisect
 import math
 import re
 import unicodedata
@@ -191,41 +192,63 @@ def _mark_outline_headings(lines: list[_Line], titles: list[tuple[int, str, floa
     Of the places a title stands on the page, the one taken is the one nearest the top the entry points at, and without
     one the largest, then the boldest: a running head over the page holds the title of its section in small print, and a
     lead-in names the parts that follow. A place that starts in small letters goes on with a sentence ('left for the /
-    discussion.') and is none. Each line is looked up once for each of the three lengths, with the titles in a table."""
+    discussion.') and is none. Each line is looked up once for each of the three lengths, with the titles in a table:
+    along the lines that follow it down the page, and along the lines read after it, which hold a title set beside the
+    text whose lines the other column comes between down the page (Pinned by: test_pdf_outline.py::TestTitlesInAColumn)."""
     if not titles or not lines:
         return
     ordered = sorted(lines, key=lambda line: (line.top, line.x0))
     texts = [_squeezed(line.text) for line in ordered]
     wanted = {title for _, title, _, _ in titles}
-    places: dict[str, list[tuple[int, int]]] = {}
-    numbered: dict[str, list[tuple[int, int]]] = {}
+    prefixes = sorted(wanted)
+    place_of: dict[int, int] = {}  # where each line is down the page and in the order read, made at the first title found
+    read_at: dict[int, int] = {}
+    places: dict[str, list[tuple[int, ...]]] = {}
+    numbered: dict[str, list[tuple[int, ...]]] = {}
     for start in range(len(ordered)):
         if not texts[start] or ordered[start].text.lstrip()[:1].islower():
             continue
         number = _SECTION_NUMBER.match(ordered[start].text)
-        joined, unnumbered = "", None
-        for end in range(start, min(start + _TITLE_LINES_MAX, len(ordered))):
-            if not texts[end]:
-                break
-            joined += texts[end]
-            if number is not None:
-                unnumbered = _squeezed(ordered[start].text[number.end():]) if end == start else unnumbered + texts[end]
-            if joined in wanted:
-                places.setdefault(joined, []).append((start, end))
-            if unnumbered and unnumbered in wanted:
-                numbered.setdefault(unnumbered, []).append((start, end))
+        following = tuple(range(start, min(start + _TITLE_LINES_MAX, len(ordered))))
+        read = []
+        if _starts_a_title(texts[start], prefixes) or (
+                number is not None and _starts_a_title(_squeezed(ordered[start].text[number.end():]), prefixes)):
+            if not read_at:
+                place_of.update((id(line), index) for index, line in enumerate(ordered))
+                read_at.update((id(line), index) for index, line in enumerate(lines))
+            at = read_at[id(ordered[start])]
+            read = [place_of[id(line)] for line in lines[at:at + _TITLE_LINES_MAX]]
+        for run in dict.fromkeys((following, tuple(read))):
+            if not run:
+                continue
+            joined, unnumbered = "", None
+            for count, index in enumerate(run, 1):
+                if not texts[index]:
+                    break
+                joined += texts[index]
+                if number is not None:
+                    unnumbered = _squeezed(ordered[start].text[number.end():]) if count == 1 else unnumbered + texts[index]
+                if joined in wanted:
+                    places.setdefault(joined, []).append(run[:count])
+                if unnumbered and unnumbered in wanted:
+                    numbered.setdefault(unnumbered, []).append(run[:count])
     for depth, title, top, entry in titles:
-        free = [(start, end) for start, end in places.get(title, ())
-                if not any(line.outline_level for line in ordered[start:end + 1])]
-        free = free or [(start, end) for start, end in numbered.get(title, ())
-                        if not any(line.outline_level for line in ordered[start:end + 1])]
+        free = [place for place in dict.fromkeys(places.get(title, ()))
+                if not any(ordered[index].outline_level for index in place)]
+        free = free or [place for place in dict.fromkeys(numbered.get(title, ()))
+                        if not any(ordered[index].outline_level for index in place)]
         if not free:
             continue
-        def rank(place: tuple[int, int], top: float | None = top) -> tuple:
+        def rank(place: tuple[int, ...], top: float | None = top) -> tuple:
             first = ordered[place[0]]
             if top is not None:
-                return (abs(first.top - top), 0, 0, place[0])
-            return (0, -max(line.size for line in ordered[place[0]:place[1] + 1]), not first.bold, place[0])
-        start, end = min(free, key=rank)
-        for line in ordered[start:end + 1]:
-            line.outline_level, line.outline_entry = depth, entry
+                return (abs(first.top - top), 0, 0, place)
+            return (0, -max(ordered[index].size for index in place), not first.bold, place)
+        for index in min(free, key=rank):
+            ordered[index].outline_level, ordered[index].outline_entry = depth, entry
+
+
+def _starts_a_title(text: str, prefixes: list[str]) -> bool:
+    """Whether some title of `prefixes` (sorted) starts with `text`: only then are the lines read after it looked at."""
+    at = bisect.bisect_left(prefixes, text)
+    return bool(text) and at < len(prefixes) and prefixes[at].startswith(text)

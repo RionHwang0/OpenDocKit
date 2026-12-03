@@ -234,6 +234,51 @@ class TestNumberedTitles:
         assert _SECTION_NUMBER.match(line) is None
 
 
+class TestTitlesInAColumn:
+    """A title over lines in a box beside the text: down the page the lines of the other column come between its own."""
+
+    @staticmethod
+    def _slide(step: float, size: float = 14, label: float | None = None) -> str:
+        """'When to / do Risk / Transfer?' at the left, `step` apart, beside a column of body text, or beside one label
+        drawn `label` up the page; the outline names the title."""
+        from reportlab.pdfgen import canvas
+
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer)
+        for index, text in enumerate(["When to", "do Risk", "Transfer?"]):
+            pdf.setFont("Helvetica-Bold", size)
+            pdf.drawString(40 if label is None else 60, 700 - step * index, text)
+        pdf.setFont("Helvetica", 10)
+        if label is None:
+            for index in range(20):
+                pdf.drawString(200, 730 - 12 * index, "Each line of the right column is body text of a slide that goes on.")
+        else:
+            pdf.drawString(100, label, "Body text")
+        pdf.bookmarkPage("k")
+        pdf.addOutlineEntry("When to do Risk Transfer?", "k", level=0)
+        pdf.save()
+        return convert(buffer.getvalue(), "a.pdf").sections[0].text
+
+    def test_a_title_over_lines_with_the_other_column_between_them_is_a_heading(self):
+        assert self._slide(17).startswith("# When to do Risk Transfer?\n\nEach line")
+
+    @pytest.mark.parametrize("step", [20, 24, 28])
+    def test_the_lines_of_a_title_set_far_apart_are_one_heading(self, step):
+        """Each line of the title was a heading of its own when the gap was wider than a paragraph's (review)."""
+        text = self._slide(step, size=10)
+
+        assert text.startswith("# When to do Risk Transfer?\n\n")
+        assert text.count("#") == 1
+
+    def test_a_title_read_with_other_text_between_its_lines_is_no_heading_in_pieces(self):
+        """A label read between 'do Risk' and 'Transfer?': the title is no run of lines read in turn, and none of its
+        pieces is a heading (review: '# When to do Risk' / 'Body text' / '# Transfer?')."""
+        text = self._slide(17, size=10, label=690)
+
+        assert "Body text" in text
+        assert "#" not in text
+
+
 class TestNameTreesOfHostileFiles:
     def test_a_name_tree_whose_nodes_share_their_kids_resolves_each_object_once(self):
         """Nodes that all share one array of 20,000 kids pointing back at them: every node pushed every kid again (about
