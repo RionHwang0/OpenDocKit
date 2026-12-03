@@ -80,12 +80,19 @@ _WORD_PERFECT_GLYPHS: dict[str, dict[int, str]] = {
 }
 
 
+# The horizontal extender of Symbol, a piece of a tall bracket in an equation, is the dash of a sentence where a document
+# inserts it as a symbol by itself: `staff⎯either in person or via telephone⎯who`. Left out, it joined the two words.
+_INSERTED_GLYPHS: dict[str, dict[int, str]] = {"symbol": {0xBE: "—"}}
+
+
 def symbol_character(font: str, code: int) -> str:
     """The character of a symbol a document names by its font and its number in it (DOCX w:sym, `.doc` sprmCSymbol): by the
     table of the font; nothing for a number the table of a font with other meanings does not hold (`_OTHER_MEANINGS`, the
     fonts of WordPerfect); else the number itself, moved to U+F0xx for a symbol font, which `clean_text` knows."""
     font = font.strip().lower()
     glyph = symbol_glyph(font, code)
+    if glyph is None:
+        glyph = _INSERTED_GLYPHS.get(font, {}).get(code - 0xF000 if 0xF000 <= code <= 0xF0FF else code)
     if glyph is not None:
         return glyph
     if font.startswith("wp "):

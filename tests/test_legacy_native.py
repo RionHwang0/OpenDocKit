@@ -756,6 +756,9 @@ class TestSymbols:
 
         assert text == "28 U.S.C. § 158: the question’s “intent”, 1 ± 2 °F, 250 μm, a – b."
 
+    def test_the_extender_of_symbol_between_two_words_is_their_dash(self):
+        assert self._text("the staff(either one", _symbol(1, 0xF0BE)) == "the staff—either one"
+
     @pytest.mark.parametrize("symbol", [_symbol(3, 0x3C), _symbol(4, 0xF091), _symbol(7, 0xF021), _symbol(99, 0xF0B3),
                                         _symbol(0, 0x01), _symbol(1, 0xD800)])
     def test_a_symbol_no_character_is_known_for_is_not_written(self, symbol):
