@@ -935,7 +935,7 @@ def _countable_chars(page: _Page, tally: _EdgeTally | None = None) -> int:
         if tally is None or tally.removes:
             # What the document marks as a header or a footer goes when one more page holds it, wherever it stands
             # (`_pdf_margins._marked_lines`): never counted
-            marked = {id(line) for line in _marked_lines(page)}
+            marked = {id(line) for line in _marked_lines(page, rim)}
             lines = [line for line in lines if id(line) not in marked]
             rim = [line for line in rim if id(line) not in marked]
         kept = {id(line) for line in rim}

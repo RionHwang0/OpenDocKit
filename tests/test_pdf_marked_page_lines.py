@@ -221,6 +221,57 @@ class TestWhatIsACopy:
         assert text.count("Statement of Activities") == text.count("Statement of Functional Expenses") == 2
         assert text.count("June 30, 2019") == 2 and text.count("The accompanying notes") == 1
 
+    def test_a_year_under_a_title_stays_though_the_number_of_the_page_goes(self):
+        """A piece is the number of its page by itself, not with its block: '2018' reads the same on both pages."""
+        def draw(pdf, page):
+            _marked(pdf, 72, 700, "Final ranking of the cup")
+            _marked(pdf, 72, 686, "2018")
+            _marked(pdf, 72, 672, f"Page {page + 1}")
+
+        text = _document(draw, top=620)
+
+        assert text.count("Final ranking of the cup") == text.count("2018") == 1
+        assert "Page 1" not in text and "Page 2" not in text
+
+    def test_an_amount_set_apart_from_its_label_is_no_page_number(self):
+        """'300' on one page and '400' on the next do not count the pages: the two rows are no copies."""
+        def draw(pdf, page):
+            _marked(pdf, 72, 660, "Total due in euro")
+            _marked(pdf, 400, 660, f"{page + 3}00")
+
+        text = _document(draw, top=600)
+
+        assert text.count("Total due in euro") == 2 and "300" in text and "400" in text
+
+    def test_copies_that_lead_to_two_addresses_both_stay(self):
+        def draw(pdf, page):
+            _marked(pdf, 72, 300, "Visit the harbour site", _FOOTER)
+            pdf.linkURL(f"http://example.org/site{page}", (72, 298, 200, 311))
+
+        text = _document(draw, top=700)
+
+        assert "http://example.org/site0" in text and "http://example.org/site1" in text
+
+    def test_rows_far_from_each_other_are_blocks_of_their_own(self):
+        """More than a line apart: the name over each page is a copy though the line under it differs."""
+        def draw(pdf, page):
+            _marked(pdf, 72, 700, "Harbour Assembly of the northern quay")
+            _marked(pdf, 72, 675, ["Minutes of the session of March", "Minutes of the session of April"][page])
+
+        text = _document(draw, top=620)
+
+        assert text.count("Harbour Assembly of the northern quay") == 1 and text.count("Minutes of the session") == 2
+
+    def test_a_block_twice_on_each_page_stays_twice_on_the_first(self):
+        def draw(pdf, page):
+            _marked(pdf, 72, 720, "Draft of the house rules")
+            _marked(pdf, 72, 380, "Draft of the house rules")
+
+        text = _document(draw, lines=8, top=640)
+
+        assert text.count("Draft of the house rules") == 2
+        assert text.rindex("Draft of the house rules") < text.index("Sentence 9 ")
+
     def test_a_line_only_part_of_which_is_marked_stays(self):
         def draw(pdf, page):
             _marked(pdf, 72, 400, "Signed by the master")
@@ -235,6 +286,16 @@ class TestWhatIsACopy:
             pdf.drawString(300, 400, ["Alice Johnson of Rotterdam", "Bob Stone of Hamburg"][page])
 
         assert _document(draw, top=700).count("Name of the applicant") == 2
+
+    def test_a_marked_label_beside_the_same_value_on_both_pages_stays_too(self):
+        """A row is the furniture of its page only when every piece of it is marked."""
+        def draw(pdf, page):
+            _marked(pdf, 72, 400, "Name of the vessel")
+            pdf.drawString(300, 400, "Aurora of Rotterdam")
+
+        text = _document(draw, top=700)
+
+        assert text.count("Name of the vessel") == text.count("Aurora of Rotterdam") == 2
 
     def test_every_row_of_the_same_text_on_a_page_goes(self):
         """Four marked rows of one text on each page: only the last went."""
@@ -263,7 +324,7 @@ class TestPagesNotBelieved:
             pdf._code.append("/Artifact BMC")
             pdf.setFont("Helvetica", 10)
             pdf.drawString(72, 700, "Name of the applicant and of the vessel")
-            pdf.drawString(72, 680, f"Entry {page + 1} was signed at the harbour office")
+            pdf.drawString(72, 600, f"Entry {page + 1} was signed at the harbour office")
             pdf._code.append("EMC")
 
         text = _document(draw, lines=0)
@@ -292,7 +353,58 @@ class TestPagesNotBelieved:
         assert text.index("51 Quay Road, Grenoble") < text.index("Special report")
 
 
+    def test_a_page_not_believed_holds_the_first_copy_all_the_same(self):
+        """The letterhead in the middle of a cover that holds little else stays there, and the page after it, which is
+        believed, does not write it again."""
+        def draw(pdf, page):
+            _marked(pdf, 72, 500, "Harbour Audit Partners of Grenoble")
+
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer)
+        draw(pdf, 0)
+        pdf.setFont("Helvetica", 10)
+        pdf.drawString(72, 300, "Special report")
+        pdf.showPage()
+        draw(pdf, 1)
+        _body(pdf, 1, top=460)
+        pdf.showPage()
+        pdf.save()
+        text = convert(buffer.getvalue(), "a.pdf", _OPTIONS).text
+
+        assert text.count("Harbour Audit Partners of Grenoble") == 1
+        assert text.index("Harbour Audit Partners of Grenoble") < text.index("Special report")
+
+
 class TestTheLimitCountsNoMarkedLine:
+    def test_marked_rows_in_the_margins_do_not_change_what_is_counted(self):
+        """Long marked rows at the top and the foot made the marked lines the greater part of each page as it was read:
+        the marked rows in its middle were counted, and went all the same once the rule of the margins had taken the
+        others. A text under its limit was cut at the eighteenth of twenty pages."""
+        def draw(pdf, page):
+            for index in range(2):
+                long = f"line {index} of the gazette of the harbour assembly for the month of March printed by the office of the quay"
+                _marked(pdf, 40, 825 - 10 * index, f"Top {long}", size=7)
+                _marked(pdf, 40, 22 - 10 * index, f"Foot {long}", _FOOTER, size=7)
+            for index in range(8):
+                _marked(pdf, 72, 700 - 14 * index, f"Standing notice {index} of the office to readers")
+
+        def result(limit):
+            buffer = BytesIO()
+            pdf = canvas.Canvas(buffer)
+            for page in range(8):
+                draw(pdf, page)
+                _body(pdf, page, lines=10, top=500)
+                pdf.showPage()
+            pdf.save()
+            return convert(buffer.getvalue(), "a.pdf", ConvertOptions(page_markers=False, max_chars=limit))
+
+        whole = result(None).text
+
+        assert whole.count("Standing notice 0") == 1
+        assert not result(len(whole)).exceeded
+        assert result(len(whole)).text == whole
+
+
     def test_a_document_under_the_limit_is_not_stopped_for_headers_that_go(self):
         """`exceeded` is 'the characters of the whole conversion are over the limit': the header of each page, which goes
         from all but the first, is not counted while the pages are read (`pdf._countable_chars`)."""

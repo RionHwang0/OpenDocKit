@@ -4,6 +4,8 @@ pages, and the body font size and line gap of the document.
 
 from collections import Counter
 from collections.abc import Iterator
+from dataclasses import dataclass
+from itertools import count
 import math
 import re
 
@@ -109,7 +111,7 @@ _DATA_REPEATS = 2
 # `_MARKED_SHARE_MAX` of the characters (`_marked_lines`).
 _MARKED_PAGES_MIN = 2
 _MARKED_SHARE_MAX = 2
-# Marked rows are one block when each starts within this many line heights under the one before (`_marked_rows`)
+# Marked rows are one block when each starts within this many line heights under the one before (`_marked_blocks`)
 _MARKED_BLOCK_GAP = 1.0
 
 
@@ -277,15 +279,27 @@ def _remove_repeated_margins(pages: list[_Page]) -> None:
         drop = _dropped(keys, gone)
         page.lines = [line for line in page.lines if id(line) not in drop]
     # What the document itself marks as no part of its content, among the lines the rule above left
-    _leave_out_marked_copies(pages, [_marked_rows(page, numbered) for page in pages])
+    _leave_out_marked_copies(pages, [_marked_blocks(page, numbered) for page in pages])
 
 
-def _marked_rows(page: _Page, numbered: set[int] | frozenset) -> dict[str, list[tuple[_Line, bool]]]:
+@dataclass
+class _MarkedPiece:
+    """A piece of a marked row (`_marked_blocks`): its line, whether it is shaped like the number of its page or a page
+    count, and the text it is compared by — as it is, and with the digits of its number masked."""
+
+    line: _Line
+    counts: bool
+    exact: str
+    masked: str
+
+
+def _marked_blocks(page: _Page, numbered: set[int] | frozenset) -> list[list[list[_MarkedPiece]]]:
     """The rows of a page that the document marks as no part of its content (`_Line.marked`: every piece of the row is in
-    `/Artifact`), under the text each is compared by: its pieces, each with whether it is the number of its page.
+    `/Artifact`), in blocks of the rows that stand one under another, each row the pieces it is compared by.
 
-    Deliberate: the text of a marked row is compared as it is, down to its digits; only a piece that is a page number
-    or a page count is compared without them (`_is_page_number`, `_is_page_count`). 'Annex 1 to decree 14' and 'Annex 2
+    Deliberate: the text of a marked row is compared as it is, down to its digits and the addresses of its links; only a
+    piece that is a page number or a page count is compared without its digits (`_is_page_number`, `_is_page_count`), and
+    only while its numbers count on with the pages (`_leave_out_marked_copies`). 'Annex 1 to decree 14' and 'Annex 2
     to decree 14', 'Total due 300 EUR' and 'Total due 400 EUR', marked on one page each, are two lines and no copies.
     A row with a piece that is not marked beside its marked ones is no row of the page's furniture: the labels of a
     form set as artifacts beside its values stay. Marked rows one under another (`_MARKED_BLOCK_GAP`) are one block,
@@ -293,36 +307,54 @@ def _marked_rows(page: _Page, numbered: set[int] | frozenset) -> dict[str, list[
     page, though the first line stands over the page of 2020 and the second under 'Statement of Activities' — row by
     row both were copies and the page had no title (Pinned by: test_pdf_marked_page_lines.py::TestWhatIsACopy)."""
     if page.simple or not any(line.marked for line in page.lines):
-        return {}
-    rows: dict[str, list[tuple[_Line, bool]]] = {}
-    block: list[tuple[str, list[tuple[_Line, bool]]]] = []
-    below = 0.0  # the bottom of the last row of the block, and the height of its lines
-
-    def close() -> None:
-        if block:
-            # blocks of one text on a page are copies together
-            rows.setdefault("\n".join(key for key, _ in block), []).extend(piece for _, pieces in block for piece in pieces)
-            block.clear()
-
+        return []
+    blocks: list[list[list[_MarkedPiece]]] = []
+    below = 0.0  # the bottom of the last row of the block
     for row in sorted(_visual_rows(page.lines), key=lambda row: min(line.top for line in row)):
         if not all(line.marked for line in row):
             continue
-        counts = [_is_page_number(line, numbered) or _is_page_count(line.text) for line in row]
-        key = "\t".join(_page_number_mask(line.text) if _is_page_number(line, numbered)
-                        else _page_number_blind(line.text) if count else " ".join(line.text.split())
-                        for line, count in zip(row, counts, strict=True))
+        pieces = []
+        for line in row:
+            exact = " ".join(line.text.split()) + "".join(f" <{address}>" for _, address, _ in line.links)
+            number = _is_page_number(line, numbered)
+            counts = number or _is_page_count(line.text)
+            masked = _page_number_mask(line.text) if number else _page_number_blind(line.text) if counts else exact
+            pieces.append(_MarkedPiece(line, counts, exact, masked))
         top = min(line.top for line in row)
-        if block and top - below > _MARKED_BLOCK_GAP * max(line.height for line in row):
-            close()
-        block.append((key, list(zip(row, counts, strict=True))))
+        if not blocks or top - below > _MARKED_BLOCK_GAP * max(line.height for line in row):
+            blocks.append([])
+        blocks[-1].append(pieces)
         below = max(line.bottom for line in row)
-    close()
-    return rows
+    return blocks
 
 
-def _leave_out_marked_copies(pages: list[_Page], marked: list[dict[str, list[tuple[_Line, bool]]]]) -> None:
-    """A row the document marks as no part of its content (`_marked_rows`) and that stands on `_MARKED_PAGES_MIN` pages or
-    more, wherever on them, is written once: its first copy stays the lines of its page that it is, where it stands,
+def _block_key(block: list[list[_MarkedPiece]], exact: frozenset[int] | set[int] = frozenset()) -> str:
+    """The text a marked block is compared by: its pieces, the ones at the places `exact` and those that count no pages
+    as they are, the others with their numbers masked."""
+    place = count()
+    return "\n".join("\t".join(piece.masked if piece.counts and next(place) not in exact else piece.exact for piece in row)
+                     for row in block)
+
+
+_FIRST_NUMBER = re.compile(r"\d+")
+
+
+def _counts_on(written: list[tuple[int, str]]) -> bool:
+    """Do the numbers of a piece, each with the page it stands on, count on with the pages: every one as far from
+    another as their pages are? Roman numerals are proven before they come here (`_counting_roman_numerals`)."""
+    values = []
+    for number, text in written:
+        found = _FIRST_NUMBER.search(text)
+        if found is None:
+            return True
+        values.append((number, int(found.group())))
+    return all(any(other != page and value - other_value == page - other for other, other_value in values)
+               for page, value in values)
+
+
+def _leave_out_marked_copies(pages: list[_Page], marked: list[list[list[list[_MarkedPiece]]]]) -> None:
+    """A row the document marks as no part of its content (`_marked_blocks`) and that stands on `_MARKED_PAGES_MIN` pages
+    or more, wherever on them, is written once: its first copy stays the lines of its page that it is, where it stands,
     and every later copy is left out when its page is written (`_Line.gone`). A piece of it that is the number of its
     page, a different one from page to page, is left out on every page.
 
@@ -340,42 +372,71 @@ def _leave_out_marked_copies(pages: list[_Page], marked: list[dict[str, list[tup
     - Only on a page where the marked lines are the lesser part (`_marked_lines`); the rows of another page stay and
       count as copies.
     - A copy that the rule of the margins removed is that rule's, and no line when this one looks: the first of the
-      copies it left (on a page where the row stood lower) stays. That rule writes a first copy only for the words the text left does not hold, and it
-      holds them in those copies: leaving them all out lost the name of a certificate from seven pages.
+      copies it left (on a page where the row stood lower) stays. That rule writes a first copy only for the words the
+      text left does not hold, and it holds them in those copies: leaving them all out lost the name of a certificate
+      from seven pages.
+    - A piece shaped like a page number is one piece by piece, not block by block, and only where its numbers differ
+      and count on with the pages (`_counts_on`): the year under a title, the same on every page, stays with the first
+      copy though 'Page 3' stands under it; an amount set apart from its label ('Total due in euro', '300' on one page
+      and '400' on the next) is what the line says, and the two are no copies.
 
     Known accepted gaps: a marked line inside a table stays; a marked footnote that stands on two pages leaves its
     reference on the second; the labels of a form marked so above their values, not beside them, go from the second
-    page. Pinned by: test_pdf_marked_page_lines.py."""
-    if len(pages) < _MARKED_PAGES_MIN:
+    page; a number set apart that happens to count on with the pages (the year under a title, '2019' on one page and
+    '2020' on the next) is read as their number. Pinned by: test_pdf_marked_page_lines.py."""
+    if len(pages) < _MARKED_PAGES_MIN or not any(marked):
         return
-    on_pages = Counter(key for rows in marked for key in rows)
-    if not any(count >= _MARKED_PAGES_MIN for count in on_pages.values()):
+    # What each number-shaped piece reads on each page, under the text of its block without those numbers
+    written: dict[str, dict[int, list[tuple[int, str]]]] = {}
+    for page, blocks in zip(pages, marked, strict=True):
+        for block in blocks:
+            places = written.setdefault(_block_key(block), {})
+            counting = (piece for row in block for piece in row if piece.counts)
+            for place, piece in enumerate(counting):
+                places.setdefault(place, []).append((page.number, piece.exact))
+    # ... and the places where the numbers differ without counting the pages: text, compared as it is
+    data = {loose: {place for place, texts in places.items()
+                    if len({text for _, text in texts}) > 1 and not _counts_on(texts)}
+            for loose, places in written.items()}
+    keys = [[_block_key(block, data[_block_key(block)]) for block in blocks] for blocks in marked]
+    on_pages = Counter(key for page_keys in keys for key in set(page_keys))
+    if not any(number >= _MARKED_PAGES_MIN for number in on_pages.values()):
         return
-    # A piece shaped like a page number that reads the same on every page counts no pages: the year under a title
-    written: dict[str, set[str]] = {}
-    for rows in marked:
-        for key, pieces in rows.items():
-            written.setdefault(key, set()).add(" ".join(line.text for line, counts in pieces if counts))
-    counted = {key for key, texts in written.items() if len(texts) > 1}
+    # The pieces that read differently among the copies of a block: the numbers of their pages
+    texts: dict[tuple[str, int], set[str]] = {}
+    for blocks, page_keys in zip(marked, keys, strict=True):
+        for block, key in zip(blocks, page_keys, strict=True):
+            for place, piece in enumerate(piece for row in block for piece in row):
+                if piece.counts:
+                    texts.setdefault((key, place), set()).add(piece.exact)
     seen: set[str] = set()
-    for page, rows in zip(pages, marked, strict=True):
-        if not rows:
+    for page, blocks, page_keys in zip(pages, marked, keys, strict=True):
+        if not blocks:
             continue
         believed = bool(_marked_lines(page))
-        for key, pieces in rows.items():
-            if on_pages[key] < _MARKED_PAGES_MIN:
+        for block, key in zip(blocks, page_keys, strict=True):
+            if on_pages[key] < _MARKED_PAGES_MIN or not believed:
                 continue
-            for line, counts in pieces if believed else ():
-                line.gone = key in seen or (counts and key in counted)
-            seen.add(key)
+            for place, piece in enumerate(piece for row in block for piece in row):
+                piece.line.gone = key in seen or (piece.counts and len(texts[key, place]) > 1)
+        # blocks of one text on a page are copies together: the first page that holds them keeps them all
+        seen.update(key for key in page_keys if on_pages[key] >= _MARKED_PAGES_MIN)
 
-def _marked_lines(page: _Page) -> list[_Line]:
+
+def _marked_lines(page: _Page, rim: list[_Line] | None = None) -> list[_Line]:
     """The lines of a page that the document marks as no part of its content (`_Line.marked`: a header, a footer, a page
     number in `/Artifact`), when they are the lesser part of what the page holds.
 
     Deliberate: a page whose text is mostly marked so is not believed. A program that tags nothing wraps the whole content
     of a page in one artifact, and every line of its body that stands on two pages (a label of a form, the head of a
-    table) would go as a header does (Pinned by: test_pdf_marked_page_lines.py::TestPagesNotBelieved)."""
+    table) would go as a header does (Pinned by: test_pdf_marked_page_lines.py::TestPagesNotBelieved).
+
+    With `rim`, the lines of the page the rule of the margins may still remove, the answer is for a page not yet through
+    that rule (the count of the characters for the limit, `pdf._countable_chars`): the marked lines when the page may be
+    believed after it — at the most when every marked line of the rim goes and no other. Asked of the page as it was
+    read, a page with long marked rows in its margins was not believed, its marked lines counted, and then believed
+    once those rows were gone: text under the limit was cut
+    (Pinned by: test_pdf_marked_page_lines.py::TestTheLimitCountsNoMarkedLine)."""
     if page.simple:
         return []
     marked = [line for line in page.lines if line.marked]
@@ -384,7 +445,8 @@ def _marked_lines(page: _Page) -> list[_Line]:
     held = sum(len(line.text) - line.text.count(" ") for line in marked)
     # with the ruled tables of the page: on a page that is one table the header is every line there is
     whole = sum(len(line.text) - line.text.count(" ") for line in page.lines) + sum(solid_length(table.text) for table in page.tables)
-    return marked if held * _MARKED_SHARE_MAX < whole else []
+    going = sum(len(line.text) - line.text.count(" ") for line in rim or () if line.marked)
+    return marked if (held - going) * _MARKED_SHARE_MAX < whole - going else []
 
 
 def _remove_counted_page_numbers(pages: list[_Page]) -> None:
