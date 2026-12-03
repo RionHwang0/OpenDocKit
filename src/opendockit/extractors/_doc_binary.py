@@ -29,6 +29,7 @@ from opendockit.extractors._inline import (
     mark_script,
     mark_strike,
 )
+from opendockit.extractors._symbols import symbol_character
 
 
 # The FIB (File Information Block) at the start of the WordDocument stream
@@ -37,6 +38,10 @@ _FLAG_TABLE_STREAM = 0x0200  # fWhichTblStm: the table stream is 1Table, not 0Ta
 _FIB_BASE = 32
 # Places in FibRgFcLcb97 (pairs of fc, lcb) and in FibRgLw97
 _FC_STSHF, _FC_PLCF_BTE_PAPX, _FC_CLX = 1, 13, 33
+_FC_FONTS = 15  # SttbfFfn
+_SPRM_SYMBOL = 0x6A09
+_SYMBOL_PLACE = "("  # the character that stands in the text where a symbol is
+_FONTS_MAX = 4096
 _FC_FND_REF, _FC_FND_TXT, _FC_END_REF, _FC_END_TXT = 2, 3, 46, 47
 # Word 6.0 / 95: its identifier, and the flag of a file saved fast (its text in pieces)
 _WORD6_IDENT = 0xA5DC
@@ -177,8 +182,9 @@ def read_doc(word: bytes, table: bytes, data: bytes = b"", *, links: bool = True
     properties = _paragraph_properties(word, table, fib.fc_lcb(_FC_PLCF_BTE_PAPX), data)
     text_end = counts[0]
     starts = [sum(counts[:index]) for index in range(len(counts))]
-    looks = _Looks(_character_runs(word, table, fib.fc_lcb(_FC_PLCF_BTE_CHPX)), *_style_looks(table, fib.fc_lcb(_FC_STSHF)),
-                   0 if emphasis else _BOLD | _ITALIC, properties)
+    runs = _character_runs(word, table, fib.fc_lcb(_FC_PLCF_BTE_CHPX))
+    characters = _with_symbols(characters, offsets, runs, table, fib.fc_lcb(_FC_FONTS))
+    looks = _Looks(runs, *_style_looks(table, fib.fc_lcb(_FC_STSHF)), 0 if emphasis else _BOLD | _ITALIC, properties)
     notes: list[tuple[str, str]] = []
     markers: dict[int, str] = {}
     for story, (ref, txt) in ((1, (_FC_FND_REF, _FC_FND_TXT)), (4, (_FC_END_REF, _FC_END_TXT))):
@@ -629,6 +635,8 @@ def _character_sprms(buffer: bytes, at: int, end: int) -> list[tuple[int, int]]:
             found.append((sprm, buffer[at]))
         elif sprm == _SPRM_CHARACTER_STYLE:
             found.append((sprm, struct.unpack_from("<H", buffer, at)[0]))
+        elif sprm == _SPRM_SYMBOL:
+            found.append((sprm, struct.unpack_from("<I", buffer, at)[0]))  # the font, then the number in it
         at += operand
     return found
 
@@ -833,6 +841,67 @@ def _lists(table: bytes, plf_lst: tuple[int, int], plf_lfo: tuple[int, int]) -> 
                 starts[ilvl] = start
         lists.append(DocList(lsid, tuple(levels), tuple(sorted(starts.items()))) if levels else None)
     return lists
+
+
+def _font_names(table: bytes, sttb: tuple[int, int]) -> list[str]:
+    """The names of the fonts of the document in the order runs name them (SttbfFfn: each an FFN, its name in UTF-16
+    after 39 bytes and up to a NUL)."""
+    at, length = sttb
+    end = at + length
+    if length < 4 or end > len(table) or table[at:at + 2] == b"\xff\xff":  # (0xFFFF: a table of another shape, never seen)
+        return []
+    names = []
+    place = at + 4
+    for _ in range(min(struct.unpack_from("<H", table, at)[0], _FONTS_MAX)):
+        if place >= end:
+            break
+        size = table[place]
+        name = table[place + 40:min(place + 1 + size, end)]
+        names.append(name[:len(name) // 2 * 2].decode("utf-16-le", "replace").partition("\x00")[0])
+        place += 1 + size
+    return names
+
+
+def _with_symbols(characters: str, offsets: list[int], runs: list[tuple[int, int, list[tuple[int, int]]]], table: bytes,
+                  sttb: tuple[int, int]) -> str:
+    """The text with its symbols: a character a run gives a font and a number in it (sprmCSymbol; Insert > Symbol) stands
+    in the text as `(`, and is the character of that number in that font (`_symbols.symbol_character`, as a DOCX
+    w:sym). One it names no character for is a mark that is not written. `question(s intent` was `question’s intent`,
+    `120(F` was `120°F`, and every box of a form a `(`
+    (Pinned by: test_legacy_native.py::TestSymbols)."""
+    place = characters.find(_SYMBOL_PLACE)
+    if place < 0 or not runs:
+        return characters
+    # Each `(` of the text is looked up in the runs, which are in the order of the stream: what is kept is no more than
+    # the text holds. Every byte of every run of symbols written down was 3.5 GB for streams of 2 MB
+    # (Pinned by: test_legacy_native.py::TestSymbols::test_runs_of_symbols_over_no_text_take_no_memory)
+    glyphs: dict[int, str] = {}  # the font and the number of a symbol → its character
+    names: list[str] | None = None
+    shown: list[str] = []
+    done = 0
+    while 0 <= place < len(offsets):
+        offset = offsets[place]
+        index = bisect_right(runs, offset, key=_run_start) - 1
+        if index >= 0 and offset < runs[index][1]:
+            for sprm, operand in runs[index][2]:
+                if sprm == _SPRM_SYMBOL:
+                    glyph = glyphs.get(operand)
+                    if glyph is None:
+                        if names is None:
+                            names = _font_names(table, sttb)
+                        font = operand & 0xFFFF
+                        glyph = symbol_character(names[font] if font < len(names) else "", operand >> 16)
+                        # (one character of the text for each: the places of the characters are those of the stream)
+                        glyph = glyphs[operand] = glyph if len(glyph) == 1 and glyph.isprintable() else "\x01"
+                    shown += (characters[done:place], glyph)
+                    done = place + 1
+                    break
+        place = characters.find(_SYMBOL_PLACE, place + 1)
+    return "".join(shown) + characters[done:] if shown else characters
+
+
+def _run_start(run: tuple) -> int:
+    return run[0]
 
 
 def _character_runs(word: bytes, table: bytes, plcf: tuple[int, int]) -> list[tuple[int, int, list[tuple[int, int]]]]:

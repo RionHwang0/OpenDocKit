@@ -39,6 +39,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **`.doc` without LibreOffice: a symbol was a `(`.** A character inserted as a symbol (Symbol, Wingdings, the symbol
+  fonts of WordPerfect) was read as the bracket that stands for it in the text — `the question(s intent`, `120 (F`,
+  `28 U.S.C. ( 158`: it is now the character of its number in its font, as a DOCX `w:sym` is. In DOCX the known
+  numbers of the WordPerfect fonts are their characters too, and the others are left out (`question=s` before); the
+  faces of Wingdings and a dash made of the extender of Symbol are read in both.
+
 - **PDF: the header and footer a document marks as such are written once.** What a PDF marks as no part of its content
   (`/Artifact`) and repeats on two pages or more, wherever it stands on them, keeps its first copy where it is and
   loses the later ones: a title four lines deep over each page, the footer of a two-page letter. Page numbers marked so

@@ -724,6 +724,135 @@ class TestHiddenAndDeletedText:
         assert "A box with words." in text and "[^1]: A note with words." in text
 
 
+def _symbol(font: int, number: int) -> bytes:
+    return struct.pack("<HHH", 0x6A09, font, number)
+
+
+_FONTS = ("Times New Roman", "Symbol", "Wingdings", "WP TypographicSymbols", "WP IconicSymbolsA", "WP MathA", "WP Greek Helve",
+          "Wingdings 2", "WP Greek Century", "Monotype Sorts", "WP Greek Courier")
+
+
+class TestSymbols:
+    """Pinned for docs/decisions/legacy-office.md: a symbol of the native .doc reader is the character of its number in
+    its font, not the `(` that stands in the text for it."""
+
+    @staticmethod
+    def _text(text: str, *symbols: bytes, **document) -> str:
+        places = [place for place, char in enumerate(text) if char == "("][:len(symbols)]
+        looks = tuple((place, place + 1, sprms) for place, sprms in zip(places, symbols, strict=True))
+        return convert(doc_bytes([(text, 0, "para")], looks=looks, fonts=_FONTS, **document), "a.doc").text
+
+    @pytest.mark.parametrize("utf16", [False, True])
+    def test_symbols_of_symbol_and_wingdings(self, utf16):
+        text = self._text("If x ( 3 (m (typed) then ( done.", _symbol(1, 0xF0B3), _symbol(1, 0xF06D), utf16=utf16)
+
+        assert text == "If x ≥ 3 μm (typed) then ( done."
+        assert self._text("( one, ( two", _symbol(2, 0xF06F), _symbol(2, 0xF0FC)) == "□ one, ✓ two"
+
+    def test_the_symbols_of_wordperfect_that_real_documents_show(self):
+        text = self._text("28 U.S.C. ( 158: the question(s (intent(, 1 ( 2 (F, 250 (m, a ( b.",
+                          _symbol(3, 0x27), _symbol(3, 0x3D), _symbol(3, 0x41), _symbol(3, 0x40), _symbol(5, 0xF022),
+                          _symbol(5, 0xF045), _symbol(6, 0xF03A), _symbol(3, 0x42))
+
+        assert text == "28 U.S.C. § 158: the question’s “intent”, 1 ± 2 °F, 250 μm, a – b."
+        text = self._text("Collier ( 8006, Norplant(, (raised( and you( (m (m",
+                          _symbol(3, 0x26), _symbol(3, 0x37), _symbol(3, 0x3E), _symbol(3, 0x3D), _symbol(3, 0x43),
+                          _symbol(8, 0x3A), _symbol(10, 0xF03A))
+
+        assert text == "Collier ¶ 8006, Norplant®, ‘raised’ and you— μm μm"
+
+    def test_the_faces_of_wingdings_and_the_marks_of_monotype_sorts(self):
+        text = self._text("( ( ( done (, 0 ( 0", _symbol(2, 0xF04C), _symbol(2, 0xF04B), _symbol(2, 0x4A), _symbol(9, 0xF034),
+                          _symbol(9, 0xF0D5))
+
+        assert text == "☹ 😐 ☺ done ✓, 0 → 0"
+
+    def test_the_extender_of_symbol_between_two_words_is_their_dash(self):
+        assert self._text("the staff(either one", _symbol(1, 0xF0BE)) == "the staff—either one"
+        assert self._text("the staff(either one", _symbol(1, 0xBE)) == "the staff—either one"
+
+    @pytest.mark.parametrize("symbol", [_symbol(3, 0x3C), _symbol(4, 0xF091), _symbol(4, 0x41), _symbol(7, 0xF021),
+                                        _symbol(99, 0xF0B3), _symbol(0, 0x01), _symbol(1, 0xD800), _symbol(0, 0x0D),
+                                        _symbol(0, 0x07), _symbol(0, 0x13), _symbol(0, 0x2028), _symbol(0, 0x85),
+                                        _symbol(0, 0xFFFF)])
+    def test_a_symbol_no_character_is_known_for_is_not_written(self, symbol):
+        # (a number of a WordPerfect font or of Wingdings 2 that names nothing here, a font that is not there, a control)
+        assert self._text("A ( b.", symbol) == "A b."
+
+    def test_a_symbol_takes_the_look_of_its_run_and_stands_in_a_link_a_cell_and_a_note(self):
+        assert self._text("x ( y", _symbol(1, 0xF0B3) + _sprm(_BOLD, 1)) == "x **≥** y"
+        link = "See \x13 HYPERLINK \"http://example.org/\" \x14a ( b\x15."
+        assert self._text(link, _symbol(1, 0xF0B3)) == "See [a ≥ b](http://example.org/)."
+        paragraphs = [("( 5", 0, "cell"), ("B\x02", 0, "cell"), ("", 0, "row")]
+        note = "about ( 3"
+        document = doc_bytes(paragraphs, footnotes=(note,), fonts=_FONTS,
+                             looks=((0, 1, _symbol(1, 0xF0B3)), (10 + note.index("("), 11 + note.index("("), _symbol(1, 0xF0A3))))
+
+        assert convert(document, "a.doc").text == "| ≥ 5 | B[^1] |\n| --- | --- |\n\n[^1]: about ≤ 3"
+
+    def test_a_symbol_that_is_not_written_moves_nothing_after_it(self):
+        # (the look of the characters and the place of a note are counted from the text as the stream holds it)
+        text = "a ( b (c) d"
+        document = doc_bytes([(text + "\x02", 0, "para")], footnotes=("note",), fonts=_FONTS,
+                             looks=((2, 3, _symbol(4, 0xF091)), (6, 9, _sprm(_BOLD, 1))))
+
+        assert convert(document, "a.doc").text == "a b **(c)** d[^1]\n\n[^1]: note"
+
+    def test_a_long_run_of_symbols(self):
+        document = doc_bytes([("(" * 200 + " end", 0, "para")], fonts=_FONTS, looks=((0, 200, _symbol(1, 0xF0B7)),))
+
+        assert convert(document, "a.doc").text == "•" * 200 + " end"
+
+    def test_runs_of_symbols_over_no_text_take_no_memory(self):
+        import tracemalloc
+
+        from opendockit.extractors import _doc_binary
+
+        runs = [(start, start + 1_000_000, [(0x6A09, 0xF0B30001)]) for start in range(0, 2_000_000_000, 1_000_000)]
+        offsets = list(range(40))
+        tracemalloc.start()
+        try:
+            text = _doc_binary._with_symbols("a ( b" * 8, offsets, runs, b"", (0, 0))
+            peak = tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+
+        assert text == "a  b".replace("  ", " \x01 ") * 8 and peak < 1_000_000
+
+    def test_a_run_of_symbols_is_each_of_them_and_only_the_place_of_a_symbol_is_changed(self):
+        text = "((( and a(b"
+        document = doc_bytes([(text, 0, "para")], fonts=_FONTS, looks=((0, 3, _symbol(1, 0xF0B7)), (8, 11, _symbol(1, 0xF0B3))))
+
+        assert convert(document, "a.doc").text == "••• and a≥b"
+
+    def test_a_font_table_that_is_cut_or_too_long(self):
+        document = doc_bytes([("A ( b.", 0, "para")], fonts=_FONTS, looks=((2, 3, _symbol(1, 0xF0B3)),))
+        word, table = _streams(document)
+        at, size = struct.unpack_from("<II", word, 154 + 15 * 8)
+
+        def text() -> str:
+            return convert(ole_container({"WordDocument": bytes(word), "1Table": bytes(table)}), "a.doc").text
+
+        struct.pack_into("<H", table, at, 0xFFFF)  # (a table of another shape)
+        assert text() == "A b."
+        struct.pack_into("<H", table, at, 60000)  # (more fonts than it holds: those it holds)
+        assert text() == "A ≥ b."
+        struct.pack_into("<I", word, 154 + 15 * 8 + 4, 3)  # (no room for a count)
+        assert text() == "A b."
+        struct.pack_into("<I", word, 154 + 15 * 8 + 4, len(table) + 100)  # (past the end of the stream)
+        assert text() == "A b."
+        # (cut inside the name of the second font, at an odd byte: the name is what is there of it, and names no font)
+        struct.pack_into("<I", word, 154 + 15 * 8 + 4, 4 + 1 + 39 + len("Times New Roman\x00") * 2 + 1 + 39 + 5)
+        assert text() == "A b."
+
+    def test_no_more_fonts_are_read_than_a_document_has(self, monkeypatch):
+        from opendockit.extractors import _doc_binary
+
+        monkeypatch.setattr(_doc_binary, "_FONTS_MAX", 1)
+
+        assert self._text("A ( b.", _symbol(1, 0xF0B3)) == "A b."
+
+
 def _nine(*first: tuple) -> tuple[tuple, ...]:
     """The nine levels of a list definition: those given, then '%n.' in digits."""
     return tuple(first) + tuple((0, f"%{place}.", 1) for place in range(len(first) + 1, 10))

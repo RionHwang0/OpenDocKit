@@ -876,7 +876,7 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
               boxes: tuple[tuple[str, int], ...] = (), items: dict[int, tuple[int | None, int | None]] | None = None,
               list_definitions: tuple[tuple[tuple, ...], ...] = (), lists: tuple[tuple, ...] | None = None,
               style_items: dict[int, tuple[int | None, int | None]] | None = None,
-              row_cells: dict[int, tuple] | None = None) -> bytes:
+              row_cells: dict[int, tuple] | None = None, fonts: tuple[str, ...] = ()) -> bytes:
     """A Word 97-2003 document ([MS-DOC]) built in memory: each (text, istd, kind) is one paragraph of the main text in
     the style `istd` (the style of built-in identifier `styles[istd]`: 1 to 9 are the headings), ended by a paragraph
     mark, or for `kind` "cell" by a cell mark, or for "row" by the mark of a row (an empty paragraph with the TTP sprm).
@@ -894,7 +894,8 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     and `style_items` the same to the paragraph style `istd`.
     `row_cells` gives the row mark at a paragraph index its sprmTDefTable: (the edges of its cells, one more than the
     cells[, how each cell is merged — the first two bytes of its TC80, fewer than the cells for a row that holds fewer
-    [, sprms written after it[, sprms of the page when the row is written in the Data stream (`huge_rows`)]]])."""
+    [, sprms written after it[, sprms of the page when the row is written in the Data stream (`huge_rows`)]]]).
+    `fonts` are the names of the font table (SttbfFfn), which a sprmCSymbol of `looks` names by its place."""
     import struct
 
     main = ""
@@ -1020,6 +1021,9 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     add(1, stsh)
     if character_page is not None:
         add(12, struct.pack("<III", character_page[0], character_page[1], character_page[2]))
+    if fonts:
+        named = [bytes(39) + (name + "\x00").encode("utf-16-le") for name in fonts]
+        add(15, struct.pack("<HH", len(fonts), 0) + b"".join(bytes([len(ffn)]) + ffn for ffn in named))
     if list_definitions:
         def level(nfc: int, written: str, start: int = 1, flags: int = 0, restart: int = 0, papx: bytes = b"",
                   chpx: bytes = b"") -> bytes:
