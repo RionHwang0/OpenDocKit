@@ -203,6 +203,24 @@ class TestWhatIsACopy:
 
         assert text.count("Annex") == text.count("Total due") == text.count("Section") == 2
 
+    def test_rows_one_under_another_are_compared_as_one_block(self):
+        """The statements of a report, each titled in its header: the title of the fourth page was two lines that each
+        stood on an earlier page, and both went."""
+        titles = [("Statement of Activities", "For the Year Ended June 30, 2020"),
+                  ("Statement of Activities", "For the Year Ended June 30, 2019"),
+                  ("Statement of Functional Expenses", "For the Year Ended June 30, 2020"),
+                  ("Statement of Functional Expenses", "For the Year Ended June 30, 2019")]
+
+        def draw(pdf, page):
+            _marked(pdf, 72, 700, titles[page][0])
+            _marked(pdf, 72, 686, titles[page][1])
+            _marked(pdf, 72, 100, "The accompanying notes are part of this statement.", _FOOTER)
+
+        text = _document(draw, pages=4, top=640)
+
+        assert text.count("Statement of Activities") == text.count("Statement of Functional Expenses") == 2
+        assert text.count("June 30, 2019") == 2 and text.count("The accompanying notes") == 1
+
     def test_a_line_only_part_of_which_is_marked_stays(self):
         def draw(pdf, page):
             _marked(pdf, 72, 400, "Signed by the master")

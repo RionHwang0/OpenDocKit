@@ -109,6 +109,8 @@ _DATA_REPEATS = 2
 # `_MARKED_SHARE_MAX` of the characters (`_marked_lines`).
 _MARKED_PAGES_MIN = 2
 _MARKED_SHARE_MAX = 2
+# Marked rows are one block when each starts within this many line heights under the one before (`_marked_rows`)
+_MARKED_BLOCK_GAP = 1.0
 
 
 # The lines of a title that is all the text a document has outside its ruled tables (`_body_font_size`)
@@ -270,14 +272,12 @@ def _remove_repeated_margins(pages: list[_Page]) -> None:
                                   _SIDE_REPEAT_RATIO)
              for side in (0, 1)}
     removed = [repeated | sides[page.number % 2] for page in pages]
-    # What the document itself marks as no part of its content: read before the rows above go, so that a marked row the
-    # place of which removed it is known as one
-    marked = [_marked_rows(page, numbered) for page in pages]
     _keep_the_first_copy(pages, per_page, removed, numbered)
     for page, keys, gone in zip(pages, per_page, removed, strict=True):
         drop = _dropped(keys, gone)
         page.lines = [line for line in page.lines if id(line) not in drop]
-    _leave_out_marked_copies(pages, marked)
+    # What the document itself marks as no part of its content, among the lines the rule above left
+    _leave_out_marked_copies(pages, [_marked_rows(page, numbered) for page in pages])
 
 
 def _marked_rows(page: _Page, numbered: set[int] | frozenset) -> dict[str, list[tuple[_Line, bool]]]:
@@ -288,18 +288,35 @@ def _marked_rows(page: _Page, numbered: set[int] | frozenset) -> dict[str, list[
     or a page count is compared without them (`_is_page_number`, `_is_page_count`). 'Annex 1 to decree 14' and 'Annex 2
     to decree 14', 'Total due 300 EUR' and 'Total due 400 EUR', marked on one page each, are two lines and no copies.
     A row with a piece that is not marked beside its marked ones is no row of the page's furniture: the labels of a
-    form set as artifacts beside its values stay (Pinned by: test_pdf_marked_page_lines.py::TestWhatIsACopy)."""
+    form set as artifacts beside its values stay. Marked rows one under another (`_MARKED_BLOCK_GAP`) are one block,
+    compared as a whole: 'Statement of Functional Expenses' over 'For the Year Ended June 30, 2019' is the title of its
+    page, though the first line stands over the page of 2020 and the second under 'Statement of Activities' — row by
+    row both were copies and the page had no title (Pinned by: test_pdf_marked_page_lines.py::TestWhatIsACopy)."""
     if page.simple or not any(line.marked for line in page.lines):
         return {}
     rows: dict[str, list[tuple[_Line, bool]]] = {}
-    for row in _visual_rows(page.lines):
+    block: list[tuple[str, list[tuple[_Line, bool]]]] = []
+    below = 0.0  # the bottom of the last row of the block, and the height of its lines
+
+    def close() -> None:
+        if block:
+            # blocks of one text on a page are copies together
+            rows.setdefault("\n".join(key for key, _ in block), []).extend(piece for _, pieces in block for piece in pieces)
+            block.clear()
+
+    for row in sorted(_visual_rows(page.lines), key=lambda row: min(line.top for line in row)):
         if not all(line.marked for line in row):
             continue
         counts = [_is_page_number(line, numbered) or _is_page_count(line.text) for line in row]
         key = "\t".join(_page_number_mask(line.text) if _is_page_number(line, numbered)
                         else _page_number_blind(line.text) if count else " ".join(line.text.split())
                         for line, count in zip(row, counts, strict=True))
-        rows.setdefault(key, []).extend(zip(row, counts, strict=True))  # rows of one text on a page are copies together
+        top = min(line.top for line in row)
+        if block and top - below > _MARKED_BLOCK_GAP * max(line.height for line in row):
+            close()
+        block.append((key, list(zip(row, counts, strict=True))))
+        below = max(line.bottom for line in row)
+    close()
     return rows
 
 
@@ -322,8 +339,8 @@ def _leave_out_marked_copies(pages: list[_Page], marked: list[dict[str, list[tup
       right one).
     - Only on a page where the marked lines are the lesser part (`_marked_lines`); the rows of another page stay and
       count as copies.
-    - A copy that the rule of the margins removed is that rule's: the first of the copies it left (on a page where the
-      row stood lower) stays. That rule writes a first copy only for the words the text left does not hold, and it
+    - A copy that the rule of the margins removed is that rule's, and no line when this one looks: the first of the
+      copies it left (on a page where the row stood lower) stays. That rule writes a first copy only for the words the text left does not hold, and it
       holds them in those copies: leaving them all out lost the name of a certificate from seven pages.
 
     Known accepted gaps: a marked line inside a table stays; a marked footnote that stands on two pages leaves its
@@ -345,10 +362,8 @@ def _leave_out_marked_copies(pages: list[_Page], marked: list[dict[str, list[tup
         if not rows:
             continue
         believed = bool(_marked_lines(page))
-        here = {id(line) for line in page.lines}
         for key, pieces in rows.items():
-            # a copy the rule of the margins took from its page is no line any more, and not the copy that stays
-            if on_pages[key] < _MARKED_PAGES_MIN or not all(id(line) in here for line, _ in pieces):
+            if on_pages[key] < _MARKED_PAGES_MIN:
                 continue
             for line, counts in pieces if believed else ():
                 line.gone = key in seen or (counts and key in counted)
