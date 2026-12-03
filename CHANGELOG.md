@@ -29,6 +29,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   9,755 now carry the same number (6,949 before). The warning of the reader no
   longer lists numbering among what is left out.
 
+- **`.doc` without LibreOffice: hidden and deleted text is left out.** Text that is hidden, or deleted with the
+  changes tracked, is no longer written, as in DOCX, and a paragraph whose mark is deleted runs on into the next. In
+  11 of 254 public documents 3,431 words leave, 3,422 of which the LibreOffice route does not write either.
+
 ### Fixed
 
 - **PDF: the header and footer a document marks as such are written once.** What a PDF marks as no part of its content
