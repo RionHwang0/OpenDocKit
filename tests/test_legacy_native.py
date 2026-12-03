@@ -210,7 +210,7 @@ class TestHyperlinks:
         return convert(doc_bytes(list(paragraphs), **kwargs), "a.doc", options or ConvertOptions()).text
 
     def test_the_result_of_a_hyperlink_field_is_a_link(self):
-        """Of 254 public government documents 63 hold such fields, 241 in all: each was its text alone."""
+        """Of 254 public government documents 62 hold such fields, 239 in all: each was its text alone."""
         text = self._text(('See \x13 HYPERLINK "http://www.ed.gov/pubs/" \x14the list of publications\x15 for more.', 0, "para"))
 
         assert text == "See [the list of publications](http://www.ed.gov/pubs/) for more."
@@ -272,7 +272,58 @@ class TestHyperlinks:
 
         assert text == "here"  # the address is cut with the instruction: no link to half an address
 
+    def test_an_address_without_quotes_cut_with_its_instruction_is_no_link_either(self):
+        text = self._text((f'\x13 HYPERLINK http://example.org/{"x" * 6_000} \x14here\x15 and '
+                           f'\x13 HYPERLINK {" " * 4_070}http://example.org/abc.exe?real=1 \x14there\x15', 0, "para"))
+
+        assert text == "here and there"
+
+    @pytest.mark.parametrize("result", ["", "\x01", " \x0b "])
+    def test_a_link_that_shows_nothing_is_nothing(self, result):
+        """A linked picture, an empty result: the marks of the link made a heading of nothing ('##') and an empty note."""
+        link = f'\x13 HYPERLINK "http://example.org/x" \x14{result}\x15'
+        text = self._text(("Before", 0, "para"), (link, 2, "para"), ("After\x02", 0, "para"), footnotes=(link,))
+
+        assert text == "Before\n\nAfter[^1]"
+
+    @pytest.mark.parametrize("result", ["Chapter one\x0b", "\x0bChapter one", " Chapter one \x0c"])
+    def test_a_line_break_at_the_end_of_a_linked_heading_is_outside_the_link(self, result):
+        link = f'\x13 HYPERLINK "http://example.org/x" \x14{result}\x15'
+
+        assert self._text((link, 1, "para")) == "# [Chapter one](http://example.org/x)"
+        assert self._text((link, 1, "para"), options=ConvertOptions(keep_links=False)) == "# Chapter one"
+
+    def test_a_heading_is_as_long_as_its_text_not_as_its_address(self):
+        link = f'\x13 HYPERLINK "http://example.org/{"a" * 300}" \x14Chapter one\x15'
+
+        assert self._text((link, 1, "para")).startswith("# [Chapter one](http://example.org/aaa")
+
+    def test_a_mark_of_a_link_inside_the_result_is_no_text(self):
+        """0x12 opens a link between the temporary marks: in the text of a document it is a control character."""
+        text = self._text(('\x13 HYPERLINK "http://example.org/x" \x14he\x12re\x0f\x10\x11\x15', 0, "para"))
+
+        assert text == "[here](http://example.org/x)"
+
+    def test_an_address_with_a_space_in_its_host_is_no_link(self):
+        """'http:// www.nps.gov/volunteer' in a real document: written as 'http://%20www…' it led nowhere."""
+        text = self._text(('\x13 HYPERLINK "http:// www.example.org/volunteer" \x14www.example.org/volunteer\x15 '
+                           '\x13 HYPERLINK "http://example.org/my file.pdf" \x14file\x15', 0, "para"))
+
+        assert text == "www.example.org/volunteer [file](http://example.org/my%20file.pdf)"
+
+    def test_links_in_cells_headings_and_notes_are_text_when_they_are_not_kept(self):
+        link = '\x13 HYPERLINK "http://example.org/x" \x14here\x15'
+        text = self._text((f"Title {link}", 1, "para"), (f"Cell {link}", 0, "cell"), ("Other", 0, "cell"), ("", 0, "row"),
+                          ("Text\x02", 0, "para"), footnotes=(f"Note {link}",), options=ConvertOptions(keep_links=False))
+
+        assert "example.org" not in text and "# Title here" in text and "| Cell here | Other |" in text and "Note here" in text
+
     def test_a_field_inside_the_instruction_makes_no_link(self):
         text = self._text(('\x13 HYPERLINK "http://example.org/\x13 REF a \x14b\x15" \x14here\x15', 0, "para"))
 
         assert text == "here"
+
+    def test_a_result_of_control_characters_alone_is_no_link(self):
+        text = self._text(('a \x13 HYPERLINK "http://example.org/x" \x14\x03\x04\x15 b', 0, "para"))
+
+        assert "](" not in text and "example.org" not in text

@@ -12,6 +12,7 @@ never with a hang or a text larger than its own stream.
 from array import array
 from dataclasses import dataclass
 import struct
+import unicodedata
 
 from opendockit.extractors._encoding import decode_text
 from opendockit.extractors._inline import LINK_OPEN, field_link, link_close
@@ -436,7 +437,8 @@ def _shown_text(text: str, stack: list[bool] | None = None) -> str:
 
     The result of a HYPERLINK field that opens and closes in this text, outside any other field, is set between the
     temporary marks of a link with the address its instruction names (`_inline.field_link`, `resolve_inline`); the
-    result of one that runs over a paragraph mark is text."""
+    result of one that runs over a paragraph mark is text, and so is one whose instruction is longer than
+    `_INSTRUCTION_MAX`, whose address has a space in its host, or that shows nothing to read."""
     if stack is None:
         stack = []
     if "\x13" not in text and not stack:
@@ -446,6 +448,7 @@ def _shown_text(text: str, stack: list[bool] | None = None) -> str:
     run: list[str] = []
     instruction: list[str] | None = None  # of the field opened in this text outside any other, while it is read
     link: tuple[int, str] | None = None  # the place in `shown` where its result begins, and its address
+    whole = True  # the instruction is all there, not cut at `_INSTRUCTION_MAX`
 
     def cut() -> None:
         if run:
@@ -455,7 +458,7 @@ def _shown_text(text: str, stack: list[bool] | None = None) -> str:
     for char in text:
         if char == "\x13":
             if not stack:
-                instruction, link = [], None
+                instruction, link, whole = [], None, True
             else:
                 instruction = None  # a field inside the instruction: the address is not what is written there
             stack.append(False)
@@ -463,7 +466,8 @@ def _shown_text(text: str, stack: list[bool] | None = None) -> str:
             if stack:
                 stack[-1] = True
                 if len(stack) == 1 and instruction is not None:
-                    url = field_link("".join(instruction))
+                    # an instruction that was cut names half an address, or none
+                    url = _address(field_link("".join(instruction))) if whole else None
                     if url is not None:
                         cut()
                         link = (len(shown), url)
@@ -473,18 +477,38 @@ def _shown_text(text: str, stack: list[bool] | None = None) -> str:
                 stack.pop()
                 if not stack and link is not None:
                     cut()
-                    marks.add(link[0])
-                    shown.insert(link[0], LINK_OPEN)
-                    marks.add(len(shown))
-                    shown.append(link_close(link[1]))
+                    # The link holds the result without the white space and line breaks at its ends, and a result
+                    # with nothing to read (a picture, a mark) is no link: the mark of the link kept a paragraph of
+                    # nothing from being empty, and a line break inside it from being the end of the paragraph
+                    result = "".join(shown[link[0]:]).translate(_MARKS)
+                    core = result.strip()
+                    del shown[link[0]:]
+                    if any(unicodedata.category(one)[0] not in "CZ" for one in core):
+                        start = result.index(core)
+                        marks.update((len(shown) + 1, len(shown) + 3))
+                        shown += [result[:start], LINK_OPEN, core, link_close(link[1]), result[start + len(core):]]
+                    else:
+                        shown.append(result)
                 if not stack:
                     link = None
         elif not stack or all(stack):
             run.append(char)
-        elif instruction is not None and len(instruction) < _INSTRUCTION_MAX:
-            instruction.append(char)
+        elif instruction is not None:
+            if len(instruction) < _INSTRUCTION_MAX:
+                instruction.append(char)
+            else:
+                whole = False
     cut()
     return _whole("".join(piece if place in marks else piece.translate(_MARKS) for place, piece in enumerate(shown)))
+
+
+def _address(url: str | None) -> str | None:
+    """The address of a link, or None for one whose host holds a space ('http:// www.nps.gov/volunteer' typed into the
+    field: written with the space encoded it leads nowhere)."""
+    if url is None:
+        return None
+    host = url.partition("://")[2].partition("/")[0] if "://" in url else url
+    return None if "%20" in host else url
 
 
 def _shown_paragraphs(parts: list[str]) -> list[str]:

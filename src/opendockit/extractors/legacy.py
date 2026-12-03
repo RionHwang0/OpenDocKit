@@ -631,7 +631,8 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
         if isinstance(block, tuple):
             level, text = block
             # as in DOCX: a heading-styled paragraph that breaks its line or runs past a title's length is body text
-            heading = level and "\n" not in text and len(plain_inline(text)) <= _HEADING_MAX_CHARS
+            plain = plain_inline(text)
+            heading = level and "\n" not in plain and len(plain) <= _HEADING_MAX_CHARS
             blocks.append(f"{'#' * level} {inline(text)}" if heading else escape_block_marks(inline(text)))
         else:
             blocks.append(render_table([[inline(cell) for cell in row] for row in block]))

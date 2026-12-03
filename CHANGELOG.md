@@ -14,7 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   through LibreOffice. A group that holds text outside its cells is read as before, so no text is lost.
 
 - **`.doc` without LibreOffice: hyperlinks.** The result of a HYPERLINK field is a link to its address, in paragraphs,
-  headings, table cells and notes: 241 addresses in 63 of 254 public documents, each of which was its text alone.
+  headings, table cells and notes: 239 addresses in 62 of 254 public documents, each of which was its text alone.
 
 ### Fixed
 
