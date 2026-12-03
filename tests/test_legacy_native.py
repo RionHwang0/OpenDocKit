@@ -1393,6 +1393,58 @@ class TestTablesInCells:
 
             assert all(word in text for word in "AxyB"), text
 
+    def test_the_mark_of_a_row_in_the_data_stream(self):
+        paragraphs = [("Question", 0, "cell"), *self._INNER, ("", 0, "cell"), ("", 0, "row")]
+
+        assert "<table><tr><th>Yes</th><th>No</th></tr><tr><td>1</td><td>2</td></tr></table>" in convert(
+            doc_bytes(paragraphs, huge_rows=True), "a.doc").text
+
+    def test_what_the_mark_of_a_row_holds_is_kept(self):
+        paragraphs = [("A", 0, "cell"), ("x", 0, "cell2"), ("y", 0, "cell2"), ("on the mark", 0, "row2"), ("", 0, "cell"),
+                      ("", 0, "row")]
+
+        assert "<th>x</th><th>y</th><th>on the mark</th>" in convert(doc_bytes(paragraphs), "a.doc").text
+
+    def test_a_table_deeper_than_the_limit_is_the_paragraphs_of_the_cell_around_it(self, monkeypatch):
+        from opendockit.extractors import _doc_binary
+
+        paragraphs = [("A", 0, "cell"), ("p", 0, "in2"), ("deep1", 0, "cell9"), ("deep2", 0, "cell9"), ("", 0, "row9"),
+                      ("q", 0, "cell2"), ("r", 0, "cell2"), ("", 0, "row2"), ("", 0, "cell"), ("", 0, "row")]
+
+        assert "<table><tr><th>p<br>deep1<br>deep2<br>q</th><th>r</th></tr></table>" in convert(doc_bytes(paragraphs), "a.doc").text
+        monkeypatch.setattr(_doc_binary, "_TABLE_DEPTH_MAX", 1)
+        assert convert(doc_bytes(paragraphs), "a.doc").text == "| A | p<br>deep1<br>deep2<br>q<br>r |\n| --- | --- |"
+
+    def test_no_more_tables_in_cells_than_a_document_may_have(self, monkeypatch):
+        from opendockit.extractors import _doc_binary
+
+        monkeypatch.setattr(_doc_binary, "_INNER_TABLE_PARTS_MAX", 4)
+        paragraphs = [("A", 0, "cell"), *self._INNER, ("", 0, "cell"), ("", 0, "row"), ("B", 0, "cell"), *self._INNER,
+                      ("", 0, "cell"), ("", 0, "row")]
+
+        text = convert(doc_bytes(paragraphs), "a.doc").text
+
+        # (the first table as far as it was read, what follows as the lines it was before)
+        assert text == ("<table>\n<tr><th>A</th><th><table><tr><th>Yes</th><th>No</th></tr></table><br>1<br>2</th></tr>\n"
+                        "<tr><td>B</td><td>Yes<br>No<br>1<br>2</td></tr>\n</table>")
+
+    def test_a_table_of_one_column_in_a_table_in_a_box_is_lines(self):
+        paragraphs = [("l1", 0, "cell2"), ("x", 0, "cell3"), ("", 0, "row3"), ("y", 0, "cell3"), ("", 0, "row3"), ("l2", 0, "cell2"),
+                      ("", 0, "row2"), ("m", 0, "cell2"), ("n", 0, "cell2"), ("", 0, "row2"), ("", 0, "cell"), ("", 0, "row")]
+
+        assert convert(doc_bytes(paragraphs), "a.doc").text == "| l1 | x<br>y<br>l2 |\n| --- | --- |\n| m | n |"
+
+    def test_a_table_no_grid_holds_keeps_the_text_of_the_tables_in_its_cells(self, monkeypatch):
+        monkeypatch.setattr("opendockit.markdown._MAX_GRID_CELLS", 4)
+        paragraphs = []
+        for row in range(6):
+            paragraphs += [(f"a{row}", 0, "cell"), (f"x{row}", 0, "cell2"), (f"y{row}", 0, "cell2"), ("", 0, "row2"),
+                           ("", 0, "cell"), ("", 0, "row")]
+
+        text = convert(doc_bytes(paragraphs), "a.doc").text
+
+        assert all(f"{name}{row}" in text for name in "axy" for row in range(6))
+
     def test_many_tables_each_inside_a_cell_of_the_one_before(self):
         paragraphs = [("A", 0, "cell")]
         for _ in range(40):

@@ -679,10 +679,10 @@ def _doc_table(table: DocTable, options: ConvertOptions, extraction: Extraction)
     on a grid, each cell over the columns and rows it covers (`_doc_cells`) and a table inside a cell handed to the
     grid of the table around it, as DOCX hands it (`TableGrid.embed`): it was the lines of that cell, one cell of it a
     line. A table a grid would not draw whole is drawn as its rows: no text of a cell is lost to the drawing."""
-    if any(len(row) > 1 for row in table.rows):
+    if table.nested:
         table = _doc_table_without_boxes(table)
     cells = _doc_cells(table)
-    if cells is None and all(isinstance(cell, str) for row in table.rows for cell in row):
+    if cells is None and not table.nested:
         return render_table(table.rows)
     grids: list[TableGrid] = []
     drawn = _doc_grid(table, cells, grids).render(room=options.max_chars)
@@ -694,19 +694,25 @@ _DocParts = tuple["str | DocTable", ...]
 
 
 def _doc_table_without_boxes(table: DocTable) -> DocTable:
-    """A table of several columns with each table of one column in its cells as the paragraphs of the cell: such a
-    table is a box around them, the grid would write it as their lines too, and a cell of lines alone leaves the table
-    around it the Markdown table it was."""
+    """A table with each table of one column in a cell of a table of several columns — at any depth — as the paragraphs
+    of that cell: such a table is a box around them, the grid would write it as their lines too, and a cell of lines
+    alone leaves the table around it the Markdown table it was. A table in the one cell of a box stays a table: the
+    grid writes it as a block of its own."""
+    wide = any(len(row) > 1 for row in table.rows)
+
     def lines(parts: _DocParts) -> _DocParts:
         found: list[str | DocTable] = []
         for part in parts:
-            if isinstance(part, str) or any(len(row) > 1 for row in part.rows):
-                found.append(part if isinstance(part, str) else _doc_table_without_boxes(part))
+            if isinstance(part, str):
+                found.append(part)
+            elif not wide or any(len(row) > 1 for row in part.rows):
+                found.append(_doc_table_without_boxes(part) if part.nested else part)
             else:
                 found += [line for row in part.rows for cell in row for line in lines(_doc_parts(cell))]
         return tuple(found)
 
     rows: list[list[str | _DocParts]] = []
+    nested = False
     for row in table.rows:
         cells: list[str | _DocParts] = []
         for cell in row:
@@ -714,9 +720,11 @@ def _doc_table_without_boxes(table: DocTable) -> DocTable:
                 cell = lines(cell)
                 if all(isinstance(part, str) for part in cell):
                     cell = "\n".join(part for part in cell if part)
+                else:
+                    nested = True
             cells.append(cell)
         rows.append(cells)
-    return DocTable(rows, table.cells)
+    return DocTable(rows, table.cells, nested)
 
 
 def _doc_grid(table: DocTable, cells: "list[tuple[int, int, _DocParts, int, int]] | None", grids: list[TableGrid]) -> TableGrid:

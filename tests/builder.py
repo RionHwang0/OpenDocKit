@@ -937,6 +937,9 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
                 content = bytes([len(edges) - 1]) + struct.pack(f"<{len(edges)}h", *edges)
                 content += b"".join(struct.pack("<H", merge) + bytes(18) for merge in (more[0] if more else ()))
                 grpprl += struct.pack("<HH", 0xD608, len(content) + 1) + content
+            if huge_rows:  # (what the mark says of itself in the Data stream, as the mark of a row of the outer table)
+                grpprl, huge = struct.pack("<HI", 0x6646, len(data)), grpprl
+                data += struct.pack("<H", len(huge)) + huge
             kind = "inner row"
         if kind == "row" and row_cells and len(runs) in row_cells:
             edges, *more = row_cells[len(runs)]

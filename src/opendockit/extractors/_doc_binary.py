@@ -61,6 +61,11 @@ _SPRM_INNER_CELL, _SPRM_DEPTH = 0x244B, 0x6649
 # How deep a table may stand in the cells of others and still be a table of its own: deeper, its paragraphs are those
 # of the cell around it
 _TABLE_DEPTH_MAX = 8
+# The tables inside cells of one document, and their cells, that are read as tables: past them the paragraphs of a
+# table inside a cell are the lines of the cell of the outer table, as all were before (four times what the document
+# with the most of them holds among 254). Each is a grid to build and draw: 200,000 paragraphs that each opened seven
+# tables took 17 s and 1.6 GB
+_INNER_TABLE_PARTS_MAX = 10_000
 INNER_CELL, INNER_ROW = 1, 2
 _SPRM_DEF_TABLE = 0xD608
 # sprms that change the cells a row was defined with: sprmTInsert, sprmTDelete, sprmTDxaCol, sprmTMerge, sprmTSplit,
@@ -145,6 +150,7 @@ class DocTable:
 
     rows: "list[list[str | tuple[str | DocTable, ...]]]"
     cells: list[RowCells | None]
+    nested: bool = False  # whether a table stands in one of its cells
 
 
 @dataclass(frozen=True, slots=True)
@@ -497,9 +503,8 @@ def _table_sprms(buffer: bytes, at: int, end: int) -> (
     row, `INNER_CELL` or `INNER_ROW` for a paragraph that ends a cell or a row of a table inside a cell, how deep in
     tables) from the paragraph sprms between `at` and `end`; None for what none of them sets. A row whose cells a sprm
     changes and one whose definition cannot be read have False for their cells: they are said, and not read."""
-    in_table = row_end = changed = False
+    in_table = row_end = changed = inner_cell = inner_row = False
     huge = ilfo = ilvl = cells = depth = None
-    inner = 0
     said = False
     while at + 2 <= end:
         sprm = struct.unpack_from("<H", buffer, at)[0]
@@ -522,11 +527,10 @@ def _table_sprms(buffer: bytes, at: int, end: int) -> (
             in_table = bool(buffer[at])
         elif sprm in (_SPRM_TTP, _SPRM_INNER_TTP):
             row_end = row_end or bool(buffer[at])
-            if sprm == _SPRM_INNER_TTP and buffer[at]:
-                inner = INNER_ROW
+            if sprm == _SPRM_INNER_TTP:
+                inner_row = bool(buffer[at])
         elif sprm == _SPRM_INNER_CELL:
-            if buffer[at] and not inner:
-                inner = INNER_CELL
+            inner_cell = bool(buffer[at])
         elif sprm == _SPRM_DEPTH:
             depth = struct.unpack_from("<i", buffer, at)[0]
         elif sprm & 0x1C00 == 0x1400:  # a sprm of a table
@@ -542,6 +546,8 @@ def _table_sprms(buffer: bytes, at: int, end: int) -> (
         elif sprm == _SPRM_ILVL:
             ilvl = buffer[at]
         at += operand
+    # (the mark of a row of a table inside a cell says it ends a cell too: it is the mark of the row)
+    inner = INNER_ROW if inner_row else INNER_CELL if inner_cell else 0
     return in_table, row_end, huge, ilfo, ilvl, False if changed or (said and cells is None) else cells, inner, depth
 
 
@@ -1235,9 +1241,10 @@ def _shown_paragraphs(parts: list[str], links: bool = True, looks: "_Looks | Non
 class _OpenTable:
     """A table being read: its rows so far, the cells of the row being read and the parts of the cell being read."""
 
-    __slots__ = ("rows", "defined", "row", "cell")
+    __slots__ = ("rows", "defined", "row", "cell", "nested")
 
     def __init__(self) -> None:
+        self.nested = False
         self.rows: list[list[str | tuple[str | DocTable, ...]]] = []
         self.defined: list[RowCells | None] = []
         self.row: list[str | tuple[str | DocTable, ...]] = []
@@ -1250,6 +1257,7 @@ class _OpenTable:
             self.row.append("\n".join(part for part in parts if part or whole))
         else:
             self.row.append(tuple(part for part in parts if part))
+            self.nested = True
 
     def end_row(self, cells: RowCells | None = None) -> None:
         self.rows.append(self.row)
@@ -1262,7 +1270,7 @@ class _OpenTable:
             self.end_cell()
         if self.row:
             self.end_row()
-        return DocTable(self.rows, self.defined) if self.rows else None
+        return DocTable(self.rows, self.defined, self.nested) if self.rows else None
 
 
 def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | DocTable]:
@@ -1274,6 +1282,7 @@ def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | DocTable]:
     (Pinned by: test_legacy_native.py::TestTablesInCells)."""
     blocks: list[tuple[int, str] | DocTable] = []
     open_tables: list[_OpenTable] = []  # the table being read, and those inside a cell of the one before
+    parts_left = _INNER_TABLE_PARTS_MAX  # (`_INNER_TABLE_PARTS_MAX`)
 
     def written(paragraph: Paragraph) -> str:
         # the mark of a list item stands before its text; a paragraph of nothing has none
@@ -1289,21 +1298,25 @@ def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | DocTable]:
 
     for paragraph in paragraphs:
         if paragraph.in_table:
-            depth = paragraph.depth if paragraph.depth <= _TABLE_DEPTH_MAX else len(open_tables) or 1
+            depth, inner = paragraph.depth, paragraph.inner
+            if depth > 1 and parts_left <= 0:
+                depth, inner = 1, 0  # (no more tables inside cells: a line of the cell of the outer table)
+            elif depth > _TABLE_DEPTH_MAX:
+                depth, inner = max(len(open_tables), 1), 0  # (too deep: a paragraph of the cell around it)
             end_tables(depth)
             while len(open_tables) < depth:
+                parts_left -= bool(open_tables)
                 open_tables.append(_OpenTable())
             table = open_tables[-1]
             if depth > 1:
-                if paragraph.inner == INNER_ROW:
+                # (what the mark of a row holds, which is nothing in a real document, is a cell of its own)
+                table.cell.append(written(paragraph)) if inner != INNER_ROW or paragraph.text.strip() else None
+                if inner:
+                    parts_left -= 1
                     if table.cell:
                         table.end_cell()
-                    if table.row:
+                    if inner == INNER_ROW and table.row:
                         table.end_row(paragraph.cells)
-                else:
-                    table.cell.append(written(paragraph))
-                    if paragraph.inner == INNER_CELL:
-                        table.end_cell()
             elif paragraph.row_end:
                 if table.cell:
                     table.end_cell(whole=True)
