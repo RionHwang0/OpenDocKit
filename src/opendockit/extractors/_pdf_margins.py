@@ -24,6 +24,7 @@ from opendockit.extractors._pdf_model import (
     _Page,
     _visual_rows,
 )
+from opendockit.markdown import solid_length
 
 
 # Piece that looks like a page number ("3", "- 3 -", "3 / 10", "Page 3", "3쪽"). For a margin line with several pieces at the same
@@ -287,7 +288,14 @@ def _remove_repeated_margins(pages: list[_Page]) -> None:
                 standing.add(key)
     _keep_the_first_copy(pages, per_page, removed, numbered, standing)
     for page, keys, gone in zip(pages, per_page, removed, strict=True):
-        drop = _dropped(keys, gone)
+        drop = _dropped({key: lines for key, lines in keys.items() if not key.startswith(_MARKED_KEY)}, gone)
+        # A line that goes by its mark alone stays among the lines and is left out when the page is written
+        # (`_Line.gone`): taken out here, the columns and the tables of its page were read without it, and the last
+        # paragraph of a left column that ran below the right one, down to the footer beside it, was read after both
+        # (Pinned by: test_pdf_marked_page_lines.py::TestThePageIsReadAsItWas)
+        for key in gone:
+            for line in keys.get(key, ()) if key.startswith(_MARKED_KEY) else ():
+                line.gone = True
         page.lines = [line for line in page.lines if id(line) not in drop]
 
 
@@ -304,7 +312,8 @@ def _marked_lines(page: _Page) -> list[_Line]:
     if not marked:
         return []
     held = sum(len(line.text) - line.text.count(" ") for line in marked)
-    whole = sum(len(line.text) - line.text.count(" ") for line in page.lines)
+    # with the ruled tables of the page: on a page that is one table the header is every line there is
+    whole = sum(len(line.text) - line.text.count(" ") for line in page.lines) + sum(solid_length(table.text) for table in page.tables)
     return marked if held * _MARKED_SHARE_MAX < whole else []
 
 

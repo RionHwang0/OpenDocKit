@@ -208,3 +208,52 @@ class TestTheLimitCountsNoMarkedLine:
         assert not result(size).exceeded
         assert result(size).text == whole
         assert result(size - 1).exceeded
+
+
+class TestThePageIsReadAsItWas:
+    """A marked line that goes is left out when its page is written, not before the page is read: the columns, the tables
+    and the headings are those of the page with it."""
+
+    @staticmethod
+    def _two_columns(mark: str | None) -> str:
+        """Two columns that end at one height, and under the left one a short line and a paragraph that close it, down
+        to the footer set beside them at the right: without the footer nothing of the right column is below them, and
+        they are text under both columns."""
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer)
+        for page in range(2):
+            pdf.setFont("Helvetica", 9)
+            for line in range(29):
+                pdf.drawString(60, 760 - 12 * line, f"Left {page}.{line} of the column says what the right to be heard is and")
+                pdf.drawString(320, 760 - 12 * line, f"Right {page}.{line} of the column names the offices that answer it")
+            pdf.drawString(60, 395, f"Right {page} to be limited")
+            for line in range(32, 37):
+                pdf.drawString(60, 760 - 12 * line, f"Close {page}.{line} of the column says what the right to be heard is")
+            _marked(pdf, 480, 300, "V1.1 - Info13 (GGST)", mark, size=8)
+            pdf.showPage()
+        pdf.save()
+        return convert(buffer.getvalue(), "a.pdf", _OPTIONS).text
+
+    def test_the_end_of_a_left_column_beside_the_footer_is_read_before_the_right_column(self):
+        with_footer, without = self._two_columns(None), self._two_columns(_FOOTER)
+
+        assert with_footer.count("V1.1 - Info13 (GGST)") == 2 and without.count("V1.1 - Info13 (GGST)") == 1
+        assert without.index("Right 0 to be limited") < without.index("Right 0.0 of the column")
+        assert ([line for line in without.splitlines() if "Info13" not in line and line]
+                == [line for line in with_footer.splitlines() if "Info13" not in line and line])
+
+    def test_a_page_whose_text_is_in_a_ruled_table_is_believed(self):
+        """Its lines outside the table are the header alone: counted against the lines, the header was the whole page and
+        stayed, each of its lines a heading."""
+        def draw(pdf, page):
+            _marked(pdf, 72, 780, "Version 2021-02-08 DGAPA-001 REV2")
+            pdf.grid([72, 250, 520], [740 - 30 * row for row in range(8)])
+            pdf.setFont("Helvetica", 10)
+            for row in range(7):
+                pdf.drawString(78, 722 - 30 * row, f"Measure {page}.{row} of the plan")
+                pdf.drawString(256, 722 - 30 * row, "Open to the visitors of each ward on every day")
+
+        text = _document(draw, lines=0)
+
+        assert text.count("Version 2021-02-08 DGAPA-001 REV2") == 1
+        assert "#" not in text
