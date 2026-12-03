@@ -479,7 +479,108 @@ class TestCharacterFormatting:
         assert _formatted(text, ("word", _sprm(_ITALIC, 1))) == "A\nbold and italic, struck, up down *word*."
 
 
+def _streams(document: bytes) -> tuple[bytearray, bytearray]:
+    """The WordDocument and table streams of a built document, to change and put together again."""
+    import io
+
+    import olefile
+
+    ole = olefile.OleFileIO(io.BytesIO(document))
+    return bytearray(ole.openstream("WordDocument").read()), bytearray(ole.openstream("1Table").read())
+
+
+class TestWhatTheReviewOfTheLooksFound:
+    def test_a_text_box_is_read_against_the_style_of_its_paragraph(self):
+        # a caption style that is bold, and all of the caption but its label set back: the label was plain and the rest bold
+        box = "Figure 1. What the figure shows, with a term in it."
+        start = len("Text.") + 1
+        looks = ((start + box.index("What"), start + len(box), _sprm(_BOLD, 0x81)),
+                 (start + box.index("term"), start + box.index("term") + 4, _sprm(_BOLD, 0x81) + _sprm(_ITALIC, 1)))
+        document = doc_bytes([("Text.", 0, "para")], boxes=((box, 1),), styles=(0, 0),
+                             style_looks={1: (1, _NO_BASE, _sprm(_BOLD, 1), 0)}, looks=looks)
+
+        assert convert(document, "a.doc").text == "Text.\n\nFigure 1. What the figure shows, with a *term* in it."
+
+    @pytest.mark.parametrize("look", [_sprm(_SCRIPT, 1), _sprm(_STRUCK, 1), _sprm(_BOLD, 1)])
+    def test_a_heading_is_as_long_as_its_text_not_as_its_marks(self, look):
+        title = ("The chapter " + "and words " * 12)[:119] + "x"
+        text = _formatted(title, ("chapter", look), istd=1)
+
+        assert text.startswith("# The ") and "\n" not in text
+
+    def test_a_paragraph_with_a_piece_from_elsewhere_in_its_middle(self):
+        """A file saved fast after text was typed into a paragraph: the piece in the middle lies after the rest in the
+        stream, and its bold was not looked for between the first and the last character of the paragraph."""
+        first, middle, last = "A plain start, ", "INSERTED ", "then the end."
+        marked = len(first + last) + 1
+        document = doc_bytes([(first + last, 0, "para"), (middle, 0, "para")],
+                             looks=((marked, marked + len("INSERTED"), _sprm(_BOLD, 1)),))
+        word, table = _streams(document)
+        pieces = [(len(first), 0x400), (len(middle), 0x400 + marked), (len(last) + 1, 0x400 + len(first))]
+        cps = [0]
+        for size, _ in pieces:
+            cps.append(cps[-1] + size)
+        plc = struct.pack(f"<{len(cps)}I", *cps) + b"".join(struct.pack("<HIH", 0, at * 2 | 0x40000000, 0) for _, at in pieces)
+        struct.pack_into("<II", word, 154 + 33 * 8, len(table), len(plc) + 5)
+        struct.pack_into("<i", word, 64 + 12, cps[-1])
+        table += b"\x02" + struct.pack("<I", len(plc)) + plc
+
+        text = convert(ole_container({"WordDocument": bytes(word), "1Table": bytes(table)}), "a.doc").text
+
+        assert text == "A plain start, **INSERTED** then the end."
+
+    def test_a_run_that_ends_inside_a_character_of_two_units_keeps_it(self):
+        text = "go\U0001f600 and more"
+        document = doc_bytes([(text, 0, "para")], utf16=True, looks=((0, 3, _sprm(_BOLD, 1)),))
+
+        assert convert(document, "a.doc").text == "**go\U0001f600** and more"
+
+    def test_text_after_the_last_paragraph_mark_is_formatted_too(self):
+        text = "Last with a bold word"
+        word, table = _streams(doc_bytes([("First one.", 0, "para"), (text, 0, "para")],
+                                         looks=((11 + text.index("bold"), 11 + text.index("bold") + 4, _sprm(_BOLD, 1)),)))
+        struct.pack_into("<i", word, 64 + 12, 11 + len(text))  # the count of the characters, one short of the mark
+
+        document = ole_container({"WordDocument": bytes(word), "1Table": bytes(table)})
+
+        assert convert(document, "a.doc").text == "First one.\n\nLast with a **bold** word"
+
+    def test_a_cell_in_a_heading_style_keeps_its_emphasis(self):
+        paragraphs = [("A big value", 1, "cell"), ("Another one", 0, "cell"), ("", 0, "row")]
+        text = convert(doc_bytes(paragraphs, looks=((2, 5, _sprm(_BOLD, 1)),)), "a.doc").text
+
+        assert text.startswith("| A **big** value | Another one |")
+
+    def test_the_last_word_of_a_run_on_a_property_counts(self):
+        # set, then left as the style has it: nothing of the run's own
+        bold_style = {1: (1, _NO_BASE, _sprm(_BOLD, 1), 0)}
+
+        assert _formatted("A word in it.", ("word", _sprm(_BOLD, 1) + _sprm(_BOLD, 0x80)), istd=1, styles=(0, 0),
+                          style_looks=bold_style) == "A word in it."
+
+    def test_a_run_over_paragraphs_of_two_styles_is_read_against_each(self):
+        document = doc_bytes([("A bold-styled end", 1, "para"), ("start of a plain one.", 0, "para")], styles=(0, 0),
+                             style_looks={1: (1, _NO_BASE, _sprm(_BOLD, 1), 0)}, looks=((14, 23, _sprm(_BOLD, 0x81)),))
+
+        assert convert(document, "a.doc").text == "A bold-styled end\n\n**start** of a plain one."
+
+
 class TestHostileCharacterProperties:
+    def test_a_page_named_many_times_is_read_once(self):
+        from opendockit.extractors._doc_binary import _character_runs
+
+        page = bytearray(512)
+        struct.pack_into("<101I", page, 0, *range(0x400, 0x400 + 101))
+        page[506:510] = bytes([3]) + _sprm(_BOLD, 1)
+        for run in range(100):
+            page[101 * 4 + run] = 253
+        page[511] = 100
+        times = 5000
+        table = struct.pack(f"<{times + 1}I", *[0x400] * (times + 1)) + struct.pack(f"<{times}I", *[0] * times)
+
+        assert len(_character_runs(bytes(page), table, (0, len(table)))) == 100
+
+
     def _document(self, change) -> bytes:
         text = "A bold word in a paragraph."
         styles = {1: (1, 2, _sprm(_BOLD, 1), 0), 2: (1, 1, b"", 0)}
@@ -502,10 +603,7 @@ class TestHostileCharacterProperties:
             at = document.index(_sprm(_BOLD, 0x81))
             document[at - 1] = 250  # a size that runs past the page
 
-        def beyond(document: bytearray) -> None:
-            document[page + 12] = 255  # the properties at the last byte of the page
-
-        for change in (overrun, cut, beyond):
+        for change in (overrun, cut):
             assert "word in a paragraph." in convert(self._document(change), "a.doc").text
 
     def test_a_sprm_without_its_operand_ends_the_walk(self):

@@ -612,10 +612,14 @@ def _is_encrypted_ppt(data: bytes) -> bool:
     return int.from_bytes(head[_CURRENT_USER_TOKEN_OFFSET:_CURRENT_USER_TOKEN_OFFSET + 4], "little") == _CURRENT_USER_ENCRYPTED_TOKEN
 
 
+# The temporary marks of strike-through and scripts (`_inline`), which the length of a heading does not count
+_STRIKE_AND_SCRIPT_MARKS = dict.fromkeys(range(0x02, 0x07))
+
+
 def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
     """A Word 97-2003 or Word 6.0 / 95 document read in Python (`_doc_binary`), for a machine without LibreOffice: its
     text, paragraphs, tables, headings by the built-in heading styles, notes and text boxes, and one warning that names
-    what is not read (pictures, headers and footers, numbering, formatting). A file it cannot read gets the advice given
+    what is not read (pictures, headers and footers, numbering). A file it cannot read gets the advice given
     before it existed: install LibreOffice, or save the file as DOCX (Pinned by: test_legacy_native.py)."""
     try:
         with OleFile(BytesIO(data)) as ole:
@@ -641,11 +645,12 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
     # Each paragraph by itself, before the paragraphs of a cell are joined: bold over the whole of one is how it is
     # styled, not an emphasis inside its cell (`resolve_inline`)
     for paragraph in content.paragraphs:
-        if paragraph.level:
+        if paragraph.level and not paragraph.in_table:  # (a cell is no heading: `doc_blocks`)
             # as in DOCX: a heading-styled paragraph that breaks its line or runs past a title's length is body text;
-            # a heading is not emphasized
+            # a heading is not emphasized. Its length is that of its text, without its address and its marks
             title = inline(paragraph.text, False).strip()
-            if not title or "\n" in title or len(plain_inline(paragraph.text).strip()) > _HEADING_MAX_CHARS:
+            shown = plain_inline(paragraph.text).translate(_STRIKE_AND_SCRIPT_MARKS).strip()
+            if not title or "\n" in title or len(shown) > _HEADING_MAX_CHARS:
                 paragraph.level = 0
             else:
                 paragraph.text = title

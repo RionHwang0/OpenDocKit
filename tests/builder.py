@@ -862,7 +862,8 @@ def hwpx_with_picture(section_body: str, *, header_extra: str = "") -> bytes:
 def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...] = (0, 1, 2),
               footnotes: tuple[str, ...] = (), word6: bool = False, utf16: bool = False, huge_rows: bool = False,
               lid: int = 0x0409, encoding: str = "cp1252", looks: tuple[tuple[int, int, bytes], ...] = (),
-              style_looks: dict[int, tuple[int, int, bytes, int]] | None = None, footnote_istd: int | None = None) -> bytes:
+              style_looks: dict[int, tuple[int, int, bytes, int]] | None = None, footnote_istd: int | None = None,
+              boxes: tuple[tuple[str, int], ...] = ()) -> bytes:
     """A Word 97-2003 document ([MS-DOC]) built in memory: each (text, istd, kind) is one paragraph of the main text in
     the style `istd` (the style of built-in identifier `styles[istd]`: 1 to 9 are the headings), ended by a paragraph
     mark, or for `kind` "cell" by a cell mark, or for "row" by the mark of a row (an empty paragraph with the TTP sprm).
@@ -872,14 +873,15 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     Each of `looks` is (first character, the one after the last, character sprms) of a run of the text, the notes after
     the main text; `style_looks` gives the style `istd` its (kind: 1 paragraph, 2 character; the style it is based on,
     0x0FFF for none; character sprms; built-in identifier); with `footnote_istd` the paragraphs of the notes have that
-    style."""
+    style; each of `boxes` is the (text, istd) of a text box of one paragraph, after the notes."""
     import struct
 
     main = ""
     for text, _, kind in paragraphs:
         main += text + ("\x07" if kind in ("cell", "row") else "\r")
     notes = "".join("\x02 " + note + "\r" for note in footnotes)
-    text = main + notes
+    boxed = "".join(box + "\r" for box, _ in boxes)
+    text = main + notes + boxed
     raw = text.encode("utf-16-le" if utf16 else encoding)
     text_at = 0x400
     if word6:
@@ -911,6 +913,12 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
             size = (len(note) + 3) * (2 if utf16 else 1)
             runs.append((at, at + size, struct.pack("<H", footnote_istd)))
             at += size
+    elif boxes:
+        at += len(notes) * (2 if utf16 else 1)
+    for box, istd in boxes:
+        size = (len(box) + 1) * (2 if utf16 else 1)
+        runs.append((at, at + size, struct.pack("<H", istd)))
+        at += size
     pages, plc_fcs = [], []
     for start in range(0, len(runs), 20):
         chunk = runs[start:start + 20]
@@ -997,6 +1005,7 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     lw = at + 2
     main_units = len(main.encode("utf-16-le")) // 2 if utf16 else len(main)
     struct.pack_into("<ii", fib, lw + 12, main_units, len(notes))
+    struct.pack_into("<i", fib, lw + 36, len(boxed))
     at = lw + 88
     struct.pack_into("<H", fib, at, 93)
     blob = at + 2

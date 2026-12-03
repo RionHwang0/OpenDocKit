@@ -1,7 +1,7 @@
 """Word 97-2003 (.doc) read in Python, for a machine without LibreOffice: the text of the main document from its piece
 table, its paragraphs, its tables from their cell and row marks, its headings from the built-in heading styles, its
 fields by their results, its hyperlinks, its footnotes and endnotes and its text boxes ([MS-DOC]); of a Word 6.0 / 95 file its text.
-Pictures, headers and footers, comments, numbering and character formatting are not read: with LibreOffice installed
+Pictures, headers and footers, comments and list numbering are not read: with LibreOffice installed
 the document goes through it as before (`legacy.extract_doc`).
 
 Every length the file states is checked against the stream it points into, the pieces are read in CP order once each,
@@ -431,8 +431,11 @@ def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, 
         paragraphs.append(Paragraph(text=text, level=levels.get(properties.istd, 0),
                                     in_table=properties.in_table or char == "\x07", row_end=properties.row_end and char == "\x07",
                                     cell_end=char == "\x07"))
-    if first < len(characters):
-        paragraphs.append(Paragraph(text=_shown_text(between(first, len(characters)), fields, None, links)))
+    if first < len(characters):  # text after the last mark
+        last = min(len(characters), len(offsets))
+        written = looks.of(offsets, first, last, looks.style_at(offsets[last - 1])) if looks is not None and first < last else None
+        tail = between(first, len(characters))
+        paragraphs.append(Paragraph(text=_shown_text(tail, fields, written if written and len(written) == len(tail) else None, links)))
     return paragraphs
 
 
@@ -539,10 +542,15 @@ def _character_runs(word: bytes, table: bytes, plcf: tuple[int, int]) -> list[tu
         return []
     count = min((length - 4) // 8, _PAGES_MAX)
     runs = []
+    read: set[int] = set()
     for page in struct.unpack_from(f"<{count}I", table, at + (count + 1) * 4):
         base = (page & 0x3FFFFF) * 512
-        if base + 512 > len(word):
+        # A page is read once, whatever the bin table says: the runs are then no more than the stream holds. One page
+        # of a hundred runs named 100,000 times took 3 GB
+        # (Pinned by: test_legacy_native.py::TestHostileCharacterProperties::test_a_page_named_many_times_is_read_once)
+        if base + 512 > len(word) or base in read:
             continue
+        read.add(base)
         fkp = word[base:base + 512]
         crun = fkp[511]
         if crun == 0 or (crun + 1) * 4 + crun > 511:
@@ -550,7 +558,7 @@ def _character_runs(word: bytes, table: bytes, plcf: tuple[int, int]) -> list[tu
         fcs = struct.unpack_from(f"<{crun + 1}I", fkp, 0)
         for run in range(crun):
             offset = fkp[(crun + 1) * 4 + run] * 2
-            if offset == 0 or offset >= 511:
+            if offset == 0:
                 continue
             sprms = _character_sprms(fkp, offset + 1, min(offset + 1 + fkp[offset], 511))
             if sprms:
@@ -593,6 +601,8 @@ class _Looks:
                 own |= _SUPER | _SUB
             elif operand != 0x80:
                 own |= _TOGGLES.get(sprm, 0)
+            else:
+                own &= ~_TOGGLES.get(sprm, 0)
         look = _looked(sprms, under) & own
         if named in self._stressed:
             look |= self._styles.get(named, 0) & ~own & (_BOLD | _ITALIC)
@@ -607,8 +617,10 @@ class _Looks:
             return None
         # A paragraph of one piece, its offsets rising: plain when no run with properties reaches into it. Most
         # paragraphs are, and are not walked a character at a time
+        # (one piece: its characters one or two bytes each, side by side. A paragraph with a piece of a file saved fast
+        # in its middle does not span what its characters need, and is walked)
         low, high = offsets[first], offsets[end - 1]
-        if low <= high <= low + 2 * (end - first):
+        if high - low in (end - first - 1, 2 * (end - first - 1)):
             after = bisect_right(starts, low)
             if (after == len(starts) or starts[after] > high) and (after == 0 or runs[after - 1][1] <= low):
                 return None
@@ -692,6 +704,12 @@ def _shown_text(text: "str | list[str]", stack: list[bool] | None = None, looks:
         stack = []
     if "\x13" not in text and not stack and looks is None:
         return _whole(_without_marks("".join(text)))
+    if _SURROGATE.search("".join(text)):
+        # the two halves of a character are written alike: a mark between them would leave neither a character
+        looks = list(looks)
+        for place, char in enumerate(text):
+            if place and "\udc00" <= char <= "\udfff":
+                looks[place] = looks[place - 1]
     if "\x13" not in text and not stack:
         # no field: the stretches of one look, found without walking the characters one at a time
         pieces, at = [], 0

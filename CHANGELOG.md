@@ -18,9 +18,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **`.doc` without LibreOffice: bold, italic, strike-through, superscript and subscript.** The characters of a Word
   97-2003 document read in Python are written as DOCX writes them: what a run sets itself, and the character styles
-  Strong and Emphasis. Of 254 public documents 150 now have their bold and 153 their italic (LibreOffice: 152 and 159),
-  with 97% of the bold characters and 98% of the italic ones in the same places; the text is unchanged. The warning of
-  the reader no longer lists formatting among what is left out.
+  Strong and Emphasis. Of 254 public documents 147 now have their bold, 133 their italic and 5 their strike-through,
+  with 97% of the bold characters and 98% of the italic ones where LibreOffice has them; the text is unchanged (the
+  marks count toward `max_chars`). The warning of the reader no longer lists formatting among what is left out.
 
 ### Fixed
 
