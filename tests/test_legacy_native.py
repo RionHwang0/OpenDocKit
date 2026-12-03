@@ -724,6 +724,72 @@ class TestHiddenAndDeletedText:
         assert "A box with words." in text and "[^1]: A note with words." in text
 
 
+def _symbol(font: int, number: int) -> bytes:
+    return struct.pack("<HHH", 0x6A09, font, number)
+
+
+_FONTS = ("Times New Roman", "Symbol", "Wingdings", "WP TypographicSymbols", "WP IconicSymbolsA", "WP MathA", "WP Greek Helve",
+          "Wingdings 2")
+
+
+class TestSymbols:
+    """Pinned for docs/decisions/legacy-office.md: a symbol of the native .doc reader is the character of its number in
+    its font, not the `(` that stands in the text for it."""
+
+    @staticmethod
+    def _text(text: str, *symbols: bytes, **document) -> str:
+        places = [place for place, char in enumerate(text) if char == "("][:len(symbols)]
+        looks = tuple((place, place + 1, sprms) for place, sprms in zip(places, symbols, strict=True))
+        return convert(doc_bytes([(text, 0, "para")], looks=looks, fonts=_FONTS, **document), "a.doc").text
+
+    @pytest.mark.parametrize("utf16", [False, True])
+    def test_symbols_of_symbol_and_wingdings(self, utf16):
+        text = self._text("If x ( 3 (m (typed) then ( done.", _symbol(1, 0xF0B3), _symbol(1, 0xF06D), utf16=utf16)
+
+        assert text == "If x ≥ 3 μm (typed) then ( done."
+        assert self._text("( one, ( two", _symbol(2, 0xF06F), _symbol(2, 0xF0FC)) == "□ one, ✓ two"
+
+    def test_the_symbols_of_wordperfect_that_real_documents_show(self):
+        text = self._text("28 U.S.C. ( 158: the question(s (intent(, 1 ( 2 (F, 250 (m, a ( b.",
+                          _symbol(3, 0x27), _symbol(3, 0x3D), _symbol(3, 0x41), _symbol(3, 0x40), _symbol(5, 0xF022),
+                          _symbol(5, 0xF045), _symbol(6, 0xF03A), _symbol(3, 0x42))
+
+        assert text == "28 U.S.C. § 158: the question’s “intent”, 1 ± 2 °F, 250 μm, a – b."
+
+    @pytest.mark.parametrize("symbol", [_symbol(3, 0x3C), _symbol(4, 0xF091), _symbol(7, 0xF021), _symbol(99, 0xF0B3),
+                                        _symbol(0, 0x01), _symbol(1, 0xD800)])
+    def test_a_symbol_no_character_is_known_for_is_not_written(self, symbol):
+        # (a number of a WordPerfect font or of Wingdings 2 that names nothing here, a font that is not there, a control)
+        assert self._text("A ( b.", symbol) == "A b."
+
+    def test_a_symbol_takes_the_look_of_its_run_and_stands_in_a_link_a_cell_and_a_note(self):
+        assert self._text("x ( y", _symbol(1, 0xF0B3) + _sprm(_BOLD, 1)) == "x **≥** y"
+        link = "See \x13 HYPERLINK \"http://example.org/\" \x14a ( b\x15."
+        assert self._text(link, _symbol(1, 0xF0B3)) == "See [a ≥ b](http://example.org/)."
+        paragraphs = [("( 5", 0, "cell"), ("B\x02", 0, "cell"), ("", 0, "row")]
+        note = "about ( 3"
+        document = doc_bytes(paragraphs, footnotes=(note,), fonts=_FONTS,
+                             looks=((0, 1, _symbol(1, 0xF0B3)), (10 + note.index("("), 11 + note.index("("), _symbol(1, 0xF0A3))))
+
+        assert convert(document, "a.doc").text == "| ≥ 5 | B[^1] |\n| --- | --- |\n\n[^1]: about ≤ 3"
+
+    def test_a_run_of_symbols_is_each_of_them_and_only_the_place_of_a_symbol_is_changed(self):
+        text = "((( and a(b"
+        document = doc_bytes([(text, 0, "para")], fonts=_FONTS, looks=((0, 3, _symbol(1, 0xF0B7)), (8, 11, _symbol(1, 0xF0B3))))
+
+        assert convert(document, "a.doc").text == "••• and a≥b"
+
+    def test_a_font_table_that_is_cut_or_too_long(self):
+        document = doc_bytes([("A ( b.", 0, "para")], fonts=_FONTS, looks=((2, 3, _symbol(1, 0xF0B3)),))
+        word, table = _streams(document)
+        at, size = struct.unpack_from("<II", word, 154 + 15 * 8)
+        for change in (lambda: struct.pack_into("<H", table, at, 0xFFFF), lambda: struct.pack_into("<I", word, 154 + 15 * 8 + 4, 50),
+                       lambda: struct.pack_into("<I", word, 154 + 15 * 8 + 4, 3)):
+            change()
+            text = convert(ole_container({"WordDocument": bytes(word), "1Table": bytes(table)}), "a.doc").text
+            assert text in ("A ≥ b.", "A b.")
+
+
 def _nine(*first: tuple) -> tuple[tuple, ...]:
     """The nine levels of a list definition: those given, then '%n.' in digits."""
     return tuple(first) + tuple((0, f"%{place}.", 1) for place in range(len(first) + 1, 10))

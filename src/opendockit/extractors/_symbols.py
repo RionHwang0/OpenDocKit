@@ -68,6 +68,35 @@ def symbol_glyph(font: str, code: int) -> str | None:
     return table.get(code - 0xF000 if 0xF000 <= code <= 0xF0FF else code)
 
 
+# The symbol fonts of WordPerfect, which a document converted from it names for a symbol (DOCX w:sym, `.doc` sprmCSymbol):
+# only the numbers whose meaning real documents show by what stands around them — `28 U.S.C. § 158`, `the question’s intent`,
+# `“See also...”`, `1 ± °F`, `250 μm`. Read as the character of the number they were `question=s` and `ASee also...@`. Any
+# other number of a font named `WP …` is left out: it is a glyph of that font and no letter.
+_WORD_PERFECT_GREEK = {0x3A: "μ"}
+_WORD_PERFECT_GLYPHS: dict[str, dict[int, str]] = {
+    "wp typographicsymbols": {0x27: "§", 0x3D: "’", 0x40: "”", 0x41: "“", 0x42: "–"},
+    "wp matha": {0x22: "±", 0x45: "°"},
+    "wp greek helve": _WORD_PERFECT_GREEK, "wp greek century": _WORD_PERFECT_GREEK, "wp greek courier": _WORD_PERFECT_GREEK,
+}
+
+
+def symbol_character(font: str, code: int) -> str:
+    """The character of a symbol a document names by its font and its number in it (DOCX w:sym, `.doc` sprmCSymbol): by the
+    table of the font; nothing for a number the table of a font with other meanings does not hold (`_OTHER_MEANINGS`, the
+    fonts of WordPerfect); else the number itself, moved to U+F0xx for a symbol font, which `clean_text` knows."""
+    font = font.strip().lower()
+    glyph = symbol_glyph(font, code)
+    if glyph is not None:
+        return glyph
+    if font.startswith("wp "):
+        return _WORD_PERFECT_GLYPHS.get(font, {}).get(code - 0xF000 if 0xF000 <= code <= 0xF0FF else code, "")
+    if has_other_meanings(font):
+        return ""   # not the Wingdings glyph of that number (`_OTHER_MEANINGS`)
+    if code < 0x100 and font.startswith(SYMBOL_FONTS):
+        code += 0xF000
+    return chr(code) if 0x20 <= code <= 0x10FFFF and not 0xD800 <= code <= 0xDFFF else ""
+
+
 def has_other_meanings(font: str | None) -> bool:
     """Is `font` (case-insensitive) a symbol font whose numbers do not mean what they mean in Wingdings (`_OTHER_MEANINGS`)?"""
     return bool(font) and font.strip().lower() in _OTHER_MEANINGS
