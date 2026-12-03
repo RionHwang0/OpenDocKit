@@ -15,6 +15,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: the header and footer a document marks as such go from the second page on.** What a PDF marks as no part of its
+  content (`/Artifact`) is a repeated line on two pages already, wherever it stands on them: a title four lines deep over
+  each page, the footer of a two-page letter. The page is read as before and the first page keeps its header as it
+  was. On 4,157 tagged real PDFs 1,710 repeated lines go from 287 documents and no word is lost; no scorecard moves.
+
 - **PDF: an outline title over several lines is one heading, also beside other text.** A title in a box beside the
   text, or over two lines of one column of a paper, has the other column's lines between its own down the page and was
   not found; a title whose lines stood far apart came out as two or three headings ('# 1' / '# Introduction'). Titles are
