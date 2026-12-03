@@ -3,10 +3,14 @@
 A page hides most of what it hides with a class, not with an inline style: the link farm of a hacked page, the trap field
 of a form, the cookie notice, the dialog of the privacy statement, the notice for old browsers. Read without the rules,
 all of it was body text. Only what is sure is taken: a rule whose selector is one element by its class or id (`.a`,
-`div.a.b`, `#c`), outside any `@media` or other block, that sets `display: none` — and that no other rule of the page
-could undo for that element (`_shown_again`). Such an element is given the inline `display:none` the rule gives it in a
-browser, before anything else looks at what is hidden: a folded answer is then kept as one hidden inline is, and an
+`div.a.b`, `#c`), at the top of a style sheet of the screen, that sets `display: none` — and that no other rule of the
+page could undo for that element (`_shown_again`). Such an element is given the inline `display:none` the rule gives it
+in a browser, before anything else looks at what is hidden: a folded answer is then kept as one hidden inline is, and an
 element is removed as one hidden inline is (`_html_dom._drop_hidden`).
+
+Wherever the reading is not sure it errs towards keeping: a rule that may not hold hides nothing and what it shows counts
+as shown. Every step is linear in the page and the sheets, and past the limits below no rule hides anything
+(docs/decisions/html.md, the row on the rules of a `<style>` element).
 """
 
 import re
@@ -16,6 +20,7 @@ from bs4.element import CData, NavigableString
 
 from opendockit.extractors._html_base import (
     _COMPUTED_VALUE,
+    _DROP_TAGS,
     _IMPORTANT,
     _KNOWN_VALUES,
     _STYLE_DECLARATION,
@@ -30,14 +35,25 @@ from opendockit.extractors._html_base import (
 # rules, 1,163 selectors, 78,710 characters)
 # (Pinned by: test_html_style_rules.py::TestLimits).
 _STYLES_MAX = 2_000
-_CSS_CHARS_MAX = 4_000_000
+_CSS_CHARS_MAX = 2_000_000
 _RULES_MAX = 50_000
 _DISPLAY_SELECTORS_MAX = 10_000
 _DISPLAY_SELECTOR_CHARS_MAX = 400_000
 # Names and values of a style sheet are read whatever their case
+_ALL = re.compile(r"\ball\s*:", re.IGNORECASE)
 _NONE = re.compile("none", re.IGNORECASE)
 _DISPLAY = re.compile("display", re.IGNORECASE)
-_COMMENT = re.compile(r"/\*.*?(?:\*/|$)", re.DOTALL)
+# A comment, a string or an escape of a style sheet, each read whole and from the left, so that what stands in one is not
+# read as another (`content: "/*"`, `\"`). Each is written so that it matches at once however it ends: a string by its
+# quote, the end of its line or the end of the sheet; its repeats give nothing back, so a string of a million escapes
+# costs no memory.
+_COMMENT_OR_STRING = re.compile(
+    r"""/\*[\s\S]*?(?:\*/|\Z)|"(?:[^"\\\n]++|\\[\s\S])*+"?|'(?:[^'\\\n]++|\\[\s\S])*+'?|\\[\s\S]""")
+# The marks that give a style sheet its shape, and an escape, which is none
+# A whole block with no block, escape or open bracket in it — nearly every rule of a real sheet — is one of them: read
+# mark by mark, the sheets of a page took twice as long. Its repeats give nothing back.
+_SHAPE = re.compile(r"\\[\s\S]|\{(?:[^{}()\[\]\\]++|\([^{}()\[\]\\]*+\))*+\}|[{};()\[\]]")
+_LIST_MARK = re.compile(r"\\[\s\S]|[,()\[\]]")
 # One element by its name, classes and id, and nothing else: `div.a.b`, `.a`, `p#c`
 _ONE_ELEMENT = re.compile(r"([a-zA-Z][a-zA-Z0-9]*)?((?:[.#]-?[_a-zA-Z\u00a0-\uffff][-_a-zA-Z0-9\u00a0-\uffff]*)+)$")
 _NAME = re.compile(r"([.#])(-?[_a-zA-Z\u00a0-\uffff][-_a-zA-Z0-9\u00a0-\uffff]*)")
@@ -45,24 +61,27 @@ _ELEMENT_NAME = re.compile(r"[a-zA-Z][a-zA-Z0-9]*")
 _COMBINATORS = frozenset(" \t\n\r\f>+~")
 # A part of a selector that is not a name, a class or an id: `[…]` (one never closed takes the rest) or `:pseudo`
 _OTHER_PART = re.compile(r"\[[^\]]*(?:\]|$)|::?[-\w]*")
-# A string of a style sheet: what stands in it is no rule (`content: "{"`, `[title='}']`)
-_STRING = re.compile(r""""(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'""", re.DOTALL)
 # `\:` and `\3A ` in a name of a selector: the character it stands for (`.md\:block` is the class `md:block`)
 _ESCAPE = re.compile(r"\\(?:([0-9a-fA-F]{1,6})[ \t\n\r\f]?|(.))", re.DOTALL)
 # Where an escaped ASCII character of a name is kept while its selector is taken apart, so that it is not read as a mark
 # of the selector: the private-use characters from this one on
 _ESCAPED_BASE = 0xE800
-_ALL = re.compile(r"(?:^|;)\s*all\s*:", re.IGNORECASE)
+# A page that writes one of those characters itself is not read for its rules
+_KEPT_APART = re.compile("[\ue800-\ue87f]")
 # A pseudo-element or pseudo-class of one browser: the others drop the whole rule
 _VENDOR_PSEUDO = re.compile(r"::?-")
 _STYLE_TYPES = {"", "text/css"}
+# A class name longer than this is not asked what it says (`_SHOWN_BY_CLASS`)
+_CLASS_NAME_MAX = 200
 _MEDIA_OF_A_SCREEN = {"", "all", "screen"}
 _PAGE_ROOTS = {"html", "body", "head"}
 # The elements that hold the main content of a page, with those of a `role` that says so (`_is_main_content`)
 _CONTENT_NAMES = {"h1", "main", "article"}
-# How deep `@media` and the like are read inside one another, and how many times an element is held against a rule on
-# one page. Past either nothing is hidden by a rule: the page is read as it was before rules were. Real pages stay under
-# a hundredth of the second (`tests/test_html_style_rules.py::TestLimits`).
+# Elements whose text is never written (`_DROP_TAGS`), for measuring how much text a page has
+_UNWRITTEN = frozenset(_DROP_TAGS)
+# How deep blocks are read inside one another, and how many times an element is held against a rule or a class on one
+# page. Past either nothing is hidden by a rule: the page is read as it was before rules were
+# (Pinned by: test_html_style_rules.py::TestLimits).
 _NESTING_MAX = 4
 _MATCHES_MAX = 2_000_000
 # A class beside the one that hides which says the element is shown after all, by a rule this page may keep in a style
@@ -71,7 +90,8 @@ _MATCHES_MAX = 2_000_000
 # of a name with parts before it (`grid_6` is a column); the other words stand alone between the marks that join the
 # parts of a name.
 _SHOWN_BY_CLASS = re.compile(
-    r"[-_:@!](?:inline-)?(?:block|flex|grid|table(?:-[a-z-]+)?|contents|list-item|flow-root|inline)$"
+    r"[-_:@!](?:inline-)?(?:block|flex|grid|contents|list-item|flow-root|inline"
+    r"|table(?:-(?:cell|row|caption|column|row-group|header-group|footer-group|column-group))?)$"
     r"|(?:^|[-_:@!])(?:show|shown|visible|reveal)(?:[-_:@]|$)", re.IGNORECASE)
 # A class a script takes off when the page has loaded (`ng-cloak`, `v-cloak`, `x-cloak`): what it hides is on the page
 _CLOAK = re.compile(r"(?:^|[-_])cloak$", re.IGNORECASE)
@@ -84,8 +104,8 @@ def hide_by_style_rules(soup: BeautifulSoup) -> None:
     """Give each element a rule of a `<style>` element hides (module docstring) the inline `display:none` of that rule.
 
     Not hidden: html, body and head; an element whose inline style sets `display` itself (it wins over a rule); an
-    element that holds the main content (main, article or the h1) or half the text of the page or more — a page whose
-    body waits for a script to show it, and read without it nothing was left; an element one of whose other classes
+    element that holds the main content (main, article or the h1) or as much text as the page has outside the elements
+    its rules name — a page whose body waits for a script to show it, and read without it nothing was left; an element one of whose other classes
     says it is shown (`_SHOWN_BY_CLASS`) or is taken off by a script (`_CLOAK`). What stands inside a hidden element goes
     with it and is not looked at.
     (Pinned by: test_html_style_rules.py)"""
@@ -109,6 +129,8 @@ def hide_by_style_rules(soup: BeautifulSoup) -> None:
     if not styles or len(styles) > _STYLES_MAX:
         return
     sheets = [sheet for sheet in map(_sheet, styles) if sheet is not None]
+    if any(_KEPT_APART.search(css) for css, _ in sheets):
+        return
     if sum(len(css) for css, _ in sheets) > _CSS_CHARS_MAX or not any(_NONE.search(css) for css, hides in sheets if hides):
         return
     rules = _display_rules(sheets)
@@ -150,7 +172,7 @@ def hide_by_style_rules(soup: BeautifulSoup) -> None:
             found.append((tag, rule, names))
     if not found:
         return
-    sizes, holders, page = _measured(soup, {id(tag) for tag, _, _ in found}, content)
+    sizes, holders, outside = _measured(soup, {id(tag) for tag, _, _ in found}, content)
     hidden: set[int] = set()
     inside: dict[int, bool] = {}
     for tag, rule, names in found:
@@ -159,9 +181,11 @@ def hide_by_style_rules(soup: BeautifulSoup) -> None:
         style = str(tag.get("style", ""))
         if style and "display" in _style_properties(style):
             continue
-        if any(_CLOAK.search(name) or (_SHOWN_BY_CLASS.search(name) and name not in rule[0][1]) for name in names):
+        if any(len(name) <= _CLASS_NAME_MAX and (_CLOAK.search(name) or (_SHOWN_BY_CLASS.search(name) and name not in rule[0][1]))
+               for name in names):
             continue
-        if (page and 2 * sizes.get(id(tag), 0) >= page) or id(tag) in holders or _is_main_content(tag):
+        # As much text as the page has outside every element a rule names: the page waits for a script to show it
+        if sizes.get(id(tag), 0) >= outside or id(tag) in holders or _is_main_content(tag):
             continue
         hidden.add(id(tag))
         tag["style"] = f"{style};display:none" if style.strip() else "display:none"
@@ -171,7 +195,7 @@ def _sheet(style: Tag) -> tuple[str, bool] | None:
     """(the text of a style element, whether its rules may hide), or None for one that is no style sheet. The rules of a
     sheet for another medium (`media="print"`) or for a page without scripts (inside `<noscript>`) do not hold on a screen:
     they hide nothing, and what they show counts as shown, as a rule inside `@media` does."""
-    if str(style.get("type") or "").strip().lower() not in _STYLE_TYPES:
+    if str(style.get("type") or "").lower() not in _STYLE_TYPES:
         return None
     hides = str(style.get("media") or "").strip().lower() in _MEDIA_OF_A_SCREEN
     for parent in style.parents:
@@ -206,20 +230,30 @@ def _inside(tag: Tag, hidden: set[int], inside: dict[int, bool]) -> bool:
 
 def _measured(soup: BeautifulSoup, found: set[int], content: list[Tag]) -> tuple[dict[int, int], set[int], int]:
     """(the characters of text under each element of `found`, those of them that hold one of `content` — the main, article
-    and h1 elements of the page —, the characters of text of the body). One pass over the strings of the page and one climb from each: measuring
-    every element by itself read a page of elements one inside another once for each of them."""
-    nearest: dict[int, Tag | None] = {}
+    and h1 elements of the page —, the characters of text of the body outside every element of `found`). Text that is
+    never written — inside a script, a `<noscript>`, a menu (`_DROP_TAGS`), an element hidden by its own attributes — is
+    not text of the page. One pass over the strings of the page and one climb from each: measuring every element by itself
+    read a page of elements one inside another once for each of them."""
+    # id of an element → the nearest element of `found` it stands in (itself included), or None; False under what is not written
+    nearest: dict[int, Tag | None | bool] = {}
 
-    def holder(node: Tag | None) -> Tag | None:
+    def holder(node: Tag | None) -> Tag | None | bool:
         path: list[int] = []
-        answer = None
+        answer: Tag | None | bool = None
         while node is not None:
             key = id(node)
             if key in nearest:
                 answer = nearest[key]
                 break
+            if node.name in _UNWRITTEN or _hidden_by_itself(node):
+                answer = False
+                nearest[key] = False
+                break
             if key in found:
-                answer = node
+                # what stands above decides whether this one is written at all
+                above = holder(node.parent)
+                answer = False if above is False else node
+                nearest[key] = answer
                 break
             path.append(key)
             node = node.parent
@@ -229,77 +263,90 @@ def _measured(soup: BeautifulSoup, found: set[int], content: list[Tag]) -> tuple
 
     own: dict[int, int] = {}
     tags: dict[int, Tag] = {}
-    page = 0
-    body = soup.body
-    if body is not None:
+    outside = 0
+    for body in soup.find_all("body"):
         for string in body.descendants:
             if type(string) is not NavigableString and type(string) is not CData:
                 continue
             length = len("".join(string.split()))
             if not length:
                 continue
-            page += length
             above = holder(string.parent)
-            if above is not None:
+            if above is None:
+                outside += length
+            elif above is not False:
                 own[id(above)] = own.get(id(above), 0) + length
                 tags[id(above)] = above
     holders: set[int] = set()
     for element in content:
         above = holder(element.parent)
-        while above is not None and id(above) not in holders:
+        while isinstance(above, Tag) and id(above) not in holders:
             holders.add(id(above))
             above = holder(above.parent)
     # The text of an element is its own and that of the found elements inside it: handed up from the innermost
-    sizes: dict[int, int] = {}
+    parents: dict[int, int] = {}
     pending = list(tags.values())
-    order: list[Tag] = []
-    seen: set[int] = set()
+    order: list[int] = []
     while pending:
         tag = pending.pop()
-        if id(tag) in seen:
+        if id(tag) in parents:
             continue
-        seen.add(id(tag))
-        order.append(tag)
         above = holder(tag.parent)
-        if above is not None:
+        parents[id(tag)] = id(above) if isinstance(above, Tag) else 0
+        order.append(id(tag))
+        if isinstance(above, Tag):
             pending.append(above)
-    children: dict[int, list[int]] = {}
-    for tag in order:
-        above = holder(tag.parent)
-        if above is not None:
-            children.setdefault(id(above), []).append(id(tag))
+            tags[id(above)] = above
+    depth: dict[int, int] = {0: 0}
 
-    def total(key: int) -> int:
-        stack = [(key, False)]
-        while stack:
-            current, done = stack.pop()
-            if current in sizes:
-                continue
-            if done:
-                sizes[current] = own.get(current, 0) + sum(sizes[child] for child in children.get(current, ()))
-            else:
-                stack.append((current, True))
-                stack.extend((child, False) for child in children.get(current, ()) if child not in sizes)
-        return sizes[key]
+    def level(key: int) -> int:
+        path = []
+        while key not in depth:
+            path.append(key)
+            key = parents[key]
+        base = depth[key]
+        for step, passed in enumerate(reversed(path), 1):
+            depth[passed] = base + step
+        return depth[path[0]] if path else base
 
-    for tag in order:
-        total(id(tag))
-    return sizes, holders, page
+    sizes = dict(own)
+    for key in sorted(order, key=level, reverse=True):
+        above = parents[key]
+        if above:
+            sizes[above] = sizes.get(above, 0) + sizes.get(key, 0)
+    return sizes, holders, outside
+
+
+def _hidden_by_itself(tag: Tag) -> bool:
+    attrs = tag.attrs
+    if not attrs:
+        return False
+    if "hidden" in attrs:
+        return True
+    style = attrs.get("style")
+    return bool(style) and _style_properties(str(style)).get("display") == "none"
 
 
 def _display_of(body: str) -> tuple[str, bool] | None:
     """(the value of `display` a block of declarations sets, whether by an `!important` declaration), as a browser reads
     it: the last valid declaration wins unless an earlier one is `!important` and it is not; an invalid one is dropped,
-    `!important` or not. A block that sets `all` sets `display` too: to something that is not `none`."""
+    `!important` or not. `none` is taken only as the whole value (`none \\9` and `none !ie` are dropped); any other value
+    that could be valid counts as one that shows. A block that sets `all` sets `display` too: to something that is not
+    `none`."""
     found: tuple[str, bool] | None = None
     for declaration in body.split(";"):
+        if "\\" in declaration:
+            # an escape in the name of the property is read (`d\\69splay`); one in a value makes it another value
+            name, colon, value = declaration.partition(":")
+            # `none \\9` is no `none`; any other escaped value may be one that shows
+            if "\\" in value:
+                value = "none \\" if value.lstrip().lower().startswith("none") else "block"
+            declaration = _ESCAPE.sub(_escaped_character, name) + colon + value
         match = _STYLE_DECLARATION.match(declaration)
         if match is None:
             continue
         name = match.group(1).lower()
-        if name == "all":
-            word = "revert"
-        elif name != "display":
+        if name != "display" and name != "all":
             continue
         value = match.group(2)
         marked = _IMPORTANT.search(value)
@@ -307,13 +354,22 @@ def _display_of(body: str) -> tuple[str, bool] | None:
             value = value[:marked.start()]
         elif found is not None and found[1]:
             continue
-        if name == "display":
-            words = value.split(None, 1)
-            word = words[0].lower() if words else ""
-            if word not in _KNOWN_VALUES["display"] and not _COMPUTED_VALUE.match(word):
+        words = value.split()
+        word = words[0].lower() if words else ""
+        if name == "all":
+            word = "revert"
+        elif word == "none":
+            if len(words) != 1:
                 continue
+        elif "!" in value or (word not in _KNOWN_VALUES["display"] and not _COMPUTED_VALUE.match(word)):
+            continue
         found = (word, marked is not None)
     return found
+
+
+def _escaped_character(match: re.Match[str]) -> str:
+    code = int(match.group(1), 16) if match.group(1) else ord(match.group(2))
+    return chr(code) if 0 < code <= 0xFFFF and not 0xD800 <= code <= 0xDFFF else "\ufffd"
 
 
 def _display_rules(sheets: list[tuple[str, bool]]) -> tuple[list[_Rule], list[_Rule]] | None:
@@ -323,26 +379,21 @@ def _display_rules(sheets: list[tuple[str, bool]]) -> tuple[list[_Rule], list[_R
     `_DISPLAY_SELECTOR_CHARS_MAX`, `_NESTING_MAX`)."""
     hiding: dict[tuple[str, frozenset[str], str], _Rule] = {}
     showing: dict[tuple[str, frozenset[str], str], _Rule] = {}
-    order = 0
+    base = 0
     selectors_left, chars_left = _DISPLAY_SELECTORS_MAX, _DISPLAY_SELECTOR_CHARS_MAX
     for css, hides in sheets:
-        if "/*" in css:
-            css = _COMMENT.sub("", css)
-        if '"' in css or "'" in css:
-            css = _STRING.sub('""', css)
-        for prelude, body, sure in _blocks(css):
-            if prelude is None:
-                return None
-            order += 1
-            if order > _RULES_MAX:
-                return None
-            if "display" not in body and _DISPLAY.search(body) is None and _ALL.search(body) is None:
-                continue
+        if _DISPLAY.search(css) is None and _ALL.search(css) is None and "\\" not in css:
+            continue  # a sheet that sets neither hides nor shows
+        rules, opened = _rules(css, _RULES_MAX - base)
+        if rules is None:
+            return None
+        for place, prelude, body, sure, around in rules:
+            order = base + place
             display = _display_of(body)
             if display is None:
                 continue
             value, important = display
-            selectors = prelude.split(",")
+            selectors = _selectors(prelude)
             selectors_left -= len(selectors)
             chars_left -= len(prelude)
             if selectors_left < 0 or chars_left < 0:
@@ -366,11 +417,16 @@ def _display_rules(sheets: list[tuple[str, bool]]) -> tuple[list[_Rule], list[_R
                     last = _last_element(plain)
                     name = _ELEMENT_NAME.match(last)
                     asked = _asked(name.group() if name else "", last)
-                    rule = (asked, _specificity(plain, others), order, important)
+                    weight = _specificity(plain, others)
+                    if around:
+                        # a rule nested in a rule weighs what the two weigh together (`&.on` in `.tab` is `.tab.on`)
+                        weight = tuple(map(sum, zip(weight, _heaviest(around), strict=True)))
+                    rule = (asked, weight, order, important)
                     kept = showing
                 before = kept.get(asked)
                 if before is None or _weight(rule) > _weight(before):
                     kept[asked] = rule
+        base += opened
     return list(hiding.values()), list(showing.values())
 
 
@@ -381,12 +437,14 @@ def _unescaped(selector: str) -> str:
         return selector
 
     def character(match: re.Match[str]) -> str:
-        code = int(match.group(1), 16) if match.group(1) else ord(match.group(2))
-        if code < 0x80:
-            return chr(_ESCAPED_BASE + code)
-        return chr(code) if code <= 0xFFFF and not 0xD800 <= code <= 0xDFFF else "\ufffd"
+        escaped = _escaped_character(match)
+        return chr(_ESCAPED_BASE + ord(escaped)) if ord(escaped) < 0x80 else escaped
 
     return _ESCAPE.sub(character, selector)
+
+
+def _heaviest(prelude: str) -> tuple[int, int, int]:
+    return max((_specificity(*_plain(_unescaped(selector.strip()))) for selector in _selectors(prelude)), default=(0, 0, 0))
 
 
 def _weight(rule: _Rule) -> tuple[bool, tuple[int, int, int], int]:
@@ -454,48 +512,135 @@ def _specificity(plain: str, others: int) -> tuple[int, int, int]:
     return ids, len(names) - ids + others, elements
 
 
-def _blocks(css: str):
-    """(what stands before a `{`, what stands in the block, whether the rule is sure to hold) for each rule of a style
-    sheet. A rule inside another block — `@media`, `@supports`, a rule nested in a rule — is not sure to hold, and neither
-    is one after a `;` that ends nothing (a browser drops it). A block with blocks in it is read for the rules inside it
-    only. (None, "", False) when blocks stand deeper inside one another than is read (`_NESTING_MAX`)."""
-    pending = [(css, 0)]
-    while pending:
-        text, level = pending.pop()
-        at = 0
-        while True:
-            opening = text.find("{", at)
-            if opening < 0:
-                break
-            prelude = text[at:opening]
-            prelude = prelude[prelude.rfind("}") + 1:]
-            sure = level == 0
-            if ";" in prelude:
-                # `@import url(a.css); .a { … }` is a statement and a rule; `color: red; .a { … }` is a mistake
-                before, _, prelude = prelude.rpartition(";")
-                sure = sure and before.lstrip().startswith("@")
-            prelude = prelude.strip()
-            closing = text.find("}", opening + 1)
-            inner = text.find("{", opening + 1)
-            if closing >= 0 and not 0 <= inner < closing:
-                if not prelude.startswith("@"):
-                    yield prelude, text[opening + 1:closing], sure
-                at = closing + 1
+def _selectors(prelude: str) -> list[str]:
+    """The selectors of a list, split at the commas that stand in no bracket and are not escaped."""
+    if "(" not in prelude and "[" not in prelude and "\\" not in prelude:
+        return prelude.split(",")
+    pieces: list[str] = []
+    start = depth = 0
+    for mark in _LIST_MARK.finditer(prelude):
+        character = mark.group()
+        if character == ",":
+            if not depth:
+                pieces.append(prelude[start:mark.start()])
+                start = mark.end()
+        elif character in "([":
+            depth += 1
+        elif character in ")]":
+            depth = max(depth - 1, 0)
+    pieces.append(prelude[start:])
+    return pieces
+
+
+def _rules(css: str, rules_left: int) -> tuple[list[tuple[int, str, str, bool, str]] | None, int]:
+    """((its place among the rules of the sheet, the selectors, the declarations, whether the rule is sure to hold as
+    written, the selectors of the rule it is nested in) for each rule of a style sheet that may set `display`, in the
+    order they open; how many rules the sheet holds). One pass over the sheet, its comments taken out and its strings emptied first.
+
+    A rule inside another block — `@media`, `@supports`, a rule nested in a rule — is not sure to hold; the declarations a
+    conditional block holds for the rule around it are that rule's, not sure either. Nor is any rule after something a
+    browser would not read as written: a bracket that is not closed or was never opened, a `}` too many, a `;` that ends
+    no statement, a string that is not closed. No rules (None) when blocks stand deeper inside one another than
+    is read (`_NESTING_MAX`) or the sheet holds more than `rules_left` rules."""
+    broken = False
+
+    def cleaned(match: re.Match[str]) -> str:
+        nonlocal broken
+        text = match.group()
+        first = text[0]
+        if first == "/":
+            return " "
+        if first == "\\":
+            return text
+        if len(text) < 2 or text[-1] != first or (len(text) > 2 and text[-2] == "\\" and not _closes(text)):
+            broken = True
+        return '""'
+
+    if "/*" in css or '"' in css or "'" in css:
+        css = _COMMENT_OR_STRING.sub(cleaned, css)
+    hides = not broken
+    # Open blocks: [selectors, declarations before the blocks inside it, sure, place in the order, where what is left of
+    # its own declarations starts]
+    stack: list[list] = []
+    done: list[tuple[int, str, str, bool, str]] = []
+    opened = 0
+    start = depth = 0
+    for mark in _SHAPE.finditer(css):
+        character = css[mark.start()]
+        if character == "{" and mark.end() - mark.start() > 1:
+            # a block read whole: opened and closed at once
+            if depth:
+                depth, hides = 0, False
+            opened += 1
+            if len(stack) > _NESTING_MAX or opened > rules_left:
+                return None, opened
+            if stack:
+                stack[-1][1].append(css[stack[-1][4]:start])
+            stack.append([css[start:mark.start()].strip(), [css[mark.start() + 1:mark.end() - 1]], hides and not stack, opened, 0])
+            start = mark.end()
+            _close(stack, done, hides)
+            if stack:
+                stack[-1][4] = start
+        elif character == ";":
+            if not depth:
+                if not stack and not css[start:mark.start()].lstrip().startswith("@"):
+                    hides = False
+                start = mark.end()
+        elif character == "(" or character == "[":
+            depth += 1
+        elif character == ")" or character == "]":
+            depth -= 1
+            if depth < 0:
+                depth, hides = 0, False
+        elif character == "{":
+            if depth:
+                depth, hides = 0, False
+            opened += 1
+            if len(stack) > _NESTING_MAX or opened > rules_left:
+                return None, opened
+            if stack:
+                # what the block around it declared so far ends where the selectors of this one start
+                stack[-1][1].append(css[stack[-1][4]:start])
+            stack.append([css[start:mark.start()].strip(), [], hides and not stack, opened, mark.end()])
+            start = mark.end()
+        elif character == "}":
+            if depth:
+                depth, hides = 0, False
+            start = mark.end()
+            if not stack:
+                hides = False
                 continue
-            # A block with blocks in it (or one never closed): where it ends
-            depth, place = 1, opening + 1
-            while depth:
-                following = text.find("}", place)
-                if following < 0:
-                    place = len(text) + 1
-                    break
-                depth += text.count("{", place, following) - 1
-                place = following + 1
-            if level >= _NESTING_MAX:
-                yield None, "", False
-                return
-            pending.append((text[opening + 1:place - 1], level + 1))
-            at = place
+            stack[-1][1].append(css[stack[-1][4]:mark.start()])
+            _close(stack, done, hides)
+            if stack:
+                stack[-1][4] = start
+    if stack:
+        stack[-1][1].append(css[stack[-1][4]:])
+        while stack:
+            _close(stack, done, hides)
+    done.sort()
+    return done, opened
+
+
+def _closes(text: str) -> bool:
+    """Whether the last quote of a string ends it: it does unless an odd number of backslashes stand before it."""
+    backslashes = len(text) - 1 - len(text[:-1].rstrip("\\"))
+    return backslashes % 2 == 0
+
+
+def _close(stack: list[list], done: list[tuple[int, str, str, bool, str]], hides: bool) -> None:
+    prelude, pieces, sure, place, _ = stack.pop()
+    body = ";".join(pieces)
+    if len(pieces) == 1:
+        body = pieces[0]
+        if "isplay" not in body and "\\" not in body and _DISPLAY.search(body) is None and _ALL.search(body) is None:
+            return  # nearly every rule: it neither hides nor shows
+    around = next((outer[0] for outer in reversed(stack) if not outer[0].startswith("@")), "") if stack else ""
+    if not prelude.startswith("@"):
+        done.append((place, prelude, body, sure and hides, around))
+    elif around and body.strip():
+        # The declarations of `@media` standing in a rule are the declarations of that rule, when the block holds
+        done.append((place, around, body, False, ""))
 
 
 def _matches(tag: Tag, names: frozenset[str], asked: tuple[str, frozenset[str], str]) -> bool:

@@ -115,13 +115,17 @@ class TestNotHidden:
         assert _text(".tab { display: none }", '<p class="tab" style="display:block">kept text</p>') == f"{_SEEN}\n\nkept text"
 
     @pytest.mark.parametrize("classes", ["d-none d-md-block", "hidden md:flex", "veil reveal-md-inline",
-                                         "hide show-for-large", "uk-hidden uk-visible@m", "d-none d-lg-inline-block"])
+                                         "hide show-for-large", "uk-hidden uk-visible@m", "d-none d-lg-inline-block",
+                                         "hidden md:table-cell", "d-none d-md-table-cell", "hidden md:contents",
+                                         "hidden md:list-item", "hidden md:flow-root", "hidden md:!block",
+                                         "d-none d-xl-table-row-group"])
     def test_a_class_that_shows_it_in_a_style_sheet_not_read_keeps_it(self, classes):
         css = ".d-none, .hidden, .veil, .hide, .uk-hidden { display: none !important }"
 
         assert _text(css, f'<p class="{classes}">kept text</p>') == f"{_SEEN}\n\nkept text"
 
-    @pytest.mark.parametrize("classes", ["hidden grid_6", "hidden blockquote", "hidden showcase", "hidden table"])
+    @pytest.mark.parametrize("classes", ["hidden grid_6", "hidden blockquote", "hidden showcase", "hidden table",
+                                         "hidden price-table-wide", "hidden " + "-table" * 40 + "1", "hidden d-md-" + "x" * 200 + "-block"])
     def test_a_class_that_only_looks_like_one_does_not(self, classes):
         assert _text(".hidden { display: none }", f'<p class="{classes}">link farm</p>') == _SEEN
 
@@ -135,7 +139,7 @@ class TestNotHidden:
 
         assert convert(html.encode(), "a.html").text == _SEEN
 
-    def test_element_holding_half_the_text_of_the_page_is_kept(self):
+    def test_element_holding_as_much_text_as_the_rest_of_the_page_is_kept(self):
         body = '<div class="app"><p>' + "The body waits for a script to show it. " * 5 + "</p></div>"
 
         assert "The body waits" in _text(".app { display: none }", body)
@@ -160,6 +164,7 @@ class TestStyleSheetsThatDoNotHold:
         '<style media="screen and (min-width: 900px)">.n{display:none}</style>',
         '<style type="text/template">.n{display:none}</style>',
         '<style type="text/less">.n{display:none}</style>',
+        '<style type=" text/css ">.n{display:none}</style>',
         "<noscript><style>.n{display:none}</style></noscript>",
     ])
     def test_its_rule_does_not_hide(self, style):
@@ -203,6 +208,29 @@ class TestRulesABrowserDropsOrReadsOtherwise:
         ".n{display:none} @layer a{@supports (x:y){.w .n{display:block}}}",
         ".n{display:none} @supports (display:grid){.n.on{display:grid}}",
         ".n{display:none} @layer base{.n.on{display:block}}",
+        # a rule that shows with a block in it, and the declarations a block holds for the rule around it
+        ".n{display:none} .n.on{display:block; &:hover{color:red}}",
+        ".n{display:none} .n.on{&:hover{color:red} display:block}",
+        ".n{display:none} .n.on{@media (min-width:1px){display:block}}",
+        ".n{ &.on{display:block} } .n{display:none}",
+        ".n{display:none} .n.on{display:block; &:hover{ &:focus{color:red} }}",
+        ".n{display:none} .n.on{&:hover{ &:focus{color:red} } display:block}",
+        "@media print{.n{display:none; &:hover{color:red}}}", ".tabs{.n{display:none; &:hover{color:red}}}",
+        # a bracket too many: read as a sheet that went wrong, though a browser drops one declaration only
+        ".x{a:b)} .n{display:none}",
+        # a comma inside brackets joins nothing
+        "p:not(.x, .n, .y){display:none}", ".wrap :is(.x, .n, .y){display:none}", ".q, p:not(.x, .on, .y){display:none}",
+        r".zz\,.n{display:none}",
+        # what a browser does not read as written: nothing after it hides
+        ".x{color:red}} .n{display:none}", ".x{width:calc(1px} .n{display:none}", ".x[a{color:red} .n{display:none}",
+        ".x{color:red}) .n{display:none}", "@import 'x'; garbage; .n{display:none}",
+        ".n{display:none} .q{content:\"abc", ".q{content:'abc\n'} .n{display:none}",
+        # values that are not `none`
+        r".n{display:none \9}", ".n{display:none !ie}", ".n{display:none block}", ".n{display:none/**/x}",
+        # a comment mark in a string is no comment
+        ".x::before{content:\"/*\"} .n.on{display:block} .y::after{content:\"*/\"} .n{display:none}",
+        r".n{display:none} .w .n{d\69splay:block}", r".n{display:none} .w .n{display:bl\6fck}",
+        ".\ue861{display:none} .n{display:none}",
     ])
     def test_element_stays(self, css):
         assert _text(css, '<p class="n on">kept text</p>') == f"{_SEEN}\n\nkept text"
@@ -213,6 +241,11 @@ class TestRulesABrowserDropsOrReadsOtherwise:
         ".q:before{content:\"{\"} .n{display:none}", ".q[title='}']{color:red} .n{display:none}",
         ".n{display:none} .on-sale{display:block}", ".n{display:none !important} .w .n{all:unset}",
         ".n{display:bogus !important;display:none}",
+        ".n{display:none", ".n{display:none;", "@media print{.n{display:block}} .n{display:none}",
+        r'.q{content:"a\"b{"} .n{display:none}', r".q{content:'\\'} .n{display:none}", ".n{display:none/* why */}",
+        ".q{width:calc(1px + (2px * 3))} .n{display:none}", ".q[data-x=\"a]b\"]{color:red} .n{display:none}",
+        r".n{d\69splay:none}", ".n{display:none ! important}", ".x{&:hover{color:red}} .n{display:none}",
+        ".n{display:none} .w .n{display:block !ie}", ".n{display:none} .w .n{display:block!}",
     ])
     def test_element_is_removed(self, css):
         assert _text(css, '<p class="n on">link farm</p>') == _SEEN
@@ -301,12 +334,42 @@ class TestElementsInsideOneAnother:
 
         assert "The body waits" in _text(".h{display:none}", body)
 
-    def test_exactly_half_the_text_is_kept_and_less_is_not(self):
-        half = "<html><head><style>.h{display:none}</style></head><body><p>abcd</p><p class='h'>efgh</p></body></html>"
-        less = half.replace("efgh", "efg")
+    def test_as_much_text_as_the_rest_of_the_page_is_kept_and_less_is_not(self):
+        same = "<html><head><style>.h{display:none}</style></head><body><p>abcd</p><p class='h'>efgh</p></body></html>"
+        less = same.replace("efgh", "efg")
 
-        assert "efgh" in convert(half.encode(), "a.html").text
+        assert "efgh" in convert(same.encode(), "a.html").text
         assert "efg" not in convert(less.encode(), "a.html").text
+
+    def test_text_under_other_named_elements_is_not_the_rest_of_the_page(self):
+        # the page waits for a script, and its link farm is longer than what it says
+        farm = "".join(f'<a class="h" href="http://x.example/{n}">link farm {n}</a>' for n in range(30))
+        html = ("<html><head><style>.h,.app{display:none}</style></head><body><p>What the page shows before its script runs.</p>"
+                f'<div class="app"><p>The body waits here, and it is longer than what the page shows without it.</p></div>{farm}'
+                "</body></html>")
+
+        text = convert(html.encode(), "a.html").text
+
+        assert "The body waits here," in text and "link farm" not in text
+
+    @pytest.mark.parametrize("unwritten", ["<noscript>{}</noscript>", "<div hidden>{}</div>", '<div style="display:none">{}</div>',
+                                           "<nav>{}</nav>", "<script>{}</script>", '<div style="display:none"><p class="h">{}</p></div>'])
+    def test_text_that_is_never_written_is_not_text_of_the_page(self, unwritten):
+        html = ("<html><head><style>.h{display:none}</style></head><body>" + unwritten.format("never written " * 40)
+                + '<div class="h"><p>All the text of the page.</p></div></body></html>')
+
+        assert convert(html.encode(), "a.html").text == "All the text of the page."
+
+    def test_a_page_of_nothing_but_hidden_elements_keeps_them(self):
+        html = '<html><head><style>.h{display:none}</style></head><body><p class="h">one</p><p class="h">two</p></body></html>'
+
+        assert convert(html.encode(), "a.html").text == "one\n\ntwo"
+
+    def test_every_body_of_a_page_is_measured(self):
+        html = ("<html><head><style>.h{display:none}</style></head><body><p>x</p></body>"
+                '<body><div class="h"><p>All the text of the page, in a second body.</p></div></body></html>')
+
+        assert "All the text of the page" in convert(html.encode(), "a.html").text
 
     def test_page_roots_are_not_hidden_even_when_small(self):
         html = ('<html><head><style>.no-js{display:none}</style></head><body><p>' + "long text " * 30 + "</p></body></html>")
@@ -317,6 +380,10 @@ class TestElementsInsideOneAnother:
         _html_css.hide_by_style_rules(soup)
 
         assert not soup.find_all(style=True)
+        for root in ("head", "body"):
+            soup = parse_html(html.replace(f"<{root}>", f'<{root} class="no-js">'))
+            _html_css.hide_by_style_rules(soup)
+            assert not soup.find_all(style=True)
 
 
 class TestSelectorsAreWeighedLikeABrowser:
@@ -379,6 +446,9 @@ class TestLimits:
 
         assert "kept text" in _text(".hidden{display:none}" + deep, self._HIDDEN)
         assert _text(".hidden{display:none}" + "@media screen{" * 4 + ".x{display:block}" + "}" * 4, self._HIDDEN) == _SEEN
+        nested = "@media screen{" * 4 + ".x{display:block; &:hover{color:red}}" + "}" * 4
+        assert "kept text" in _text(".hidden{display:none}" + nested, self._HIDDEN)
+        assert _text(".hidden{display:none}" + nested[len("@media screen{"):-1], self._HIDDEN) == _SEEN
 
     @pytest.mark.parametrize("css", [
         "{" * 5000, "}" * 5000, "/*" * 5000, ".a{display:none}" + "[" * 5000 + "{display:block}",
