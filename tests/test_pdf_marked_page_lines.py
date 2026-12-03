@@ -243,6 +243,30 @@ class TestWhatIsACopy:
 
         assert text.count("Total due in euro") == 2 and "300" in text and "400" in text
 
+    @pytest.mark.parametrize("numbers", [["2018/01", "2018/02", "2018/03"], ["25.05.2021 | Seite 1", "25.05.2021 | Seite 2", "25.05.2021 | Seite 3"],
+                                         ["41", "43", "44"]])
+    def test_the_number_of_a_page_is_any_of_its_numbers_that_counts_on(self, numbers):
+        """A sheet number after its year, a page after its date, and pages numbered with a gap."""
+        def draw(pdf, page):
+            _marked(pdf, 72, 660, "Minutes of the council")
+            _marked(pdf, 400, 660, numbers[page])
+
+        text = _document(draw, pages=3, top=600)
+
+        assert text.count("Minutes of the council") == 1
+        assert not any(number in text for number in numbers)
+
+    def test_the_slides_of_a_handout_two_a_page_are_numbered_one_by_one(self):
+        def draw(pdf, page):
+            for index, y in enumerate((700, 380)):
+                _marked(pdf, 72, y, "Planet 2021, Lars Mikkelsen")
+                _marked(pdf, 400, y, str(51 + page * 2 + index))
+
+        text = _document(draw, lines=8, top=640)
+
+        assert text.count("Planet 2021, Lars Mikkelsen") == 2
+        assert not any(f"\n{number}" in text or f" {number}\n" in text for number in range(51, 55))
+
     def test_copies_that_lead_to_two_addresses_both_stay(self):
         def draw(pdf, page):
             _marked(pdf, 72, 300, "Visit the harbour site", _FOOTER)

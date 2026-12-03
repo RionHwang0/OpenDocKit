@@ -336,20 +336,31 @@ def _block_key(block: list[list[_MarkedPiece]], exact: frozenset[int] | set[int]
                      for row in block)
 
 
-_FIRST_NUMBER = re.compile(r"\d+")
+_NUMBER = re.compile(r"\d+")
+# The numbers of pages count on by this much a page at most (`_counts_on`): the slides of a handout, several a page,
+# are numbered one by one
+_COUNT_STEP_MAX = 16
 
 
 def _counts_on(written: list[tuple[int, str]]) -> bool:
-    """Do the numbers of a piece, each with the page it stands on, count on with the pages: every one as far from
-    another as their pages are? Roman numerals are proven before they come here (`_counting_roman_numerals`)."""
-    values = []
-    for number, text in written:
-        found = _FIRST_NUMBER.search(text)
-        if found is None:
+    """Do the numbers of a piece, each with the page it stands on, in the order of the pages, count on with them? One
+    of the numbers it is written with ('2018/03', '25.05.2021 | Seite 2', 'Page 3 of 10') grows from each to the
+    next, by no more than `_COUNT_STEP_MAX` a page, and stays or grows on one page (its number at the top and at
+    the foot; the two slides of a page of a handout). '300' and '400', or numbers that go down, count nothing. A
+    piece without digits is a roman numeral, proven before it comes here (`_counting_roman_numerals`)."""
+    numbers = [(page, [int(number) for number in _NUMBER.findall(text)]) for page, text in written]
+    width = len(numbers[0][1])
+    if width == 0:
+        return True
+    if any(len(values) != width for _, values in numbers):
+        return False
+    for place in range(width):
+        steps = [(page - before, values[place] - before_values[place])
+                 for (before, before_values), (page, values) in zip(numbers, numbers[1:], strict=False)]
+        if (any(step for _, step in steps)
+                and all((1 if pages else 0) <= step <= _COUNT_STEP_MAX * max(pages, 1) for pages, step in steps)):
             return True
-        values.append((number, int(found.group())))
-    return all(any(other != page and value - other_value == page - other for other, other_value in values)
-               for page, value in values)
+    return False
 
 
 def _leave_out_marked_copies(pages: list[_Page], marked: list[list[list[list[_MarkedPiece]]]]) -> None:
