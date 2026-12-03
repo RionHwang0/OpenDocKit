@@ -54,6 +54,21 @@ _COLUMN_MIN_WIDTH_RATIO = 0.5
 _PICTURE_ROW_MIN = 3
 
 
+def _link_cells(table: _Table) -> tuple[tuple[int, float, float, float, float], ...]:
+    """The cell boxes of a ruled table with the row each is written in, for placing links (`link_table_text`): (row, x0,
+    top, x1, bottom) of each cell. Empty when the rows are not known for certain: no row ranges, or a top row merged from
+    two (`unmerged_header`)."""
+    if not table.bands or not table.cells or table.unmerged_header:
+        return ()
+    found = []
+    for x0, top, x1, bottom in table.cells:
+        rows = [index for index, (band_top, band_bottom) in enumerate(table.bands) if band_top - 1 <= top + 1 <= band_bottom]
+        if not rows:
+            return ()
+        found.append((rows[0], x0, top, x1, bottom))
+    return tuple(found)
+
+
 def _render_page(page: _Page, heading_levels: dict[tuple[float, bool], int], line_gap: float,
                  images: list[tuple[tuple[float, ...], str]] | None = None, body_size: float = 0.0) -> str:
     """Join the page's paragraphs, tables and pictures in reading order. `images` is a list of ((top, x0, x1, bottom),
@@ -93,7 +108,8 @@ def _render_page(page: _Page, heading_levels: dict[tuple[float, bool], int], lin
     images = _place_images_in_cells(page.tables, images or [])
     blocks = [((table.top, table.x0, table.x1, table.bottom),
                _bar_of_table(table) or link_table_text(_spanned_text(table), (table.x0, table.top, table.x1, table.bottom),
-                                                       page.link_entries, from_the_right=table.from_the_right))
+                                                       page.link_entries, from_the_right=table.from_the_right,
+                                                       cells=_link_cells(table)))
               for table in page.tables]
     blocks += images
     follows = _picture_rows(images)
