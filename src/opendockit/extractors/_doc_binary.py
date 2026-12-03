@@ -53,6 +53,14 @@ _CHARS_MAX = 20_000_000
 _OPERAND = {0: 1, 1: 1, 2: 2, 3: 4, 4: 2, 5: 2, 7: 3}
 _SPRM_IN_TABLE, _SPRM_TTP, _SPRM_INNER_TTP = 0x2416, 0x2417, 0x244C
 _SPRM_DEF_TABLE = 0xD608
+# sprms that change the cells a row was defined with: sprmTInsert, sprmTDelete, sprmTDxaCol, sprmTMerge, sprmTSplit,
+# sprmTVertMerge
+_SPRMS_OF_CELLS = frozenset({0x7621, 0x5622, 0x7623, 0x5624, 0x5625, 0xD62B})
+_ROW_CELLS_MAX = 63  # the cells of a row in Word
+# How a cell is merged (TC80): the first of cells merged along the row, a cell merged into the one before; a cell
+# merged with the one above, the first of cells merged down
+MERGED_FIRST, MERGED, MERGED_ABOVE, MERGED_DOWN_FIRST = 0x01, 0x02, 0x20, 0x40
+_CELL_MERGES = MERGED_FIRST | MERGED | MERGED_ABOVE | MERGED_DOWN_FIRST
 _SPRM_CHG_TABS, _SPRM_HUGE_PAPX = 0xC615, 0x6646
 _SPRM_ILVL, _SPRM_ILFO = 0x260A, 0x460B
 # Lists: the definitions (PlfLst) and the lists made of them (PlfLfo) in FibRgFcLcb97, their sizes, and the most read
@@ -102,6 +110,26 @@ class Paragraph:
     item: tuple[int, int] | None = None
     # what stands before its text once its number is known (`legacy.extract_doc_natively`)
     mark: str = ""
+    # of the mark of a row: the cells the row is made of
+    cells: "RowCells | None" = None
+
+
+@dataclass(frozen=True, slots=True)
+class RowCells:
+    """The cells of a row as its mark defines them: the place of each edge from left to right, one more than the cells,
+    and how each cell is merged (`MERGED_FIRST` …)."""
+
+    edges: tuple[int, ...]
+    merges: tuple[int, ...]
+
+
+@dataclass(slots=True)
+class DocTable:
+    """A table of the main document: its rows of cells, and for each row the cells its mark defines (None for a row
+    that says nothing of them, or whose cells are not as many as it holds)."""
+
+    rows: list[list[str]]
+    cells: list[RowCells | None]
 
 
 @dataclass(frozen=True, slots=True)
@@ -363,6 +391,8 @@ class _Properties:
     # paragraph says so itself
     ilfo: int | None = None
     ilvl: int | None = None
+    # of the mark of a row: the cells the row is made of (`_row_cells`)
+    cells: "RowCells | None" = None
 
 
 def _paragraph_properties(word: bytes, table: bytes, plcf: tuple[int, int], data: bytes = b"") -> list[tuple[int, int, _Properties]]:
@@ -407,20 +437,42 @@ def _papx(fkp: bytes, offset: int, data: bytes = b"") -> _Properties:
     if end - start < 2:
         return _Properties(0, False, False)
     istd = struct.unpack_from("<H", fkp, start)[0]
-    in_table, row_end, huge, ilfo, ilvl = _table_sprms(fkp, start + 2, end)
+    in_table, row_end, huge, ilfo, ilvl, cells = _table_sprms(fkp, start + 2, end)
     if huge is not None and huge + 2 <= len(data):
         length = struct.unpack_from("<H", data, huge)[0]
-        more_in_table, more_row_end, _, more_ilfo, more_ilvl = _table_sprms(data, huge + 2, min(huge + 2 + length, len(data)))
+        more_in_table, more_row_end, _, more_ilfo, more_ilvl, more_cells = _table_sprms(data, huge + 2,
+                                                                                        min(huge + 2 + length, len(data)))
         in_table, row_end = in_table or more_in_table, row_end or more_row_end
         ilfo, ilvl = (more_ilfo if ilfo is None else ilfo), (more_ilvl if ilvl is None else ilvl)
-    return _Properties(istd, in_table, row_end, ilfo, ilvl)
+        cells = cells or more_cells
+    return _Properties(istd, in_table, row_end, ilfo, ilvl, cells if row_end else None)
 
 
-def _table_sprms(buffer: bytes, at: int, end: int) -> tuple[bool, bool, int | None, int | None, int | None]:
-    """(in a table, ends a row, offset of a huge PAPX in the Data stream, list, level in the list) from the paragraph
-    sprms between `at` and `end`; None for what none of them sets."""
-    in_table = row_end = False
-    huge = ilfo = ilvl = None
+def _row_cells(operand: bytes) -> "RowCells | None":
+    """The cells of a row from the operand of its sprmTDefTable: the number of cells, the place of each edge from left
+    to right (in twentieths of a point), then a TC80 of twenty bytes a cell — as many as the operand holds — whose
+    first two bytes say how the cell is merged. None when the edges are not all there or do not go from left to right."""
+    size = len(operand)
+    if size < 1:
+        return None
+    count = operand[0]
+    if not 1 <= count <= _ROW_CELLS_MAX or size < 1 + (count + 1) * 2:
+        return None
+    edges = struct.unpack_from(f"<{count + 1}h", operand, 1)
+    if any(right < left for left, right in zip(edges, edges[1:], strict=False)):
+        return None
+    first = 1 + (count + 1) * 2
+    held = min(count, (size - first) // 20)
+    merges = tuple(struct.unpack_from("<H", operand, first + cell * 20)[0] & _CELL_MERGES for cell in range(held))
+    return RowCells(edges, merges + (0,) * (count - held))
+
+
+def _table_sprms(buffer: bytes, at: int, end: int) -> "tuple[bool, bool, int | None, int | None, int | None, RowCells | None]":
+    """(in a table, ends a row, offset of a huge PAPX in the Data stream, list, level in the list, the cells of the row)
+    from the paragraph sprms between `at` and `end`; None for what none of them sets. A row inside a cell of another
+    table (its mark an inner one) and a row whose cells a later sprm changes have no cells here."""
+    in_table = row_end = inner = False
+    huge = ilfo = ilvl = cells = None
     while at + 2 <= end:
         sprm = struct.unpack_from("<H", buffer, at)[0]
         at += 2
@@ -442,6 +494,12 @@ def _table_sprms(buffer: bytes, at: int, end: int) -> tuple[bool, bool, int | No
             in_table = bool(buffer[at])
         elif sprm in (_SPRM_TTP, _SPRM_INNER_TTP):
             row_end = row_end or bool(buffer[at])
+            inner = inner or (sprm == _SPRM_INNER_TTP and bool(buffer[at]))
+        elif sprm & 0x1C00 == 0x1400:  # a sprm of a table
+            if sprm == _SPRM_DEF_TABLE:
+                cells = _row_cells(bytes(buffer[at + 2:at + operand]))
+            elif sprm in _SPRMS_OF_CELLS:
+                inner = True  # (the cells are not as the row defined them: the row is read without them)
         elif sprm == _SPRM_HUGE_PAPX:
             huge = struct.unpack_from("<I", buffer, at)[0]
         elif sprm == _SPRM_ILFO:
@@ -449,7 +507,7 @@ def _table_sprms(buffer: bytes, at: int, end: int) -> tuple[bool, bool, int | No
         elif sprm == _SPRM_ILVL:
             ilvl = buffer[at]
         at += operand
-    return in_table, row_end, huge, ilfo, ilvl
+    return in_table, row_end, huge, ilfo, ilvl, None if inner else cells
 
 
 def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, _Properties]],
@@ -508,7 +566,8 @@ def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, 
                 item = None
         paragraphs.append(Paragraph(text=text, level=levels.get(properties.istd, 0),
                                     in_table=properties.in_table or char == "\x07", row_end=properties.row_end and char == "\x07",
-                                    cell_end=char == "\x07", item=item))
+                                    cell_end=char == "\x07", item=item,
+                                    cells=properties.cells if char == "\x07" else None))
     if first < len(characters):  # text after the last mark
         last = min(len(characters), len(offsets))
         written = looks.of(offsets, first, last, looks.style_at(offsets[last - 1])) if looks is not None and first < last else None
@@ -652,7 +711,7 @@ def _style_lists(table: bytes, stshf: tuple[int, int]) -> dict[int, tuple[int | 
     own: dict[int, tuple[int, int | None, int | None]] = {}
     for istd, _, kind, based_on, lists in _style_records(table, stshf):
         if kind == 1 and lists and lists[0][1] - lists[0][0] >= 2:
-            _, _, _, ilfo, ilvl = _table_sprms(table, lists[0][0] + 2, lists[0][1])
+            _, _, _, ilfo, ilvl, _ = _table_sprms(table, lists[0][0] + 2, lists[0][1])
             own[istd] = (based_on, ilfo, ilvl)
     given: dict[int, tuple[int | None, int | None]] = {}
 
@@ -1068,12 +1127,13 @@ def _shown_paragraphs(parts: list[str], links: bool = True, looks: "_Looks | Non
     return shown
 
 
-def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | list[list[str]]]:
-    """The blocks of the document in order: a paragraph as (heading level, 0 for none, text), or a table as rows of cells.
+def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | DocTable]:
+    """The blocks of the document in order: a paragraph as (heading level, 0 for none, text), or a table.
     A cell holds the paragraphs up to its cell mark; a row ends at the mark of the row (TTP), whose own paragraph is no
     cell."""
-    blocks: list[tuple[int, str] | list[list[str]]] = []
+    blocks: list[tuple[int, str] | DocTable] = []
     rows: list[list[str]] = []
+    defined: list[RowCells | None] = []
     row: list[str] = []
     cell: list[str] = []
 
@@ -1082,6 +1142,18 @@ def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | list[list[
         text = paragraph.text.strip()
         return paragraph.mark + text if text and paragraph.mark else text
 
+    def end_row(cells: RowCells | None = None) -> None:
+        nonlocal row
+        rows.append(row)
+        defined.append(cells if cells is not None and len(cells.merges) == len(row) else None)
+        row = []
+
+    def end_table() -> None:
+        nonlocal rows, defined
+        if rows:
+            blocks.append(DocTable(rows, defined))
+            rows, defined = [], []
+
     for paragraph in paragraphs:
         if paragraph.in_table:
             if paragraph.row_end:
@@ -1089,8 +1161,7 @@ def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | list[list[
                     row.append("\n".join(cell))
                     cell = []
                 if row:
-                    rows.append(row)
-                row = []
+                    end_row(paragraph.cells)
             elif paragraph.cell_end:
                 cell.append(written(paragraph))
                 row.append("\n".join(part for part in cell if part))
@@ -1100,18 +1171,15 @@ def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | list[list[
             continue
         if row or cell:
             row.append("\n".join(part for part in cell if part)) if cell else None
-            rows.append(row)
-            row, cell = [], []
-        if rows:
-            blocks.append(rows)
-            rows = []
+            end_row()
+            cell = []
+        end_table()
         text = written(paragraph)
         if text:
             blocks.append((min(paragraph.level, 6), text))
     if cell:
         row.append("\n".join(part for part in cell if part))
     if row:
-        rows.append(row)
-    if rows:
-        blocks.append(rows)
+        end_row()
+    end_table()
     return blocks
