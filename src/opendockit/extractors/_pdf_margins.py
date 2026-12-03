@@ -110,8 +110,6 @@ _DATA_REPEATS = 2
 _MARKED_PAGES_MIN = 2
 _MARKED_SHARE_MAX = 2
 _MARKED_KEY = "\x00"
-# The lines of a marked header written once are one paragraph when each starts within this many line heights of the one before
-_MARKED_LINE_GAP = 2.0
 
 
 # The lines of a title that is all the text a document has outside its ruled tables (`_body_font_size`)
@@ -286,7 +284,7 @@ def _remove_repeated_margins(pages: list[_Page]) -> None:
                 gone.add(key)
             else:
                 standing.add(key)
-    _keep_the_first_copy(pages, per_page, removed, numbered, standing)
+    stay = _keep_the_first_copy(pages, per_page, removed, numbered, standing)
     for page, keys, gone in zip(pages, per_page, removed, strict=True):
         drop = _dropped({key: lines for key, lines in keys.items() if not key.startswith(_MARKED_KEY)}, gone)
         # A line that goes by its mark alone stays among the lines and is left out when the page is written
@@ -295,8 +293,8 @@ def _remove_repeated_margins(pages: list[_Page]) -> None:
         # (Pinned by: test_pdf_marked_page_lines.py::TestThePageIsReadAsItWas)
         for key in gone:
             for line in keys.get(key, ()) if key.startswith(_MARKED_KEY) else ():
-                line.gone = True
-        page.lines = [line for line in page.lines if id(line) not in drop]
+                line.gone = id(line) not in stay
+        page.lines = [line for line in page.lines if id(line) not in drop or id(line) in stay]
 
 
 def _marked_lines(page: _Page) -> list[_Line]:
@@ -400,9 +398,10 @@ def _dropped(keys: dict[str, list[_Line]], gone: set[str]) -> set[int]:
 
 
 def _keep_the_first_copy(pages: list[_Page], per_page: list[dict[str, list[_Line]]], removed: list[set[str]],
-                         numbered: set[int] | frozenset, standing: set[str] | frozenset = frozenset()) -> None:
+                         numbered: set[int] | frozenset, standing: set[str] | frozenset = frozenset()) -> set[int]:
     """Notes on its page (`head_lines`, `foot_lines`) the first copy of each repeated line that holds a word the text
-    left does not hold. The line itself goes from the body flow with its other copies: left among the lines of its
+    left does not hold, and returns the ids of the lines that stay the lines of their page instead (the marked header
+    of the opening page). The line itself goes from the body flow with its other copies: left among the lines of its
     page, the two pieces of a head row above a paper set in two columns came out between the two lines of its title.
 
     Deliberate: every copy of a repeated line used to go, the first too. In a document that is one long list or table
@@ -422,7 +421,7 @@ def _keep_the_first_copy(pages: list[_Page], per_page: list[dict[str, list[_Line
     and says so. What stays is written before the text of its page when it stood in the upper half of what is seen
     of the page, after it otherwise (Pinned by: test_pdf.py::TestRepeatedLineKeptOnce)."""
     if not any(removed):
-        return
+        return set()
     has_text = []
     for page, keys, gone in zip(pages, per_page, removed, strict=True):
         drop = _dropped(keys, gone)
@@ -445,7 +444,7 @@ def _keep_the_first_copy(pages: list[_Page], per_page: list[dict[str, list[_Line
     saying = [(piece.home, text, key.startswith(_MARKED_KEY) and key not in standing) for (key, _), piece in pieces.items()
               if piece.home is not None and (text := piece.says(numbered))]
     if not saying:
-        return
+        return set()
     wanted = {word for _, text, _ in saying for word in _words(text)}
     # A word is held by the text left as a word of its own, or inside a longer one for a reason of the language (`_STEM`,
     # `_UNSPACED`). One pass, a word of the text at a time: a line can be the whole text of a document
@@ -469,7 +468,7 @@ def _keep_the_first_copy(pages: list[_Page], per_page: list[dict[str, list[_Line
                         wanted.discard(stem)
     written: set[str] = set()
     opening = has_text.index(True) if True in has_text else -1
-    above: _Line | None = None  # the marked line written whole before this one
+    stay: set[int] = set()
     for (index, line), text, by_mark in sorted(saying, key=lambda said: (said[0][0], said[0][1].top, said[0][1].x0)):
         page = pages[index]
         _, top, _, bottom = page.text_view or (0.0, 0.0, page.width, page.height)
@@ -478,19 +477,19 @@ def _keep_the_first_copy(pages: list[_Page], per_page: list[dict[str, list[_Line
         # What the document marks as the header of its first page stays whole, once: it is often the title of the
         # document, in the words of its text (a decree named over each of its pages), and kept by its new words alone a
         # title of three lines lost the middle one. Nothing is read before it, so it comes between no two lines of a
-        # sentence, which the head of a later page would. The lines of one header, each under the one before, are one
-        # paragraph (Pinned by: test_pdf_marked_page_lines.py::TestWrittenOnce)
+        # sentence, which the head of a later page would. It stays the line of its page that it is, where it stands
+        # (the returned ids): written apart as text, the title of a newsletter was no heading any more and the link on
+        # a line of it was lost (Pinned by: test_pdf_marked_page_lines.py::TestWrittenOnce)
         whole = by_mark and head and index == opening and text not in written
         if not new and not whole:
             continue
         written.add(text)
         wanted -= new  # the same words at the head and at the foot of the page stay once
-        target = page.head_lines if head else page.foot_lines
-        if whole and target and above is not None and 0 <= line.top - above.top <= above.height * _MARKED_LINE_GAP:
-            target[-1] += "\n" + text
+        if whole:
+            stay.add(id(line))
         else:
-            target.append(text)
-        above = line if whole else None
+            (page.head_lines if head else page.foot_lines).append(text)
+    return stay
 
 
 def _left(page: _Page, drop: set[int]) -> Iterator[str]:

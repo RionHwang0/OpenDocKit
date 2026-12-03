@@ -116,18 +116,31 @@ class TestMarkedHeaders:
 
 
 class TestWrittenOnce:
-    def test_the_header_of_the_first_page_is_written_whole_as_one_paragraph(self):
+    def test_the_header_of_the_first_page_stays_whole_where_it_stands(self):
         """Its words are those of the text ('the committee', 'the bill'): kept by its new words alone, a title of three lines
-        lost the middle one."""
+        lost the middle one. Also where its top rows go for their place too (six pages)."""
         def draw(pdf, page):
             _title_over_each_page()(pdf, page)
             pdf.setFont("Helvetica", 10)
             pdf.drawString(72, 640, "The standing committee read the opinion on the bill and the harbour assembly heard it.")
 
-        text = _document(draw)
+        opening = "Harbour Assembly\n\n" + "\n".join(_TITLE) + "\n\n"
+        for pages in (2, 6):
+            text = _document(draw, pages=pages)
+            assert text.startswith(opening) and text.count("of the Harbour Workers Act") == 1
 
-        assert text.startswith("Harbour Assembly\n\n" + "\n".join(_TITLE) + "\n\n")
-        assert _document(draw, pages=6).startswith("Harbour Assembly\n\n" + "\n".join(_TITLE) + "\n\n")  # top rows go by place too
+    def test_the_header_of_the_first_page_is_the_heading_and_the_link_it_was(self):
+        """Written apart as text, the title of a newsletter in its header was no heading any more and the link on a line
+        of the header was lost."""
+        def draw(pdf, page):
+            _marked(pdf, 72, 760, "Harbour Orchid Society", size=22)
+            _marked(pdf, 72, 735, "Growing tips of the month")
+            pdf.linkURL("http://example.org/tips.htm", (72, 733, 200, 746))
+
+        text = _document(draw, pages=3)
+
+        assert text.startswith("# Harbour Orchid Society\n\n[Growing tips of the month](http://example.org/tips.htm)")
+        assert text.count("Harbour Orchid Society") == text.count("Growing tips") == 1
 
     def test_a_running_head_that_starts_on_a_later_page_is_kept_by_its_new_words(self):
         """The head of the second page would stand between two lines of a sentence: what the text already says goes
