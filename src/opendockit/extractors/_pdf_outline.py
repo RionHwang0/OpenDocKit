@@ -183,7 +183,7 @@ def _named_destinations(document: object) -> dict[str, object]:
 def _mark_outline_headings(lines: list[_Line], titles: list[tuple[int, str, float | None, int]]) -> None:
     """Set the outline depth and entry on the lines whose text, alone or with the next one or two lines, is the title of
     an outline entry of their page (Pinned by: test_pdf_outline.py). A line that starts with the number of its section
-    ('2.6. Statistical Analysis') holds the title the outline gives without it ('Statistical Analysis'): of 4,160 titles of
+    ('2.6. Statistical Analysis') holds the title the outline gives without it ('Statistical Analysis'): of 4,112 titles of
     real outlines, 52 stood on their own line after their number and were written as body text. Such a place is taken
     only when the title stands nowhere on the page without a number, so a numbered list that names the sections ('1.
     Background') never takes a title from the heading that has it (Pinned by: test_pdf_outline.py::TestNumberedTitles).
