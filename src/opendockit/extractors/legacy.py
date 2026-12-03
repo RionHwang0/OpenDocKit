@@ -8,6 +8,7 @@ The decisions are in docs/decisions/legacy-office.md.
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from functools import lru_cache
 from io import BytesIO
 import os
@@ -29,7 +30,7 @@ from opendockit.exceptions import (
     EncryptedDocumentError,
     UnsupportedFormatError,
 )
-from opendockit.extractors._doc_binary import DocFormatError, doc_blocks, read_doc, read_word6, table_stream_name
+from opendockit.extractors._doc_binary import DocFormatError, DocList, doc_blocks, read_doc, read_word6, table_stream_name
 from opendockit.extractors._inline import (
     merge_emphasis_marks,
     plain_inline,
@@ -37,6 +38,7 @@ from opendockit.extractors._inline import (
     resolve_scripts,
     resolve_strikes,
 )
+from opendockit.extractors._lists import DOCX_NUMBER_SHAPES, Numbering, NumberLevel, cell_level_mark, list_item_prefix
 from opendockit.extractors._notation import omitted_rows_warning
 from opendockit.extractors._ole import OleFile, OleStreams
 from opendockit.extractors._package import uncompressed_size
@@ -132,7 +134,7 @@ _CURRENT_USER_ENCRYPTED_TOKEN = 0xF3D1C4DF
 
 # The document was read without LibreOffice, by the reader in Python (`extract_doc_natively`)
 NATIVE_WARNING = ("The Word 97-2003 document was read without LibreOffice: its text, tables, headings, notes and text boxes "
-                  "are kept; pictures, headers and footers and list numbering are not. Install LibreOffice to "
+                  "are kept; pictures and headers and footers are not. Install LibreOffice to "
                   "read the rest.")
 
 
@@ -612,6 +614,44 @@ def _is_encrypted_ppt(data: bytes) -> bool:
     return int.from_bytes(head[_CURRENT_USER_TOKEN_OFFSET:_CURRENT_USER_TOKEN_OFFSET + 4], "little") == _CURRENT_USER_ENCRYPTED_TOKEN
 
 
+class _DocNumbers:
+    """The numbers of the list items of a `.doc` in the order of its paragraphs, counted as DOCX counts them
+    (`docx._DocxRenderer._numbering`): the lists of one definition count on together, and a list that starts some of
+    its levels again does so when it first appears."""
+
+    def __init__(self, lists: list[DocList | None]) -> None:
+        self._lists = lists
+        self._numberings: dict[int, Numbering] = {}
+        self._base_starts: dict[int, list[int]] = {}
+        self._levels: dict[int, list[NumberLevel]] = {}  # of the lists that have appeared
+
+    def next(self, item: tuple[int, int]) -> tuple[str | None, int] | None:
+        """(the number of the next item of the list at its level, None for a bullet and '' for a level without a
+        number; the level) — or None when the list has no such level."""
+        index, level = item
+        listed = self._lists[index] if index < len(self._lists) else None
+        if listed is None or level >= len(listed.levels):
+            return None
+        numbering = self._numberings.get(listed.definition)
+        levels = self._levels.get(index)
+        if levels is None:
+            levels = [NumberLevel(one.text, DOCX_NUMBER_SHAPES.get(one.number_format, "DIGIT"), one.start, one.legal,
+                                  one.restart_after) for one in listed.levels]
+            if numbering is None:
+                numbering = self._numberings[listed.definition] = Numbering(levels, mark="%")
+                self._base_starts[listed.definition] = [one.start for one in levels]
+            # the look of each level is the list's own; its start the definition's, or the one the list sets
+            starts = dict(listed.starts)
+            base = self._base_starts[listed.definition]
+            levels = self._levels[index] = [replace(own, start=starts.get(place, base[place] if place < len(base) else own.start))
+                                            for place, own in enumerate(levels)]
+            for restarted in [key for key in numbering.counters if starts and key >= min(starts)]:
+                del numbering.counters[restarted]
+        numbering.levels = levels
+        number = numbering.advance(level)
+        return (None if listed.levels[level].number_format == "bullet" else number), level
+
+
 # The temporary marks of strike-through and scripts (`_inline`), which the length of a heading does not count
 _STRIKE_AND_SCRIPT_MARKS = dict.fromkeys(range(0x02, 0x07))
 
@@ -619,7 +659,7 @@ _STRIKE_AND_SCRIPT_MARKS = dict.fromkeys(range(0x02, 0x07))
 def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
     """A Word 97-2003 or Word 6.0 / 95 document read in Python (`_doc_binary`), for a machine without LibreOffice: its
     text, paragraphs, tables, headings by the built-in heading styles, notes and text boxes, and one warning that names
-    what is not read (pictures, headers and footers, numbering). A file it cannot read gets the advice given
+    what is not read (pictures, headers and footers). A file it cannot read gets the advice given
     before it existed: install LibreOffice, or save the file as DOCX (Pinned by: test_legacy_native.py)."""
     try:
         with OleFile(BytesIO(data)) as ole:
@@ -644,7 +684,18 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
 
     # Each paragraph by itself, before the paragraphs of a cell are joined: bold over the whole of one is how it is
     # styled, not an emphasis inside its cell (`resolve_inline`)
+    numbers = _DocNumbers(content.lists)
     for paragraph in content.paragraphs:
+        # every item counts, also one of no text; its number is written before a heading as before any paragraph
+        number = numbers.next(paragraph.item) if paragraph.item is not None else None
+        if number is not None and plain_inline(paragraph.text).strip():
+            bullet, depth = number
+            if paragraph.level and not paragraph.in_table:
+                paragraph.mark = f"{bullet} " if bullet else ""
+            elif bullet is None:
+                paragraph.mark = (cell_level_mark(depth) if paragraph.in_table else "  " * depth) + "- "
+            elif bullet:
+                paragraph.mark = f"{cell_level_mark(depth)}{bullet} " if paragraph.in_table else list_item_prefix(bullet, depth)
         if paragraph.level and not paragraph.in_table:  # (a cell is no heading: `doc_blocks`)
             # as in DOCX: a heading-styled paragraph that breaks its line or runs past a title's length is body text;
             # a heading is not emphasized. Its length is that of its text, without its address and its marks
@@ -655,12 +706,14 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
             else:
                 paragraph.text = title
                 continue
-        paragraph.text = inline(paragraph.text)
+        # what the text of a paragraph opens with is text ('1. ', '- ', '#'), the mark of a list item before it is not
+        text = inline(paragraph.text)
+        paragraph.text = text if paragraph.in_table else escape_block_marks(text.strip())
     blocks = []
     for block in doc_blocks(content.paragraphs):
         if isinstance(block, tuple):
             level, text = block
-            blocks.append(f"{'#' * level} {text}" if level else escape_block_marks(text))
+            blocks.append(f"{'#' * level} {text}" if level else text)
         else:
             blocks.append(render_table(block))
     blocks += [escape_block_marks(inline(text)) for text in content.boxes]
