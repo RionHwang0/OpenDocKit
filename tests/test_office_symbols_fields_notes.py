@@ -48,6 +48,18 @@ class TestSymbolsOfTheOtherSymbolFonts:
 
         assert result.text == "Trend ▼ 1.1% ▲ 3.2% ▶ →\n\nExport ✗ Import ✓"
 
+    def test_docx_symbols_of_the_wordperfect_fonts_and_the_dash_of_symbol(self):
+        """A document converted from WordPerfect names its fonts for a symbol: the numbers real documents show the meaning
+        of are their characters (`the question=s intent` before), the others are left out. The horizontal extender of
+        Symbol, inserted alone, is the dash of its sentence; the faces of Wingdings and the marks of Monotype Sorts."""
+        body = ("<w:p>" + _run("the question") + self._sym("WP TypographicSymbols", "003D") + _run("s ")
+                + self._sym("WP TypographicSymbols", "0041") + _run("intent") + self._sym("WP TypographicSymbols", "F040")
+                + self._sym("WP TypographicSymbols", "003C") + self._sym("WP IconicSymbolsA", "0041") + _run(" staff")
+                + self._sym("Symbol", "F0BE") + _run("either 2 ") + self._sym("WP MathA", "F022") + _run(" 1 ")
+                + self._sym("Wingdings", "F04A") + self._sym("Monotype Sorts", "F034") + "</w:p>")
+
+        assert convert(_docx_with_body(body), "a.docx").text == "the question’s “intent” staff—either 2 ± 1 ☺✓"
+
     def test_docx_run_in_wingdings_3_maps_its_private_use_characters(self):
         body = "<w:p>" + _run("Sales ") + _run("\uf070", _font("Wingdings 3")) + _run(" Cost ") + _run("\uf071", _font("Wingdings 3")) + "</w:p>"
 

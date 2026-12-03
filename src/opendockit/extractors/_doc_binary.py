@@ -42,7 +42,6 @@ _FC_FONTS = 15  # SttbfFfn
 _SPRM_SYMBOL = 0x6A09
 _SYMBOL_PLACE = "("  # the character that stands in the text where a symbol is
 _FONTS_MAX = 4096
-_SYMBOL_RUN_MAX = 64  # bytes of a run of symbols that are looked at (a run of them is one character, or a few)
 _FC_FND_REF, _FC_FND_TXT, _FC_END_REF, _FC_END_TXT = 2, 3, 46, 47
 # Word 6.0 / 95: its identifier, and the flag of a file saved fast (its text in pieces)
 _WORD6_IDENT = 0xA5DC
@@ -876,7 +875,7 @@ def _font_names(table: bytes, sttb: tuple[int, int]) -> list[str]:
     after 39 bytes and up to a NUL)."""
     at, length = sttb
     end = at + length
-    if length < 4 or end > len(table):
+    if length < 4 or end > len(table) or table[at:at + 2] == b"\xff\xff":  # (0xFFFF: a table of another shape, never seen)
         return []
     names = []
     place = at + 4
@@ -897,33 +896,39 @@ def _with_symbols(characters: str, offsets: list[int], runs: list[tuple[int, int
     w:sym). One it names no character for is a mark that is not written. `question(s intent` was `question’s intent`,
     `120(F` was `120°F`, and every box of a form a `(`
     (Pinned by: test_legacy_native.py::TestSymbols)."""
-    if _SYMBOL_PLACE not in characters:
+    place = characters.find(_SYMBOL_PLACE)
+    if place < 0 or not runs:
         return characters
-    symbols: dict[int, str] = {}
+    # Each `(` of the text is looked up in the runs, which are in the order of the stream: what is kept is no more than
+    # the text holds. Every byte of every run of symbols written down was 3.5 GB for streams of 2 MB
+    # (Pinned by: test_legacy_native.py::TestSymbols::test_runs_of_symbols_over_no_text_take_no_memory)
+    glyphs: dict[int, str] = {}  # the font and the number of a symbol → its character
     names: list[str] | None = None
-    for start, end, sprms in runs:
-        for sprm, operand in sprms:
-            if sprm == _SPRM_SYMBOL:
-                if names is None:
-                    names = _font_names(table, sttb)
-                font = operand & 0xFFFF
-                glyph = symbol_character(names[font] if font < len(names) else "", operand >> 16)
-                # (one character of the text for each: the places of the characters are those of the stream)
-                glyph = glyph if len(glyph) == 1 else "\x01"
-                for offset in range(start, min(end, start + _SYMBOL_RUN_MAX)):
-                    symbols[offset] = glyph
-    if not symbols:
-        return characters
     shown: list[str] = []
     done = 0
-    place = characters.find(_SYMBOL_PLACE)
     while 0 <= place < len(offsets):
-        glyph = symbols.get(offsets[place])
-        if glyph is not None:
-            shown += (characters[done:place], glyph)
-            done = place + 1
+        offset = offsets[place]
+        index = bisect_right(runs, offset, key=_run_start) - 1
+        if index >= 0 and offset < runs[index][1]:
+            for sprm, operand in runs[index][2]:
+                if sprm == _SPRM_SYMBOL:
+                    glyph = glyphs.get(operand)
+                    if glyph is None:
+                        if names is None:
+                            names = _font_names(table, sttb)
+                        font = operand & 0xFFFF
+                        glyph = symbol_character(names[font] if font < len(names) else "", operand >> 16)
+                        # (one character of the text for each: the places of the characters are those of the stream)
+                        glyph = glyphs[operand] = glyph if len(glyph) == 1 and glyph.isprintable() else "\x01"
+                    shown += (characters[done:place], glyph)
+                    done = place + 1
+                    break
         place = characters.find(_SYMBOL_PLACE, place + 1)
     return "".join(shown) + characters[done:] if shown else characters
+
+
+def _run_start(run: tuple) -> int:
+    return run[0]
 
 
 def _character_runs(word: bytes, table: bytes, plcf: tuple[int, int]) -> list[tuple[int, int, list[tuple[int, int]]]]:
