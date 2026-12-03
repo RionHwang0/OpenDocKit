@@ -8,6 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: a word divided at the end of a line is written whole where the document writes it a second time.** 'implemen-' /
+  'tation' is 'implementation' when the document has that word elsewhere, and 'long-' / 'term' keeps its hyphen when the
+  document writes 'long-term'; a word found neither way stays as the page has it. Of 2,139 such line ends in 388 real
+  PDFs, 1,279 are put right.
+
 - **PDF: an outline title over several lines is one heading, also beside other text.** A title in a box beside the
   text, or over two lines of one column of a paper, has the other column's lines between its own down the page and was
   not found; a title whose lines stood far apart came out as two or three headings ('# 1' / '# Introduction'). Titles are
