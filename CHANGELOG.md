@@ -22,6 +22,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   with 97% of the bold characters and 98% of the italic ones where LibreOffice has them; the text is unchanged (the
   marks count toward `max_chars`). The warning of the reader no longer lists formatting among what is left out.
 
+- **`.doc` without LibreOffice: the numbers and bullets of lists.** A paragraph that is an item of a list is written
+  with its bullet or its number, counted as in DOCX (levels, start numbers, lists that count on together), and a heading
+  with the number its style gives it; a paragraph that is hidden or deleted with the changes tracked is not counted.
+  Of 254 public documents 101 gain their bullets and 88 their numbers; of the numbered lines LibreOffice writes,
+  9,755 now carry the same number (6,949 before). The warning of the reader no
+  longer lists numbering among what is left out.
+
 ### Fixed
 
 - **PDF: the header and footer a document marks as such are written once.** What a PDF marks as no part of its content

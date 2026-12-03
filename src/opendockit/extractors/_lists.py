@@ -269,7 +269,8 @@ def _roman(value: int) -> str:
 # (`_charts._MAX_FORMAT_CHARS`). A longer one is the level's own number and a period, as when DOCX writes no lvlText
 # (Pinned by: test_audit_core.py::TestLongNumberText).
 _MAX_NUMBER_TEXT = 255
-_NUMBER_TOKENS = {"^": re.compile(r"\^(\d+|[Nn:])?"), "%": re.compile(r"%(\d+)")}
+# (U+0000 and one digit: the number text of a `.doc`, where a level is one character and a digit after it is text)
+_NUMBER_TOKENS = {"^": re.compile(r"\^(\d+|[Nn:])?"), "%": re.compile(r"%(\d+)"), "\x00": re.compile("\x00([1-9])")}
 
 
 def _number_pieces(template: str, mark: str) -> tuple[str | int | None, ...] | None:

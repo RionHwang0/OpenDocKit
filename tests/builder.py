@@ -859,11 +859,23 @@ def hwpx_with_picture(section_body: str, *, header_extra: str = "") -> bytes:
     return zip_with(hwpx_bytes(section_body), edit=edit, add={"BinData/image1.png": png_bytes(seed=11)})
 
 
+def _doc_item_sprms(item: tuple[int | None, int | None] | None) -> bytes:
+    """sprmPIlvl and sprmPIlfo of a paragraph or a paragraph style that is an item of a list (`doc_bytes`)."""
+    import struct
+
+    if item is None:
+        return b""
+    ilfo, ilvl = item
+    return (struct.pack("<HB", 0x260A, ilvl) if ilvl is not None else b"") + (struct.pack("<Hh", 0x460B, ilfo) if ilfo is not None else b"")
+
+
 def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...] = (0, 1, 2),
               footnotes: tuple[str, ...] = (), word6: bool = False, utf16: bool = False, huge_rows: bool = False,
               lid: int = 0x0409, encoding: str = "cp1252", looks: tuple[tuple[int, int, bytes], ...] = (),
               style_looks: dict[int, tuple[int, int, bytes, int]] | None = None, footnote_istd: int | None = None,
-              boxes: tuple[tuple[str, int], ...] = ()) -> bytes:
+              boxes: tuple[tuple[str, int], ...] = (), items: dict[int, tuple[int | None, int | None]] | None = None,
+              list_definitions: tuple[tuple[tuple, ...], ...] = (), lists: tuple[tuple, ...] | None = None,
+              style_items: dict[int, tuple[int | None, int | None]] | None = None) -> bytes:
     """A Word 97-2003 document ([MS-DOC]) built in memory: each (text, istd, kind) is one paragraph of the main text in
     the style `istd` (the style of built-in identifier `styles[istd]`: 1 to 9 are the headings), ended by a paragraph
     mark, or for `kind` "cell" by a cell mark, or for "row" by the mark of a row (an empty paragraph with the TTP sprm).
@@ -873,7 +885,12 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     Each of `looks` is (first character, the one after the last, character sprms) of a run of the text, the notes after
     the main text; `style_looks` gives the style `istd` its (kind: 1 paragraph, 2 character; the style it is based on,
     0x0FFF for none; character sprms; built-in identifier); with `footnote_istd` the paragraphs of the notes have that
-    style; each of `boxes` is the (text, istd) of a text box of one paragraph, after the notes."""
+    style; each of `boxes` is the (text, istd) of a text box of one paragraph, after the notes.
+    Lists: each of `list_definitions` is the levels of a definition (one level or nine), a level (number format nfc,
+    number text with %1 to %9, start[, flags of the LVLF[, the level it restarts after[, the sprms of its paragraph[, of its number]]]]); its lsid is its place from
+    1. Each of `lists` is an LFO, (lsid, ((level, start or None[, a level that replaces it]), ...)) — one for each
+    definition when None. `items` gives the paragraph at an index its (ilfo from 1, ilvl), None for a sprm not written,
+    and `style_items` the same to the paragraph style `istd`."""
     import struct
 
     main = ""
@@ -897,7 +914,7 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     data = bytearray()
     for paragraph_text, istd, kind in paragraphs:
         size = (len(paragraph_text.encode("utf-16-le")) + 2) if utf16 else len(paragraph_text) + 1
-        grpprl = b""
+        grpprl = _doc_item_sprms((items or {}).get(len(runs)))
         if kind in ("cell", "row", "in"):
             grpprl += struct.pack("<HB", 0x2416, 1)
         if kind == "row" and huge_rows:
@@ -973,9 +990,9 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     stsh = struct.pack("<H", 18) + struct.pack("<HH", len(styles), 10) + bytes(14)
     for istd, sti in enumerate(styles):
         std = struct.pack("<H", sti) + bytes(8) + struct.pack("<H", 0) + b"\x00\x00"
-        if style_looks and istd in style_looks:
-            kind, based_on, grpprl, sti = style_looks[istd]
-            upxs = [struct.pack("<H", istd), grpprl] if kind == 1 else [grpprl]
+        if (style_looks and istd in style_looks) or (style_items and istd in style_items):
+            kind, based_on, grpprl, sti = (style_looks or {}).get(istd, (1, 0x0FFF, b"", sti))
+            upxs = [struct.pack("<H", istd) + _doc_item_sprms((style_items or {}).get(istd)), grpprl] if kind == 1 else [grpprl]
             std = struct.pack("<HHHHH", sti, kind | based_on << 4, len(upxs), 0, 0) + struct.pack("<H", 0) + b"\x00\x00"
             for upx in upxs:
                 std += bytes(len(std) % 2) + struct.pack("<H", len(upx)) + upx
@@ -983,6 +1000,34 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     add(1, stsh)
     if character_page is not None:
         add(12, struct.pack("<III", character_page[0], character_page[1], character_page[2]))
+    if list_definitions:
+        def level(nfc: int, written: str, start: int = 1, flags: int = 0, restart: int = 0, papx: bytes = b"",
+                  chpx: bytes = b"") -> bytes:
+            for place in range(9, 0, -1):
+                written = written.replace(f"%{place}", chr(place - 1))
+            return (struct.pack("<iBB", start, nfc, flags) + bytes(18) + bytes([len(chpx), len(papx), restart, 0])
+                    + papx + chpx + struct.pack("<H", len(written)) + written.encode("utf-16-le"))
+
+        plf = struct.pack("<H", len(list_definitions))
+        for lsid, levels in enumerate(list_definitions, 1):
+            plf += struct.pack("<ii", lsid, 0) + bytes(18) + bytes([len(levels) == 1, 0])
+        plf_size = len(plf)
+        plf += b"".join(level(*one) for levels in list_definitions for one in levels)
+        add(73, plf)
+        places[73] = (places[73][0], plf_size)  # the levels stand after what the length of the table counts
+        if lists is None:
+            lists = tuple((lsid, ()) for lsid in range(1, len(list_definitions) + 1))
+        lfo = struct.pack("<I", len(lists))
+        for lsid, replaced in lists:
+            lfo += struct.pack("<iII", lsid, 0, 0) + bytes([len(replaced), 0, 0, 0])
+        lfo_size = len(lfo)
+        for _, replaced in lists:
+            lfo += struct.pack("<I", 0xFFFFFFFF)
+            for ilvl, start, *whole in replaced:
+                lfo += struct.pack("<iI", start or 0, ilvl | (0x10 if start is not None else 0) | (0x20 if whole else 0))
+                lfo += level(*whole[0]) if whole else b""
+        add(74, lfo)
+        places[74] = (places[74][0], lfo_size)
     add(13, struct.pack(f"<{len(plc_fcs) + 1}I", *[fc for fc, _, _ in plc_fcs], plc_fcs[-1][1])
         + struct.pack(f"<{len(plc_fcs)}I", *[pn for _, _, pn in plc_fcs]))
     def units(value: str) -> int:

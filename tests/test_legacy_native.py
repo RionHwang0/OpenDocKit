@@ -612,3 +612,272 @@ class TestHostileCharacterProperties:
         assert _character_sprms(struct.pack("<H", _BOLD), 0, 2) == []
         assert _character_sprms(struct.pack("<HB", 0xC600, 9) + bytes(3), 0, 6) == []
         assert _character_sprms(_sprm(_ITALIC, 1) + struct.pack("<H", _BOLD), 0, 5) == [(_ITALIC, 1)]
+
+
+def _nine(*first: tuple) -> tuple[tuple, ...]:
+    """The nine levels of a list definition: those given, then '%n.' in digits."""
+    return tuple(first) + tuple((0, f"%{place}.", 1) for place in range(len(first) + 1, 10))
+
+
+_DECIMAL, _UPPER_ROMAN, _LOWER_LETTER, _BULLET, _NO_NUMBER = 0, 1, 4, 23, 255
+_OUTLINE = _nine((_DECIMAL, "%1.", 1), (_LOWER_LETTER, "%2)", 1), (_DECIMAL, "%1.%2.%3", 1))
+_BULLETS = ((_BULLET, "•", 1),)
+
+
+def _listed(paragraphs: list, items: dict, definitions: tuple = (_OUTLINE, _BULLETS), **document) -> str:
+    paragraphs = [(text, 0, "para") if isinstance(text, str) else text for text in paragraphs]
+    return convert(doc_bytes(paragraphs, items=items, list_definitions=definitions, **document), "a.doc").text
+
+
+class TestLists:
+    """Pinned for docs/decisions/legacy-office.md: the numbers and bullets of the lists of the native .doc reader."""
+
+    def test_numbers_levels_and_bullets(self):
+        text = _listed(["First", "Sub one", "Sub two", "Deep", "Second", "A point", "Another", "Plain", "Third"],
+                       {0: (1, 0), 1: (1, 1), 2: (1, 1), 3: (1, 2), 4: (1, 0), 5: (2, 0), 6: (2, 0), 8: (1, 0)})
+
+        assert text == ("1. First\n  - a) Sub one\n  - b) Sub two\n    - 1.b.1 Deep\n2. Second\n- A point\n- Another\n\n"
+                        "Plain\n\n3. Third")
+
+    def test_the_formats_of_the_numbers(self):
+        definitions = (_nine((_UPPER_ROMAN, "%1.", 1), (2, "(%2)", 1), (3, "%3.", 4), (22, "%4.", 9)),)
+        text = _listed(["One", "Two", "Small", "Capital", "Padded", "Padded on"],
+                       {0: (1, 0), 1: (1, 0), 2: (1, 1), 3: (1, 2), 4: (1, 3), 5: (1, 3)}, definitions)
+
+        # (an item that Markdown does not read as one is a paragraph, as in DOCX: `_lists.list_item_prefix`)
+        assert text == "I. One\n\nII. Two\n\n  - (i) Small\n    - D. Capital\n      09. Padded\n      10. Padded on"
+
+    def test_a_heading_takes_the_number_its_style_gives(self):
+        text = _listed([("Scope", 1, "para"), "Text.", ("Terms", 1, "para"), ("Short terms", 2, "para")], {},
+                       style_items={1: (1, 0), 2: (1, 1)})
+
+        assert text == "# 1. Scope\n\nText.\n\n# 2. Terms\n\n## a) Short terms"
+
+    def test_a_heading_in_a_bullet_list_is_its_title_alone(self):
+        assert _listed([("Scope", 1, "para")], {0: (2, 0)}) == "# Scope"
+
+    def test_the_level_of_the_paragraph_in_the_list_of_its_style(self):
+        text = _listed([("Item", 3, "para"), ("Under it", 3, "para")], {1: (None, 1)}, styles=(0, 0, 0, 0),
+                       style_items={3: (1, 0)})
+
+        assert text == "1. Item\n  - a) Under it"
+
+    def test_the_list_of_a_style_comes_from_the_style_it_is_based_on(self):
+        text = _listed([("Item", 2, "para"), ("Next", 2, "para")], {}, styles=(0, 0, 0),
+                       style_items={1: (1, 0)}, style_looks={2: (1, 1, b"", 0)})
+
+        assert text == "1. Item\n2. Next"
+
+    def test_a_paragraph_taken_out_of_the_list_of_its_style(self):
+        text = _listed([("Item", 3, "para"), ("No item", 3, "para"), ("Next", 3, "para")], {1: (0, None)},
+                       styles=(0, 0, 0, 0), style_items={3: (1, 0)})
+
+        assert text == "1. Item\n\nNo item\n\n2. Next"
+
+    @pytest.mark.parametrize("ilfo", [3, 2047, -5])
+    def test_a_list_that_is_not_there_numbers_nothing(self, ilfo):
+        assert _listed(["Item"], {0: (ilfo, 0)}) == "Item"
+
+    def test_an_item_of_a_list_of_one_level_is_its_item_at_any_level(self):
+        assert _listed(["Item", "Deeper"], {0: (2, 0), 1: (2, 3)}) == "- Item\n- Deeper"
+
+    def test_a_level_past_the_ninth_is_the_ninth(self):
+        definitions = (tuple((_DECIMAL, f"L{place}:%{place}", 1) for place in range(1, 10)),)
+
+        assert _listed(["Item"], {0: (1, 200)}, definitions) == "- L9:1 Item"
+
+    def test_bullets_below_the_first_level(self):
+        definitions = (tuple((_BULLET, "o", 1) for _ in range(9)),)
+        paragraphs = ["Top", "Under", ("Head", 0, "cell"), ("Cell", 0, "in"), ("In", 0, "in"), ("Deep", 0, "cell"), ("", 0, "row")]
+
+        assert (_listed(paragraphs, {0: (1, 0), 1: (1, 1), 4: (1, 0), 5: (1, 2)}, definitions)
+                == "- Top\n  - Under\n\n| Head | Cell<br>- In<br>└─ - Deep |\n| --- | --- |")
+
+    def test_the_sprms_of_a_level_stand_before_its_number_text(self):
+        definitions = (_nine((_DECIMAL, "%1.", 3, 0, 0, b"\x0a\x26\x00", b"\x35\x08\x01\x36\x08\x01"), (_LOWER_LETTER, "%2)", 1)),)
+
+        assert _listed(["One", "Two"], {0: (1, 0), 1: (1, 1)}, definitions) == "3. One\n  - a) Two"
+
+    def test_a_level_that_starts_again_only_after_a_level_above_the_one_over_it(self):
+        definitions = (_nine((_DECIMAL, "%1.", 1), (_DECIMAL, "%2.", 1), (_DECIMAL, "%3.", 1, 0x08, 1)),)
+        items = dict(enumerate([(1, 0), (1, 1), (1, 2), (1, 1), (1, 2), (1, 0), (1, 1), (1, 2)]))
+        text = _listed(list("ABCDEFGH"), items, definitions)
+
+        assert text == "1. A\n  1. B\n    1. C\n  2. D\n    2. E\n2. F\n  1. G\n    1. H"
+
+    def test_a_list_that_starts_a_deeper_level_again_leaves_the_levels_above(self):
+        lists = ((1, ()), (1, ((1, 5),)))
+        text = _listed(list("ABCD"), {0: (1, 0), 1: (1, 1), 2: (2, 1), 3: (2, 0)}, lists=lists)
+
+        assert text == "1. A\n  - a) B\n  - e) C\n2. D"
+
+    def test_a_level_a_list_writes_anew_starts_where_the_definition_does_unless_it_says(self):
+        anew = (_DECIMAL, "%1-", 5)
+        for lists, expected in ((((1, ()), (1, ((0, None, anew),))), "1. A\n\n2- B"),
+                                (((1, ((0, None, anew),)), (1, ())), "1- A\n\n2. B"),
+                                (((1, ()), (1, ((0, 0, anew),))), "1. A\n\n5- B")):
+            assert _listed(["A", "B"], {0: (1, 0), 1: (2, 0)}, lists=lists) == expected
+
+    def test_a_digit_or_a_percent_sign_typed_into_the_number_text(self):
+        definitions = (_nine((_DECIMAL, "%10", 1)), ((_DECIMAL, "100%", 1),))
+        text = _listed(["A", "B", "C"], {0: (1, 0), 1: (1, 0), 2: (2, 0)}, definitions)
+
+        assert text == "10 A\n\n20 B\n\n100% C"
+
+    @pytest.mark.parametrize("gone", [_sprm(0x083C, 1), _sprm(0x083C, 0x81), _sprm(0x0800, 0x81)])
+    def test_a_hidden_or_a_deleted_paragraph_is_no_item(self, gone):
+        document = doc_bytes([("One", 0, "para"), ("Gone", 0, "para"), ("Mark", 0, "para"), ("Two", 0, "para")],
+                             items={0: (1, 0), 1: (1, 0), 2: (1, 0), 3: (1, 0)}, list_definitions=(_OUTLINE, _BULLETS),
+                             looks=((4, 9, gone), (13, 14, gone)))
+
+        # (the text of such a paragraph is still written, a known gap; one whose mark alone is gone is an item)
+        assert convert(document, "a.doc").text == "1. One\n\nGone\n\n2. Mark\n3. Two"
+
+    def test_text_that_is_gone_is_written_as_it_was(self):
+        text = "A bold word here."
+        gone = _formatted(text, ("bold word", _sprm(_BOLD, 1) + _sprm(0x083C, 1)), ("here", _sprm(0x0800, 1)))
+
+        assert gone == "A **bold word** here."
+
+    def test_a_number_text_is_text(self):
+        definitions = (_nine((_DECIMAL, "# %1", 1), (_DECIMAL, "> %2", 1)), ((_DECIMAL, "%1.\n# In\rto\x0b\x13it", 1),))
+        text = _listed(["A", "B", ("Title", 1, "para"), "C"], {0: (1, 0), 1: (1, 1), 2: (2, 0), 3: (2, 0)}, definitions)
+
+        assert text == "\\# 1 A\n\n  - \\> 1 B\n\n# 1. # In to it Title\n\n2. # In to it C"
+
+    def test_an_item_too_long_for_a_heading_is_written_as_an_item(self):
+        long = "word " * 60
+        text = _listed([(long, 1, "para"), (long, 2, "para"), (long, 1, "para")], {0: (1, 0), 1: (1, 1), 2: (2, 0)})
+
+        assert text == f"1. {long.strip()}\n  - a) {long.strip()}\n- {long.strip()}"
+
+    def test_lists_of_one_definition_count_on_and_a_list_that_starts_again_does(self):
+        lists = ((1, ()), (1, ()), (1, ((0, 7),)))
+        text = _listed(["One", "Two", "Three", "Seven", "Eight", "Nine"],
+                       {0: (1, 0), 1: (1, 0), 2: (2, 0), 3: (3, 0), 4: (3, 0), 5: (1, 0)}, lists=lists)
+
+        assert text == "1. One\n2. Two\n3. Three\n7. Seven\n8. Eight\n9. Nine"
+
+    def test_a_list_that_replaces_a_level(self):
+        lists = ((1, ()), (1, ((0, None, (_UPPER_ROMAN, "Part %1:", 1)),)))
+        text = _listed(["One", "Two", "Three"], {0: (1, 0), 1: (2, 0), 2: (1, 0)}, lists=lists)
+
+        assert text == "1. One\n\nPart II: Two\n\n3. Three"
+
+    def test_an_item_of_no_text_counts_and_writes_nothing(self):
+        assert _listed(["One", "", "Three"], {0: (1, 0), 1: (1, 0), 2: (1, 0)}) == "1. One\n3. Three"
+
+    def test_a_level_without_a_number_is_a_paragraph(self):
+        definitions = (_nine((_DECIMAL, "%1.", 1), (_NO_NUMBER, "", 1)),)
+
+        assert _listed(["One", "About it", "Two"], {0: (1, 0), 1: (1, 1), 2: (1, 0)}, definitions) == "1. One\n\nAbout it\n\n2. Two"
+
+    def test_a_deeper_level_starts_again_under_the_next_item_unless_it_never_does(self):
+        definitions = (_nine((_DECIMAL, "%1.", 1), (_DECIMAL, "%1.%2.", 1)),
+                       _nine((_DECIMAL, "Chapter %1", 1), (_DECIMAL, "Article %2", 1, 0x08, 0)))
+        items = {0: (1, 0), 1: (1, 1), 2: (1, 0), 3: (1, 1), 4: (2, 0), 5: (2, 1), 6: (2, 0), 7: (2, 1)}
+        text = _listed(["A", "B", "C", "D", "E", "F", "G", "H"], items, definitions)
+
+        assert text == ("1. A\n  - 1.1. B\n2. C\n  - 2.1. D\n\nChapter 1 E\n\n  - Article 1 F\n\nChapter 2 G\n\n  - Article 2 H")
+
+    def test_the_numbers_above_in_digits(self):
+        definitions = (_nine((_UPPER_ROMAN, "%1.", 1), (_DECIMAL, "%1.%2", 1, 0x04)),)
+
+        assert _listed(["A", "B", "C"], {0: (1, 0), 1: (1, 0), 2: (1, 1)}, definitions) == "I. A\n\nII. B\n\n  - 2.1 C"
+
+    def test_items_in_a_cell(self):
+        paragraphs = [("Steps", 0, "cell"), ("Open it", 0, "in"), ("Read it", 0, "in"), ("A point", 0, "cell"), ("", 0, "row")]
+        text = _listed(paragraphs, {1: (1, 0), 2: (1, 1), 3: (2, 0)})
+
+        assert text == "| Steps | 1. Open it<br>└ a) Read it<br>- A point |\n| --- | --- |"
+
+    def test_what_a_paragraph_opens_with_is_its_text(self):
+        text = _listed(["1. typed", "- typed", "# typed", "- an item"], {3: (1, 0)})
+
+        assert text == "1. typed\n- typed\n\n\\# typed\n\n1. - an item"
+
+    def test_an_item_keeps_its_emphasis_and_its_link(self):
+        text = "A bold word and \x13 HYPERLINK \"http://example.org/\" \x14a page\x15."
+        document = doc_bytes([(text, 0, "para")], items={0: (2, 0)}, list_definitions=(_OUTLINE, _BULLETS),
+                             looks=_looks(text, ("bold", _sprm(_BOLD, 1))))
+
+        assert convert(document, "a.doc").text == "- A **bold** word and [a page](http://example.org/)."
+
+
+class TestHostileLists:
+    @staticmethod
+    def _changed(change) -> str:
+        document = doc_bytes([("One", 0, "para"), ("Two", 0, "para")], items={0: (1, 0), 1: (1, 0)},
+                             list_definitions=(_OUTLINE, _BULLETS), lists=((1, ((0, 4),)), (2, ())))
+        word, table = _streams(document)
+        change(word, table, *struct.unpack_from("<IIII", word, 154 + 73 * 8))
+        return convert(ole_container({"WordDocument": bytes(word), "1Table": bytes(table)}), "a.doc").text
+
+    def test_the_document_as_built(self):
+        assert self._changed(lambda *streams: None) == "4. One\n5. Two"
+
+    def test_more_definitions_than_the_table_holds(self):
+        def change(word, table, lst, lst_size, lfo, lfo_size):
+            struct.pack_into("<H", table, lst, 0xFFFF)
+
+        assert "One" in self._changed(change)
+
+    def test_levels_cut_by_the_end_of_the_stream(self):
+        def change(word, table, lst, lst_size, lfo, lfo_size):
+            del table[lst + lst_size + 40:]
+            struct.pack_into("<II", word, 154 + 74 * 8, 0, 0)
+
+        assert self._changed(change) == "One\n\nTwo"
+
+    def test_a_number_text_longer_than_the_stream(self):
+        def change(word, table, lst, lst_size, lfo, lfo_size):
+            struct.pack_into("<H", table, lst + lst_size + 28, 0xFFFF)
+
+        assert "One" in self._changed(change) and "Two" in self._changed(change)
+
+    def test_more_lists_than_the_table_holds_and_what_they_replace_cut(self):
+        def many(word, table, lst, lst_size, lfo, lfo_size):
+            struct.pack_into("<I", table, lfo, 0xFFFFFFFF)
+
+        def cut(word, table, lst, lst_size, lfo, lfo_size):
+            table[lfo + 4 + 12] = 200  # the list replaces two hundred levels
+            del table[lfo + lfo_size + 6:]
+
+        for change in (many, cut):
+            assert "One" in self._changed(change)
+
+    def test_a_definition_a_list_names_and_that_is_not_there(self):
+        def change(word, table, lst, lst_size, lfo, lfo_size):
+            struct.pack_into("<i", table, lfo + 4, 77)
+
+        assert self._changed(change) == "One\n\nTwo"
+
+    def test_more_lists_than_are_read_are_none(self):
+        from opendockit.extractors._doc_binary import _LISTS_MAX, _lists
+
+        level = struct.pack("<iBB", 1, 0, 0) + bytes(22) + struct.pack("<H", 2) + "\x00.".encode("utf-16-le")
+        definitions = struct.pack("<H", 1) + struct.pack("<ii", 5, 0) + bytes(18) + b"\x01\x00" + level
+
+        def lists(wanted: int) -> list:
+            named = struct.pack("<I", wanted) + (struct.pack("<iII", 5, 0, 0) + bytes(4)) * wanted + bytes(4) * wanted
+            return _lists(definitions + named, (0, 2 + 28), (len(definitions), 4 + 16 * wanted))
+
+        assert len(lists(_LISTS_MAX)) == _LISTS_MAX and lists(_LISTS_MAX)[-1].levels[0].text == "\x001."
+        assert lists(_LISTS_MAX + 1) == []  # (a part of them would be read with what the others replace)
+
+    def test_a_list_that_replaces_more_levels_than_there_are_ends_the_reading_of_what_lists_replace(self):
+        def change(word, table, lst, lst_size, lfo, lfo_size):
+            table[lfo + 4 + 12] = 12
+
+        assert self._changed(change) == "1. One\n2. Two"
+
+    def test_the_marks_are_no_more_than_the_stream_allows(self):
+        definitions = (_nine((_DECIMAL, "%1" * 200, 2_000_000_000)),)
+        paragraphs = [("a", 0, "para")] * 400
+        document = doc_bytes(paragraphs, items=dict.fromkeys(range(400), (1, 0)), list_definitions=definitions)
+        word, _ = _streams(document)
+
+        text = convert(document, "a.doc").text
+
+        assert text.startswith("2000000000" * 64 + " a") and "2000000001" * 64 in text
+        assert text.count("a") == 400 and len(text) <= len(word) + 3 * 400
