@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: an outline title over several lines is one heading, also beside other text.** A title in a box beside the
+  text, or over two lines of one column of a paper, has the other column's lines between its own down the page and was
+  not found; a title whose lines stood far apart came out as two or three headings ('# 1' / '# Introduction'). Titles are
+  now also looked for in the order the lines are read, and the lines of one title stay one heading. Of the outline titles
+  of the real PDFs, 104 more are written as headings, none is lost, and no scorecard moves.
+
 - **PDF: a numbered section the outline names is a heading.** The outline names a section 'Statistical Analysis' where
   the page sets '2.6. Statistical Analysis', so the line was not found and stayed body text. A line that starts with its
   section's number now holds the title after the number. Of the outline titles of the real PDFs, 53 more are written as
