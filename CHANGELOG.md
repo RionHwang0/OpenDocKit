@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **PDF: links in tables and in rows joined later are written.** A link was a mark on a line, and every step that made
+  new lines or table cells after the marks were set dropped it: a footer of three links lost all three, and a timetable
+  kept one of its eleven 'Click here to join'. The page now keeps its links and gives them back where the page is
+  written; in a table a link is written only when its text and order are certain. Of the 4,832 web addresses of 2,604
+  real PDFs, 18.1% are in no output, down from 24.7%; none that was written is lost, and no scorecard moves.
+
 - **PDF: a price list keeps each price with its item.** A menu, a fee schedule or a bill sets each item's price far to
   the right, often with a line of description under the item and no rules: read line by line, the prices came apart from
   their items and stood together after the text. Such a list is now a table of items, with their descriptions, and

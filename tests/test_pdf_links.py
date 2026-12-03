@@ -256,3 +256,100 @@ class TestLinksInTables:
         text = convert(data, "a.pdf").sections[0].text
 
         assert text.index("salsa)") < text.index("yoga)")
+
+
+class TestAddressWrittenOut:
+    """An address written out over several lines, a link drawn over each line: the pieces with no dot or slash ('n-',
+    'que-') do not show their address by themselves, and written as links in a cell they put pieces of it between
+    brackets."""
+
+    _PIECES = ["https://fondation-", "terre-", "solidaire.org/circular-", "economy"]
+    _ADDRESS = "https://fondation-terresolidaire.org/circular-economy"
+
+    def test_in_running_text_the_last_piece_keeps_the_whole_address(self):
+        """Cut by line breaks in running text, the address is whole only in the link of its last piece; real pages whose
+        text came out of order gave it nowhere else."""
+        texts = [(72, 100 + 13 * index, piece) for index, piece in enumerate(self._PIECES)]
+        data = _placed(texts, [(index, self._ADDRESS) for index in range(len(texts))])
+
+        text = convert(data, "a.pdf").sections[0].text
+
+        assert f"[economy]({self._ADDRESS})" in text
+
+    def test_the_pieces_of_an_address_in_a_cell_are_no_links(self):
+        """A narrow cell of a ruled table (a real list of foundations wrote '[n-](…)' and '[que-](…)')."""
+        texts = [(76, 114 + 13 * index, piece) for index, piece in enumerate(self._PIECES)] + [(226, 114, "2016")]
+        data = _placed(texts, [(index, self._ADDRESS) for index in range(len(self._PIECES))],
+                       grid=((72, 222, 372), (100, 170)))
+
+        text = convert(data, "a.pdf").sections[0].text
+
+        assert "](" not in text and "economy" in text
+
+    def test_a_word_of_the_address_away_from_it_is_a_link(self):
+        """The address set out on the page, and further down a word of it linked to it: the word is no piece of the
+        address written out."""
+        texts = [(72, 100, "https://example.org/annual-report"), (72, 200, "Read the"), (116, 200, "report")]
+        data = _placed(texts, [(0, "https://example.org/annual-report"), (2, "https://example.org/annual-report")])
+
+        text = convert(data, "a.pdf").sections[0].text
+
+        assert "[report](https://example.org/annual-report)" in text
+
+
+class TestLinksInTablesReviewed:
+    """Found by an independent review."""
+
+    def test_links_of_one_text_whose_order_is_not_certain_stay_text(self):
+        """The left cell of a row holds two lines and its link is on the second, lower than the right cell's link to
+        another address: ordered by height the addresses were swapped."""
+        texts = [(76, 114, "Doc"), (76, 127, "Link"), (226, 114, "Link")]
+        data = _placed(texts, [(1, "https://a.example/left"), (2, "https://b.example/right")],
+                       grid=((72, 222, 372), (100, 140)))
+
+        text = convert(data, "a.pdf").sections[0].text
+
+        assert "](" not in text and text.count("Link") == 2
+
+    def test_a_link_over_a_line_with_a_low_rectangle_is_written_in_its_cell(self):
+        """A rectangle tighter than the line's box covered the line yet started below its top: the link was recorded
+        twice, and a text with two links and one place in the table kept none."""
+        from reportlab.lib.pagesizes import A4
+        from reportlab.pdfgen import canvas
+
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer, pagesize=A4)
+        pdf.setFont("Helvetica", 10)
+        rows = [["Name", "Site", "Phone"], ["Library", "Opening", "555-0100"], ["Museum", "Closed", "555-0199"],
+                ["Park", "Always", "555-0142"]]
+        for row, cells in enumerate(rows):
+            for column, cell in enumerate(cells):
+                pdf.drawString(72 + 150 * column, A4[1] - 100 - 16 * row, cell)
+        width = pdf.stringWidth("Opening", "Helvetica", 10)
+        pdf.linkURL("https://library.example/", (222, A4[1] - 116 - 3, 222 + width, A4[1] - 116 + 5), relative=0)
+        pdf.save()
+
+        text = convert(buffer.getvalue(), "a.pdf").sections[0].text
+
+        assert "[Opening](https://library.example/)" in text
+
+    def test_a_word_of_an_address_in_the_next_cell_is_a_link(self):
+        """A cell beside the address, on the same line, is no piece of the address written out below it."""
+        rows = [["Name", "Site", "Report"], ["Annual", "https://example.org/report", "report"]]
+        text = convert(_table(rows, [(1, 1, "https://example.org/report"), (1, 2, "https://example.org/report")]),
+                       "a.pdf").sections[0].text
+
+        assert "[report](https://example.org/report)" in text
+
+    def test_link_text_with_mark_characters_or_in_markup_is_not_placed(self):
+        """The marks a link is written with cannot come from the document's text, and an HTML table's markup
+        ('colspan="2"', '&lt;') is no cell text."""
+        from opendockit.extractors._pdf_links import link_table_text
+
+        box = (0.0, 0.0, 500.0, 500.0)
+        forged = "x\x13https://evil.example/) | b\x14y"
+        assert link_table_text(f"| {forged} |", box, [(forged, "https://a.example/", 10, 20, 10, 20)]) == f"| {forged} |"
+
+        html = '<table><tr><td colspan="2">2</td></tr></table>'
+        assert link_table_text(html, box, [("2", "https://a.example/", 10, 20, 10, 20)]) == (
+            '<table><tr><td colspan="2">[2](https://a.example/)</td></tr></table>')

@@ -26,6 +26,9 @@ from opendockit.extractors._pdf_model import _Line
 _ANNOTATIONS_MAX = 2000
 _LINKS_MAX = 500
 _LINK_WORK = 200_000
+# Links of one text in a table whose order is checked, at most; characters of table text searched for link texts, at most
+_ORDERED_MAX = 200
+_TABLE_WORK = 2_000_000
 # A line belongs to a link's rectangle when this share of its height at least lies in it
 _LINE_IN_RECTANGLE = 0.5
 # The characters the inline marks are made of (`_inline`): text of the document that holds them could open a link
@@ -97,13 +100,15 @@ def _attach_links(page: object, lines: list[_Line]) -> list[tuple[str, str, floa
                    key=lambda char: (char["top"] + char["bottom"]) / 2)
     middles = [(char["top"] + char["bottom"]) / 2 for char in chars]
     work = 0
+    placed: set[int] = set()  # the links found on a line
+    shown: list[tuple[str, float, float]] = []  # (address, top, bottom) of the links whose text shows their address
     for line in lines:
         height = line.bottom - line.top
         if not height > 0:
             continue
         own = None
         found = []
-        for (x0, top, x1, bottom), url in links:
+        for number, ((x0, top, x1, bottom), url) in enumerate(links):
             covered = min(bottom, line.bottom) - max(top, line.top)
             if covered < height * _LINE_IN_RECTANGLE or x1 <= line.x0 or x0 >= line.x1:
                 continue
@@ -116,7 +121,11 @@ def _attach_links(page: object, lines: list[_Line]) -> list[tuple[str, str, floa
             inside = [char for char in own if x0 <= (char["x0"] + char["x1"]) / 2 <= x1]
             text = _text_from_chars(inside).strip() if inside else ""
             start = _place_in(line, text, x0) if text else -1
-            if start >= 0 and not _shows_its_address(text, url):
+            if start >= 0:
+                placed.add(number)
+            if start >= 0 and _shows_its_address(text, url):
+                shown.append((url, line.top, line.bottom))
+            elif start >= 0:
                 found.append((text, url, start))
                 entries.append((text, url, min(char["x0"] for char in inside), max(char["x1"] for char in inside),
                                 line.top, line.bottom))
@@ -124,9 +133,8 @@ def _attach_links(page: object, lines: list[_Line]) -> list[tuple[str, str, floa
             line.links = _without_overlaps(found)  # overlapping links: the first keeps its text
     # A link over no line of the page: its characters were taken before lines were made (the cells of a ruled table are
     # read from the characters). It is kept with the characters under it, one line of them, for the table it is in.
-    placed = {(entry[1], entry[4]) for entry in entries}
-    for (x0, top, x1, bottom), url in links:
-        if any(link_url == url and top - 1 <= line_top <= bottom + 1 for link_url, line_top in placed):
+    for number, ((x0, top, x1, bottom), url) in enumerate(links):
+        if number in placed:
             continue
         under = chars[bisect_left(middles, top):bisect_right(middles, bottom)]
         work += len(under)
@@ -137,10 +145,42 @@ def _attach_links(page: object, lines: list[_Line]) -> list[tuple[str, str, floa
                 char["bottom"] - char["top"] for char in inside):
             continue  # nothing under it, or more than one line of text: no single place to write it
         text = _text_from_chars(inside).strip()
-        if text and not _shows_its_address(text, url):
+        lowest, highest = min(char["top"] for char in inside), max(char["bottom"] for char in inside)
+        if text and _shows_its_address(text, url):
+            shown.append((url, lowest, highest))
+        elif text:
             entries.append((text, url, min(char["x0"] for char in inside), max(char["x1"] for char in inside),
-                            min(char["top"] for char in inside), max(char["bottom"] for char in inside)))
-    return entries
+                            lowest, highest))
+    return _without_address_pieces(entries, shown) if shown else entries
+
+
+def _without_address_pieces(entries: list[tuple[str, str, float, float, float, float]],
+                            shown: list[tuple[str, float, float]]) -> list[tuple[str, str, float, float, float, float]]:
+    """The links the page keeps for lines made later and for table cells, less the pieces of an address written out over
+    several lines: an address a narrow cell cut ('https://fondatio' / 'n-' / 'terresolidaire.o' / 'rg/quest-ce-' / 'que-')
+    is one link drawn line by line, and the pieces that hold no dot or slash ('n-', 'que-') do not show their address by
+    themselves (`_shows_its_address`). A link whose text stands in its address and whose line follows, with no line
+    between, a line of the same link that shows the address is such a piece: in a cell it put a piece of the address
+    between brackets. The links set on the lines themselves keep such a piece: the address cut by a line break in running
+    text is whole only in the link of its last piece, and some pages give no other (Pinned by:
+    test_pdf_links.py::TestAddressWrittenOut)."""
+    pieces = sorted([(top, bottom, url, -1) for url, top, bottom in shown]
+                    + [(entry[4], entry[5], entry[1], index) for index, entry in enumerate(entries)])
+    ends: dict[str, float] = {}
+    dropped: set[int] = set()
+    for top, bottom, url, index in pieces:
+        follows = url in ends and -(bottom - top) / 2 <= top - ends[url] <= bottom - top
+        if index < 0:
+            ends[url] = bottom
+        elif follows and _within_address(entries[index][0], url):
+            dropped.add(index)
+            ends[url] = bottom
+    return [entry for index, entry in enumerate(entries) if index not in dropped]
+
+
+def _within_address(text: str, url: str) -> bool:
+    squeezed = re.sub(r"\W+", "", text).lower()
+    return bool(squeezed) and squeezed in re.sub(r"\W+", "", unquote(url)).lower()
 
 
 def _without_overlaps(found: list[tuple[str, str, int]]) -> tuple[tuple[str, str, int], ...]:
@@ -175,9 +215,12 @@ def relink_lines(lines: list[_Line], entries: list[tuple[str, str, float, float,
 
 
 def _in_cell_order(links: list[tuple[str, str, float, float, float, float]],
-                   from_the_right: bool) -> list[tuple[str, str, float, float, float, float]]:
+                   from_the_right: bool) -> list[tuple[str, str, float, float, float, float]] | None:
     """The links in the order a table writes its cells: rows from the top, a row being links whose lines overlap by half
-    their height, and in a row from the left (or the right)."""
+    their height, and in a row from the left (or the right). None when that order is not certain: of two links to
+    different addresses, one higher on the page and further right (left, from the right) may stand in the same row of the
+    table as the other — a cell of two lines puts its second line lower than the first line of the next cell — and the
+    table writes the left one first (an independent review)."""
     rows: list[list[tuple[str, str, float, float, float, float]]] = []
     for entry in sorted(links, key=lambda entry: (entry[4] + entry[5]) / 2):
         middle = (entry[4] + entry[5]) / 2
@@ -185,13 +228,23 @@ def _in_cell_order(links: list[tuple[str, str, float, float, float, float]],
             rows[-1].append(entry)
         else:
             rows.append([entry])
-    return [entry for row in rows for entry in sorted(row, key=lambda entry: entry[2], reverse=from_the_right)]
+    rows = [sorted(row, key=lambda entry: entry[2], reverse=from_the_right) for row in rows]
+    if len({entry[1] for entry in links}) > 1:
+        if len(links) > _ORDERED_MAX:
+            return None
+        sign = -1 if from_the_right else 1
+        for index, row in enumerate(rows):
+            for entry in row:
+                for later in (entry for below in rows[index + 1:] for entry in below):
+                    if later[1] != entry[1] and sign * (later[2] - entry[2]) < 0:
+                        return None
+    return [entry for row in rows for entry in row]
 
 
-# A link's text inside a table: where it stands, not inside a word or a link already written
+# A link's text inside a table: where it stands, not inside a word, a link already written, an address written out or the markup of an HTML table
 def _occurrences(text: str, linked: str) -> list[int]:
     pattern = re.compile(rf"(?<![\w\[]){re.escape(linked)}(?![\w\]])")
-    spans = [(match.start(), match.end()) for match in re.finditer(r"\[[^\]\n]*\]\([^)\n]*\)", text)]
+    spans = [(match.start(), match.end()) for match in re.finditer(r"\[[^\]\n]*\]\([^)\n]*\)|<[^<>\n]*>|&#?\w+;|(?i:https?://|www\.)[^\s|<]+", text)]
     return [match.start() for match in pattern.finditer(text)
             if not any(start <= match.start() < end for start, end in spans)]
 
@@ -203,7 +256,9 @@ def link_table_text(text: str, box: tuple[float, float, float, float],
     each link's text is looked for in it, and the links of one text are placed only when the table holds that text as many
     times as there are links with it, in the order the table writes its cells — rows from the top (links whose lines
     overlap by half their height are one row, though their tops differ a little), and in a row from the left, or from the
-    right in a table written from the right. A text the table holds more often or less often is left as text
+    right in a table written from the right. A text the table holds more often or less often, or whose links to
+    different addresses have no certain order (`_in_cell_order`), is left as text. Links whose text holds the characters of
+    the inline marks are left out, and table text past `_TABLE_WORK` characters searched keeps the rest as text
     (Pinned by: test_pdf_links.py::TestLinksInTables)."""
     x0, top, x1, bottom = box
     inside = [entry for entry in entries
@@ -211,19 +266,25 @@ def link_table_text(text: str, box: tuple[float, float, float, float],
     if not inside:
         return text
     by_text: dict[str, list[tuple[str, str, float, float, float, float]]] = {}
-    for entry in inside:
+    for entry in dict.fromkeys(inside):  # a link recorded twice is one link
         by_text.setdefault(entry[0], []).append(entry)
     places: list[tuple[int, str, str]] = []
+    work = 0
     for linked, links in by_text.items():
-        links = _in_cell_order(links, from_the_right)
-        starts = _occurrences(text, linked)
-        if len(starts) != len(links):
+        work += len(text)
+        if work > _TABLE_WORK:
+            break
+        ordered = _in_cell_order(links, from_the_right)
+        if ordered is None or _MARK_CHARACTERS.search(linked):
             continue
-        places += [(start, linked, entry[1]) for start, entry in zip(starts, links, strict=True)]
+        starts = _occurrences(text, linked)
+        if len(starts) == len(ordered):
+            places += [(start, linked, entry[1]) for start, entry in zip(starts, ordered, strict=True)]
     if not places:
         return text
     pieces, position = [], 0
-    for start, linked, url in sorted(places):
+    # of two links starting at one place the longer, as on a line (`_without_overlaps` keeps the first found)
+    for start, linked, url in sorted(places, key=lambda place: (place[0], -len(place[1]))):
         if start < position:
             continue
         pieces.append(text[position:start])
@@ -256,10 +317,7 @@ def _shows_its_address(text: str, url: str) -> bool:
     address would stand twice. A word of the text ('report' for '…/annual-report.pdf', 'GitHub') is a link."""
     if _ADDRESS_START.match(text):
         return True
-    if not _ADDRESS_LIKE.fullmatch(text):
-        return False
-    squeezed = re.sub(r"\W+", "", text).lower()
-    return bool(squeezed) and squeezed in re.sub(r"\W+", "", unquote(url)).lower()
+    return bool(_ADDRESS_LIKE.fullmatch(text)) and _within_address(text, url)
 
 
 def _mark_links(text: str, lines: list[_Line]) -> str:
