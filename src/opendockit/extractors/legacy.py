@@ -627,18 +627,19 @@ class _DocNumbers:
 
     def next(self, item: tuple[int, int]) -> tuple[str | None, int] | None:
         """(the number of the next item of the list at its level, None for a bullet and '' for a level without a
-        number; the level) — or None when the list has no such level."""
+        number; the level) — or None when the list is not there."""
         index, level = item
         listed = self._lists[index] if index < len(self._lists) else None
-        if listed is None or level >= len(listed.levels):
+        if listed is None:
             return None
+        level = min(level, len(listed.levels) - 1)  # (a list of one level: Word shows its items at any level alike)
         numbering = self._numberings.get(listed.definition)
         levels = self._levels.get(index)
         if levels is None:
             levels = [NumberLevel(one.text, DOCX_NUMBER_SHAPES.get(one.number_format, "DIGIT"), one.start, one.legal,
                                   one.restart_after) for one in listed.levels]
             if numbering is None:
-                numbering = self._numberings[listed.definition] = Numbering(levels, mark="%")
+                numbering = self._numberings[listed.definition] = Numbering(levels, mark="\x00")
                 self._base_starts[listed.definition] = [one.start for one in levels]
             # the look of each level is the list's own; its start the definition's, or the one the list sets
             starts = dict(listed.starts)
@@ -650,6 +651,10 @@ class _DocNumbers:
         numbering.levels = levels
         number = numbering.advance(level)
         return (None if listed.levels[level].number_format == "bullet" else number), level
+
+
+# A number Markdown reads as the mark of an item (`_lists.list_item_prefix`)
+_MARKDOWN_NUMBER = re.compile(r"[0-9]+\.")
 
 
 # The temporary marks of strike-through and scripts (`_inline`), which the length of a heading does not count
@@ -685,17 +690,15 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
     # Each paragraph by itself, before the paragraphs of a cell are joined: bold over the whole of one is how it is
     # styled, not an emphasis inside its cell (`resolve_inline`)
     numbers = _DocNumbers(content.lists)
+    # The marks of a document are no longer than its stream (a hundredth of it at most in 254 public documents): a
+    # number text of 255 levels, each a number of ten digits, on 100,000 paragraphs of two bytes was a text of 230 MB
+    # from streams of 2.7 MB
+    # (Pinned by: test_legacy_native.py::TestHostileLists::test_the_marks_are_no_more_than_the_stream_allows)
+    marks_left = len(word)
     for paragraph in content.paragraphs:
-        # every item counts, also one of no text; its number is written before a heading as before any paragraph
+        # every item counts, also one of no text
         number = numbers.next(paragraph.item) if paragraph.item is not None else None
-        if number is not None and plain_inline(paragraph.text).strip():
-            bullet, depth = number
-            if paragraph.level and not paragraph.in_table:
-                paragraph.mark = f"{bullet} " if bullet else ""
-            elif bullet is None:
-                paragraph.mark = (cell_level_mark(depth) if paragraph.in_table else "  " * depth) + "- "
-            elif bullet:
-                paragraph.mark = f"{cell_level_mark(depth)}{bullet} " if paragraph.in_table else list_item_prefix(bullet, depth)
+        heading = False
         if paragraph.level and not paragraph.in_table:  # (a cell is no heading: `doc_blocks`)
             # as in DOCX: a heading-styled paragraph that breaks its line or runs past a title's length is body text;
             # a heading is not emphasized. Its length is that of its text, without its address and its marks
@@ -705,10 +708,28 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
                 paragraph.level = 0
             else:
                 paragraph.text = title
-                continue
-        # what the text of a paragraph opens with is text ('1. ', '- ', '#'), the mark of a list item before it is not
-        text = inline(paragraph.text)
-        paragraph.text = text if paragraph.in_table else escape_block_marks(text.strip())
+                heading = True
+        if not heading:
+            # what the text of a paragraph opens with is text ('1. ', '- ', '#'), the mark of a list item before it is not
+            text = inline(paragraph.text)
+            paragraph.text = text if paragraph.in_table else escape_block_marks(text.strip())
+        if number is None or not paragraph.text.strip():
+            continue
+        bullet, depth = number
+        if bullet is None:
+            mark = "" if heading else (cell_level_mark(depth) if paragraph.in_table else "  " * depth) + "- "
+        elif not bullet:
+            continue
+        else:
+            # the number text is the document's too: one that opens with '#' or '>' is no heading and no quote
+            if not paragraph.in_table and not _MARKDOWN_NUMBER.fullmatch(bullet):
+                bullet = escape_block_marks(f"{bullet} .")[:-2]
+            # its number is written before a heading as before any paragraph (`# 1. Scope`, as DOCX writes it)
+            mark = (f"{bullet} " if heading else f"{cell_level_mark(depth)}{bullet} " if paragraph.in_table
+                    else list_item_prefix(bullet, depth))
+        if len(mark) <= marks_left:
+            marks_left -= len(mark)
+            paragraph.mark = mark
     blocks = []
     for block in doc_blocks(content.paragraphs):
         if isinstance(block, tuple):

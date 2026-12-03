@@ -24,8 +24,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **`.doc` without LibreOffice: the numbers and bullets of lists.** A paragraph that is an item of a list is written
   with its bullet or its number, counted as in DOCX (levels, start numbers, lists that count on together), and a heading
-  with the number its style gives it. Of 254 public documents 101 gain their bullets and 87 their numbers; of the
-  numbered lines LibreOffice writes, 9,754 now carry the same number (6,949 before). The warning of the reader no
+  with the number its style gives it; a paragraph that is hidden or deleted with the changes tracked is not counted.
+  Of 254 public documents 101 gain their bullets and 88 their numbers; of the numbered lines LibreOffice writes,
+  9,755 now carry the same number (6,949 before). The warning of the reader no
   longer lists numbering among what is left out.
 
 ### Fixed

@@ -887,7 +887,7 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     0x0FFF for none; character sprms; built-in identifier); with `footnote_istd` the paragraphs of the notes have that
     style; each of `boxes` is the (text, istd) of a text box of one paragraph, after the notes.
     Lists: each of `list_definitions` is the levels of a definition (one level or nine), a level (number format nfc,
-    number text with %1 to %9, start[, flags of the LVLF[, the level it restarts after]]); its lsid is its place from
+    number text with %1 to %9, start[, flags of the LVLF[, the level it restarts after[, the sprms of its paragraph[, of its number]]]]); its lsid is its place from
     1. Each of `lists` is an LFO, (lsid, ((level, start or None[, a level that replaces it]), ...)) — one for each
     definition when None. `items` gives the paragraph at an index its (ilfo from 1, ilvl), None for a sprm not written,
     and `style_items` the same to the paragraph style `istd`."""
@@ -1001,11 +1001,12 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     if character_page is not None:
         add(12, struct.pack("<III", character_page[0], character_page[1], character_page[2]))
     if list_definitions:
-        def level(nfc: int, written: str, start: int = 1, flags: int = 0, restart: int = 0) -> bytes:
+        def level(nfc: int, written: str, start: int = 1, flags: int = 0, restart: int = 0, papx: bytes = b"",
+                  chpx: bytes = b"") -> bytes:
             for place in range(9, 0, -1):
                 written = written.replace(f"%{place}", chr(place - 1))
-            return (struct.pack("<iBB", start, nfc, flags) + bytes(18) + bytes([0, 0, restart, 0])
-                    + struct.pack("<H", len(written)) + written.encode("utf-16-le"))
+            return (struct.pack("<iBB", start, nfc, flags) + bytes(18) + bytes([len(chpx), len(papx), restart, 0])
+                    + papx + chpx + struct.pack("<H", len(written)) + written.encode("utf-16-le"))
 
         plf = struct.pack("<H", len(list_definitions))
         for lsid, levels in enumerate(list_definitions, 1):

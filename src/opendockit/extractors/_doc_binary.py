@@ -12,7 +12,7 @@ never with a hang or a text larger than its own stream.
 from array import array
 from bisect import bisect_right
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import groupby
 import re
 import struct
@@ -60,7 +60,7 @@ _FC_PLF_LST, _FC_PLF_LFO = 73, 74
 _LSTF_SIZE, _LVLF_SIZE, _LFO_SIZE = 28, 28, 16
 _LISTS_MAX = 2048
 _LIST_LEVELS = 9
-_NUMBER_TEXT_MAX = 255
+_NUMBER_TEXT_MAX = 64  # characters of a number text that are read (the longest of 254 public documents has 18)
 # The number formats (nfc) by the names DOCX gives them (`_lists.DOCX_NUMBER_SHAPES`); another is written in digits
 _NUMBER_FORMATS = {0: "decimal", 1: "upperRoman", 2: "lowerRoman", 3: "upperLetter", 4: "lowerLetter", 5: "decimal",
                    14: "decimalFullWidth", 18: "decimalEnclosedCircle", 22: "decimalZero", 23: "bullet",
@@ -71,7 +71,11 @@ _NUMBER_FORMATS = {0: "decimal", 1: "upperRoman", 2: "lowerRoman", 3: "upperLett
 _FC_PLCF_BTE_CHPX = 12
 _SPRM_ISS, _SPRM_CHARACTER_STYLE = 0x2A48, 0x4A30
 _BOLD, _ITALIC, _STRUCK, _SUPER, _SUB = 1, 2, 4, 8, 16
-_TOGGLES = {0x0835: _BOLD, 0x0836: _ITALIC, 0x0837: _STRUCK, 0x2A53: _STRUCK}
+# hidden text (sprmCFVanish) and text deleted with the changes tracked (sprmCFRMarkDel): read to know the list items
+# that are not there for who reads the document, never written as a look
+_VANISHED, _DELETED = 32, 64
+_GONE = _VANISHED | _DELETED
+_TOGGLES = {0x0835: _BOLD, 0x0836: _ITALIC, 0x0837: _STRUCK, 0x2A53: _STRUCK, 0x083C: _VANISHED, 0x0800: _DELETED}
 _STI_STRESSED = (87, 88)  # the built-in character styles Strong and Emphasis
 _STYLE_NONE = 0x0FFF
 _STYLE_DEPTH = 32
@@ -103,7 +107,7 @@ class Paragraph:
 @dataclass(frozen=True, slots=True)
 class ListLevel:
     """A level of a list: its number format by the name DOCX gives it ('decimal', 'bullet', 'none' …), its number text
-    with `%1` to `%9` where the numbers of the levels go, the number it starts at, whether the numbers of the levels
+    with U+0000 and a digit from 1 to 9 where the numbers of the levels go, the number it starts at, whether the numbers of the levels
     above are written in digits, and the level after which it counts from its start again (`_lists.NumberLevel`)."""
 
     number_format: str
@@ -475,6 +479,9 @@ def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, 
             properties = _Properties(0, char == "\x07", False)
         written = looks.of(offsets, first, index, properties.istd) if looks is not None and current else None
         text = _shown_text(current, fields, written, links)
+        item = items.of(properties) if items is not None else None
+        if item is not None and looks is not None and looks.vanished(offsets, first, index + 1, properties.istd):
+            item = None
         first = index + 1
         hidden = hidden + 1 if fields and not all(fields) else 0
         if hidden > _INSTRUCTION_PARAGRAPHS:
@@ -482,7 +489,7 @@ def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, 
             hidden = 0
         paragraphs.append(Paragraph(text=text, level=levels.get(properties.istd, 0),
                                     in_table=properties.in_table or char == "\x07", row_end=properties.row_end and char == "\x07",
-                                    cell_end=char == "\x07", item=items.of(properties) if items is not None else None))
+                                    cell_end=char == "\x07", item=item))
     if first < len(characters):  # text after the last mark
         last = min(len(characters), len(offsets))
         written = looks.of(offsets, first, last, looks.style_at(offsets[last - 1])) if looks is not None and first < last else None
@@ -501,8 +508,12 @@ class _Items:
     def of(self, properties: _Properties) -> tuple[int, int] | None:
         ilfo, ilvl = properties.ilfo, properties.ilvl
         if ilfo is None or ilvl is None:
-            style = self._styles.get(properties.istd, (None, None))
-            ilfo, ilvl = (style[0] if ilfo is None else ilfo), (style[1] if ilvl is None else ilvl)
+            style = self._styles.get(properties.istd)
+            if style is None:
+                if ilfo is None:
+                    return None  # most paragraphs
+            else:
+                ilfo, ilvl = (style[0] if ilfo is None else ilfo), (style[1] if ilvl is None else ilvl)
         # 0 is no list, 2047 the numbering of Word 6, a negative one a list the paragraph was taken out of
         if ilfo is None or not 1 <= ilfo <= len(self._lists) or self._lists[ilfo - 1] is None:
             return None
@@ -639,6 +650,9 @@ def _style_lists(table: bytes, stshf: tuple[int, int]) -> dict[int, tuple[int | 
     return {istd: found for istd, found in given.items() if found != (None, None)}
 
 
+_NUMBER_TEXT = {code: f"\x00{code + 1}" if code < 9 else " " for code in (*range(0x20), 0x7F)}
+
+
 def _list_level(table: bytes, at: int, end: int) -> tuple[ListLevel, int] | None:
     """The level (LVL) at `at` of the table stream and the place after it, or None when it runs past `end`: its LVLF,
     the properties of its paragraph and of its number, and its number text, in which a character below 9 stands for
@@ -655,7 +669,9 @@ def _list_level(table: bytes, at: int, end: int) -> tuple[ListLevel, int] | None
     if at + size * 2 > end:
         return None
     written = table[at:at + min(size, _NUMBER_TEXT_MAX) * 2].decode("utf-16-le", "replace")
-    text = "".join(f"%{ord(char) + 1}" if char < "\t" else char for char in written)
+    # a level is one character, so a digit typed after it is text ('%1' and '0' were level 10, and no number); another
+    # control character would break the line of the item or be read as a mark of its text
+    text = _whole(written).translate(_NUMBER_TEXT)
     level = ListLevel(_NUMBER_FORMATS.get(nfc, "decimal"), text, start if 0 <= start <= 0x7FFFFFFF else 1, bool(flags & 0x04),
                       restart if flags & 0x08 else None)
     return level, at + size * 2
@@ -669,7 +685,9 @@ def _lists(table: bytes, plf_lst: tuple[int, int], plf_lfo: tuple[int, int]) -> 
     end = at + length
     definitions: dict[int, tuple[ListLevel, ...]] = {}
     if length >= 2 and end <= len(table):
-        count = min(struct.unpack_from("<H", table, at)[0], _LISTS_MAX, (length - 2) // _LSTF_SIZE)
+        count = struct.unpack_from("<H", table, at)[0]
+        if count > min(_LISTS_MAX, (length - 2) // _LSTF_SIZE):
+            return []  # (a part of them would be read with the levels of others)
         place = at + 2 + count * _LSTF_SIZE
         for index in range(count):
             lsid, simple = struct.unpack_from("<i", table, at + 2 + index * _LSTF_SIZE)[0], table[at + 2 + index * _LSTF_SIZE + 26] & 1
@@ -689,7 +707,9 @@ def _lists(table: bytes, plf_lst: tuple[int, int], plf_lfo: tuple[int, int]) -> 
     end = at + length
     if length < 4 or end > len(table) or not definitions:
         return []
-    count = min(struct.unpack_from("<I", table, at)[0], _LISTS_MAX, (length - 4) // _LFO_SIZE)
+    count = struct.unpack_from("<I", table, at)[0]
+    if count > min(_LISTS_MAX, (length - 4) // _LFO_SIZE):
+        return []
     named = [(struct.unpack_from("<i", table, at + 4 + index * _LFO_SIZE)[0], table[at + 4 + index * _LFO_SIZE + 12])
              for index in range(count)]
     place = at + 4 + count * _LFO_SIZE
@@ -698,8 +718,11 @@ def _lists(table: bytes, plf_lst: tuple[int, int], plf_lfo: tuple[int, int]) -> 
         levels = list(definitions.get(lsid, ()))
         starts: dict[int, int] = {}
         place += 4  # the LFOData of the list: a CP, then what it replaces of its levels
-        for _ in range(min(replaced, _LIST_LEVELS)):
+        if replaced > _LIST_LEVELS:
+            place = len(table)  # what comes after cannot be found: the lists from here on are their definitions
+        for _ in range(replaced):
             if place + 8 > len(table):
+                place = len(table)
                 break
             start, flags = struct.unpack_from("<iI", table, place)
             place += 8
@@ -711,9 +734,12 @@ def _lists(table: bytes, plf_lst: tuple[int, int], plf_lfo: tuple[int, int]) -> 
                     break
                 place = read[1]
                 if ilvl < len(levels):
-                    levels[ilvl] = read[0]
+                    # the start of the level it writes counts only when the list says it starts again (fStartAt)
                     if flags & 0x10:
+                        levels[ilvl] = read[0]
                         starts[ilvl] = read[0].start
+                    else:
+                        levels[ilvl] = replace(read[0], start=levels[ilvl].start)
             elif flags & 0x10 and 0 <= start <= 0x7FFFFFFF and ilvl < _LIST_LEVELS:
                 starts[ilvl] = start
         lists.append(DocList(lsid, tuple(levels), tuple(sorted(starts.items()))) if levels else None)
@@ -791,7 +817,25 @@ class _Looks:
         look = _looked(sprms, under) & own
         if named in self._stressed:
             look |= self._styles.get(named, 0) & ~own & (_BOLD | _ITALIC)
-        return look & self._kept
+        return look & self._kept | _looked(sprms, under) & _GONE
+
+    def vanished(self, offsets: list[int], first: int, end: int, istd: int) -> bool:
+        """Is the paragraph at `offsets[first:end]`, its mark the last of them, hidden or deleted text from end to
+        end? Such a paragraph is not there for who reads the document, and no item of a list. Only what a run says is read: the
+        mark is looked at first, and a paragraph whose mark is shown is not walked."""
+        runs, starts, seen = self._runs, self._starts, self._seen
+        end = min(end, len(offsets))
+        for place in range(end - 1, first - 1, -1):
+            offset = offsets[place]
+            index = bisect_right(starts, offset) - 1
+            if index < 0 or not runs[index][0] <= offset < runs[index][1]:
+                return False
+            look = seen.get((index, istd), -1)
+            if look < 0:
+                look = seen[index, istd] = self._look(index, istd)
+            if not look & _GONE:
+                return False
+        return first < end
 
     def of(self, offsets: list[int], first: int, end: int, istd: int) -> list[int] | None:
         """The look of each character at `offsets[first:end]` in a paragraph of the style `istd`; None when every one
@@ -821,6 +865,7 @@ class _Looks:
                     look = seen.get((index, istd), -1)
                     if look < 0:
                         look = seen[index, istd] = self._look(index, istd)
+                    look &= ~_GONE
                     marked = marked or look != 0
                 else:
                     # up to the next run that holds properties
@@ -1017,7 +1062,7 @@ def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | list[list[
     def written(paragraph: Paragraph) -> str:
         # the mark of a list item stands before its text; a paragraph of nothing has none
         text = paragraph.text.strip()
-        return paragraph.mark + text if text else ""
+        return paragraph.mark + text if text and paragraph.mark else text
 
     for paragraph in paragraphs:
         if paragraph.in_table:
