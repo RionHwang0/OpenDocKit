@@ -697,7 +697,7 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
     marks_left = len(word)
     for paragraph in content.paragraphs:
         # every item counts, also one of no text
-        number = numbers.next(paragraph.item) if paragraph.item is not None else None
+        number = numbers.next(paragraph.item) if paragraph.item is not None and marks_left >= 0 else None
         heading = False
         if paragraph.level and not paragraph.in_table:  # (a cell is no heading: `doc_blocks`)
             # as in DOCX: a heading-styled paragraph that breaks its line or runs past a title's length is body text;
@@ -727,8 +727,8 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
             # its number is written before a heading as before any paragraph (`# 1. Scope`, as DOCX writes it)
             mark = (f"{bullet} " if heading else f"{cell_level_mark(depth)}{bullet} " if paragraph.in_table
                     else list_item_prefix(bullet, depth))
-        if len(mark) <= marks_left:
-            marks_left -= len(mark)
+        marks_left -= len(mark)
+        if marks_left >= 0:  # (the first mark that does not fit is the end of the marks, and of the counting)
             paragraph.mark = mark
     blocks = []
     for block in doc_blocks(content.paragraphs):
