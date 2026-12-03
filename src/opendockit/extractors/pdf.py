@@ -1086,13 +1086,13 @@ def _read_page_from(source: object, page: object, placement_fit: tuple[float, fl
     if source is page.pdf:
         read = _read_page(page, placement_fit)
         if links:
-            _attach_links(page, read.lines)
+            read.link_entries = _attach_links(page, read.lines)
         return read
     other = source.pages[page.page_number - 1]
     try:
         read = _read_page(other, placement_fit)
         if links:
-            _attach_links(other, read.lines)
+            read.link_entries = _attach_links(other, read.lines)
         return read
     finally:
         other.close()

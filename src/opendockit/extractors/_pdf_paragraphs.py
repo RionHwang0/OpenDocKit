@@ -12,7 +12,7 @@ import unicodedata
 
 from opendockit.extractors._hangul import _ATTACHMENT_LABEL, _CONTACT, _KOREAN_DATE, _WEEKDAY, korean_sentence_end
 from opendockit.extractors._inline import resolve_inline
-from opendockit.extractors._pdf_links import _mark_links
+from opendockit.extractors._pdf_links import _mark_links, link_table_text, relink_lines
 from opendockit.extractors._pdf_model import (
     _BOLD_BODY_MAX_RATIO,
     _BOLD_HEADING_MIN_RATIO,
@@ -62,6 +62,7 @@ def _render_page(page: _Page, heading_levels: dict[tuple[float, bool], int], lin
     spans: list[tuple[float, float]] = []  # horizontal ranges (x0, x1) in the same order as items
     sizes: list[tuple[float, int]] = []  # (bottom coordinate, line count) in the same order as items. Tables and pictures are (bottom, 0)
     boxes: list[tuple[float, float, float, float]] = []  # (top, bottom, x0, x1) of paragraphs. Tables and pictures are not included
+    relink_lines(page.lines, page.link_entries)  # lines made after the links were set (`_pdf_links.relink_lines`)
     paragraphs = _group_paragraphs(page.lines, line_gap)
     side_by_side = _side_by_side_lines(page.lines, paragraphs, body_size) if heading_levels else frozenset()
     numbered = _numbered_headings(paragraphs, body_size) if heading_levels else frozenset()
@@ -90,7 +91,10 @@ def _render_page(page: _Page, heading_levels: dict[tuple[float, bool], int], lin
     # paragraph is a label placed to the left of the table or picture, it is inserted after it. A picture inside a ruled-table
     # cell is put in that cell.
     images = _place_images_in_cells(page.tables, images or [])
-    blocks = [((table.top, table.x0, table.x1, table.bottom), _bar_of_table(table) or _spanned_text(table)) for table in page.tables]
+    blocks = [((table.top, table.x0, table.x1, table.bottom),
+               _bar_of_table(table) or link_table_text(_spanned_text(table), (table.x0, table.top, table.x1, table.bottom),
+                                                       page.link_entries, from_the_right=table.from_the_right))
+              for table in page.tables]
     blocks += images
     follows = _picture_rows(images)
     # pictures joined as a row are placed left to right at the height of the row's first picture
