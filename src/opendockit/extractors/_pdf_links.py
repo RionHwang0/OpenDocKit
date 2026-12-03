@@ -217,26 +217,31 @@ def relink_lines(lines: list[_Line], entries: list[tuple[str, str, float, float,
 def _in_cells(links: list[tuple[str, str, float, float, float, float]], cells: tuple[tuple[int, float, float, float, float], ...],
               from_the_right: bool) -> list[tuple[str, str, float, float, float, float]] | None:
     """The links in the order a ruled table writes them, from the cell each lies in (`cells`: row written in, x0, top, x1,
-    bottom): by row, in a row by cell from the left (or the right), in a cell from the top, then from the left. None when a
-    link lies in no cell or in more than one."""
-    keyed = []
+    bottom): by row, in a row by cell from the left (or the right), in a cell by line as `_in_cell_order` orders them —
+    links of one line whose middles differ a little (two fonts on one baseline) were swapped when ordered by height
+    (an independent review). None when a link lies in no cell or in more than one."""
+    by_cell: dict[tuple[float, float], list[tuple[str, str, float, float, float, float]]] = {}
     for entry in links:
         x, y = (entry[2] + entry[3]) / 2, (entry[4] + entry[5]) / 2
         holding = [cell for cell in cells if cell[1] <= x <= cell[3] and cell[2] <= y <= cell[4]]
         if len(holding) != 1:
             return None
         row, x0, _, x1, _ = holding[0]
-        keyed.append(((row, -x1 if from_the_right else x0, y, entry[2]), entry))
-    return [entry for _, entry in sorted(keyed, key=lambda pair: pair[0])]
+        by_cell.setdefault((row, -x1 if from_the_right else x0), []).append(entry)
+    ordered = []
+    for key in sorted(by_cell):
+        ordered += _in_cell_order(by_cell[key], from_the_right, check=False)
+    return ordered
 
 
 def _in_cell_order(links: list[tuple[str, str, float, float, float, float]],
-                   from_the_right: bool) -> list[tuple[str, str, float, float, float, float]] | None:
+                   from_the_right: bool, *, check: bool = True) -> list[tuple[str, str, float, float, float, float]] | None:
     """The links in the order a table writes its cells: rows from the top, a row being links whose lines overlap by half
     their height, and in a row from the left (or the right). None when that order is not certain: of two links to
     different addresses, one higher on the page and further right (left, from the right) may stand in the same row of the
     table as the other — a cell of two lines puts its second line lower than the first line of the next cell — and the
-    table writes the left one first (an independent review)."""
+    table writes the left one first (an independent review). With `check` off (the links of one cell) the order is given
+    as found."""
     rows: list[list[tuple[str, str, float, float, float, float]]] = []
     for entry in sorted(links, key=lambda entry: (entry[4] + entry[5]) / 2):
         middle = (entry[4] + entry[5]) / 2
@@ -245,7 +250,7 @@ def _in_cell_order(links: list[tuple[str, str, float, float, float, float]],
         else:
             rows.append([entry])
     rows = [sorted(row, key=lambda entry: entry[2], reverse=from_the_right) for row in rows]
-    if len({entry[1] for entry in links}) > 1:
+    if check and len({entry[1] for entry in links}) > 1:
         if len(links) > _ORDERED_MAX:
             return None
         sign = -1 if from_the_right else 1

@@ -311,6 +311,32 @@ class TestLinksInTablesReviewed:
 
         assert "| Doc<br>[Link](https://a.example/left) | [Link](https://b.example/right) |" in text
 
+    def test_two_links_on_one_line_of_a_cell_keep_their_order_in_two_fonts(self):
+        """The right link in another font on the same baseline has its middle a little higher: ordered by height inside
+        the cell the two addresses were swapped."""
+        from reportlab.lib.pagesizes import A4
+        from reportlab.pdfgen import canvas
+
+        buffer = BytesIO()
+        pdf = canvas.Canvas(buffer, pagesize=A4)
+        height = A4[1]
+        for y in (100, 130, 160):
+            pdf.line(72, height - y, 372, height - y)
+        for x in (72, 222, 372):
+            pdf.line(x, height - 100, x, height - 160)
+        pdf.setFont("Helvetica", 10)
+        for x, y, text in ((76, 118, "Name"), (226, 118, "Info"), (76, 148, "Doc"), (226, 148, "Link")):
+            pdf.drawString(x, height - y, text)
+        pdf.setFont("Courier", 10)
+        pdf.drawString(260, height - 148, "Link")
+        pdf.linkURL("https://a.example/first", (226, height - 151, 246, height - 138), relative=0)
+        pdf.linkURL("https://b.example/second", (260, height - 151, 285, height - 138), relative=0)
+        pdf.save()
+
+        text = convert(buffer.getvalue(), "a.pdf").sections[0].text
+
+        assert text.index("(https://a.example/first)") < text.index("(https://b.example/second)")
+
     def test_links_of_one_text_whose_order_is_not_certain_stay_text(self):
         """Without the cells, a link higher and further right than another to a different address may stand in the same
         row of the table, and be written after it."""
