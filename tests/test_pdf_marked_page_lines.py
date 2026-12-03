@@ -1,5 +1,6 @@
 """What a PDF marks as no part of its content (`/Artifact`: the header and the footer of a page, its number) is a repeated
-line on two pages already, wherever it stands on them (`_pdf_margins._marked_keys`)."""
+line on two pages already, wherever it stands on them: its first copy stays, the later ones are left out
+(`_pdf_margins._leave_out_marked_copies`)."""
 
 from io import BytesIO
 
@@ -84,9 +85,9 @@ class TestMarkedHeaders:
     @pytest.mark.parametrize("mark", ["/Artifact BMC", "/Artifact <</Type /Pagination>> BDC", _FOOTER])
     def test_an_artifact_of_any_kind_counts(self, mark):
         def draw(pdf, page):
-            _marked(pdf, 72, 700, "Digitally signed under decree 82 of the year", mark)
+            _marked(pdf, 72, 400, "Digitally signed under decree 82 of the year", mark)
 
-        assert _document(draw, pages=3).count("Digitally signed under decree 82") == 1
+        assert _document(draw, top=700).count("Digitally signed under decree 82") == 1
 
     def test_a_sequence_inside_an_artifact_is_part_of_it(self):
         """`/Artifact BDC … /Span <</ActualText …>> BDC … EMC … EMC`: the tag of the span took the place of the artifact's."""
@@ -94,19 +95,20 @@ class TestMarkedHeaders:
             pdf.setFont("Helvetica", 10)
             pdf._code.append(_HEADER)
             pdf._code.append("/Span <</Lang (en)>> BDC")
-            pdf.drawString(72, 700, "Quarterly bulletin of the harbour")
+            pdf.drawString(72, 400, "Quarterly bulletin of the harbour")
             pdf._code.append("EMC")
             pdf._code.append("EMC")
 
-        assert _document(draw, pages=3).count("Quarterly bulletin of the harbour") == 1
+        assert _document(draw, top=700).count("Quarterly bulletin of the harbour") == 1
 
-    def test_the_count_of_the_pages_goes_with_the_footer(self):
+    def test_the_number_of_the_page_goes_from_every_page(self):
         def draw(pdf, page):
-            _marked(pdf, 72, 150, f"Form 242-052 Work status, page {page + 1} of 2", _FOOTER)
+            _marked(pdf, 72, 150, "Form 242-052 Work status", _FOOTER)
+            _marked(pdf, 400, 150, f"Page {page + 1} of 2", _FOOTER)
 
         text = _document(draw)
 
-        assert "page 1 of 2" not in text and "page 2 of 2" not in text
+        assert "Page 1 of 2" not in text and "Page 2 of 2" not in text
         assert text.count("Form 242-052 Work status") == 1
 
     def test_every_copy_stays_when_repeated_lines_are_kept(self):
@@ -115,10 +117,12 @@ class TestMarkedHeaders:
         assert text.count("on the bill to amend article 103") == 2
 
 
-class TestWrittenOnce:
-    def test_the_header_of_the_first_page_stays_whole_where_it_stands(self):
-        """Its words are those of the text ('the committee', 'the bill'): kept by its new words alone, a title of three lines
-        lost the middle one."""
+class TestTheFirstCopyStays:
+    """Whole and where it stands: the lines of its page that it was."""
+
+    def test_the_header_of_the_first_page_stays_whole(self):
+        """Its words are those of the text ('the committee', 'the bill'): kept by its new words alone, as the rows of the
+        margins are, a title of three lines lost the middle one."""
         def draw(pdf, page):
             _title_over_each_page()(pdf, page)
             pdf.setFont("Helvetica", 10)
@@ -126,21 +130,7 @@ class TestWrittenOnce:
 
         assert _document(draw).startswith("Harbour Assembly\n\n" + "\n".join(_TITLE) + "\n\n")
 
-    def test_a_line_that_goes_for_its_place_too_is_kept_as_it_was_before_the_marks_were_read(self):
-        """On six pages the two top rows of the header are repeated lines by their place (`test_pdf.py::
-        TestRepeatedLineKeptOnce`): they are written as they were, by their new words, and the rest of the header, which
-        stood on every page, once where it stands."""
-        def draw(pdf, page):
-            _marked(pdf, 72, 800, "Harbour Assembly Gazette")
-            for index, line in enumerate(_TITLE):
-                _marked(pdf, 72, 720 - 14 * index, line)
-
-        text = _document(draw, pages=6)
-
-        assert text.startswith("Harbour Assembly Gazette\n\n" + _TITLE[0] + "\n\n" + "\n".join(_TITLE[1:]) + "\n\n")
-        assert text.count("Gazette") == text.count("of the Harbour Workers Act") == 1
-
-    def test_the_header_of_the_first_page_is_the_heading_and_the_link_it_was(self):
+    def test_it_is_the_heading_and_the_link_it_was(self):
         """Written apart as text, the title of a newsletter in its header was no heading any more and the link on a line
         of the header was lost."""
         def draw(pdf, page):
@@ -151,21 +141,33 @@ class TestWrittenOnce:
         text = _document(draw)
 
         assert text.startswith("# Harbour Orchid Society\n\n[Growing tips of the month](http://example.org/tips.htm)")
-        assert text.count("Harbour Orchid Society") == text.count("Growing tips") == 1
+        assert text.count("Harbour Orchid Society") == text.count("Growing tips") == text.count("example.org") == 1
 
-    def test_a_running_head_that_starts_on_a_later_page_is_kept_by_its_new_words(self):
-        """The head of the second page would stand between two lines of a sentence: what the text already says goes
-        (`test_pdf.py::TestRepeatedLineKeptOnce`)."""
+    def test_a_line_without_a_word_of_letters_stays_too(self):
+        """The year under a title, a tax number, a telephone number: kept by their words they went with every copy
+        (an independent review, on eight real documents)."""
+        lines = ["FINAL RANKING", "CUP OF THE ISLANDS", "2018", "N.I.F.: B01465046", "945 21 42 00"]
+
+        def draw(pdf, page):
+            for index, line in enumerate(lines):
+                _marked(pdf, 72, 760 - 14 * index, line)
+
+        text = _document(draw, top=640)
+
+        assert text.startswith("\n".join(lines) + "\n\n")
+        assert all(text.count(line) == 1 for line in lines)
+
+    def test_a_running_head_that_starts_on_a_later_page_stays_on_that_page(self):
         def draw(pdf, page):
             if page:
-                _marked(pdf, 72, 720, "Sentence of the text")
+                _marked(pdf, 72, 720, "Minutes of the ninth sitting")
 
         text = _document(draw, pages=3)
 
-        assert "Sentence of the text" not in text
-        assert "found that day.\n\nSentence 13 of the text" in text
+        assert text.count("Minutes of the ninth sitting") == 1
+        assert "found that day.\n\nMinutes of the ninth sitting\n\nSentence 13 of the text" in text
 
-    def test_a_footer_is_kept_by_its_new_words(self):
+    def test_a_footer_stays_at_the_foot_of_the_first_page(self):
         def draw(pdf, page):
             _marked(pdf, 72, 150, "Harbour Authority Press", _FOOTER)
 
@@ -173,6 +175,66 @@ class TestWrittenOnce:
 
         assert text.count("Harbour Authority Press") == 1
         assert text.index("Sentence 12 of the text") < text.index("Harbour Authority Press") < text.index("Sentence 13 of the text")
+
+    def test_a_line_that_goes_for_its_place_too_is_kept_as_it_was_before_the_marks_were_read(self):
+        """On six pages the top row of the header is a repeated line by its place (`test_pdf.py::
+        TestRepeatedLineKeptOnce`): it is written as that rule writes it, and the rest of the header, which stood on
+        every page, once where it stands."""
+        def draw(pdf, page):
+            _marked(pdf, 72, 800, "Harbour Assembly Gazette")
+            for index, line in enumerate(_TITLE):
+                _marked(pdf, 72, 720 - 14 * index, line)
+
+        text = _document(draw, pages=6)
+
+        assert text.startswith("Harbour Assembly Gazette\n\n")
+        assert text.count("Gazette") == text.count("of the Harbour Workers Act") == text.count(_TITLE[0]) == 1
+
+
+class TestWhatIsACopy:
+    def test_lines_that_differ_in_a_number_are_no_copies(self):
+        """Compared without their digits, as a row in the margin is, each of these went from both pages."""
+        def draw(pdf, page):
+            _marked(pdf, 72, 720, f"Annex {page + 1} to decree 14")
+            _marked(pdf, 72, 400, f"Total due {page + 3}00 EUR")
+            _marked(pdf, 72, 380, f"Section {page + 1}")
+
+        text = _document(draw, top=680)
+
+        assert text.count("Annex") == text.count("Total due") == text.count("Section") == 2
+
+    def test_a_line_only_part_of_which_is_marked_stays(self):
+        def draw(pdf, page):
+            _marked(pdf, 72, 400, "Signed by the master")
+            pdf.drawString(72 + pdf.stringWidth("Signed by the master", "Helvetica", 10), 400, " of the vessel")
+
+        assert _document(draw, top=700).count("Signed by the master of the vessel") == 2
+
+    def test_a_marked_label_beside_a_value_that_is_not_marked_stays(self):
+        """The labels of a form set as artifacts, its values as content: the second page read its values without them."""
+        def draw(pdf, page):
+            _marked(pdf, 72, 400, "Name of the applicant")
+            pdf.drawString(300, 400, ["Alice Johnson of Rotterdam", "Bob Stone of Hamburg"][page])
+
+        assert _document(draw, top=700).count("Name of the applicant") == 2
+
+    def test_every_row_of_the_same_text_on_a_page_goes(self):
+        """Four marked rows of one text on each page: only the last went."""
+        def draw(pdf, page):
+            for index in range(4):
+                _marked(pdf, 72, 400 - 14 * index, "Draft of the house rules")
+
+        assert _document(draw, top=700).count("Draft of the house rules") == 4
+
+    def test_a_row_of_two_lines_side_by_side_goes_as_one(self):
+        """The two are joined into one line of their row (`_pdf_row_joins`): it is left out when both are."""
+        def draw(pdf, page):
+            _marked(pdf, 72, 400, "Harbour Authority", _FOOTER)
+            _marked(pdf, 180, 400, "Annual report of the year", _FOOTER)
+
+        text = _document(draw, top=700)
+
+        assert text.count("Harbour Authority") == text.count("Annual report of the year") == 1
 
 
 class TestPagesNotBelieved:

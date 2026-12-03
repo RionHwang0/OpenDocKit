@@ -280,9 +280,9 @@ def _remove_repeated_margins(pages: list[_Page]) -> None:
     _leave_out_marked_copies(pages, marked)
 
 
-def _marked_rows(page: _Page, numbered: set[int] | frozenset) -> dict[str, tuple[list[_Line], bool]]:
+def _marked_rows(page: _Page, numbered: set[int] | frozenset) -> dict[str, list[tuple[_Line, bool]]]:
     """The rows of a page that the document marks as no part of its content (`_Line.marked`: every piece of the row is in
-    `/Artifact`), under the text each is compared by, with whether the row says nothing but the number of its page.
+    `/Artifact`), under the text each is compared by: its pieces, each with whether it is the number of its page.
 
     Deliberate: the text of a marked row is compared as it is, down to its digits; only a piece that is a page number
     or a page count is compared without them (`_is_page_number`, `_is_page_count`). 'Annex 1 to decree 14' and 'Annex 2
@@ -291,7 +291,7 @@ def _marked_rows(page: _Page, numbered: set[int] | frozenset) -> dict[str, tuple
     form set as artifacts beside its values stay (Pinned by: test_pdf_marked_page_lines.py::TestWhatIsACopy)."""
     if page.simple or not any(line.marked for line in page.lines):
         return {}
-    rows: dict[str, tuple[list[_Line], bool]] = {}
+    rows: dict[str, list[tuple[_Line, bool]]] = {}
     for row in _visual_rows(page.lines):
         if not all(line.marked for line in row):
             continue
@@ -299,16 +299,15 @@ def _marked_rows(page: _Page, numbered: set[int] | frozenset) -> dict[str, tuple
         key = "\t".join(_page_number_mask(line.text) if _is_page_number(line, numbered)
                         else _page_number_blind(line.text) if count else " ".join(line.text.split())
                         for line, count in zip(row, counts, strict=True))
-        lines, _ = rows.get(key, ([], False))
-        rows[key] = (lines + row, all(counts))  # rows of one text on a page are its copies together
+        rows.setdefault(key, []).extend(zip(row, counts, strict=True))  # rows of one text on a page are copies together
     return rows
 
 
-def _leave_out_marked_copies(pages: list[_Page], marked: list[dict[str, tuple[list[_Line], bool]]]) -> None:
+def _leave_out_marked_copies(pages: list[_Page], marked: list[dict[str, list[tuple[_Line, bool]]]]) -> None:
     """A row the document marks as no part of its content (`_marked_rows`) and that stands on `_MARKED_PAGES_MIN` pages or
     more, wherever on them, is written once: its first copy stays the lines of its page that it is, where it stands,
-    and every later copy is left out when its page is written (`_Line.gone`). A row that says nothing but the number of
-    its page, a different one from page to page, is left out on every page.
+    and every later copy is left out when its page is written (`_Line.gone`). A piece of it that is the number of its
+    page, a different one from page to page, is left out on every page.
 
     The rule of the margins needs three pages and the top or bottom rows; the mark says what those only guess: a title
     four lines deep over each page stands below the margin rows, and a letter of two pages has no third to prove a
@@ -334,28 +333,25 @@ def _leave_out_marked_copies(pages: list[_Page], marked: list[dict[str, tuple[li
     on_pages = Counter(key for rows in marked for key in rows)
     if not any(count >= _MARKED_PAGES_MIN for count in on_pages.values()):
         return
-    # A row shaped like a page number that reads the same on every page counts no pages: the year under a title
+    # A piece shaped like a page number that reads the same on every page counts no pages: the year under a title
     written: dict[str, set[str]] = {}
     for rows in marked:
-        for key, (lines, counts) in rows.items():
-            if counts:
-                written.setdefault(key, set()).add(" ".join(line.text for line in lines))
-    same = {key for key, texts in written.items() if len(texts) == 1}
+        for key, pieces in rows.items():
+            written.setdefault(key, set()).add(" ".join(line.text for line, counts in pieces if counts))
+    counted = {key for key, texts in written.items() if len(texts) > 1}
     seen: set[str] = set()
     placed: set[str] = set()  # the rows the rule of the margins removed on some page
-    left = []
     for page, rows in zip(pages, marked, strict=True):
         here = {id(line) for line in page.lines} if rows else set()
-        left.append(here)
-        placed.update(key for key, (lines, _) in rows.items() if any(id(line) not in here for line in lines))
-    for page, rows, here in zip(pages, marked, left, strict=True):
+        placed.update(key for key, pieces in rows.items() if any(id(line) not in here for line, _ in pieces))
+    for page, rows in zip(pages, marked, strict=True):
         believed = bool(rows) and bool(_marked_lines(page))
-        for key, (lines, counts) in rows.items():
+        for key, pieces in rows.items():
             if on_pages[key] < _MARKED_PAGES_MIN:
                 continue
-            if key in seen or key in placed or (counts and key not in same):
-                for line in lines if believed else ():
-                    line.gone = True
+            later = key in seen or key in placed
+            for line, counts in pieces if believed else ():
+                line.gone = later or (counts and key in counted)
             seen.add(key)
 
 def _marked_lines(page: _Page) -> list[_Line]:
