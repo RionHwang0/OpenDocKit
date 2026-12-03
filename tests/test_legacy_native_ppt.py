@@ -110,3 +110,163 @@ class TestWhatTheReviewFound:
         slides = read_ppt(*ppt_bytes(_DECK, edits=200, streams=True))
 
         assert len(slides) == 2 and len(read) == 1
+
+
+def _cells(rows: list[list[str]], *, widths: tuple[int, ...] = (800, 500, 500), height: int = 200) -> list[tuple]:
+    """The cells of a table of `rows`, each (left, top, right, bottom, text), column widths `widths`."""
+    lefts = [sum(widths[:column]) + 240 for column in range(len(widths) + 1)]
+    return [(lefts[column], 1100 + height * row, lefts[column + 1], 1100 + height * (row + 1), text)
+            for row, cells in enumerate(rows) for column, text in enumerate(cells)]
+
+
+class TestTables:
+    """A table is a group of shapes whose cells PowerPoint keeps from the last to the first, each with nothing but its
+    place to say which row and column it is in (`_ppt_binary._Records._table`)."""
+
+    _ROWS = [["", "Visitors", "Tide range"], ["Log mean TC", "0.19", "-0.43"], ["Log mean EC", "0.25", "-0.34"]]
+
+    def test_the_cells_are_set_on_the_rows_and_columns_their_places_make(self):
+        """Read as text boxes in their order, the table of a survey was '-0.34', '0.25', 'Log mean EC', … one under another."""
+        deck = [("Month long survey", [(4, "Before the table")], None)]
+        text = convert(ppt_bytes(deck, tables={0: _cells(self._ROWS)}), "deck.ppt").text
+
+        assert ("| | Visitors | Tide range |\n| --- | --- | --- |\n"
+                "| Log mean TC | 0.19 | -0.43 |\n| Log mean EC | 0.25 | -0.34 |") in text
+        assert text.count("0.25") == 1
+        assert text.index("Before the table") < text.index("Visitors")
+
+    def test_a_cell_over_two_columns_and_one_over_two_rows_span_them(self):
+        cells = [(240, 1100, 1840, 1300, "Counts by beach"),
+                 (240, 1300, 1040, 1700, "Santa Monica"), (1040, 1300, 1840, 1500, "17"), (1040, 1500, 1840, 1700, "21")]
+        text = convert(ppt_bytes([("Beaches", [], None)], tables={0: cells}), "deck.ppt").text
+
+        assert ('<tr><th colspan="2">Counts by beach</th></tr>\n<tr><td rowspan="2">Santa Monica</td><td>17</td></tr>\n'
+                "<tr><td>21</td></tr>") in text
+
+    def test_edges_a_unit_or_two_apart_are_one_edge(self):
+        cells = _cells(self._ROWS)
+        cells[4] = (cells[4][0] + 2, cells[4][1] - 1, cells[4][2], cells[4][3], cells[4][4])
+        text = convert(ppt_bytes([("Survey", [], None)], tables={0: cells}), "deck.ppt").text
+
+        assert "| Log mean TC | 0.19 | -0.43 |" in text
+
+    def test_the_lines_of_a_cell_stay_in_it_and_a_shape_without_text_is_no_cell(self):
+        cells = [*_cells([["Tier", "Steps"], ["One", "Survey\rSampling"]], widths=(500, 900)), (240, 1100, 1640, 1105, None)]
+        text = convert(ppt_bytes([("Tiers", [], None)], tables={0: cells}), "deck.ppt").text
+
+        assert "| One | Survey<br>Sampling |" in text
+
+    def test_a_group_that_is_no_table_gives_its_texts_in_their_order(self):
+        text = convert(ppt_bytes([("Survey", [], None)], tables={0: _cells(self._ROWS)}, table_flag=0), "deck.ppt").text
+
+        assert "|" not in text
+        assert text.index("-0.34") < text.index("Visitors")
+
+    def test_the_warning_names_tables_among_what_is_kept(self):
+        warning = convert(ppt_bytes([("Survey", [], None)], tables={0: _cells(self._ROWS)}), "deck.ppt").warnings[0]
+
+        assert "titles, tables and speaker notes" in warning and "pictures, charts and formatting are not" in warning
+
+    def test_a_group_with_more_cells_than_the_bound_is_read_as_before(self, monkeypatch):
+        from opendockit.extractors import _ppt_binary
+
+        monkeypatch.setattr(_ppt_binary, "_CELLS_MAX", 6)
+        text = convert(ppt_bytes([("Survey", [], None)], tables={0: _cells(self._ROWS)}), "deck.ppt").text
+
+        assert "|" not in text and "Log mean EC" in text and "Visitors" in text
+
+
+class TestNoTextOfATableGroupIsLost:
+    """A group is a table only when every text box in it is the text box of a cell with a place: otherwise its text boxes
+    are read in their order, as they were (an independent review: each of these lost its text)."""
+
+    _GRID = [["Tier", "Steps"], ["One", "Survey"]]
+
+    @staticmethod
+    def _text(cells: list, **options) -> str:
+        return convert(ppt_bytes([("Tiers", [], None)], tables={0: cells}, **options), "deck.ppt").text
+
+    @pytest.mark.parametrize("stray", [(None, None, None, None, "Stray words"), (240, 1500, 240, 1700, "Stray words"),
+                                       (900, 1500, 240, 1700, "Stray words"), (240, 1700, 900, 1500, "Stray words")])
+    def test_a_text_box_without_a_place_or_with_an_empty_one(self, stray):
+        text = self._text([*_cells(self._GRID, widths=(500, 900)), stray])
+
+        assert "Stray words" in text and "Survey" in text and "|" not in text
+
+    def test_a_text_box_in_a_group_inside_the_group(self):
+        import struct as s
+
+        def record(kind, body, container=True):
+            return s.pack("<HHI", 0xF if container else 0, kind, len(body)) + body
+
+        box = record(0xF00D, record(0x0F9F, s.pack("<I", 4), False) + record(0x0FA0, "Nested words".encode("utf-16-le"), False))
+        inner = record(0xF003, record(0xF004, record(0xF009, bytes(16), False)) + record(0xF004, box))
+        text = self._text([*_cells(self._GRID, widths=(500, 900)), inner])
+
+        assert "Nested words" in text and "Survey" in text
+
+    def test_a_text_box_in_the_first_shape(self):
+        text = self._text(_cells(self._GRID, widths=(500, 900)), table_first_text="Words of the group")
+
+        assert "Words of the group" in text and "Survey" in text
+
+    def test_texts_of_the_list_of_slides_named_by_shapes_without_a_place(self):
+        """They were taken from the list for a table that then was none, and the text boxes found them taken."""
+        deck = [("Tiers", [(4, "Outline one"), (4, "Outline two")], None)]
+        cells = [(None, None, None, None, 1), (None, None, None, None, 2)]
+        text = convert(ppt_bytes(deck, outline=True, tables={0: cells}), "deck.ppt").text
+
+        assert "Outline one" in text and "Outline two" in text
+
+    def test_a_table_on_a_notes_page_is_notes(self):
+        deck = [("Tiers", [], "Plain note")]
+        text = convert(ppt_bytes(deck, notes_table=_cells(self._GRID, widths=(500, 900))), "deck.ppt").text
+
+        assert "Plain note" in text and "> Survey" in text and "> Tier" in text
+
+    @pytest.mark.parametrize("kind", [0xF122, 0xF00B])
+    def test_properties_that_say_they_are_longer_than_the_shape_refuse_nothing(self, kind):
+        """A count of 4,095 properties and a length past the stream: the conversion was refused for one damaged record."""
+        damaged = struct.pack("<HHI", 4095 << 4, kind, 0x6000) + struct.pack("<HI", 0x0001, 0)
+        text = self._text(_cells(self._GRID, widths=(500, 900)), table_properties=damaged)
+
+        assert "Survey" in text and "Tier" in text
+
+    def test_rows_the_table_leaves_out_are_warned_of(self, monkeypatch):
+        from opendockit import markdown
+
+        monkeypatch.setattr(markdown, "_MAX_GRID_CELLS", 400)
+        diagonal = [(240 + 10 * place, 1100 + 10 * place, 250 + 10 * place, 1110 + 10 * place, f"c{place}") for place in range(40)]
+        result = convert(ppt_bytes([("Tiers", [], None)], tables={0: diagonal}), "deck.ppt")
+
+        assert "c0" in result.text and "The table is too large; the bottom 30 row(s) could not be converted." in result.warnings
+
+
+class TestHowATableIsRecognised:
+    _GRID = [["Tier", "Steps"], ["One", "Survey"]]
+
+    def test_only_bit_0_of_the_table_properties_makes_a_table(self):
+        text = convert(ppt_bytes([("T", [], None)], tables={0: _cells(self._GRID, widths=(500, 900))}, table_flag=2), "a.ppt").text
+
+        assert "|" not in text
+
+    def test_the_property_is_found_with_its_flags_and_in_the_first_table_of_properties(self):
+        """A property's name is its low 14 bits; PowerPoint 2000 keeps it in OfficeArtFOPT (0xF00B)."""
+        for kind, name in ((0xF00B, 0x039F), (0xF122, 0x039F | 0x4000)):
+            properties = struct.pack("<HHI", 1 << 4, kind, 6) + struct.pack("<HI", name, 1)
+            cells = _cells(self._GRID, widths=(500, 900))
+            assert "| One | Survey |" in convert(ppt_bytes([("T", [], None)], tables={0: cells}, table_properties=properties),
+                                                 "a.ppt").text
+
+    def test_a_left_edge_three_units_off_is_the_column_of_its_edge(self):
+        """Edges 0, 3 and 6 are the edges 0 and 6: the cell at 3 is in the first column, not the second."""
+        cells = [(0, 0, 6, 100, "a"), (6, 0, 500, 100, "b"), (3, 100, 6, 200, "c"), (6, 100, 500, 200, "d")]
+        text = convert(ppt_bytes([("T", [], None)], tables={0: cells}), "a.ppt").text
+
+        assert "| a | b |" in text and "| c | d |" in text
+
+    def test_the_cells_are_written_by_their_place_whatever_their_order(self):
+        cells = _cells(self._GRID, widths=(500, 900))
+        text = convert(ppt_bytes([("T", [], None)], tables={0: [cells[2], cells[0], cells[3], cells[1]]}), "a.ppt").text
+
+        assert "| Tier | Steps |\n| --- | --- |\n| One | Survey |" in text
