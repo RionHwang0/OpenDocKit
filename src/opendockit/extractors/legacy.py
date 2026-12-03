@@ -30,6 +30,7 @@ from opendockit.exceptions import (
     UnsupportedFormatError,
 )
 from opendockit.extractors._doc_binary import DocFormatError, doc_blocks, read_doc, read_word6, table_stream_name
+from opendockit.extractors._inline import plain_inline, resolve_inline
 from opendockit.extractors._notation import omitted_rows_warning
 from opendockit.extractors._ole import OleFile, OleStreams
 from opendockit.extractors._package import uncompressed_size
@@ -623,17 +624,19 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
         # what the reader in Python cannot read, LibreOffice may: the advice is the one given before it existed
         raise UnsupportedFormatError(_NOT_INSTALLED.format(name="Word", extension="doc", modern="DOCX")) from exc
     # the document's own text may start a line with '#', '>' or '-': it is text, as in every other format (`escape_block_marks`)
+    # the result of a HYPERLINK field comes between the temporary marks of a link (`_doc_binary._shown_text`)
+    inline = resolve_inline if options.keep_links else plain_inline
     blocks = []
     for block in doc_blocks(content.paragraphs):
         if isinstance(block, tuple):
             level, text = block
             # as in DOCX: a heading-styled paragraph that breaks its line or runs past a title's length is body text
-            heading = level and "\n" not in text and len(text) <= _HEADING_MAX_CHARS
-            blocks.append(f"{'#' * level} {text}" if heading else escape_block_marks(text))
+            heading = level and "\n" not in text and len(plain_inline(text)) <= _HEADING_MAX_CHARS
+            blocks.append(f"{'#' * level} {inline(text)}" if heading else escape_block_marks(inline(text)))
         else:
-            blocks.append(render_table(block))
-    blocks += [escape_block_marks(text) for text in content.boxes]
-    blocks += [f"[^{label}]: {escape_block_marks(text)}" for label, text in content.notes if text]
+            blocks.append(render_table([[inline(cell) for cell in row] for row in block]))
+    blocks += [escape_block_marks(inline(text)) for text in content.boxes]
+    blocks += [f"[^{label}]: {escape_block_marks(inline(text))}" for label, text in content.notes if text]
     extraction = Extraction()
     extraction.sections.append(Section(SectionKind.DOCUMENT, 1, join_blocks(blocks)))
     extraction.warnings.append(NATIVE_WARNING)
