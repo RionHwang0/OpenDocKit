@@ -70,11 +70,13 @@ def symbol_glyph(font: str, code: int) -> str | None:
 
 # The symbol fonts of WordPerfect, which a document converted from it names for a symbol (DOCX w:sym, `.doc` sprmCSymbol):
 # only the numbers whose meaning real documents show by what stands around them — `28 U.S.C. § 158`, `the question’s intent`,
-# `“See also...”`, `1 ± °F`, `250 μm`. Read as the character of the number they were `question=s` and `ASee also...@`. Any
+# `“See also...”`, `1 ± °F`, `250 μm`, `Collier on Bankruptcy ¶ 8006`, `Norplant®`, `‘properly raise[d]’`, `Were you—`.
+# Read as the character of the number they were `question=s` and `ASee also...@`. Any
 # other number of a font named `WP …` is left out: it is a glyph of that font and no letter.
 _WORD_PERFECT_GREEK = {0x3A: "μ"}
 _WORD_PERFECT_GLYPHS: dict[str, dict[int, str]] = {
-    "wp typographicsymbols": {0x27: "§", 0x3D: "’", 0x40: "”", 0x41: "“", 0x42: "–"},
+    "wp typographicsymbols": {0x26: "¶", 0x27: "§", 0x37: "®", 0x3D: "’", 0x3E: "‘", 0x40: "”", 0x41: "“", 0x42: "–",
+                              0x43: "—"},
     "wp matha": {0x22: "±", 0x45: "°"},
     "wp greek helve": _WORD_PERFECT_GREEK, "wp greek century": _WORD_PERFECT_GREEK, "wp greek courier": _WORD_PERFECT_GREEK,
 }
@@ -82,7 +84,14 @@ _WORD_PERFECT_GLYPHS: dict[str, dict[int, str]] = {
 
 # The horizontal extender of Symbol, a piece of a tall bracket in an equation, is the dash of a sentence where a document
 # inserts it as a symbol by itself: `staff⎯either in person or via telephone⎯who`. Left out, it joined the two words.
-_INSERTED_GLYPHS: dict[str, dict[int, str]] = {"symbol": {0xBE: "—"}}
+# So with the faces of Wingdings, the marks of the scale of a questionnaire (☹ 😐 ☺ over `Dislike … Like`, a row of
+# empty cells without them), and the check and the arrow of Monotype Sorts, the numbers of Zapf Dingbats (`0 → 0
+# transition`). They are read only where a document inserts them as symbols, not in the text of a run of the font.
+_INSERTED_GLYPHS: dict[str, dict[int, str]] = {
+    "symbol": {0xBE: "—"},
+    "wingdings": {0x4A: "☺", 0x4B: "😐", 0x4C: "☹"},
+    "monotype sorts": {0x34: "✓", 0xD5: "→"},
+}
 
 
 def symbol_character(font: str, code: int) -> str:
