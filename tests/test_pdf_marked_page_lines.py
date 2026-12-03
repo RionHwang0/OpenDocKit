@@ -343,3 +343,20 @@ class TestThePageIsReadAsItWas:
 
         assert text.count("Version 2021-02-08 DGAPA-001 REV2") == 1
         assert "#" not in text
+
+
+class TestCopiesTheMarginRuleTook:
+    def test_the_first_copy_it_left_stays(self):
+        """A certificate of seven pages: the name in its header went from five by its place, and stood lower on two. The
+        rule of the margins writes a first copy only for words the text left does not hold, and those two held them:
+        left out both, the name was nowhere."""
+        def draw(pdf, page):
+            if page in (2, 3):
+                pdf.setFont("Helvetica", 10)
+                pdf.drawString(72, 800, f"Batch record {page} of the harbour laboratory")
+                pdf.drawString(72, 786, f"Sample register {page} of the same laboratory")
+            _marked(pdf, 72, 760, "CERTIFICATE OF ANALYSIS")
+
+        text = _document(draw, pages=6)
+
+        assert text.count("CERTIFICATE OF ANALYSIS") == 1

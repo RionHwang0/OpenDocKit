@@ -322,8 +322,9 @@ def _leave_out_marked_copies(pages: list[_Page], marked: list[dict[str, list[tup
       right one).
     - Only on a page where the marked lines are the lesser part (`_marked_lines`); the rows of another page stay and
       count as copies.
-    - A row that the rule of the margins removed somewhere is treated by that rule: its first copy is written as that
-      rule writes it, and the copies it left (on a page where the row stood lower) go.
+    - A copy that the rule of the margins removed is that rule's: the first of the copies it left (on a page where the
+      row stood lower) stays. That rule writes a first copy only for the words the text left does not hold, and it
+      holds them in those copies: leaving them all out lost the name of a certificate from seven pages.
 
     Known accepted gaps: a marked line inside a table stays; a marked footnote that stands on two pages leaves its
     reference on the second; the labels of a form marked so above their values, not beside them, go from the second
@@ -340,18 +341,17 @@ def _leave_out_marked_copies(pages: list[_Page], marked: list[dict[str, list[tup
             written.setdefault(key, set()).add(" ".join(line.text for line, counts in pieces if counts))
     counted = {key for key, texts in written.items() if len(texts) > 1}
     seen: set[str] = set()
-    placed: set[str] = set()  # the rows the rule of the margins removed on some page
     for page, rows in zip(pages, marked, strict=True):
-        here = {id(line) for line in page.lines} if rows else set()
-        placed.update(key for key, pieces in rows.items() if any(id(line) not in here for line, _ in pieces))
-    for page, rows in zip(pages, marked, strict=True):
-        believed = bool(rows) and bool(_marked_lines(page))
+        if not rows:
+            continue
+        believed = bool(_marked_lines(page))
+        here = {id(line) for line in page.lines}
         for key, pieces in rows.items():
-            if on_pages[key] < _MARKED_PAGES_MIN:
+            # a copy the rule of the margins took from its page is no line any more, and not the copy that stays
+            if on_pages[key] < _MARKED_PAGES_MIN or not all(id(line) in here for line, _ in pieces):
                 continue
-            later = key in seen or key in placed
             for line, counts in pieces if believed else ():
-                line.gone = later or (counts and key in counted)
+                line.gone = key in seen or (counts and key in counted)
             seen.add(key)
 
 def _marked_lines(page: _Page) -> list[_Line]:
