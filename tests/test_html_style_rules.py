@@ -151,6 +151,174 @@ class TestNotHidden:
         assert _text("p { color: red }", '<p class="hidden">kept text</p>') == f"{_SEEN}\n\nkept text"
 
 
+class TestStyleSheetsThatDoNotHold:
+    """A style element for another medium, of another type, or for a page without scripts hides nothing on a screen."""
+
+    @pytest.mark.parametrize("style", [
+        '<style media="print">.n{display:none}</style>',
+        '<style media="(max-width: 600px)">.n{display:none}</style>',
+        '<style media="screen and (min-width: 900px)">.n{display:none}</style>',
+        '<style type="text/template">.n{display:none}</style>',
+        '<style type="text/less">.n{display:none}</style>',
+        "<noscript><style>.n{display:none}</style></noscript>",
+    ])
+    def test_its_rule_does_not_hide(self, style):
+        assert _text("", '<p class="n">kept text</p>', head=style) == f"{_SEEN}\n\nkept text"
+
+    def test_style_inside_a_template_is_not_read(self):
+        body = '<template><style>.n{display:none}</style></template><p class="n">kept text</p>'
+
+        assert _text("", body) == f"{_SEEN}\n\nkept text"
+
+    @pytest.mark.parametrize("style", ['<style media="screen">.n{display:none}</style>', '<style media=" ALL ">.n{display:none}</style>',
+                                       '<style type="text/css">.n{display:none}</style>', '<style media="">.n{display:none}</style>'])
+    def test_a_style_sheet_of_the_screen_hides(self, style):
+        assert _text("", '<p class="n">link farm</p>', head=style) == _SEEN
+
+    @pytest.mark.parametrize("style", ['<style media="print">.n{display:block}</style>',
+                                       "<noscript><style>.w .n{display:block}</style></noscript>"])
+    def test_what_such_a_sheet_shows_counts_as_shown(self, style):
+        assert _text(".n{display:none}", '<p class="n">kept text</p>', head=style.replace(".n{display:block}", ".w .n{display:block}")) \
+            == f"{_SEEN}\n\nkept text"
+
+    def test_each_style_element_is_read_by_itself(self):
+        head = "<style>.a{color:red</style><style>.n{display:none}</style>"
+
+        assert _text("", '<p class="n">link farm</p>', head=head) == _SEEN
+
+
+class TestRulesABrowserDropsOrReadsOtherwise:
+    @pytest.mark.parametrize("css", [
+        ".n, {display:none}", ",.n{display:none}",
+        ".y{color:red};.n{display:none}",
+        ".n, input::-moz-focus-inner{display:none}", ".n, x:-ms-input-placeholder{display:none}",
+        ".n{display:none} .q:before{content:\"{\"} .n.on{display:block}",
+        ".n{display:none} .w[data-x='{'] .n{display:block}",
+        ".n{display:none} .q:after{content:'}'} .w .n{display:block}",
+        ".n{display:none} .tabs{ .n.on{display:block} }",
+        ".n{ &.on{display:block} } .n{display:none}",
+        ".tabs{ .n{display:none} }",
+        ".n{display:none} .w .n{all:unset}", ".n{display:none} .w .n{ALL : revert}",
+        ".n{display:none;display:bogus !important} .w .n{display:block}",
+        ".n{display:none} @layer a{@supports (x:y){.w .n{display:block}}}",
+        ".n{display:none} @supports (display:grid){.n.on{display:grid}}",
+        ".n{display:none} @layer base{.n.on{display:block}}",
+    ])
+    def test_element_stays(self, css):
+        assert _text(css, '<p class="n on">kept text</p>') == f"{_SEEN}\n\nkept text"
+
+    @pytest.mark.parametrize("css", [
+        "@import url(a.css); .n{display:none}", "@charset 'utf-8'; @import 'a.css'; .n{display:none}",
+        "@keyframes a{from{opacity:0}to{opacity:1}} .n{display:none}",
+        ".q:before{content:\"{\"} .n{display:none}", ".q[title='}']{color:red} .n{display:none}",
+        ".n{display:none} .on-sale{display:block}", ".n{display:none !important} .w .n{all:unset}",
+        ".n{display:bogus !important;display:none}",
+    ])
+    def test_element_is_removed(self, css):
+        assert _text(css, '<p class="n on">link farm</p>') == _SEEN
+
+    @pytest.mark.parametrize(("css", "classes"), [
+        (r".hidden{display:none} @media(min-width:768px){.md\:table-cell{display:table-cell}}", "hidden md:table-cell"),
+        (r".hidden{display:none} .x\:on{display:block}", "hidden x:on"),
+        (r".hidden{display:none} .x\3A on{display:block}", "hidden x:on"),
+        (r".hidden{display:none} .x\00003Aon{display:block}", "hidden x:on"),
+        (r".hidden{display:none} .w-1\/2{display:block}", "hidden w-1/2"),
+    ])
+    def test_escaped_name_of_a_rule_that_shows(self, css, classes):
+        assert _text(css, f'<p class="{classes}">kept text</p>') == f"{_SEEN}\n\nkept text"
+
+    def test_escaped_name_of_a_rule_that_hides(self):
+        body = '<p class="sm:hidden">link farm</p><p class="sm">kept text</p><p class="hidden">kept too</p>'
+
+        assert _text(r".sm\:hidden{display:none}", body) == f"{_SEEN}\n\nkept text\n\nkept too"
+
+    def test_escaped_name_does_not_show_another_class(self):
+        assert _text(r".hidden{display:none} .x\:on{display:block}", '<p class="hidden x">link farm</p>') == _SEEN
+
+
+class TestTheRuleThatWins:
+    def test_the_rule_that_weighs_most_is_the_one_held_against_what_shows(self):
+        # `.a.b` hides and nothing of its weight shows; read as hidden by `.a` alone, `.w .a` would show it
+        css = ".a{display:none} .a.b.c{display:none} .w .a{display:block}"
+
+        assert _text(css, '<p class="a b c">link farm</p>') == _SEEN
+        assert _text(css, '<p class="a">kept text</p>') == f"{_SEEN}\n\nkept text"
+
+    def test_the_later_of_two_rules_for_the_same_element_counts(self):
+        assert _text(".a{display:none} .a{display:block} .a{display:none}", '<p class="a">link farm</p>') == _SEEN
+        assert _text(".a{display:none} .a{display:none} .a{display:block}", '<p class="a">kept text</p>') == f"{_SEEN}\n\nkept text"
+        assert _text(".a{display:none !important} .a{display:none} .w .a{display:block}", '<p class="a">link farm</p>') == _SEEN
+
+    def test_a_rule_of_the_same_weight_before_the_hiding_one_does_not_show(self):
+        assert _text(".b{display:block} .a{display:none}", '<p class="a b">link farm</p>') == _SEEN
+        assert _text(".a{display:none} .b{display:block}", '<p class="a b">kept text</p>') == f"{_SEEN}\n\nkept text"
+
+    def test_rules_are_found_by_any_of_their_classes(self):
+        css = ".zz.aa{display:none} .mm.zz{display:none}"
+
+        assert _text(css, '<p class="aa zz">one</p><p class="zz mm">two</p><p class="zz">kept text</p>') == f"{_SEEN}\n\nkept text"
+
+    def test_the_class_that_hides_is_not_what_shows(self):
+        assert _text(".no-show{display:none}", '<p class="no-show">link farm</p>') == _SEEN
+        assert _text(".d-md-block{display:none}", '<p class="d-md-block">link farm</p>') == _SEEN
+
+    def test_the_inline_style_stays_beside_the_hiding(self):
+        from opendockit.extractors._html_base import parse_html
+
+        soup = parse_html('<html><head><style>.a{display:none}</style></head><body><p>' + "long text " * 20
+                          + '</p><p class="a" style="color:red">x</p><p class="a" style=" ">y</p></body></html>')
+        _html_css.hide_by_style_rules(soup)
+
+        assert [tag["style"] for tag in soup.find_all("p", class_="a")] == ["color:red;display:none", "display:none"]
+
+
+class TestElementsInsideOneAnother:
+    def test_what_stands_inside_a_hidden_element_is_not_looked_at(self):
+        body = '<div class="h"><div class="h"><p class="h">link farm</p></div></div><p>End</p>'
+
+        assert _text(".h{display:none}", body) == f"{_SEEN}\n\nEnd"
+
+    def test_only_the_outermost_hidden_element_is_marked(self):
+        from opendockit.extractors._html_base import parse_html
+
+        soup = parse_html('<html><head><style>.h{display:none}</style></head><body><p>' + "long text " * 20
+                          + '</p><div class="h"><div><p class="h">x</p></div></div></body></html>')
+        _html_css.hide_by_style_rules(soup)
+
+        assert [tag.name for tag in soup.find_all(style=True)] == ["div"]
+
+    def test_a_kept_element_does_not_keep_what_is_hidden_inside_it(self):
+        long = "The body waits for a script to show it. " * 5
+        body = f'<div class="h"><p>{long}</p><p class="h">link farm</p></div>'
+
+        text = _text(".h{display:none}", body)
+
+        assert "The body waits" in text and "link farm" not in text
+
+    def test_text_of_hidden_elements_inside_counts_for_the_one_around_them(self):
+        long = "The body waits for a script to show it. " * 5
+        body = f'<div class="h"><div class="h x"><p>{long}</p></div></div>'
+
+        assert "The body waits" in _text(".h{display:none}", body)
+
+    def test_exactly_half_the_text_is_kept_and_less_is_not(self):
+        half = "<html><head><style>.h{display:none}</style></head><body><p>abcd</p><p class='h'>efgh</p></body></html>"
+        less = half.replace("efgh", "efg")
+
+        assert "efgh" in convert(half.encode(), "a.html").text
+        assert "efg" not in convert(less.encode(), "a.html").text
+
+    def test_page_roots_are_not_hidden_even_when_small(self):
+        html = ('<html><head><style>.no-js{display:none}</style></head><body><p>' + "long text " * 30 + "</p></body></html>")
+        from opendockit.extractors._html_base import parse_html
+
+        soup = parse_html(html.replace("<html>", '<html class="no-js">').replace("<body>", '<body class="no-js">')
+                          .replace("<head>", '<head class="no-js">'))
+        _html_css.hide_by_style_rules(soup)
+
+        assert not soup.find_all(style=True)
+
+
 class TestSelectorsAreWeighedLikeABrowser:
     @pytest.mark.parametrize(("selector", "weight"), [
         (".a", (0, 1, 0)), ("p.a", (0, 1, 1)), ("#i.a", (1, 1, 0)), (".a .b > p", (0, 2, 1)),
@@ -191,6 +359,21 @@ class TestLimits:
 
         assert "kept text" in _text(".hidden{display:none}" + css, self._HIDDEN + extra)
 
+    @pytest.mark.parametrize(("name", "css", "extra", "limit"), [
+        ("_RULES_MAX", ".a{color:red}" * 2, "", 3),
+        ("_DISPLAY_SELECTORS_MAX", ".a,.b{display:block}", "", 3),
+        ("_DISPLAY_SELECTOR_CHARS_MAX", ".b{display:block}", "", len(".hidden") + len(".b")),
+        ("_STYLES_MAX", "", "<style>.a{color:red}</style>" * 2, 3),
+        # one class and one rule for the hidden element, and one rule that shows held against it
+        ("_MATCHES_MAX", ".q .zz{display:block}", "", 3),
+    ])
+    def test_at_a_limit_the_rule_still_hides(self, monkeypatch, name, css, extra, limit):
+        monkeypatch.setattr(_html_css, name, limit)
+
+        assert _text(".hidden{display:none}" + css, '<p class="hidden">link farm</p>' + extra) == _SEEN
+        monkeypatch.setattr(_html_css, name, limit - 1)
+        assert "link farm" in _text(".hidden{display:none}" + css, '<p class="hidden">link farm</p>' + extra)
+
     def test_blocks_deeper_than_is_read(self, monkeypatch):
         deep = "@media screen{" * 5 + ".x{display:block}" + "}" * 5
 
@@ -205,3 +388,18 @@ class TestLimits:
     ])
     def test_broken_style_sheets_are_read(self, css):
         assert _SEEN in _text(css, '<p class="a">a</p>')
+
+
+class TestMail:
+    def test_html_body_of_a_mail_is_read_the_same_way(self):
+        body = ('<html><head><style>.preheader{display:none} .footer{display:none} '
+                "@media (max-width:600px){.footer{display:block}}</style></head><body>"
+                '<span class="preheader">Preview text nobody sees</span>'
+                f'{_TEXT}<p class="footer">Shown on a phone</p></body></html>')
+        mail = ("MIME-Version: 1.0\nFrom: a@example.com\nTo: b@example.com\nSubject: News\n"
+                "Content-Type: text/html; charset=utf-8\n\n" + body).encode()
+
+        text = convert(mail, "a.eml").text
+
+        assert "Preview text" not in text
+        assert _SEEN in text and "Shown on a phone" in text
