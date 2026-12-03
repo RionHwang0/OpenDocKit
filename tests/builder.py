@@ -875,7 +875,8 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
               style_looks: dict[int, tuple[int, int, bytes, int]] | None = None, footnote_istd: int | None = None,
               boxes: tuple[tuple[str, int], ...] = (), items: dict[int, tuple[int | None, int | None]] | None = None,
               list_definitions: tuple[tuple[tuple, ...], ...] = (), lists: tuple[tuple, ...] | None = None,
-              style_items: dict[int, tuple[int | None, int | None]] | None = None) -> bytes:
+              style_items: dict[int, tuple[int | None, int | None]] | None = None,
+              row_cells: dict[int, tuple] | None = None) -> bytes:
     """A Word 97-2003 document ([MS-DOC]) built in memory: each (text, istd, kind) is one paragraph of the main text in
     the style `istd` (the style of built-in identifier `styles[istd]`: 1 to 9 are the headings), ended by a paragraph
     mark, or for `kind` "cell" by a cell mark, or for "row" by the mark of a row (an empty paragraph with the TTP sprm).
@@ -890,7 +891,10 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     number text with %1 to %9, start[, flags of the LVLF[, the level it restarts after[, the sprms of its paragraph[, of its number]]]]); its lsid is its place from
     1. Each of `lists` is an LFO, (lsid, ((level, start or None[, a level that replaces it]), ...)) — one for each
     definition when None. `items` gives the paragraph at an index its (ilfo from 1, ilvl), None for a sprm not written,
-    and `style_items` the same to the paragraph style `istd`."""
+    and `style_items` the same to the paragraph style `istd`.
+    `row_cells` gives the row mark at a paragraph index its sprmTDefTable: (the edges of its cells, one more than the
+    cells[, how each cell is merged — the first two bytes of its TC80, fewer than the cells for a row that holds fewer
+    [, sprms written after it[, sprms of the page when the row is written in the Data stream (`huge_rows`)]]])."""
     import struct
 
     main = ""
@@ -917,12 +921,19 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
         grpprl = _doc_item_sprms((items or {}).get(len(runs)))
         if kind in ("cell", "row", "in"):
             grpprl += struct.pack("<HB", 0x2416, 1)
+        defined = on_page = b""
+        if kind == "row" and row_cells and len(runs) in row_cells:
+            edges, *more = row_cells[len(runs)]
+            content = bytes([len(edges) - 1]) + struct.pack(f"<{len(edges)}h", *edges)
+            content += b"".join(struct.pack("<H", merge) + bytes(18) for merge in (more[0] if more else (0,) * (len(edges) - 1)))
+            defined = struct.pack("<HH", 0xD608, len(content) + 1) + content + (more[1] if len(more) > 1 else b"")
+            on_page = more[2] if len(more) > 2 else b""
         if kind == "row" and huge_rows:
-            huge = struct.pack("<HB", 0x2416, 1) + struct.pack("<HB", 0x2417, 1)
-            grpprl = struct.pack("<HI", 0x6646, len(data))
+            huge = struct.pack("<HB", 0x2416, 1) + struct.pack("<HB", 0x2417, 1) + defined
+            grpprl = on_page + struct.pack("<HI", 0x6646, len(data))
             data += struct.pack("<H", len(huge)) + huge
         elif kind == "row":
-            grpprl += struct.pack("<HB", 0x2417, 1)
+            grpprl += struct.pack("<HB", 0x2417, 1) + defined
         runs.append((at, at + size, struct.pack("<H", istd) + grpprl))
         at += size
     if footnote_istd is not None:
@@ -937,8 +948,17 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
         runs.append((at, at + size, struct.pack("<H", istd)))
         at += size
     pages, plc_fcs = [], []
-    for start in range(0, len(runs), 20):
-        chunk = runs[start:start + 20]
+    chunks: list[list] = []
+    room = 0
+    for run in runs:
+        # a page holds twenty runs at most, and fewer when their properties are long (the rows that define their cells)
+        record = 2 + len(run[2]) + len(run[2]) % 2 + 1
+        if not chunks or len(chunks[-1]) == 20 or room < record + 17:
+            chunks.append([])
+            room = 511 - 4
+        chunks[-1].append(run)
+        room -= record + 17
+    for chunk in chunks:
         page = bytearray(512)
         crun = len(chunk)
         struct.pack_into(f"<{crun + 1}I", page, 0, *[run[0] for run in chunk], chunk[-1][1])

@@ -994,3 +994,251 @@ class TestHostileLists:
 
         assert text.startswith("2000000000" * 64 + " a") and "2000000001" * 64 in text
         assert text.count("a") == 400 and len(text) <= len(word) + 3 * 400
+
+
+def _table(rows: list[list[str]], cells: list[tuple | None], **document) -> str:
+    """A `.doc` of one table converted: `cells` gives each row what its mark says of its cells (`doc_bytes(row_cells=...)`)."""
+    paragraphs: list[tuple[str, int, str]] = []
+    marks: list[int] = []
+    for row in rows:
+        paragraphs += [(text, 0, "cell") for text in row]
+        marks.append(len(paragraphs))
+        paragraphs.append(("", 0, "row"))
+    defined = {mark: said for mark, said in zip(marks, cells, strict=True) if said is not None}
+    return convert(doc_bytes(paragraphs, row_cells=defined, **document), "a.doc").text
+
+
+_THREE = (0, 1000, 2000, 3000)
+_FIRST_ALONG, _ALONG, _ABOVE, _FIRST_DOWN = 0x01, 0x02, 0x20, 0x40
+
+
+class TestMergedCells:
+    """Pinned for docs/decisions/legacy-office.md: the merged cells of the tables of the native .doc reader."""
+
+    @pytest.mark.parametrize("huge", [False, True])
+    def test_a_cell_as_wide_as_two_of_another_row_covers_two_columns(self, huge):
+        text = _table([["Year", "2020", "2021"], ["Total", "5"], ["A", "1", "2"]], [(_THREE,), ((0, 1000, 3000),), (_THREE,)],
+                      huge_rows=huge)
+
+        assert text == ("<table>\n<tr><th>Year</th><th>2020</th><th>2021</th></tr>\n"
+                        "<tr><td>Total</td><td colspan=\"2\">5</td></tr>\n<tr><td>A</td><td>1</td><td>2</td></tr>\n</table>")
+
+    def test_cells_merged_with_the_one_above(self):
+        text = _table([["Kind", "Name", "n"], ["Fruit", "Apple", "1"], ["", "Pear", "2"], ["Nut", "Hazel", "3"]],
+                      [(_THREE,), (_THREE, (_FIRST_DOWN, 0, 0)), (_THREE, (_ABOVE, 0, 0)), (_THREE,)])
+
+        assert text == "| Kind | Name | n |\n| --- | --- | --- |\n| Fruit | Apple | 1 |\n| Fruit | Pear | 2 |\n| Nut | Hazel | 3 |"
+
+    def test_a_cell_that_begins_a_merge_under_a_merged_one_is_its_own(self):
+        merged = (_THREE, (_FIRST_DOWN | _ABOVE, 0, 0))
+        text = _table([["K", "N", "n"], ["Fruit", "Apple", "1"], ["Nut", "Hazel", "2"], ["", "Wal", "3"]],
+                      [(_THREE,), merged, merged, (_THREE, (_ABOVE, 0, 0))])
+
+        assert text == "| K | N | n |\n| --- | --- | --- |\n| Fruit | Apple | 1 |\n| Nut | Hazel | 2 |\n| Nut | Wal | 3 |"
+
+    def test_a_cell_merged_with_one_above_of_another_width_is_not_tied_to_it(self):
+        text = _table([["Kind", "Name", "n"], ["Fruit", "Apple", "1"], ["", "Pear"]],
+                      [(_THREE,), (_THREE, (_FIRST_DOWN, 0, 0)), ((0, 1500, 3000), (_ABOVE, 0))])
+
+        assert "<tr><td>Fruit</td><td colspan=\"2\">Apple</td><td>1</td></tr>\n<tr><td colspan=\"2\"></td><td colspan=\"2\">Pear</td></tr>" in text
+
+    def test_a_cell_merged_into_the_one_before_it(self):
+        text = _table([["A", "B", "C"], ["D", "d", "E"]], [(_THREE,), (_THREE, (_FIRST_ALONG, _ALONG, 0))])
+
+        assert text == "<table>\n<tr><th>A</th><th>B</th><th>C</th></tr>\n<tr><td colspan=\"2\">D<br>d</td><td>E</td></tr>\n</table>"
+
+    def test_edges_a_millimetre_apart_are_one_edge(self):
+        rows = [["A", "B", "C"], ["D", "E"], ["F", "G", "H"]]
+        near = _table(rows, [(_THREE,), ((0, 1000, 3000),), ((-15, 1060, 2040, 3000),)])
+
+        assert near.endswith("<tr><td>D</td><td colspan=\"2\">E</td></tr>\n<tr><td>F</td><td>G</td><td>H</td></tr>\n</table>")
+        assert _table(rows, [(_THREE,), ((0, 1000, 3000),), ((0, 1061, 2000, 3000),)]).count("colspan") > 1
+
+    def test_edges_a_little_past_each_other_in_a_run_are_not_one_edge(self):
+        # (1000, 1050 and 1100: the third is past the reach of the first, and begins a column)
+        text = _table([["A", "B"], ["C", "D"], ["E", "F"], ["G"]],
+                      [((0, 1000, 3000),), ((0, 1050, 3000),), ((0, 1100, 3000), (_FIRST_DOWN, 0)), ((0, 3000), (_ABOVE,))])
+
+        assert "<tr><td colspan=\"2\">E</td><td>F</td></tr>" in text and "<td>C</td><td colspan=\"2\">D</td>" in text
+
+    def test_rows_of_as_many_cells_drawn_apart_are_the_same_columns(self):
+        rows = [["A", "B", "C"], ["D", "E", "F"]]
+
+        assert _table(rows, [(_THREE,), ((150, 1450, 1900, 3200),)]) == "| A | B | C |\n| --- | --- | --- |\n| D | E | F |"
+        # (an edge past the next edge of another row: the cells do not stand under each other)
+        assert "colspan" in _table(rows, [((0, 2000, 3000, 4000),), ((0, 1000, 2000, 4000),)])
+
+    def test_a_row_of_one_cell_as_wide_as_rows_drawn_apart_covers_their_columns(self):
+        rows = [["A", "B"], ["C", "D"], ["All of it"], ["E", "F"]]
+        text = _table(rows, [((0, 1000, 2000),), ((0, 1450, 2000),), ((0, 2000),), ((0, 1000, 2000),)])
+
+        assert text == ("<table>\n<tr><th>A</th><th>B</th></tr>\n<tr><td>C</td><td>D</td></tr>\n"
+                        "<tr><td colspan=\"2\">All of it</td></tr>\n<tr><td>E</td><td>F</td></tr>\n</table>")
+        # (one cell that is only the first column: by the edges)
+        assert "<td colspan=\"2\">C</td><td>D</td>" in _table(rows, [((0, 1000, 2000),), ((0, 1450, 2000),), ((0, 1000),),
+                                                                    ((0, 1000, 2000),)])
+
+    def test_edges_left_of_the_margin(self):
+        text = _table([["A", "B", "C"], ["D", "E"]], [((-600, 400, 1400, 2400),), ((-600, 400, 2400),)])
+
+        assert text.endswith("<tr><td>D</td><td colspan=\"2\">E</td></tr>\n</table>")
+
+    @pytest.mark.parametrize("edges", [(0, 1000, 1000, 3000), (0, 0, 1000, 3000)])
+    def test_a_cell_of_no_width_takes_no_text_of_another(self, edges):
+        text = _table([["A", "B", "C"], ["D", "E", "F"], ["G", "H"]], [(_THREE,), (edges,), ((0, 1000, 3000),)])
+
+        assert text == "| A | B | C |\n| --- | --- | --- |\n| D | E | F |\n| G | H | |"
+
+    def test_what_a_cell_merged_with_the_one_above_holds_is_kept(self):
+        text = _table([["K", "N"], ["a", "b"], ["more", "c"], ["x", "y", ], ["", "d"]],
+                      [((0, 1000, 2000),), ((0, 1000, 2000), (_FIRST_DOWN, 0)), ((0, 1000, 2000), (_ABOVE, 0)),
+                       ((0, 1000, 2000), (_ABOVE | _FIRST_ALONG, _ALONG)), ((0, 1000, 2000),)])
+
+        assert "more" in text and "y" in text
+
+    def test_a_merge_does_not_go_on_under_a_row_where_its_column_does_not_begin(self):
+        text = _table([["a", "b", "c"], ["Wide", "d"], ["e", "", "f"]],
+                      [(_THREE, (0, _FIRST_DOWN, 0)), ((0, 2000, 3000),), (_THREE, (0, _ABOVE, 0))])
+
+        assert "rowspan" not in text and text.endswith("<tr><td>e</td><td></td><td>f</td></tr>\n</table>")
+
+    def test_ten_cells_and_the_marks_of_nine(self):
+        edges = tuple(range(0, 1100, 100))
+        rows = [[str(cell) for cell in range(10)], ["a"] + ["x"] * 9, ["", "y"] + ["z"] * 8]
+        text = _table(rows, [(edges,), (edges, (_FIRST_DOWN,) + (0,) * 8), (edges, (_ABOVE,) + (0,) * 8)], huge_rows=True)
+
+        assert text.endswith("| a | y |" + " z |" * 8)
+
+    def test_a_cell_that_begins_a_merge_along_the_row_after_one_merged_is_its_own(self):
+        text = _table([["A", "B", "C"], ["D", "E", "F"]], [(_THREE,), (_THREE, (_FIRST_ALONG, _FIRST_ALONG | _ALONG, _ALONG))])
+
+        assert text.endswith("<tr><td>D</td><td colspan=\"2\">E<br>F</td></tr>\n</table>")
+
+    def test_a_table_too_large_for_a_grid_is_all_its_rows(self, monkeypatch):
+        monkeypatch.setattr("opendockit.markdown._MAX_GRID_CELLS", 20)
+        rows = [[f"r{row}a", f"r{row}b", f"r{row}c"] for row in range(11)] + [["end", "last"]]
+
+        text = _table(rows, [(_THREE,)] * 11 + [((0, 1000, 3000),)])
+
+        assert text.count("\n") == 12 and text.endswith("| end | last | |") and "r10c" in text
+
+    def test_the_two_edges_of_a_narrow_cell_are_two(self):
+        text = _table([["A", "x", "B"], ["C", "D"]], [((0, 1000, 1050, 2000),), ((0, 1000, 2000),)])
+
+        assert text == "<table>\n<tr><th>A</th><th>x</th><th>B</th></tr>\n<tr><td>C</td><td colspan=\"2\">D</td></tr>\n</table>"
+
+    @pytest.mark.parametrize("second", [
+        None, ((0, 500, 1000, 2000),), ((0, 1000, 3000), (), struct.pack("<HHBB", 0xD62B, 3, 0, 1)),
+        ((0, 1000, 3000), (), struct.pack("<HBB", 0x5624, 0, 2)), ((0, 1000, 3000), (), struct.pack("<HBBH", 0x7621, 0, 1, 500)),
+        ((0, 1000, 3000), (), struct.pack("<HBB", 0x5622, 0, 1)), ((0, 1000, 3000), (), struct.pack("<HBBH", 0x7623, 0, 1, 500)),
+        ((0, 1000, 3000), (), struct.pack("<HBB", 0x5625, 0, 1)),
+        # (a second definition after the first that cannot be read; the mark of a row inside a cell)
+        ((0, 1000, 3000), (), struct.pack("<HHB", 0xD608, 2, 0)), ((0, 1000, 3000), (), struct.pack("<HB", 0x244C, 1)),
+    ])
+    def test_a_table_with_a_row_that_does_not_say_its_cells_is_its_rows(self, second):
+        # (no definition; one of other cells than the row holds; one a later sprm changes)
+        text = _table([["A", "B", "C"], ["D", "E"]], [(_THREE,), second])
+
+        assert text == "| A | B | C |\n| --- | --- | --- |\n| D | E | |"
+
+    def test_a_later_definition_of_a_row_is_its_definition(self):
+        later = struct.pack("<HH", 0xD608, 1 + 1 + 6) + bytes([2]) + struct.pack("<3h", 0, 1000, 3000)
+        text = _table([["A", "B", "C"], ["D", "E"]], [(_THREE,), ((0, 2000, 3000), (), later)])
+
+        assert text.endswith("<tr><td>D</td><td colspan=\"2\">E</td></tr>\n</table>")
+
+    @staticmethod
+    def _definition(*edges: int) -> bytes:
+        return struct.pack("<HH", 0xD608, 2 + len(edges) * 2) + bytes([len(edges) - 1]) + struct.pack(f"<{len(edges)}h", *edges)
+
+    def test_the_data_stream_says_the_cells_of_a_row_after_its_page(self):
+        rows = [["A", "B", "C"], ["D", "E"]]
+        wide_last, wide_first = "<td>D</td><td colspan=\"2\">E</td>", "<td colspan=\"2\">D</td><td>E</td>"
+
+        assert wide_last in _table(rows, [(_THREE,), ((0, 1000, 3000), (), b"", self._definition(0, 2000, 3000))], huge_rows=True)
+        assert wide_first in _table(rows, [(_THREE,), ((0, 2000, 3000), (), b"", b"")], huge_rows=True)
+
+    def test_cells_the_page_changes_are_not_read_from_the_data_stream(self):
+        second = ((0, 1000, 3000), (), b"", struct.pack("<HBB", 0x5624, 0, 2))
+
+        assert _table([["A", "B", "C"], ["D", "E"]], [(_THREE,), second], huge_rows=True) == "| A | B | C |\n| --- | --- | --- |\n| D | E | |"
+
+    def test_a_definition_in_the_data_stream_that_cannot_be_read_ends_the_one_of_the_page(self):
+        paragraphs = [("A", 0, "cell"), ("B", 0, "cell"), ("C", 0, "cell"), ("", 0, "row"), ("D", 0, "cell"), ("E", 0, "cell"),
+                      ("", 0, "row")]
+        document = doc_bytes(paragraphs, row_cells={3: (_THREE,), 6: ((0, 1000, 3000), (), b"", self._definition(0, 1000, 3000))},
+                             huge_rows=True)
+        word, table = _streams(document)
+        streams = {"WordDocument": bytes(word), "1Table": bytes(table)}
+        import io
+
+        import olefile
+
+        whole = olefile.OleFileIO(io.BytesIO(document)).openstream("Data").read()
+        data = bytearray(whole)
+        at = bytes(data).rindex(self._definition(0, 1000, 3000))
+        struct.pack_into("<3h", data, at + 5, 0, 3000, 1000)
+
+        assert "colspan" in convert(ole_container({**streams, "Data": whole}), "a.doc").text
+        assert "colspan" not in convert(ole_container({**streams, "Data": bytes(data)}), "a.doc").text
+
+    def test_a_row_of_more_cells_than_word_has(self):
+        rows = [[str(cell) for cell in range(64)], ["a", "b"]]
+        text = _table(rows, [(tuple(range(0, 65 * 100, 100)),), ((0, 100, 6400),)], huge_rows=True)
+
+        assert "colspan" not in text and "63" in text
+
+    def test_a_table_without_merged_cells_is_drawn_as_before(self):
+        rows = [["A", "B"], ["C", "D"], ["E", "F"]]
+
+        assert _table(rows, [((0, 1000, 2000),)] * 3) == _table(rows, [None] * 3) == "| A | B |\n| --- | --- |\n| C | D |\n| E | F |"
+
+    def test_fewer_merge_marks_than_cells(self):
+        text = _table([["K", "N"], ["a", "b"], ["", "c"]], [((0, 1000, 2000), ()), ((0, 1000, 2000), (_FIRST_DOWN,)),
+                                                           ((0, 1000, 2000), (_ABOVE,))])
+
+        assert text == "| K | N |\n| --- | --- |\n| a | b |\n| a | c |"
+
+    def test_items_and_emphasis_in_a_merged_table(self):
+        paragraphs = [("Head", 0, "cell"), ("x", 0, "cell"), ("y", 0, "cell"), ("", 0, "row"),
+                      ("Wide", 0, "cell"), ("A point", 0, "in"), ("Another", 0, "cell"), ("", 0, "row")]
+        document = doc_bytes(paragraphs, row_cells={3: (_THREE,), 7: ((0, 2000, 3000),)}, items={5: (2, 0), 6: (2, 0)},
+                             list_definitions=(_OUTLINE, _BULLETS), looks=((10, 12, _sprm(_BOLD, 1)),))
+
+        assert "<tr><td colspan=\"2\">**Wi**de</td><td>- A point<br>- Another</td></tr>" in convert(document, "a.doc").text
+
+
+class TestHostileRowDefinitions:
+    @staticmethod
+    def _defined(operand: bytes) -> str:
+        """Two rows of two cells, the second defined by the raw operand of a sprmTDefTable."""
+        paragraphs = [("A", 0, "cell"), ("B", 0, "cell"), ("", 0, "row"), ("C", 0, "cell"), ("D", 0, "cell"), ("", 0, "row")]
+        document = doc_bytes(paragraphs, row_cells={2: ((0, 1000, 2000),), 5: ((0, 1000, 2000),)})
+        word, table = _streams(document)
+        good = struct.pack("<HH", 0xD608, 1 + 1 + 6 + 40) + bytes([2]) + struct.pack("<3h", 0, 1000, 2000)
+        at = bytes(word).rindex(good)
+        word[at:at + 4 + len(operand)] = struct.pack("<HH", 0xD608, len(operand) + 1) + operand
+        return convert(ole_container({"WordDocument": bytes(word), "1Table": bytes(table)}), "a.doc").text
+
+    @pytest.mark.parametrize("operand", [
+        b"", bytes([0]), bytes([2]), bytes([2]) + struct.pack("<2h", 0, 1000), bytes([255]) + bytes(40),
+        bytes([2]) + struct.pack("<3h", 0, 2000, 1000), bytes([2]) + struct.pack("<3h", 0, 0, 0),
+    ])
+    def test_a_definition_that_cannot_be_read_or_names_no_width(self, operand):
+        assert self._defined(operand) == "| A | B |\n| --- | --- |\n| C | D |"
+
+    def test_a_size_past_the_properties_of_the_mark(self):
+        paragraphs = [("A", 0, "cell"), ("B", 0, "cell"), ("", 0, "row")]
+        word, table = _streams(doc_bytes(paragraphs, row_cells={2: ((0, 1000, 2000),)}))
+        at = bytes(word).rindex(struct.pack("<HH", 0xD608, 48))
+        struct.pack_into("<H", word, at + 2, 0xFFFF)
+
+        assert "A" in convert(ole_container({"WordDocument": bytes(word), "1Table": bytes(table)}), "a.doc").text
+
+    def test_many_rows_each_merged_with_the_one_above(self):
+        rows = [["Head", "h"]] + [["v" * 40, str(number)] for number in range(100)]
+        cells = [((0, 1000, 2000),), ((0, 1000, 2000), (_FIRST_DOWN, 0))] + [((0, 1000, 2000), (_ABOVE, 0))] * 99
+
+        text = _table(rows, cells, huge_rows=True)
+
+        assert text.count("\n") == 101 and text.count("v" * 40) == 100

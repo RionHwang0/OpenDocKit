@@ -6,6 +6,7 @@ it is not installed, the file is rejected with advice. Nothing else in the libra
 The decisions are in docs/decisions/legacy-office.md.
 """
 
+from bisect import bisect_right
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import replace
@@ -30,7 +31,19 @@ from opendockit.exceptions import (
     EncryptedDocumentError,
     UnsupportedFormatError,
 )
-from opendockit.extractors._doc_binary import DocFormatError, DocList, doc_blocks, read_doc, read_word6, table_stream_name
+from opendockit.extractors._doc_binary import (
+    MERGED,
+    MERGED_ABOVE,
+    MERGED_DOWN_FIRST,
+    MERGED_FIRST,
+    DocFormatError,
+    DocList,
+    DocTable,
+    doc_blocks,
+    read_doc,
+    read_word6,
+    table_stream_name,
+)
 from opendockit.extractors._inline import (
     merge_emphasis_marks,
     plain_inline,
@@ -657,6 +670,103 @@ class _DocNumbers:
 _MARKDOWN_NUMBER = re.compile(r"[0-9]+\.")
 
 
+# Two edges of cells this near (in twentieths of a point: three points, a millimetre) are one edge of the table
+_DOC_EDGE_TOLERANCE = 60
+
+
+def _doc_table(table: DocTable, options: ConvertOptions, extraction: Extraction) -> str:
+    """A table of a `.doc` drawn: as its rows of cells when no cell is merged, and else with each cell over the columns
+    and rows it covers. The columns of the table are the edges of the cells of all its rows (a cell that passes an
+    edge of another row covers two columns: Word merges cells along a row by making one wide cell), and a cell merged
+    with the one above (`MERGED_ABOVE`) is part of the nearest cell above that begins at its edge and is not one
+    itself. A table with a row that does not say what its cells are is drawn as its rows, and so is one with a cell
+    of no width or one the grid would not draw whole: no text of a cell is lost to the drawing."""
+    if any(cells is None for cells in table.cells):
+        return render_table(table.rows)
+    widest = max(len(row) for row in table.rows)
+    same_columns = _rows_of_the_same_columns(table, widest)
+    if same_columns and all(len(row) == widest for row in table.rows):
+        return render_table(table.rows)
+    # Edges near each other are one edge of the table, drawn a little apart in two rows — unless they are the two edges
+    # of a cell, however narrow
+    narrow = {(left, right) for cells in table.cells for left, right in zip(cells.edges, cells.edges[1:], strict=False)
+              if right - left <= _DOC_EDGE_TOLERANCE}
+    firsts: list[int] = []  # the leftmost edge of each group of edges that are one
+    group: list[int] = []
+    for value in sorted({edge for cells in table.cells for edge in cells.edges}):
+        if not group or value - group[0] > _DOC_EDGE_TOLERANCE or any((member, value) in narrow for member in group):
+            firsts.append(value)
+            group = []
+        group.append(value)
+    placed: list[list[tuple[int, int, int, str]]] = []  # of each row: (column, columns covered, merges, text)
+    merged = False
+    for row, cells in zip(table.rows, table.cells, strict=True):
+        line: list[tuple[int, int, int, str]] = []
+        if same_columns:  # each cell under the one above it, and the one cell of a row over them all
+            placed.append([(index, 1, 0, text) for index, text in enumerate(row)] if len(row) > 1 else [(0, widest, 0, row[0])])
+            merged = True
+            continue
+        for index, text in enumerate(row):
+            first = bisect_right(firsts, cells.edges[index]) - 1
+            last = bisect_right(firsts, cells.edges[index + 1]) - 1
+            if last <= first:
+                return render_table(table.rows)  # a cell of no width: it would stand on the column of the next one
+            merges = cells.merges[index]
+            if merges & MERGED and line and not merges & MERGED_FIRST:
+                # a cell merged into the one before it: that one reaches to its end, and holds what it holds
+                column, _, before, held = line[-1]
+                line[-1] = (column, last - column, before, "\n".join(part for part in (held, text) if part))
+                merged = True
+                continue
+            merged = merged or last - first > 1 or bool(merges & MERGED_ABOVE)
+            line.append((first, last - first, merges, text))
+        placed.append(line)
+    if not merged:
+        return render_table(table.rows)
+    grid = TableGrid()
+    # column → the row and the width of the cell that cells below it are merged with. A cell is tied to the one above
+    # only when it is as wide: tied at another width, the span went down over the cell beside it (as in DOCX)
+    open_above: dict[int, tuple[int, int]] = {}
+    spans: dict[tuple[int, int], int] = {}
+    held: dict[tuple[int, int], str] = {}  # what a cell holds, with what the cells merged with it from below hold
+    for number, line in enumerate(placed):
+        starts = {column for column, *_ in line}
+        for column, columns, merges, text in line:
+            above = open_above.get(column)
+            if merges & MERGED_ABOVE and not merges & MERGED_DOWN_FIRST and above is not None and above[1] == columns:
+                spans[above[0], column] += 1
+                if text:
+                    held[above[0], column] = "\n".join(part for part in (held[above[0], column], text) if part)
+            else:
+                open_above[column] = (number, columns)
+                spans[number, column] = 1
+                held[number, column] = text
+        for column in [column for column in open_above if column not in starts]:
+            del open_above[column]
+    for number, line in enumerate(placed):
+        for column, columns, _, _ in line:
+            if (number, column) in spans:
+                grid.place(number, column, held[number, column], row_span=spans[number, column], col_span=columns)
+    drawn = grid.render(room=options.max_chars)
+    # (a table past what a grid may hold is cut at its foot: its rows are all written instead)
+    return render_table(table.rows) if grid.omitted_rows() else drawn
+
+
+def _rows_of_the_same_columns(table: DocTable, widest: int) -> bool:
+    """Whether the rows of a table (each with its cells defined) are the same columns: no cell is merged, every row has
+    as many cells or one cell as wide as the table, and every edge of a row lies between the edges before and after it
+    of all the rows. Such rows are drawn a little apart — by 60 to 450 twentieths of a point in real tables, more than
+    any distance two edges of one row are sure to keep — and their cells stand under each other all the same."""
+    if widest < 2 or any(len(cells.merges) not in (1, widest) or any(cells.merges) for cells in table.cells):
+        return False
+    whole = [cells.edges for cells in table.cells if len(cells.merges) == widest]
+    least = [min(edges[index] for edges in whole) for index in range(widest + 1)]
+    most = [max(edges[index] for edges in whole) for index in range(widest + 1)]
+    if any(least[index + 1] <= most[index] for index in range(widest)):
+        return False
+    return all(cells.edges[0] < least[1] and cells.edges[1] > most[widest - 1] for cells in table.cells if len(cells.merges) == 1)
+
+
 # The temporary marks of strike-through and scripts (`_inline`), which the length of a heading does not count
 _STRIKE_AND_SCRIPT_MARKS = dict.fromkeys(range(0x02, 0x07))
 
@@ -731,15 +841,15 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
         if marks_left >= 0:  # (the first mark that does not fit is the end of the marks, and of the counting)
             paragraph.mark = mark
     blocks = []
+    extraction = Extraction()
     for block in doc_blocks(content.paragraphs):
         if isinstance(block, tuple):
             level, text = block
             blocks.append(f"{'#' * level} {text}" if level else text)
         else:
-            blocks.append(render_table(block))
+            blocks.append(_doc_table(block, options, extraction))
     blocks += [escape_block_marks(inline(text)) for text in content.boxes]
     blocks += [f"[^{label}]: {escape_block_marks(inline(text))}" for label, text in content.notes if text]
-    extraction = Extraction()
     extraction.sections.append(Section(SectionKind.DOCUMENT, 1, join_blocks(blocks)))
     extraction.warnings.append(NATIVE_WARNING)
     return extraction
