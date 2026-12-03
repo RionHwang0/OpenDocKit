@@ -222,6 +222,9 @@ class _Line:
     # Every character of the line stands in what the document marks as no part of its content (`/Artifact`): a header, a
     # footer, a page number (`_pdf_margins._marked_keys`). Lines built from other lines leave it False.
     marked: bool = False
+    # A marked line that repeats on another page: not written with its page (`_pdf_margins._remove_repeated_margins`). It stays
+    # among the lines, so that the columns, the tables and the headings of the page are read as they were with it.
+    gone: bool = False
 
     @property
     def height(self) -> float:

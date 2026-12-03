@@ -687,7 +687,8 @@ def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBud
     _link_footnotes(pages)
     _keep_proven_line_ends(pages)
     for page in pages:
-        _mark_outline_headings(page.lines, outline.get(page.number - 1, []))
+        # not a line that goes as a header by its mark: the title it holds is looked for in the text of the page
+        _mark_outline_headings([line for line in page.lines if not line.gone], outline.get(page.number - 1, []))
     line_gap = _typical_line_gap(pages)
     # set for this document's headings and pages only, and put back whatever happens (`_dates_head_sections`)
     dates = _DATES_HEAD_SECTIONS.set(_dates_head_sections(pages, body_size, line_gap))
