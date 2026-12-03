@@ -58,6 +58,11 @@ _CHARS_MAX = 20_000_000
 # Paragraph properties: the operand sizes by the spra field of a sprm, and the sprms read
 _OPERAND = {0: 1, 1: 1, 2: 2, 3: 4, 4: 2, 5: 2, 7: 3}
 _SPRM_IN_TABLE, _SPRM_TTP, _SPRM_INNER_TTP = 0x2416, 0x2417, 0x244C
+_SPRM_INNER_CELL, _SPRM_DEPTH = 0x244B, 0x6649
+# How deep a table may stand in the cells of others and still be a table of its own: deeper, its paragraphs are those
+# of the cell around it
+_TABLE_DEPTH_MAX = 8
+INNER_CELL, INNER_ROW = 1, 2
 _SPRM_DEF_TABLE = 0xD608
 # sprms that change the cells a row was defined with: sprmTInsert, sprmTDelete, sprmTDxaCol, sprmTMerge, sprmTSplit,
 # sprmTVertMerge
@@ -118,6 +123,10 @@ class Paragraph:
     mark: str = ""
     # of the mark of a row: the cells the row is made of
     cells: "RowCells | None" = None
+    # how deep in tables the paragraph is (1 in a table, 2 in a table inside a cell …), and in a table inside a cell
+    # whether it ends a cell (`INNER_CELL`) or is the mark of a row (`INNER_ROW`): those are paragraph marks there
+    depth: int = 1
+    inner: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,9 +141,10 @@ class RowCells:
 @dataclass(slots=True)
 class DocTable:
     """A table of the main document: its rows of cells, and for each row the cells its mark defines (None for a row
-    that says nothing of them, or whose cells are not as many as it holds)."""
+    that says nothing of them, or whose cells are not as many as it holds). A cell is its text, or, when a table
+    stands in it, its paragraphs and tables in order."""
 
-    rows: list[list[str]]
+    rows: "list[list[str | tuple[str | DocTable, ...]]]"
     cells: list[RowCells | None]
 
 
@@ -400,6 +410,8 @@ class _Properties:
     ilvl: int | None = None
     # of the mark of a row: the cells the row is made of (`_row_cells`)
     cells: "RowCells | None" = None
+    depth: int = 1
+    inner: int = 0
 
 
 def _paragraph_properties(word: bytes, table: bytes, plcf: tuple[int, int], data: bytes = b"") -> list[tuple[int, int, _Properties]]:
@@ -444,17 +456,21 @@ def _papx(fkp: bytes, offset: int, data: bytes = b"") -> _Properties:
     if end - start < 2:
         return _Properties(0, False, False)
     istd = struct.unpack_from("<H", fkp, start)[0]
-    in_table, row_end, huge, ilfo, ilvl, cells = _table_sprms(fkp, start + 2, end)
+    in_table, row_end, huge, ilfo, ilvl, cells, inner, depth = _table_sprms(fkp, start + 2, end)
     if huge is not None and huge + 2 <= len(data):
         length = struct.unpack_from("<H", data, huge)[0]
-        more_in_table, more_row_end, _, more_ilfo, more_ilvl, more_cells = _table_sprms(data, huge + 2,
-                                                                                        min(huge + 2 + length, len(data)))
+        more_in_table, more_row_end, _, more_ilfo, more_ilvl, more_cells, more_inner, more_depth = _table_sprms(
+            data, huge + 2, min(huge + 2 + length, len(data)))
         in_table, row_end = in_table or more_in_table, row_end or more_row_end
+        inner, depth = max(inner, more_inner), (depth if more_depth is None else more_depth)
         ilfo, ilvl = (more_ilfo if ilfo is None else ilfo), (more_ilvl if ilvl is None else ilvl)
         # (what the Data stream says comes after what the page says: its cells are the row's, and what either does
         # not read of the cells leaves the row without them)
         cells = False if cells is False or more_cells is False else (more_cells or cells)
-    return _Properties(istd, in_table, row_end, ilfo, ilvl, (cells or None) if row_end else None)
+    if not inner and depth is None:  # (nearly every paragraph)
+        return _Properties(istd, in_table, row_end, ilfo, ilvl, (cells or None) if row_end else None)
+    return _Properties(istd, in_table, row_end, ilfo, ilvl, (cells or None) if row_end else None,
+                       min(max(depth or 1, 1), _TABLE_DEPTH_MAX + 1), inner)
 
 
 def _row_cells(operand: bytes) -> "RowCells | None":
@@ -476,13 +492,15 @@ def _row_cells(operand: bytes) -> "RowCells | None":
     return RowCells(edges, merges + (0,) * (count - held))
 
 
-def _table_sprms(buffer: bytes, at: int, end: int) -> "tuple[bool, bool, int | None, int | None, int | None, RowCells | None | bool]":
-    """(in a table, ends a row, offset of a huge PAPX in the Data stream, list, level in the list, the cells of the row)
-    from the paragraph sprms between `at` and `end`; None for what none of them sets. A row inside a cell of another
-    table (its mark an inner one), a row whose cells a sprm changes and one whose definition cannot be read have
-    False for their cells: they are said, and not read."""
-    in_table = row_end = inner = False
-    huge = ilfo = ilvl = cells = None
+def _table_sprms(buffer: bytes, at: int, end: int) -> (
+        "tuple[bool, bool, int | None, int | None, int | None, RowCells | None | bool, int, int | None]"):
+    """(in a table, ends a row, offset of a huge PAPX in the Data stream, list, level in the list, the cells of the
+    row, `INNER_CELL` or `INNER_ROW` for a paragraph that ends a cell or a row of a table inside a cell, how deep in
+    tables) from the paragraph sprms between `at` and `end`; None for what none of them sets. A row whose cells a sprm
+    changes and one whose definition cannot be read have False for their cells: they are said, and not read."""
+    in_table = row_end = changed = False
+    huge = ilfo = ilvl = cells = depth = None
+    inner = 0
     said = False
     while at + 2 <= end:
         sprm = struct.unpack_from("<H", buffer, at)[0]
@@ -505,13 +523,19 @@ def _table_sprms(buffer: bytes, at: int, end: int) -> "tuple[bool, bool, int | N
             in_table = bool(buffer[at])
         elif sprm in (_SPRM_TTP, _SPRM_INNER_TTP):
             row_end = row_end or bool(buffer[at])
-            inner = inner or (sprm == _SPRM_INNER_TTP and bool(buffer[at]))
+            if sprm == _SPRM_INNER_TTP and buffer[at]:
+                inner = INNER_ROW
+        elif sprm == _SPRM_INNER_CELL:
+            if buffer[at] and not inner:
+                inner = INNER_CELL
+        elif sprm == _SPRM_DEPTH:
+            depth = struct.unpack_from("<i", buffer, at)[0]
         elif sprm & 0x1C00 == 0x1400:  # a sprm of a table
             if sprm == _SPRM_DEF_TABLE:
                 cells = _row_cells(bytes(buffer[at + 2:at + operand]))
                 said = True
             elif sprm in _SPRMS_OF_CELLS:
-                inner = True  # (the cells are not as the row defined them: the row is read without them)
+                changed = True  # (the cells are not as the row defined them: the row is read without them)
         elif sprm == _SPRM_HUGE_PAPX:
             huge = struct.unpack_from("<I", buffer, at)[0]
         elif sprm == _SPRM_ILFO:
@@ -519,7 +543,7 @@ def _table_sprms(buffer: bytes, at: int, end: int) -> "tuple[bool, bool, int | N
         elif sprm == _SPRM_ILVL:
             ilvl = buffer[at]
         at += operand
-    return in_table, row_end, huge, ilfo, ilvl, False if inner or (said and cells is None) else cells
+    return in_table, row_end, huge, ilfo, ilvl, False if changed or (said and cells is None) else cells, inner, depth
 
 
 def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, _Properties]],
@@ -582,7 +606,10 @@ def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, 
         paragraphs.append(Paragraph(text=text, level=levels.get(properties.istd, 0),
                                     in_table=properties.in_table or char == "\x07", row_end=properties.row_end and char == "\x07",
                                     cell_end=char == "\x07", item=item,
-                                    cells=properties.cells if char == "\x07" else None))
+                                    # (the cells of a row: of the mark of a row, or of the paragraph that is the
+                                    # mark of a row of a table inside a cell — not of a mark that says it is both)
+                                    cells=properties.cells if (char == "\x07") != (properties.inner == INNER_ROW) else None,
+                                    depth=properties.depth, inner=properties.inner if char != "\x07" else 0))
     if first < len(characters):  # text after the last mark
         last = min(len(characters), len(offsets))
         written = looks.of(offsets, first, last, looks.style_at(offsets[last - 1])) if looks is not None and first < last else None
@@ -729,7 +756,7 @@ def _style_lists(table: bytes, stshf: tuple[int, int]) -> dict[int, tuple[int | 
     own: dict[int, tuple[int, int | None, int | None]] = {}
     for istd, _, kind, based_on, lists in _style_records(table, stshf):
         if kind == 1 and lists and lists[0][1] - lists[0][0] >= 2:
-            _, _, _, ilfo, ilvl, _ = _table_sprms(table, lists[0][0] + 2, lists[0][1])
+            _, _, _, ilfo, ilvl, *_ = _table_sprms(table, lists[0][0] + 2, lists[0][1])
             own[istd] = (based_on, ilfo, ilvl)
     given: dict[int, tuple[int | None, int | None]] = {}
 
@@ -1200,59 +1227,91 @@ def _shown_paragraphs(parts: list[str], links: bool = True, looks: "_Looks | Non
     return shown
 
 
+class _OpenTable:
+    """A table being read: its rows so far, the cells of the row being read and the parts of the cell being read."""
+
+    __slots__ = ("rows", "defined", "row", "cell")
+
+    def __init__(self) -> None:
+        self.rows: list[list[str | tuple[str | DocTable, ...]]] = []
+        self.defined: list[RowCells | None] = []
+        self.row: list[str | tuple[str | DocTable, ...]] = []
+        self.cell: list[str | DocTable] = []
+
+    def end_cell(self, *, whole: bool = False) -> None:
+        """The parts read are a cell of the row: its text, or its paragraphs and tables when a table stands in it."""
+        parts, self.cell = self.cell, []
+        if all(isinstance(part, str) for part in parts):
+            self.row.append("\n".join(part for part in parts if part or whole))
+        else:
+            self.row.append(tuple(part for part in parts if part))
+
+    def end_row(self, cells: RowCells | None = None) -> None:
+        self.rows.append(self.row)
+        self.defined.append(cells if cells is not None and len(cells.merges) == len(self.row) else None)
+        self.row = []
+
+    def ended(self) -> "DocTable | None":
+        """The table, once nothing more of it comes: what was read of a row without its mark is a row."""
+        if self.cell:
+            self.end_cell()
+        if self.row:
+            self.end_row()
+        return DocTable(self.rows, self.defined) if self.rows else None
+
+
 def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | DocTable]:
     """The blocks of the document in order: a paragraph as (heading level, 0 for none, text), or a table.
     A cell holds the paragraphs up to its cell mark; a row ends at the mark of the row (TTP), whose own paragraph is no
-    cell."""
+    cell. A table inside a cell is read the same way from the paragraphs that say they are deeper (sprmPItap) — its
+    cells end at the paragraphs marked so (sprmPFInnerTableCell), its rows at those marked as their marks
+    (sprmPFInnerTtp) — and is a part of the cell it stands in
+    (Pinned by: test_legacy_native.py::TestTablesInCells)."""
     blocks: list[tuple[int, str] | DocTable] = []
-    rows: list[list[str]] = []
-    defined: list[RowCells | None] = []
-    row: list[str] = []
-    cell: list[str] = []
+    open_tables: list[_OpenTable] = []  # the table being read, and those inside a cell of the one before
 
     def written(paragraph: Paragraph) -> str:
         # the mark of a list item stands before its text; a paragraph of nothing has none
         text = paragraph.text.strip()
         return paragraph.mark + text if text and paragraph.mark else text
 
-    def end_row(cells: RowCells | None = None) -> None:
-        nonlocal row
-        rows.append(row)
-        defined.append(cells if cells is not None and len(cells.merges) == len(row) else None)
-        row = []
-
-    def end_table() -> None:
-        nonlocal rows, defined
-        if rows:
-            blocks.append(DocTable(rows, defined))
-            rows, defined = [], []
+    def end_tables(depth: int) -> None:
+        """End the tables deeper than `depth`: each is a part of the cell it stands in, the outermost a block."""
+        while len(open_tables) > depth:
+            table = open_tables.pop().ended()
+            if table is not None:
+                (open_tables[-1].cell if open_tables else blocks).append(table)
 
     for paragraph in paragraphs:
         if paragraph.in_table:
-            if paragraph.row_end:
-                if cell:
-                    row.append("\n".join(cell))
-                    cell = []
-                if row:
-                    end_row(paragraph.cells)
-            elif paragraph.cell_end:
-                cell.append(written(paragraph))
-                row.append("\n".join(part for part in cell if part))
-                cell = []
+            depth = paragraph.depth if paragraph.depth <= _TABLE_DEPTH_MAX else len(open_tables) or 1
+            end_tables(depth)
+            while len(open_tables) < depth:
+                open_tables.append(_OpenTable())
+            table = open_tables[-1]
+            if depth > 1:
+                if paragraph.inner == INNER_ROW:
+                    if table.cell:
+                        table.end_cell()
+                    if table.row:
+                        table.end_row(paragraph.cells)
+                else:
+                    table.cell.append(written(paragraph))
+                    if paragraph.inner == INNER_CELL:
+                        table.end_cell()
+            elif paragraph.row_end:
+                if table.cell:
+                    table.end_cell(whole=True)
+                if table.row:
+                    table.end_row(paragraph.cells)
             else:
-                cell.append(written(paragraph))
+                table.cell.append(written(paragraph))
+                if paragraph.cell_end:
+                    table.end_cell()
             continue
-        if row or cell:
-            row.append("\n".join(part for part in cell if part)) if cell else None
-            end_row()
-            cell = []
-        end_table()
+        end_tables(0)
         text = written(paragraph)
         if text:
             blocks.append((min(paragraph.level, 6), text))
-    if cell:
-        row.append("\n".join(part for part in cell if part))
-    if row:
-        end_row()
-    end_table()
+    end_tables(0)
     return blocks

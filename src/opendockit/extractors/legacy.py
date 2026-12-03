@@ -675,18 +675,88 @@ _DOC_EDGE_TOLERANCE = 60
 
 
 def _doc_table(table: DocTable, options: ConvertOptions, extraction: Extraction) -> str:
-    """A table of a `.doc` drawn: as its rows of cells when no cell is merged, and else with each cell over the columns
-    and rows it covers. The columns of the table are the edges of the cells of all its rows (a cell that passes an
-    edge of another row covers two columns: Word merges cells along a row by making one wide cell), and a cell merged
-    with the one above (`MERGED_ABOVE`) is part of the nearest cell above that begins at its edge and is not one
-    itself. A table with a row that does not say what its cells are is drawn as its rows, and so is one with a cell
-    of no width or one the grid would not draw whole: no text of a cell is lost to the drawing."""
-    if any(cells is None for cells in table.cells):
+    """A table of a `.doc` drawn: as its rows of cells when no cell is merged and no table stands in a cell, and else
+    on a grid, each cell over the columns and rows it covers (`_doc_cells`) and a table inside a cell handed to the
+    grid of the table around it, as DOCX hands it (`TableGrid.embed`): it was the lines of that cell, one cell of it a
+    line. A table a grid would not draw whole is drawn as its rows: no text of a cell is lost to the drawing."""
+    if any(len(row) > 1 for row in table.rows):
+        table = _doc_table_without_boxes(table)
+    cells = _doc_cells(table)
+    if cells is None and all(isinstance(cell, str) for row in table.rows for cell in row):
         return render_table(table.rows)
+    grids: list[TableGrid] = []
+    drawn = _doc_grid(table, cells, grids).render(room=options.max_chars)
+    # (a table past what a grid may hold is cut at its foot: its rows are all written instead)
+    return render_table(_doc_rows_of_text(table)) if any(grid.omitted_rows() for grid in grids) else drawn
+
+
+_DocParts = tuple["str | DocTable", ...]
+
+
+def _doc_table_without_boxes(table: DocTable) -> DocTable:
+    """A table of several columns with each table of one column in its cells as the paragraphs of the cell: such a
+    table is a box around them, the grid would write it as their lines too, and a cell of lines alone leaves the table
+    around it the Markdown table it was."""
+    def lines(parts: _DocParts) -> _DocParts:
+        found: list[str | DocTable] = []
+        for part in parts:
+            if isinstance(part, str) or any(len(row) > 1 for row in part.rows):
+                found.append(part if isinstance(part, str) else _doc_table_without_boxes(part))
+            else:
+                found += [line for row in part.rows for cell in row for line in lines(_doc_parts(cell))]
+        return tuple(found)
+
+    rows: list[list[str | _DocParts]] = []
+    for row in table.rows:
+        cells: list[str | _DocParts] = []
+        for cell in row:
+            if not isinstance(cell, str):
+                cell = lines(cell)
+                if all(isinstance(part, str) for part in cell):
+                    cell = "\n".join(part for part in cell if part)
+            cells.append(cell)
+        rows.append(cells)
+    return DocTable(rows, table.cells)
+
+
+def _doc_grid(table: DocTable, cells: "list[tuple[int, int, _DocParts, int, int]] | None", grids: list[TableGrid]) -> TableGrid:
+    """The grid of a table, the tables in its cells on grids of their own that it holds; `grids` gets every one."""
+    grid = TableGrid()
+    grids.append(grid)
+    if cells is None:  # (no cell is merged: each cell under the one above it)
+        cells = [(number, column, (cell,) if isinstance(cell, str) else cell, 1, 1)
+                 for number, row in enumerate(table.rows) for column, cell in enumerate(row)]
+    for number, column, parts, rows, columns in cells:
+        text = "\n".join(filter(None, (part if isinstance(part, str) else grid.embed(_doc_grid(part, _doc_cells(part), grids))
+                                       for part in parts)))
+        grid.place(number, column, text, row_span=rows, col_span=columns)
+    return grid
+
+
+def _doc_rows_of_text(table: DocTable) -> list[list[str]]:
+    """The rows of a table with a table inside a cell as the lines of that cell, one cell of it a line."""
+    def text(cell: "str | _DocParts") -> str:
+        if isinstance(cell, str):
+            return cell
+        return "\n".join(filter(None, (part if isinstance(part, str)
+                                       else "\n".join(filter(None, (text(inner) for row in part.rows for inner in row)))
+                                       for part in cell)))
+    return [[text(cell) for cell in row] for row in table.rows]
+
+
+def _doc_cells(table: DocTable) -> "list[tuple[int, int, _DocParts, int, int]] | None":
+    """Where the cells of a table stand when some are merged — (row, column, the parts of the cell, rows covered,
+    columns covered) — and None when none is: the table is its rows of cells. The columns of the table are the edges
+    of the cells of all its rows (a cell that passes an edge of another row covers two columns: Word merges cells along
+    a row by making one wide cell), and a cell merged with the one above (`MERGED_ABOVE`) is part of the nearest cell
+    above that begins at its edge and is not one itself. A table with a row that does not say what its cells are is
+    its rows, and so is one with a cell of no width."""
+    if any(cells is None for cells in table.cells):
+        return None
     widest = max(len(row) for row in table.rows)
     same_columns = _rows_of_the_same_columns(table, widest)
     if same_columns and all(len(row) == widest for row in table.rows):
-        return render_table(table.rows)
+        return None
     # Edges near each other are one edge of the table, drawn a little apart in two rows — unless they are the two edges
     # of a cell, however narrow
     narrow = {(left, right) for cells in table.cells for left, right in zip(cells.edges, cells.edges[1:], strict=False)
@@ -698,58 +768,57 @@ def _doc_table(table: DocTable, options: ConvertOptions, extraction: Extraction)
             firsts.append(value)
             group = []
         group.append(value)
-    placed: list[list[tuple[int, int, int, str]]] = []  # of each row: (column, columns covered, merges, text)
+    placed: list[list[tuple[int, int, int, _DocParts]]] = []  # of each row: (column, columns covered, merges, parts)
     merged = False
     for row, cells in zip(table.rows, table.cells, strict=True):
-        line: list[tuple[int, int, int, str]] = []
+        line: list[tuple[int, int, int, _DocParts]] = []
         if same_columns:  # each cell under the one above it, and the one cell of a row over them all
-            placed.append([(index, 1, 0, text) for index, text in enumerate(row)] if len(row) > 1 else [(0, widest, 0, row[0])])
+            placed.append([(index, 1, 0, _doc_parts(cell)) for index, cell in enumerate(row)] if len(row) > 1
+                          else [(0, widest, 0, _doc_parts(row[0]))])
             merged = True
             continue
-        for index, text in enumerate(row):
+        for index, cell in enumerate(row):
             first = bisect_right(firsts, cells.edges[index]) - 1
             last = bisect_right(firsts, cells.edges[index + 1]) - 1
             if last <= first:
-                return render_table(table.rows)  # a cell of no width: it would stand on the column of the next one
+                return None  # a cell of no width: it would stand on the column of the next one
             merges = cells.merges[index]
             if merges & MERGED and line and not merges & MERGED_FIRST:
                 # a cell merged into the one before it: that one reaches to its end, and holds what it holds
-                column, _, before, held = line[-1]
-                line[-1] = (column, last - column, before, "\n".join(part for part in (held, text) if part))
+                column, _, before, held_before = line[-1]
+                line[-1] = (column, last - column, before, held_before + _doc_parts(cell))
                 merged = True
                 continue
             merged = merged or last - first > 1 or bool(merges & MERGED_ABOVE)
-            line.append((first, last - first, merges, text))
+            line.append((first, last - first, merges, _doc_parts(cell)))
         placed.append(line)
     if not merged:
-        return render_table(table.rows)
-    grid = TableGrid()
+        return None
     # column → the row and the width of the cell that cells below it are merged with. A cell is tied to the one above
     # only when it is as wide: tied at another width, the span went down over the cell beside it (as in DOCX)
     open_above: dict[int, tuple[int, int]] = {}
     spans: dict[tuple[int, int], int] = {}
-    held: dict[tuple[int, int], str] = {}  # what a cell holds, with what the cells merged with it from below hold
+    held: dict[tuple[int, int], _DocParts] = {}  # what a cell holds, with what the cells merged with it from below hold
     for number, line in enumerate(placed):
         starts = {column for column, *_ in line}
-        for column, columns, merges, text in line:
+        for column, columns, merges, parts in line:
             above = open_above.get(column)
             if merges & MERGED_ABOVE and not merges & MERGED_DOWN_FIRST and above is not None and above[1] == columns:
                 spans[above[0], column] += 1
-                if text:
-                    held[above[0], column] = "\n".join(part for part in (held[above[0], column], text) if part)
+                held[above[0], column] += parts
             else:
                 open_above[column] = (number, columns)
                 spans[number, column] = 1
-                held[number, column] = text
+                held[number, column] = parts
         for column in [column for column in open_above if column not in starts]:
             del open_above[column]
-    for number, line in enumerate(placed):
-        for column, columns, _, _ in line:
-            if (number, column) in spans:
-                grid.place(number, column, held[number, column], row_span=spans[number, column], col_span=columns)
-    drawn = grid.render(room=options.max_chars)
-    # (a table past what a grid may hold is cut at its foot: its rows are all written instead)
-    return render_table(table.rows) if grid.omitted_rows() else drawn
+    return [(number, column, held[number, column], spans[number, column], columns)
+            for number, line in enumerate(placed) for column, columns, _, _ in line if (number, column) in spans]
+
+
+def _doc_parts(cell: "str | _DocParts") -> _DocParts:
+    """A cell as its parts: its text if it has any, or its paragraphs and tables."""
+    return ((cell,) if cell else ()) if isinstance(cell, str) else cell
 
 
 def _rows_of_the_same_columns(table: DocTable, widest: int) -> bool:

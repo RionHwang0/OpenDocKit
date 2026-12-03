@@ -880,6 +880,8 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     """A Word 97-2003 document ([MS-DOC]) built in memory: each (text, istd, kind) is one paragraph of the main text in
     the style `istd` (the style of built-in identifier `styles[istd]`: 1 to 9 are the headings), ended by a paragraph
     mark, or for `kind` "cell" by a cell mark, or for "row" by the mark of a row (an empty paragraph with the TTP sprm).
+    A kind that ends in a digit is of a table inside a cell, as deep as the digit says ("in2", "cell2", "row2"): its
+    marks are paragraph marks with the sprms that say what they are.
     `\\x02` in a text is the reference of the next of `footnotes`. With `word6` a Word 6.0 / 95 file of the text only (in
     `encoding`, with the language `lid`); with `utf16` the text is one UTF-16 piece; with `huge_rows` the TTP sprm of each
     row mark is in the Data stream, where sprmPHugePapx points, as Word writes the marks of wide tables.
@@ -920,9 +922,22 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     for paragraph_text, istd, kind in paragraphs:
         size = (len(paragraph_text.encode("utf-16-le")) + 2) if utf16 else len(paragraph_text) + 1
         grpprl = _doc_item_sprms((items or {}).get(len(runs)))
+        deep = int(kind[-1]) if kind[-1].isdigit() else 0  # ("cell2": the end of a cell of a table inside a cell)
+        kind = kind.rstrip("0123456789")
         if kind in ("cell", "row", "in"):
             grpprl += struct.pack("<HB", 0x2416, 1)
+        if deep:
+            grpprl += struct.pack("<Hi", 0x6649, deep)
+            grpprl += struct.pack("<HB", 0x244B, 1) if kind in ("cell", "row") else b""
         defined = on_page = b""
+        if kind == "row" and deep:
+            grpprl += struct.pack("<HB", 0x244C, 1)
+            if row_cells and len(runs) in row_cells:
+                edges, *more = row_cells[len(runs)]
+                content = bytes([len(edges) - 1]) + struct.pack(f"<{len(edges)}h", *edges)
+                content += b"".join(struct.pack("<H", merge) + bytes(18) for merge in (more[0] if more else ()))
+                grpprl += struct.pack("<HH", 0xD608, len(content) + 1) + content
+            kind = "inner row"
         if kind == "row" and row_cells and len(runs) in row_cells:
             edges, *more = row_cells[len(runs)]
             content = bytes([len(edges) - 1]) + struct.pack(f"<{len(edges)}h", *edges)
