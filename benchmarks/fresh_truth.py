@@ -15,28 +15,37 @@ small part of the text. The tools are then given the PDF with its tags taken out
 
 from collections import Counter
 from dataclasses import dataclass, field
-from html import escape
+from html import escape, unescape
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
+import unicodedata
 
 
-_ELEMENT = re.compile(r"^( *)([A-Za-z][A-Za-z0-9_]*)(?: \((?:block|inline)\))?(?: \[.*\])?:?$")
+# `Type "title" <id> r2 (block) ["alternate text"]:` - every part after the type is optional (Poppler's pdfinfo.cc)
+_ELEMENT = re.compile(r'^( *)([A-Za-z][A-Za-z0-9_]*)(?: ".*?")?(?: <[^>]*>)?(?: r\d+)?(?: \((?:block|inline)\))?(?: \[.*)?:?$')
+_ALT_OPEN = re.compile(r' \["')
+_BULLET = re.compile(r"^(?:[^\w\s(\[\"'#]|[-o]\s)")
 _OBJECT = re.compile(r"^ *Object \d+ \d+$")
 _HEADING = re.compile(r"^H([1-6])?$")
 _WORD = re.compile(r"\w+")
+_LETTER = re.compile(r"[^\W_]")
 _SPACES = re.compile(r"\s+")
 # Elements that only hold others. Anything else that holds no block is one paragraph.
 _BLOCKS = {"P", "L", "Table", "H", "H1", "H2", "H3", "H4", "H5", "H6"}
 _ROW_GROUPS = {"THead", "TBody", "TFoot"}
 TIMEOUT = 60
 # What a reference must meet (`problems`). The numbers were set before any tool was run on a drawn document.
-WORDS_MIN = 50                 # fewer words say little
-TREE_HOLDS_PAGE_MIN = 0.85     # of the words pdftotext reads, the share the tree holds (page headers are no part of it)
-PAGE_HOLDS_TREE_MIN = 0.98     # of the words of the tree, the share pdftotext reads
+# Text is counted in letters and digits, not in words: a script written without spaces has no words to count.
+LETTERS_MIN = 300              # less text says little
+TREE_HOLDS_PAGE_MIN = 0.85     # of the letters pdftotext reads, the share the tree holds (page headers are no part of it)
+PAGE_HOLDS_TREE_MIN = 0.98     # of the letters of the tree, the share pdftotext reads
 HEADING_SHARE_MAX = 1 / 3      # a document tagged as headings throughout says nothing about headings
+HEADINGS_MIN = 3               # one or two tagged headings are a title, not an outline: they are written as paragraphs
+SPAN_MAX = 200                 # a cell that says it covers more is not believed
+DEPTH_MAX = 200                # a tree nested deeper is not read
 
 
 @dataclass
@@ -50,10 +59,11 @@ class Element:
         parts: list[str] = []
         for child in self.children:
             if isinstance(child, str):
+                # the pieces of one element follow each other as the page wrote them, spaces included: 'Sit' 'io' is 'Sitio'
                 parts.append(child)
             elif child.kind != "Figure":
-                parts.append(child.text())
-        return _SPACES.sub(" ", " ".join(parts)).strip()
+                parts.append(" " + child.text() + " ")
+        return _SPACES.sub(" ", "".join(parts)).strip()
 
     def holds_block(self) -> bool:
         return any(isinstance(child, Element) and (child.kind in _BLOCKS or child.holds_block()) for child in self.children)
@@ -70,6 +80,11 @@ def structure(pdf: Path) -> Element | None:
     return parse(listing.stdout.decode("utf-8", "replace"))
 
 
+def _is_line_of_the_listing(line: str) -> bool:
+    stripped = line.strip()
+    return not stripped or stripped.startswith(('"', "/")) or bool(_OBJECT.match(line) or _ELEMENT.match(line))
+
+
 def parse(listing: str) -> Element | None:
     root = Element("Root")
     open_elements: list[tuple[int, Element]] = [(-1, root)]
@@ -81,23 +96,34 @@ def parse(listing: str) -> Element | None:
         stripped = line.strip()
         if not stripped or _OBJECT.match(line):
             continue
+        indent = len(line) - len(line.lstrip(" "))
         if stripped.startswith('"'):
-            # the text of a piece of content, between quotes; it may run over lines
-            while (len(stripped) < 2 or not stripped.endswith('"')) and index < len(lines):
+            # the text of a piece of content, between quotes; it may run over lines and hold quotes itself, so it ends
+            # at a closing quote that a line of the listing follows
+            while not (len(stripped) > 1 and stripped.endswith('"') and (index >= len(lines) or _is_line_of_the_listing(lines[index]))) \
+                    and index < len(lines):
                 stripped += "\n" + lines[index].strip()
                 index += 1
+            while open_elements[-1][0] >= indent:  # text belongs to the element it is indented under
+                open_elements.pop()
             open_elements[-1][1].children.append(stripped[1:-1] if stripped.endswith('"') and len(stripped) > 1 else stripped[1:])
             continue
         if stripped.startswith("/"):
             name, _, value = stripped[1:].partition(" ")
             open_elements[-1][1].attributes.setdefault(name, value)
             continue
+        if _ALT_OPEN.search(line):  # an alternate text may run over lines too
+            while not line.rstrip().endswith(('"]', '"]:')) and index < len(lines):
+                line += " " + lines[index].strip()
+                index += 1
         match = _ELEMENT.match(line)
         if match is None:
             continue
         depth = len(match.group(1))
         while open_elements[-1][0] >= depth:
             open_elements.pop()
+        if len(open_elements) > DEPTH_MAX:
+            return None
         element = Element(match.group(2))
         open_elements[-1][1].children.append(element)
         open_elements.append((depth, element))
@@ -106,7 +132,7 @@ def parse(listing: str) -> Element | None:
 
 def _span(cell: Element, name: str) -> int:
     try:
-        return max(1, min(int(cell.attributes.get(name, "1")), 1000))
+        return max(1, min(int(cell.attributes.get(name, "1")), SPAN_MAX))
     except ValueError:
         return 1
 
@@ -140,6 +166,8 @@ def _rows(table: Element) -> list[list[Element]] | None:
 
 def _grid_width(rows: list[list[Element]]) -> int | None:
     """How many columns the rows fill, each to the same width once merged cells are laid out; None when they do not."""
+    if sum(_span(cell, "RowSpan") * _span(cell, "ColSpan") for cells in rows for cell in cells) > 200_000:
+        return None
     taken: dict[tuple[int, int], bool] = {}
     widths = []
     for number, cells in enumerate(rows):
@@ -157,6 +185,9 @@ def _grid_width(rows: list[list[Element]]) -> int | None:
     return widths[0]
 
 
+_HEADING_MARK = re.compile(r"^#+ ")
+
+
 class Reference:
     """The Markdown of one tree, with what `problems` needs to know about it."""
 
@@ -166,7 +197,11 @@ class Reference:
         self.heading_words = 0
         self.tables = 0
         self.ragged_tables = 0
+        self.bullet_headings = 0
         self._walk(root)
+        if 0 < self.headings < HEADINGS_MIN:
+            self.blocks = [_HEADING_MARK.sub("", block) for block in self.blocks]
+            self.headings = self.heading_words = 0
         self.markdown = "\n\n".join(self.blocks) + "\n"
 
     def _paragraph(self, text: str) -> None:
@@ -183,6 +218,7 @@ class Reference:
             elif _HEADING.match(child.kind):
                 text = child.text()
                 if text:
+                    self.bullet_headings += bool(_BULLET.match(text))
                     self.headings += 1
                     self.heading_words += len(_WORD.findall(text))
                     self.blocks.append("#" * int(_HEADING.match(child.kind).group(1) or 1) + " " + text)
@@ -198,8 +234,8 @@ class Reference:
         width = _grid_width(rows) if rows else None
         if rows is None or (rows and width is None):
             self.ragged_tables += 1
-        if not rows or width is None or width < 2 or len(rows) < 2:
-            # no grid of two rows and two columns: its text is read as the paragraphs it is
+        if not rows or width is None or width < 2:
+            # one column is a box around paragraphs, whatever drew it: its text is read as the paragraphs it is
             self._walk(table)
             return
         self.tables += 1
@@ -215,24 +251,29 @@ class Reference:
         self.blocks.append("\n".join(lines))
 
 
-def page_words(pdf: Path) -> Counter[str] | None:
-    """The words `pdftotext` reads on the pages."""
+def letters(text: str) -> Counter[str]:
+    """The letters and digits of a text, each as often as it stands there, in one form (NFKC, lower case)."""
+    return Counter(_LETTER.findall(unicodedata.normalize("NFKC", text).lower()))
+
+
+def page_letters(pdf: Path) -> Counter[str] | None:
+    """The letters `pdftotext` reads on the pages."""
     try:
         text = subprocess.run(["pdftotext", "-enc", "UTF-8", str(pdf), "-"], capture_output=True, timeout=TIMEOUT, check=False)
     except (OSError, subprocess.TimeoutExpired):
         return None
     if text.returncode != 0:
         return None
-    return Counter(word.lower() for word in _WORD.findall(text.stdout.decode("utf-8", "replace")))
+    return letters(text.stdout.decode("utf-8", "replace"))
 
 
 def problems(reference: Reference, page: Counter[str] | None) -> list[str]:
     """Why the reference is not used; empty when it is. Nothing here looks at what a converter wrote."""
     found = []
-    tree = Counter(word.lower() for word in _WORD.findall(re.sub(r"<[^>]+>", " ", reference.markdown)))
+    tree = letters(unescape(re.sub(r"<[^>]+>", " ", reference.markdown)))
     total = sum(tree.values())
-    if total < WORDS_MIN:
-        found.append("few words")
+    if total < LETTERS_MIN:
+        found.append("little text")
     if page is None:
         found.append("pages not read")
     elif total and sum(page.values()):
@@ -245,7 +286,9 @@ def problems(reference: Reference, page: Counter[str] | None) -> list[str]:
         found.append("no text")
     if reference.ragged_tables:
         found.append("table is no grid")
-    if total and reference.heading_words / total > HEADING_SHARE_MAX:
+    if reference.bullet_headings:
+        found.append("list items tagged as headings")
+    if total and reference.heading_words / max(1, len(_WORD.findall(reference.markdown))) > HEADING_SHARE_MAX:
         found.append("headings throughout")
     return found
 
@@ -259,7 +302,7 @@ def main() -> None:
     reference = Reference(root)
     if len(sys.argv) > 2:
         Path(sys.argv[2]).write_text(reference.markdown, encoding="utf-8")
-    print(json.dumps({"problems": problems(reference, page_words(pdf)), "headings": reference.headings, "tables": reference.tables}))
+    print(json.dumps({"problems": problems(reference, page_letters(pdf)), "headings": reference.headings, "tables": reference.tables}))
 
 
 if __name__ == "__main__":

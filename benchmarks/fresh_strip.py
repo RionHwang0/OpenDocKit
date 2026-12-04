@@ -3,9 +3,11 @@
     python fresh_strip.py <tagged.pdf> <out.pdf>
 
 The structure tree goes, and with it what points into it: the mark of a tagged document, the parent tree keys of the
-pages, the role of every marked-content sequence in the content streams (`/H1 <</MCID 3>> BDC` becomes
-`/Span <<>> BDC`). What changes the text itself stays: `/ActualText`, and optional content (`/OC`), which decides what
-is shown. The pages draw what they drew. Exit status 1 when the file cannot be rewritten; `same_text` then tells
+pages, and every marked-content sequence in the content streams (`/H1 <</MCID 3>> BDC` ... `EMC` loses its two
+operators, so not even where a piece of content began is left). What changes the text itself stays: a sequence with
+`/ActualText` (as `/Span`), and optional content (`/OC`), which decides what is shown. The outline goes too: an
+office program writes it from the same headings the reference is made of, so it is the answer left in the file.
+The pages draw what they drew. Exit status 1 when the file cannot be rewritten; `same_text` then tells
 whether Poppler still reads the same words, and a document that fails either is left out of the round.
 """
 
@@ -37,21 +39,31 @@ def _plain_properties(operand: object, resources: object) -> pikepdf.Dictionary:
 
 def _rewritten(holder: object, resources: object) -> bytes:
     instructions = []
+    kept: list[bool] = []  # of the sequences that are open, which keep their operators
     for instruction in pikepdf.parse_content_stream(holder):
         if isinstance(instruction, pikepdf.ContentStreamInstruction):
             operator, operands = str(instruction.operator), list(instruction.operands)
-            if operator == "BMC" and operands:
-                instruction = pikepdf.ContentStreamInstruction([pikepdf.Name.Span], instruction.operator)
-            elif operator == "BDC" and len(operands) == 2 and str(operands[0]) != "/OC":
-                instruction = pikepdf.ContentStreamInstruction([pikepdf.Name.Span, _plain_properties(operands[1], resources)],
-                                                               instruction.operator)
+            if operator == "BMC":
+                kept.append(False)
+                continue
+            if operator == "BDC" and len(operands) == 2:
+                if str(operands[0]) == "/OC":
+                    kept.append(True)
+                else:
+                    plain = _plain_properties(operands[1], resources)
+                    kept.append(len(plain.keys()) > 0)
+                    if not kept[-1]:
+                        continue
+                    instruction = pikepdf.ContentStreamInstruction([pikepdf.Name.Span, plain], instruction.operator)
+            elif operator == "EMC" and kept and not kept.pop():
+                continue
         instructions.append(instruction)
     return pikepdf.unparse_content_stream(instructions)
 
 
 def strip(source: Path, target: Path) -> None:
     with pikepdf.open(source) as pdf:
-        for key in ("/StructTreeRoot", "/MarkInfo"):
+        for key in ("/StructTreeRoot", "/MarkInfo", "/Outlines"):
             if key in pdf.Root:
                 del pdf.Root[key]
         seen: set[tuple[int, int]] = set()
@@ -66,6 +78,10 @@ def strip(source: Path, target: Path) -> None:
                 if isinstance(annotation, pikepdf.Dictionary) and "/StructParent" in annotation:
                     del annotation["/StructParent"]
         pdf.save(target)
+    with pikepdf.open(target) as written:  # nothing of the tree may be left behind
+        for item in written.objects:
+            if isinstance(item, pikepdf.Dictionary) and (item.get("/Type") == "/StructElem" or "/SE" in item):
+                raise ValueError("structure left in the file")
 
 
 def _strip_forms(pdf: pikepdf.Pdf, resources: object, seen: set[tuple[int, int]]) -> None:

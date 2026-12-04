@@ -11,7 +11,7 @@ on:
         options: [all, cases, corpus, pdfbench, twins, pairs, fresh]
         default: all
       seed:
-        description: "Fresh round: 'drand' draws it from the public randomness beacon now; hex digits draw a past round again"
+        description: "Fresh round: 'drand:<round>' for the beacon round named beforehand in benchmarks/ROUNDS.md; 'drand' or hex digits for a trial"
         type: string
         default: drand
       opendockit:
