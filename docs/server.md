@@ -120,7 +120,7 @@ Known accepted gap: for a DOCX with a large empty XML, lxml reports running out 
 
 Fixed: **CPU in the image description step.** Each picture judged decorative (SKIP) used to use up headroom of the limit check as if it had added three characters, so in a document just under the limit the whole text was assembled again every few pictures (10,000 pictures blocked the event loop for 245 s). An erased picture now counts as adding nothing (`converter.image_length_bound` returns 0 for it), and description assembles the document only when a picture that really adds text uses the headroom up.
 
-**Legacy `.doc` and `.ppt`.** These start LibreOffice from inside the worker, with its own fixed limit of 60 seconds — below
+**Legacy `.doc` and `.ppt`.** Where LibreOffice is installed these start it from inside the worker, with its own fixed limit of 60 seconds — below
 the 2-minute default, so the conversion normally ends with its own `document_too_large` error. If you set `timeout` below
 60 seconds the worker is killed first; on Linux and macOS a small guard process then ends LibreOffice and removes its
 temporary folder, and on Windows a job object ends it and a guard process removes the folder. On Linux, LibreOffice

@@ -37,7 +37,7 @@ The MCP server (`opendockit-mcp`) reads files from the machine it runs on, for t
 talked into asking for other files. The server returns what a document says, including any sentence in it that is
 addressed to the agent; it does not, and cannot, tell instructions from content.
 
-Legacy `.doc` and `.ppt` files are converted by LibreOffice, started as a local process when it is installed. Macros,
+Legacy `.doc` and `.ppt` files are converted by LibreOffice, started as a local process when it is installed; otherwise, and with `OPENDOCKIT_SOFFICE=` set empty, they are read in Python and no process is started. Macros,
 linked content and network access are switched off through its settings, but that is configuration, not a sandbox:
 when such files come from the public, run conversions in a container without network access and keep LibreOffice
 patched, or switch the bridge off by setting `OPENDOCKIT_SOFFICE=` (empty). See

@@ -84,7 +84,8 @@ This page lists what OpenDocKit does not restore, restores only approximately, o
   - A row in which only one cell other than the first column is filled (a subtotal amount) stays in the table.
   - Two adjoining tables with different column counts are split where the columns stop matching.
   - A table inside one column of a two-column page is found by the same criteria.
-  - Anything sparser becomes line-by-line text.
+  - Anything sparser becomes line-by-line text, except a price list (an item, its description under it, its price far
+    to the right), a list of names with one right-aligned column of amounts, and a slide's table whose rows stand apart.
   - If every data row has a wide cell exceeding 1/4 of the page width (a long "remarks" column and the like), the rows are not turned into a table; each row becomes one line with values joined by spaces.
 - **Cells of a ruled table filled only with color, without text** (Gantt-style schedules) are marked `■`. Whole-row and whole-column shading, header shading, light gray cells, and scattered highlighted cells without adjacent filled cells are not marked. A schedule bar spanning the whole period, or a light gray bar, can therefore come out as empty cells.
 - **A box with only an outer border and horizontal lines, no vertical lines** (an equation cell of a form and the like) cannot be read as a table; it is read as body flow and words are broken per cell. If the original DOCX or HWP exists, that gives a better result. In a three-line table whose cells have zero top and bottom padding, a row whose values are top- or bottom-aligned can have the wrapped first-cell line split off.
@@ -95,9 +96,11 @@ This page lists what OpenDocKit does not restore, restores only approximately, o
 
 ### Text and reading order
 
-- **Headings** are told from the body by size (1.15 times the body size or more) and weight (a short bold paragraph at
-  about the body size). A short bold label standing alone at the body size, such as a question of a form, can come out
-  as a heading; a heading that differs from the body only by its font family or colour does not.
+- **Headings** are the lines the document's outline names, and otherwise are told from the body by size (1.15 times
+  the body size or more), by weight (a short bold paragraph at about the body size), or as a numbered section title set
+  apart by capitals, a bold or slanted face or a place in the middle. A short bold label standing alone at the body
+  size, such as a question of a form, can come out as a heading; a heading the outline does not name that differs from
+  the body only by its font family or colour does not, and a line that is only a date is body text.
 - **A page with malformed page attributes**: if even one page is like this, the whole document is read by plain extraction (no table or heading detection) with a warning.
 - **Right-aligned lines between left-aligned lines** (dialogue transcripts, ※ notes) are read top to bottom; but when the right-hand lines all have the same width they are taken as side-by-side text boxes and read column by column.
 - **Footnotes are linked only where the page proves it** (see [formats](formats.md#pdf)). A page with a mark in a table cell,
@@ -108,7 +111,7 @@ This page lists what OpenDocKit does not restore, restores only approximately, o
   — an unlinked note was judged safer than a wrong one. So does a page after one that left a mark with the same number
   unlinked (its note may have moved to the next page). The end of a note carried over from the previous page stays as plain
   text above the notes of the page. `include_footnotes=False` does not remove PDF notes.
-- **Line breaks inside a PDF paragraph are not joined with a space.** Korean PDFs often break lines at any character, so joining with a space would split words. In a PDF made by Hangul, where the file itself shows that a line ended inside a word, the two lines are written as one; any other PDF keeps its lines.
+- **Line breaks inside a PDF paragraph are not joined with a space.** Korean PDFs often break lines at any character, so joining with a space would split words. In a PDF made by Hangul, where the file itself shows that a line ended inside a word, the two lines are written as one. In any PDF a word divided with a hyphen at a line end is written whole when the document writes that word elsewhere ('implemen-' / 'tation'), and keeps its hyphen when the document writes it with one ('long-term'); a word found neither way stays as the page has it.
 - **Word-spacing restoration is an estimate.** For text placed word by word, the actual gap where the font changes is estimated and a space is inserted. A thin space before a symbol (a parenthesis and the like) following Hangul is not restored (`Test(*) 진행` → `Test (*)진행`).
 - **Slanted text** (about 6 degrees or more) is not part of the body. On a page that has other text it is read along its own direction and placed at the end of the page, one paragraph for each run of lines: the heads of the columns of a table set aslant, the names on a map, a slogan across a corner. Their place in the table or the picture is not restored.
   - Not read: a watermark (pale text, or text large against the page's: from about one and a half times its size on, since the box of a turned letter is larger than the letter), a piece of fewer than three characters or without two letters together (the numbers of a drawing), the letters of a text set along a curve, text in a font without widths, letters set apart one by one, a page with more than 20,000 slanted characters, and a label part of which lies inside a table cell (the part inside stays in the cell). A map can still leave pieces of names.
@@ -132,6 +135,7 @@ This page lists what OpenDocKit does not restore, restores only approximately, o
 - **Two pages on one sheet.** A sheet of the A or B series on its side that holds two pages side by side is read page by page, the left page to its end and then the right. On a sheet of other proportions (Letter, Tabloid), or where each page is placed as a Form XObject, lines at the same height of the two pages can still be joined into one line.
 - **A PDF exported from slides** comes out as scattered fragments of text boxes and diagrams (reading order is right, but "label — value" relations are split into lines). If the original PPTX exists, uploading it preserves the structure.
 - **Removal of repeated headers** targets the margins (10% of the visible area's height) and the top and bottom two rows of the page.
+  - A line the PDF itself marks as an artifact and repeats on two pages or more is written once wherever it stands on the page, and page numbers marked so are removed. A marked line inside a table stays, and a marked footnote on two pages leaves its reference on the second.
   - A removed line that holds a word found nowhere in the text left of the document (lines, tables, text read sideways, form values) is written once, before the text of the first page that has it (after it for a line of the lower half): the title of a document that is one long list, the name of a journal, a case number. So is a line that says little but says it nowhere else ('Company confidential', the address of a website). What is written is always one stretch of the line as it stands, without the number of the page and what belongs to it; the label of a page in a language the reader has no page words for can stay at its end ('Hafenbericht Nord Seite'). A line with text on both sides of its page number is not written, nor is a title whose every word stands in the body, as part of a longer word too.
   - For margin lines that differ only by a number from page to page, digits are ignored only in page-number-shaped tokens ('3', '3/10', '3쪽', '2024-01-05'), so value lines such as '소계 12건', '실지급액: 3,450,000' or '증감률 6.8%' are kept.
   - A line is removed when it repeats on at least half of all pages, or on at least 2/3 of the odd pages or of the even pages (left and right running heads of a book).
@@ -248,8 +252,16 @@ This page lists what OpenDocKit does not restore, restores only approximately, o
 
 ## Word 97-2003 (.doc) and PowerPoint 97-2003 (.ppt)
 
-- **They need an installed LibreOffice**, and fidelity is LibreOffice's reading of the file. Content LibreOffice does
-  not carry over (some equations, some table layouts) is lost before OpenDocKit sees it.
+- **With LibreOffice installed** they are converted by it, and fidelity is LibreOffice's reading of the file: content
+  it does not carry over (some table layouts) is lost before OpenDocKit sees it.
+- **Without LibreOffice** they are read in Python, with a warning. A `.doc` then loses its pictures, headers and
+  footers, comments, equations and charts; a `.ppt` its pictures, charts, links and comments. A PowerPoint 95 file
+  that holds no PowerPoint 97 copy gives its text only, not slide by slide, and a Word 6.0 / 95 file its text only.
+  When LibreOffice is found but cannot be started the file is refused (`UnsupportedFormatError`): the reader in
+  Python is not tried then.
+
+The rest of this section is about the route through LibreOffice.
+
 - **Not a sandbox.** Macros and linked content are switched off through LibreOffice settings in a private profile, and
   HTTP(S) is routed to a dead proxy. A service that takes legacy files from the public should run conversions in a
   container without network access and keep LibreOffice patched, or disable the bridge (`OPENDOCKIT_SOFFICE=`).
@@ -285,8 +297,11 @@ This page lists what OpenDocKit does not restore, restores only approximately, o
 
 ## HTML and text
 
-- **Elements hidden only by a stylesheet rule** (`<style>.x{display:none}</style>` with `class="x"`) are kept. Hidden
-  elements are recognised by the `hidden` attribute, inline `style`, `aria-hidden` and similar marks on the element itself.
+- **Elements hidden by a style rule** are removed only when the rule is sure: a rule of a `<style>` element of the page
+  that names one element by its class or id and sets `display: none`. A rule inside `@media`, in a print sheet, in
+  `<noscript>` or in a linked style sheet, a selector of several elements, `visibility: hidden`, and an element another
+  rule could show again or that holds the main content are kept. Otherwise hidden elements are recognised by the
+  `hidden` attribute, inline `style`, `aria-hidden` and similar marks on the element itself.
 
 - **Adjacent inline HTML elements without whitespace** (`<span>이름</span><span>홍길동</span>`) are read joined together (they cannot be told apart from an element that only changes the font in the middle of a word).
 - **Large HTML** stops as soon as its leading part alone exceeds the character limit. A large HTML that is mostly markup and stays within the limit is parsed in full and can be slow (around 30 s for 40 MB).

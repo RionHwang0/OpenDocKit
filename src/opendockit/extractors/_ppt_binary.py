@@ -1,6 +1,6 @@
 """PowerPoint 97-2003 (.ppt) read in Python, for a machine without LibreOffice: the text of each slide in order, its
-title, its tables (groups of shapes in this format, `_Records._table`) and its speaker notes ([MS-PPT]). Pictures, charts
-and formatting are not read: with LibreOffice installed the presentation goes through it as before (`legacy.extract_ppt`).
+title, its tables (groups of shapes in this format, `_Records._table`) and its speaker notes ([MS-PPT]). Pictures and
+charts are not read: with LibreOffice installed the presentation goes through it as before (`legacy.extract_ppt`).
 
 The slides are found as PowerPoint finds them: the last edit named by the Current User stream, the chain of edits
 before it and their persist directories, the document's list of slides, and each slide's container. Every offset is

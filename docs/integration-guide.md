@@ -43,7 +43,7 @@ This page is a summary for people building an upload screen on top of OpenDocKit
 
 Branch on `code`; the message can be displayed as is.
 
-- `unsupported_format`: a format that is not supported — legacy .doc and .ppt on a server without LibreOffice (or where it could not be started), Hangul 3.x, .xlsb, SVG, Word XML, ODF single-file XML (.fodt, .fods, .fodp), other OpenDocument kinds (drawing, formula, database), Hangul XML (.hml — advise saving as HWPX), PPTX saved as Strict Open XML, Outlook messages (.msg), HEIC / HEIF without the `heic` extra, unknown binary.
+- `unsupported_format`: a format that is not supported — a legacy .doc or .ppt that cannot be read without LibreOffice on a server that has none (or where it could not be started), Hangul 3.x, .xlsb, SVG, Word XML, ODF single-file XML (.fodt, .fods, .fodp), other OpenDocument kinds (drawing, formula, database), Hangul XML (.hml — advise saving as HWPX), PPTX saved as Strict Open XML, Outlook messages (.msg), HEIC / HEIF without the `heic` extra, unknown binary.
 - `encrypted_document`: a password-protected PDF, Office (legacy `.doc` / `.ppt` included), OpenDocument or HWP document, an encrypted mail, or an EPUB with DRM. Tell the user to remove the password and upload again.
 - `document_too_large`: over 50 MB; or a file that becomes too large when decompressed; an HWP with an excessive number of internal records; a file that exceeded the server's conversion time (2 minutes) or memory limit (the "too large or too complex to convert" message); a `.doc` / `.ppt` that LibreOffice did not finish within 60 seconds.
 - `corrupted_document`: an empty file, a broken file, a parse failure, an image file that cannot be opened (when a single image was uploaded), a `.doc` / `.ppt` that LibreOffice could not convert.
@@ -200,7 +200,7 @@ OpenDocument spreadsheets (`.ods`) follow the same rules for sheets, several tab
 
 ### What is dropped or changed
 
-- Legacy `.doc` is converted when the server has LibreOffice installed (the result carries a warning that the document went through LibreOffice, and takes a few seconds longer); otherwise it gives `unsupported_format` → advise "save as DOCX and upload".
+- Legacy `.doc` is converted when the server has LibreOffice installed (the result carries a warning that the document went through LibreOffice, and takes a few seconds longer); otherwise it is read in Python, without its pictures, headers and footers, comments and equations (a warning says so). Only a file that reader cannot read gives `unsupported_format` → advise "save as DOCX and upload".
 - A docx saved in Strict Open XML format is read like any other. Only one whose content still cannot be read gives `unsupported_format` → advise "save again as a normal Word Document (.docx)".
 - Headers and footers are excluded by default (usually noise).
 - Hyperlinks come out as `[text](url)` (http, https and mailto only) and bold / italic as `**bold**` / `*italic*`; a paragraph or cell that is bold throughout is not marked. Hidden text is not included. Comments (review comments) are added at the end of the document as `> Comment(author, on "passage"): text`.
@@ -229,7 +229,7 @@ OpenDocument spreadsheets (`.ods`) follow the same rules for sheets, several tab
 
 ### What is dropped or changed
 
-- Legacy `.ppt` is converted when the server has LibreOffice installed (with a warning that the document went through LibreOffice); otherwise it gives `unsupported_format` → advise "save as PPTX and upload".
+- Legacy `.ppt` is converted when the server has LibreOffice installed (with a warning that the document went through LibreOffice); otherwise it is read in Python, without its pictures, charts and links (a warning says so); a PowerPoint 95 file may give its text only. Only a file that reader cannot read gives `unsupported_format` → advise "save as PPTX and upload".
 - A pptx saved in Strict Open XML format gives `unsupported_format` → advise "save again as a normal PowerPoint Presentation (.pptx)".
 - Shapes themselves (arrows, diagram shapes) are not extracted as pictures. Only the text inside shapes remains.
 - An abnormal file that lists the same slide several times has that slide read once (warning).

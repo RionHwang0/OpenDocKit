@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: Convert a document to Markdown. HWP/HWPX, PDF, Word, PowerPoint, Excel, CSV, OpenDocument, RTF, EPUB, HTML and email.
-  llm: Convert an uploaded document to Markdown, keeping headings, lists, footnotes and tables (merged cells are repeated in every row). Reads HWP and HWPX (Hangul), PDF, DOCX, PPTX, XLSX, XLS, CSV, ODT, ODS, ODP, RTF, EPUB, HTML and EML files. Returns the whole text, and one document per page, slide or sheet.
+  llm: Convert an uploaded document to Markdown, keeping headings, lists, footnotes and tables (merged cells are repeated in every row). Reads HWP and HWPX (Hangul), PDF, DOCX, PPTX, DOC, PPT, XLSX, XLS, CSV, ODT, ODS, ODP, RTF, EPUB, HTML and EML files. Returns the whole text, and one document per page, slide or sheet.
 parameters:
   - name: file
     type: file
