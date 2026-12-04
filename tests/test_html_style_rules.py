@@ -94,14 +94,18 @@ class TestNotHidden:
         ".tab { display: none } @media (min-width: 600px) { .tab { display: block } }",
         ".tab { display: none } p { display: block !important }",
         "#only { display: block } .tab { display: none }",
+        # rules are not weighed against one another: one that names the element by a class could win
+        ".tab { display: block } .tab { display: none }", ".w .active { display: block } div.tab.active { display: none }",
+        "p:hover { display: block } .tab { display: none }", "p[title] { display: block } .tab { display: none }",
+        ".tab { display: none !important } * { display: block !important }",
         ".tab { display: none !important } .wide .tab { display: flex !important }",
     ])
     def test_a_rule_that_could_show_it_again_keeps_it(self, css):
         assert _text(css, '<p id="only" class="tab active">kept text</p>') == f"{_SEEN}\n\nkept text"
 
     @pytest.mark.parametrize("css", [
-        ".tab { display: block } .tab { display: none }",
-        "p { display: block } .tab { display: none }",
+        "p { display: block } .tab { display: none }", "body p { display: block } .tab { display: none }",
+        "* { display: block } .tab { display: none }",
         ".other { display: block } .tab { display: none }",
         ".tab.open { display: block } .tab { display: none }",
         "div.tab { display: block !important } .tab { display: none }",
@@ -170,6 +174,11 @@ class TestStyleSheetsThatDoNotHold:
     def test_its_rule_does_not_hide(self, style):
         assert _text("", '<p class="n">kept text</p>', head=style) == f"{_SEEN}\n\nkept text"
 
+    def test_its_rule_does_not_hide_beside_a_sheet_that_does(self):
+        head = '<style>.zz{display:none}</style><style media="print">.n{display:none}</style>'
+
+        assert _text("", '<p class="n">kept text</p><p class="zz">link farm</p>', head=head) == f"{_SEEN}\n\nkept text"
+
     def test_style_inside_a_template_is_not_read(self):
         body = '<template><style>.n{display:none}</style></template><p class="n">kept text</p>'
 
@@ -218,6 +227,21 @@ class TestRulesABrowserDropsOrReadsOtherwise:
         "@media print{.n{display:none; &:hover{color:red}}}", ".tabs{.n{display:none; &:hover{color:red}}}",
         # a bracket too many: read as a sheet that went wrong, though a browser drops one declaration only
         ".x{a:b)} .n{display:none}",
+        # one selector of the list that not every browser reads: the rule is dropped
+        ".n, .b:nonsense{display:none}", ".n, .1b{display:none}", ".n, .b >{display:none}", ".n, .b:not(){display:none}",
+        ".n, %{display:none}", "> .n{display:none}", ".n, .b:has(p){display:none}", ".n, .b::-webkit-scrollbar{display:none}",
+        # white space that is none in a style sheet is part of a name or a value
+        ".n\u3000{display:none}", ".n\u00a0{display:none}", ".n\x0b{display:none}", ".n{display:\u3000none}",
+        ".n{display:none\u3000}",
+        ".n{\u3000display:none}",
+        # what a tokeniser must not trip on
+        ".n{display:none} .b{background:url(/img/*.png)} .n{display:block} .c{background:url(/img/*/x.png)}",
+        ".n{display:none} .b{background:url(it's)} .n{display:block} .c{background:url(it's)}",
+        ".n{display:none} .x{content:\"a\f} .n{display:block} .y{content:\"}",
+        ".n{display:none} .n{display:block; --x:[;display:none;]}",
+        ".n{display:none} .n{--x:(;display:none;); display:block}",
+        ".n{display:none} .w{p{display:block}}",
+        ".n{display:none !important} .w .n{display:block !important} .q .n{display:block}",
         # a comma inside brackets joins nothing
         "p:not(.x, .n, .y){display:none}", ".wrap :is(.x, .n, .y){display:none}", ".q, p:not(.x, .on, .y){display:none}",
         r".zz\,.n{display:none}",
@@ -241,7 +265,7 @@ class TestRulesABrowserDropsOrReadsOtherwise:
         ".q:before{content:\"{\"} .n{display:none}", ".q[title='}']{color:red} .n{display:none}",
         ".n{display:none} .on-sale{display:block}", ".n{display:none !important} .w .n{all:unset}",
         ".n{display:bogus !important;display:none}",
-        ".n{display:none", ".n{display:none;", "@media print{.n{display:block}} .n{display:none}",
+        ".n{display:none", ".n{display:none;", "@media print{p{display:block}} .n{display:none}",
         r'.q{content:"a\"b{"} .n{display:none}', r".q{content:'\\'} .n{display:none}", ".n{display:none/* why */}",
         ".q{width:calc(1px + (2px * 3))} .n{display:none}", ".q[data-x=\"a]b\"]{color:red} .n{display:none}",
         r".n{d\69splay:none}", ".n{display:none ! important}", ".x{&:hover{color:red}} .n{display:none}",
@@ -260,6 +284,11 @@ class TestRulesABrowserDropsOrReadsOtherwise:
     def test_escaped_name_of_a_rule_that_shows(self, css, classes):
         assert _text(css, f'<p class="{classes}">kept text</p>') == f"{_SEEN}\n\nkept text"
 
+    def test_escaped_character_beyond_the_first_plane(self):
+        css = r".hidden{display:none} .hidden.\1F600 {display:block}"
+
+        assert _text(css, '<p class="hidden \U0001f600">kept text</p>') == f"{_SEEN}\n\nkept text"
+
     def test_escaped_name_of_a_rule_that_hides(self):
         body = '<p class="sm:hidden">link farm</p><p class="sm">kept text</p><p class="hidden">kept too</p>'
 
@@ -270,21 +299,24 @@ class TestRulesABrowserDropsOrReadsOtherwise:
 
 
 class TestTheRuleThatWins:
-    def test_the_rule_that_weighs_most_is_the_one_held_against_what_shows(self):
-        # `.a.b` hides and nothing of its weight shows; read as hidden by `.a` alone, `.w .a` would show it
-        css = ".a{display:none} .a.b.c{display:none} .w .a{display:block}"
+    def test_an_important_rule_among_those_that_hide_holds_against_a_plain_one_that_shows(self):
+        css = ".a{display:none} .a.b{display:none !important} .w .a{display:block}"
 
-        assert _text(css, '<p class="a b c">link farm</p>') == _SEEN
+        assert _text(css, '<p class="a b">link farm</p>') == _SEEN
         assert _text(css, '<p class="a">kept text</p>') == f"{_SEEN}\n\nkept text"
 
-    def test_the_later_of_two_rules_for_the_same_element_counts(self):
-        assert _text(".a{display:none} .a{display:block} .a{display:none}", '<p class="a">link farm</p>') == _SEEN
-        assert _text(".a{display:none} .a{display:none} .a{display:block}", '<p class="a">kept text</p>') == f"{_SEEN}\n\nkept text"
+    def test_rules_are_not_weighed_by_their_order(self):
+        assert _text(".a{display:none} .a{display:block} .a{display:none}", '<p class="a">kept text</p>') == f"{_SEEN}\n\nkept text"
+        assert _text(".b{display:block} .a{display:none}", '<p class="a b">kept text</p>') == f"{_SEEN}\n\nkept text"
         assert _text(".a{display:none !important} .a{display:none} .w .a{display:block}", '<p class="a">link farm</p>') == _SEEN
 
-    def test_a_rule_of_the_same_weight_before_the_hiding_one_does_not_show(self):
-        assert _text(".b{display:block} .a{display:none}", '<p class="a b">link farm</p>') == _SEEN
-        assert _text(".a{display:none} .b{display:block}", '<p class="a b">kept text</p>') == f"{_SEEN}\n\nkept text"
+    @pytest.mark.parametrize("css", [
+        # each weighs more than `.a.b` in a browser and was read as weighing less
+        ".a:not(#z){display:block} .a.b{display:none}", ":is(#m,#s) .a{display:block} .a.b{display:none}",
+        ".x{.y{.a{display:block}}} .a.b{display:none}", ".x{.a{@media screen{display:block}}} .a.b{display:none}",
+    ])
+    def test_a_rule_that_weighs_more_than_it_looks(self, css):
+        assert _text(css, '<p class="a b">kept text</p>') == f"{_SEEN}\n\nkept text"
 
     def test_rules_are_found_by_any_of_their_classes(self):
         css = ".zz.aa{display:none} .mm.zz{display:none}"
@@ -353,7 +385,10 @@ class TestElementsInsideOneAnother:
         assert "The body waits here," in text and "link farm" not in text
 
     @pytest.mark.parametrize("unwritten", ["<noscript>{}</noscript>", "<div hidden>{}</div>", '<div style="display:none">{}</div>',
-                                           "<nav>{}</nav>", "<script>{}</script>", '<div style="display:none"><p class="h">{}</p></div>'])
+                                           "<nav>{}</nav>", "<script>{}</script>", '<div style="display:none"><p class="h">{}</p></div>',
+                                           "<aside>{}</aside>", '<div style="visibility:hidden">{}</div>',
+                                           '<div style="content-visibility:hidden">{}</div>', "<dialog>{}</dialog>",
+                                           "<div popover>{}</div>"])
     def test_text_that_is_never_written_is_not_text_of_the_page(self, unwritten):
         html = ("<html><head><style>.h{display:none}</style></head><body>" + unwritten.format("never written " * 40)
                 + '<div class="h"><p>All the text of the page.</p></div></body></html>')
@@ -364,6 +399,13 @@ class TestElementsInsideOneAnother:
         html = '<html><head><style>.h{display:none}</style></head><body><p class="h">one</p><p class="h">two</p></body></html>'
 
         assert convert(html.encode(), "a.html").text == "one\n\ntwo"
+
+    def test_elements_a_thousand_deep_are_read(self):
+        # the climb from an element to the one that holds it called itself once for each: 1,000 deep was refused
+        html = ("<html><head><style>.h{display:none}</style></head><body><p>" + "The page says this. " * 5 + "</p>"
+                + '<div class="h">' * 3000 + "link farm" + "</div>" * 3000 + "</body></html>")
+
+        assert convert(html.encode(), "a.html").text == ("The page says this. " * 5).strip()
 
     def test_every_body_of_a_page_is_measured(self):
         html = ("<html><head><style>.h{display:none}</style></head><body><p>x</p></body>"
@@ -386,16 +428,13 @@ class TestElementsInsideOneAnother:
             assert not soup.find_all(style=True)
 
 
-class TestSelectorsAreWeighedLikeABrowser:
-    @pytest.mark.parametrize(("selector", "weight"), [
-        (".a", (0, 1, 0)), ("p.a", (0, 1, 1)), ("#i.a", (1, 1, 0)), (".a .b > p", (0, 2, 1)),
-        (".a:hover", (0, 2, 0)), (".a[href]", (0, 2, 0)), (".a:not(.b .c)", (0, 2, 0)), ("ul li a.b", (0, 1, 3)),
-        (".a::before", (0, 2, 0)), (".a:is(", (0, 2, 0)), (".a[href", (0, 2, 0)),
+class TestSelectorsAreTakenApart:
+    @pytest.mark.parametrize(("selector", "plain", "others"), [
+        (".a", ".a", 0), (".a:hover", ".a", 1), (".a[href]", ".a", 1), (".a:not(.b .c) p", ".a p", 1),
+        (".a::before", ".a", 1), (".a:is(", ".a", 1), (".a[href", ".a", 1), ("a:not(:is(.b)):hover > i", "a > i", 2),
     ])
-    def test_weight(self, selector, weight):
-        plain, others = _html_css._plain(selector)
-
-        assert _html_css._specificity(plain, others) == weight
+    def test_plain(self, selector, plain, others):
+        assert _html_css._plain(selector) == (plain, others)
 
     @pytest.mark.parametrize(("selector", "last"), [(".a .b", ".b"), (".a>.b", ".b"), (".a + p.b", "p.b"), (".a~#c", "#c"),
                                                     (".b", ".b"), (".a .b:not(.c .d)", ".b"), (".a [x='a b'].b", ".b")])
