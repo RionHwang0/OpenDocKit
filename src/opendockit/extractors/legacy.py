@@ -44,6 +44,7 @@ from opendockit.extractors._doc_binary import (
     read_word6,
     table_stream_name,
 )
+from opendockit.extractors._encoding import decode_text, decoding_warnings
 from opendockit.extractors._inline import (
     merge_emphasis_marks,
     plain_inline,
@@ -158,6 +159,19 @@ NATIVE_PPT_WARNING = ("The PowerPoint 97-2003 presentation was read without Libr
                       "read the rest.")
 
 
+# A PowerPoint 95 presentation read without LibreOffice from its `Text_Content` stream (`extract_ppt_natively`)
+NATIVE_PPT95_WARNING = ("The PowerPoint 95 presentation was read without LibreOffice: its text is kept in the order "
+                        "of its slides; where one slide ends and the next begins is not, nor are pictures, tables and "
+                        "formatting. Install LibreOffice to read the rest.")
+
+# The copy of itself as PowerPoint 97 that a presentation saved as "PowerPoint 97-2003 & 95" holds
+_PPT_DUAL_STORAGE = "PP97_DUALSTORAGE/"
+# The text of a PowerPoint 95 presentation as PowerPoint wrote it for other programs to read
+_PPT95_TEXT = "Text_Content"
+_PPT95_TEXT_MIN = 4096
+# The record type of the CurrentUserAtom of PowerPoint 97 and later ([MS-PPT] 2.3.2)
+_CURRENT_USER_RECORD = 0x0FF6
+_PPT95_NOT_TEXT = re.compile(r"[\x00-\x08\x0c\x0e-\x1f]")
 # A temporary mark of how characters are written, in a text of the reader in Python (`_inline`)
 _PPT_MARK = re.compile(r"[\x02-\x06\x0e-\x14]")
 _PPT_LINE_END = re.compile("[\n\x0b]")
@@ -938,6 +952,19 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
     return extraction
 
 
+def _ppt97_copy(streams: OleStreams) -> "list | None":
+    """The slides of the PowerPoint 97 copy a presentation saved for both versions holds, None when it holds none
+    that reads. A copy that says it is encrypted is reported as the presentation itself would be."""
+    try:
+        current_user = streams.read(_PPT_DUAL_STORAGE + "Current User")
+        token = current_user[_CURRENT_USER_TOKEN_OFFSET:_CURRENT_USER_TOKEN_OFFSET + 4]
+        if len(token) == 4 and int.from_bytes(token, "little") == _CURRENT_USER_ENCRYPTED_TOKEN:
+            raise EncryptedDocumentError(_ENCRYPTED)
+        return read_ppt(streams.read(_PPT_DUAL_STORAGE + "PowerPoint Document"), current_user)
+    except (OSError, PptFormatError, struct.error, ValueError):
+        return None
+
+
 def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
     """A PowerPoint 97-2003 presentation read in Python (`_ppt_binary`), for a machine without LibreOffice: each slide's
     title, texts (a body placeholder's paragraphs as a bulleted list), tables and speaker notes, and one warning that names
@@ -946,10 +973,35 @@ def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
     try:
         with OleFile(BytesIO(data)) as ole:
             streams = OleStreams(ole, len(data))
-            slides = read_ppt(streams.read("PowerPoint Document"), streams.read("Current User"))
+            text = None
+            current_user = streams.read("Current User")
+            try:
+                slides = read_ppt(streams.read("PowerPoint Document"), current_user)
+            except (OSError, PptFormatError, struct.error, ValueError):
+                # A PowerPoint 95 presentation is another format under the same stream names: its `Current User` is
+                # not the record of PowerPoint 97. One saved for both versions holds itself again as PowerPoint 97;
+                # any holds its text in a stream of its own. A damaged PowerPoint 97 file is refused as before
+                # (Pinned by: test_legacy_native_ppt.py::TestPowerPoint95)
+                if len(current_user) >= 4 and struct.unpack_from("<H", current_user, 2)[0] == _CURRENT_USER_RECORD:
+                    raise
+                slides = _ppt97_copy(streams)
+                if slides is None:
+                    if not streams.exists(_PPT95_TEXT):
+                        raise
+                    # no more than can be written: the bytes of a character are four at most
+                    text, encoding = decode_text(streams.read(_PPT95_TEXT)[:4 * options.max_chars + _PPT95_TEXT_MIN])
     except (OSError, PptFormatError, struct.error, ValueError) as exc:
         raise UnsupportedFormatError(_NOT_INSTALLED.format(name="PowerPoint", extension="ppt", modern="PPTX")) from exc
     extraction = Extraction()
+    if text is not None:
+        # a paragraph ends at U+000D and a line within it at U+000B: each is a line of the slide, as in the other reader
+        lines = [" ".join(line.split()) for line in _PPT95_NOT_TEXT.sub("", text).replace("\x0b", "\r").split("\r")]
+        if not any(lines):
+            raise UnsupportedFormatError(_NOT_INSTALLED.format(name="PowerPoint", extension="ppt", modern="PPTX"))
+        extraction.sections.append(Section(SectionKind.DOCUMENT, 1, "\n\n".join(escape_block_marks(line) for line in lines if line)))
+        extraction.warnings.append(NATIVE_PPT95_WARNING)
+        extraction.warnings.extend(decoding_warnings([encoding]))
+        return extraction
 
     # The texts come with the temporary marks of their bold, italic, raised and lowered runs (`_ppt_binary._marked`),
     # resolved as a paragraph of PPTX is (`pptx._paragraph_text`): a line bold throughout is left unmarked. A title

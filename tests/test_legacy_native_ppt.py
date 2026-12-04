@@ -5,10 +5,10 @@ import struct
 import pytest
 
 from opendockit import ConvertOptions, convert
-from opendockit.exceptions import UnsupportedFormatError
+from opendockit.exceptions import EncryptedDocumentError, UnsupportedFormatError
 from opendockit.extractors import _ppt_binary, legacy
 from opendockit.extractors._ppt_binary import read_ppt
-from tests.builder import ole_container, ppt_bytes
+from tests.builder import ole_container, ole_file, ppt_bytes
 
 
 @pytest.fixture(autouse=True)
@@ -270,6 +270,92 @@ class TestHowATableIsRecognised:
         text = convert(ppt_bytes([("T", [], None)], tables={0: [cells[2], cells[0], cells[3], cells[1]]}), "a.ppt").text
 
         assert "| Tier | Steps |\n| --- | --- |\n| One | Survey |" in text
+
+
+class TestPowerPoint95:
+    """A PowerPoint 95 presentation keeps another format under the name of the stream: of 207 public presentations two
+    were refused for it, 7,056 words, three quarters of all the words the reader lost."""
+
+    _OLD = {"PowerPoint Document": b"\x03\x00\x00\x00\xff\xff\x00\x00" + bytes(200), "Current User": bytes(40)}
+
+    def test_the_copy_saved_for_powerpoint_97_is_read(self):
+        document, current_user = ppt_bytes(_DECK, streams=True)
+        both = ole_file({**self._OLD, "PP97_DUALSTORAGE/PowerPoint Document": document,
+                         "PP97_DUALSTORAGE/Current User": current_user})
+
+        result = convert(both, "deck.ppt")
+
+        assert result.text == convert(ppt_bytes(_DECK), "deck.ppt").text
+        assert result.warnings == [legacy.NATIVE_PPT_WARNING]
+
+    def test_the_text_stream_is_read_when_there_is_no_such_copy(self):
+        text = "Goals\x0bfor the year\rShip by April\r\r# not a heading\rCaf\xe9\tnow\r\r\r".encode("cp1252")
+
+        result = convert(ole_container({**self._OLD, "Text_Content": text}), "deck.ppt")
+
+        assert result.text == "Goals\n\nfor the year\n\nShip by April\n\n\\# not a heading\n\nCaf\u00e9 now"
+        assert result.warnings == [legacy.NATIVE_PPT95_WARNING]
+
+    def test_a_presentation_that_reads_is_not_read_from_its_text_stream(self):
+        document, current_user = ppt_bytes(_DECK, streams=True)
+        deck = ole_file({"PowerPoint Document": document, "Current User": current_user, "Text_Content": b"Other words\r"})
+
+        result = convert(deck, "deck.ppt")
+
+        assert "Other words" not in result.text
+        assert "## Slide 1: Goals" in result.text
+
+    @pytest.mark.parametrize("more", [{}, {"Text_Content": b"\r\r \x0b\r"}, {"PP97_DUALSTORAGE/PowerPoint Document": bytes(300),
+                                                                           "PP97_DUALSTORAGE/Current User": bytes(40)}])
+    def test_nothing_to_read_is_refused_with_the_advice(self, more):
+        with pytest.raises(UnsupportedFormatError, match="need LibreOffice"):
+            convert(ole_file({**self._OLD, **more}), "deck.ppt")
+
+    def test_a_damaged_powerpoint_97_file_is_not_read_from_a_text_stream(self):
+        # the review: half a presentation and a stream of that name gave the words of the stream
+        document, current_user = ppt_bytes(_DECK, streams=True)
+        deck = ole_file({"PowerPoint Document": document[:len(document) // 2], "Current User": current_user,
+                         "Text_Content": b"Other words\r"})
+
+        with pytest.raises(UnsupportedFormatError, match="need LibreOffice"):
+            convert(deck, "deck.ppt")
+
+    def test_a_copy_that_does_not_read_leaves_the_text_stream(self):
+        deck = ole_file({**self._OLD, "PP97_DUALSTORAGE/PowerPoint Document": bytes(300),
+                         "PP97_DUALSTORAGE/Current User": bytes(40), "Text_Content": b"Goals\r"})
+
+        assert convert(deck, "deck.ppt").text == "Goals"
+
+    def test_a_copy_that_says_it_is_encrypted_is_reported(self):
+        document, current_user = ppt_bytes(_DECK, streams=True)
+        locked = bytearray(current_user)
+        struct.pack_into("<I", locked, 12, 0xF3D1C4DF)
+        deck = ole_file({**self._OLD, "PP97_DUALSTORAGE/PowerPoint Document": document,
+                         "PP97_DUALSTORAGE/Current User": bytes(locked)})
+
+        with pytest.raises(EncryptedDocumentError):
+            convert(deck, "deck.ppt")
+
+    def test_no_more_of_the_text_stream_is_decoded_than_can_be_written(self, monkeypatch):
+        # the review: a stream of 51 MB took 20 seconds and 1.7 GB before the limit of characters cut it
+        sizes = []
+        decode = legacy.decode_text
+        monkeypatch.setattr(legacy, "decode_text", lambda data: sizes.append(len(data)) or decode(data))
+
+        result = convert(ole_file({**self._OLD, "Text_Content": b"word\r" * 400_000}), "deck.ppt", ConvertOptions(max_chars=1000))
+
+        assert sizes == [4 * 1000 + 4096]
+        assert result.text.startswith("word\n\nword")
+
+    def test_the_code_page_is_read_from_the_text_and_bytes_that_are_no_text_are_said(self):
+        korean = "\uc62c\ud574\uc758 \ubaa9\ud45c\ub294 \uc548\uc815\uc801\uc778 \uc11c\ube44\uc2a4\uc785\ub2c8\ub2e4\r".encode("cp949") * 5
+
+        result = convert(ole_container({**self._OLD, "Text_Content": korean}), "deck.ppt")
+        garbled = convert(ole_container({**self._OLD, "Text_Content": b"Goals\r" + bytes(range(128, 256)) * 8}), "deck.ppt")
+
+        assert "\uc62c\ud574\uc758 \ubaa9\ud45c\ub294" in result.text
+        assert result.warnings == [legacy.NATIVE_PPT95_WARNING]
+        assert len(garbled.warnings) == 2 and garbled.warnings[0] == legacy.NATIVE_PPT95_WARNING
 
 
 class TestSymbolFonts:
