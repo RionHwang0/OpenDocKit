@@ -1,0 +1,912 @@
+{
+ "tool": "docvortex",
+ "version": "0.8.0",
+ "import_seconds": 0.03584884300016711,
+ "wall_seconds": 18.971799295999972,
+ "results": {
+  "0000.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4591020179783680.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
+   "seconds": 0.25197891399966466,
+   "peak_rss_mb": 81.203125,
+   "outcome": "error"
+  },
+  "0002.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4652594248613888.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
+   "seconds": 0.351929225999811,
+   "peak_rss_mb": 81.21484375,
+   "outcome": "error"
+  },
+  "0001.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4646567755972608.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
+   "seconds": 0.36985728699983156,
+   "peak_rss_mb": 80.859375,
+   "outcome": "error"
+  },
+  "0005.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4736668896133120.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
+   "seconds": 0.30209965700032626,
+   "peak_rss_mb": 81.0859375,
+   "outcome": "error"
+  },
+  "0003.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4691742750474240.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
+   "seconds": 0.4344273329998032,
+   "peak_rss_mb": 81.03515625,
+   "outcome": "error"
+  },
+  "0004.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4715311080734720.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
+   "seconds": 0.3702290549999816,
+   "peak_rss_mb": 80.98046875,
+   "outcome": "error"
+  },
+  "0008.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5177159198507008.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
+   "seconds": 0.29775731100016856,
+   "peak_rss_mb": 81.125,
+   "outcome": "error"
+  },
+  "0007.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4927662560968704.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
+   "seconds": 0.4577952929998901,
+   "peak_rss_mb": 81.28125,
+   "outcome": "error"
+  },
+  "0006.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4833695495684096.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.5235582159998557,
+   "peak_rss_mb": 126.08203125,
+   "outcome": "error"
+  },
+  "0009.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5317294594523136.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
+   "seconds": 0.2958084910001162,
+   "peak_rss_mb": 81.10546875,
+   "outcome": "error"
+  },
+  "0010.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5452007745323008.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.3296387189998313,
+   "peak_rss_mb": 84.19921875,
+   "outcome": "error"
+  },
+  "0011.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5592736912179200.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.4345172260000254,
+   "peak_rss_mb": 84.33203125,
+   "outcome": "error"
+  },
+  "0012.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5809779695484928.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
+   "seconds": 0.34927453099999184,
+   "peak_rss_mb": 81.24609375,
+   "outcome": "error"
+  },
+  "0013.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5903429863538688.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.46108874399988053,
+   "peak_rss_mb": 84.5703125,
+   "outcome": "error"
+  },
+  "0015.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6013812888633344.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
+   "seconds": 0.3042551519997687,
+   "peak_rss_mb": 80.94921875,
+   "outcome": "error"
+  },
+  "0014.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5914823472250880.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.4408405799999855,
+   "peak_rss_mb": 83.72265625,
+   "outcome": "error"
+  },
+  "0016.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6085913544818688.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
+   "seconds": 0.32998809899982007,
+   "peak_rss_mb": 80.97265625,
+   "outcome": "error"
+  },
+  "0017.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6400141380878336.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
+   "seconds": 0.5125126160000946,
+   "peak_rss_mb": 126.046875,
+   "outcome": "error"
+  },
+  "0018.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6515565732102144.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.4436443499998859,
+   "peak_rss_mb": 83.73828125,
+   "outcome": "error"
+  },
+  "0021.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIFuzzer-6709287337197568.docx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid ZIP central-directory bounds",
+   "seconds": 0.16273141900001065,
+   "peak_rss_mb": 42.2890625,
+   "outcome": "error"
+  },
+  "0019.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Fuzzed.doc",
+   "ok": true,
+   "chars": 9219,
+   "seconds": 0.5689468489999854,
+   "peak_rss_mb": 83.40234375,
+   "outcome": "ok"
+  },
+  "0020.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-POIHWPFFuzzer-5696094627495936.doc",
+   "ok": true,
+   "chars": 4040,
+   "seconds": 0.5723672069998429,
+   "peak_rss_mb": 81.38671875,
+   "outcome": "ok"
+  },
+  "0023.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4947285593948160.doc",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.4266655610003909,
+   "peak_rss_mb": 79.07421875,
+   "outcome": "empty"
+  },
+  "0022.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4892412469968896.doc",
+   "ok": true,
+   "chars": 9262,
+   "seconds": 0.7085748499998772,
+   "peak_rss_mb": 83.5546875,
+   "outcome": "ok"
+  },
+  "0024.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4951943183990784.doc",
+   "ok": true,
+   "chars": 8880,
+   "seconds": 0.6590501740001855,
+   "peak_rss_mb": 81.13671875,
+   "outcome": "ok"
+  },
+  "0026.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5074346559012864.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: WordDocument FIB magic is invalid",
+   "seconds": 0.33112072199992326,
+   "peak_rss_mb": 74.24609375,
+   "outcome": "error"
+  },
+  "0025.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5050208641482752.doc",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.5341901510000753,
+   "peak_rss_mb": 79.0859375,
+   "outcome": "empty"
+  },
+  "0028.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5418937293340672.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: DOC CLX range is out of bounds",
+   "seconds": 0.32414172299968413,
+   "peak_rss_mb": 74.234375,
+   "outcome": "error"
+  },
+  "0027.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5195207308541952.doc",
+   "ok": true,
+   "chars": 9460,
+   "seconds": 0.6150934490001418,
+   "peak_rss_mb": 80.921875,
+   "outcome": "ok"
+  },
+  "0029.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5440721166139392.doc",
+   "ok": true,
+   "chars": 410,
+   "seconds": 0.5451106210002763,
+   "peak_rss_mb": 79.30859375,
+   "outcome": "ok"
+  },
+  "0030.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5832867957309440.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: WordDocument FIB is truncated",
+   "seconds": 0.39282069099999717,
+   "peak_rss_mb": 74.30859375,
+   "outcome": "error"
+  },
+  "0032.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4791943399604224.docx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid ZIP central-directory bounds",
+   "seconds": 0.16252008899982684,
+   "peak_rss_mb": 42.37890625,
+   "outcome": "error"
+  },
+  "0033.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4959857092198400.docx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid ZIP central-directory bounds",
+   "seconds": 0.16146704799984946,
+   "peak_rss_mb": 42.3359375,
+   "outcome": "error"
+  },
+  "0031.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-6610789829836800.doc",
+   "ok": true,
+   "chars": 2089,
+   "seconds": 0.42953508700020393,
+   "peak_rss_mb": 79.29296875,
+   "outcome": "ok"
+  },
+  "0035.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5166796835258368.docx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid ZIP central-directory bounds",
+   "seconds": 0.17326213199976337,
+   "peak_rss_mb": 42.23046875,
+   "outcome": "error"
+  },
+  "0036.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5313273089884160.docx",
+   "ok": false,
+   "error": "_NotZipFile: File is not a zip file",
+   "seconds": 0.43579363499975443,
+   "peak_rss_mb": 117.9140625,
+   "outcome": "error"
+  },
+  "0034.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4961551840247808.docx",
+   "ok": false,
+   "error": "_NotZipFile: File is not a zip file",
+   "seconds": 0.6429453060000014,
+   "peak_rss_mb": 118.0390625,
+   "outcome": "error"
+  },
+  "0037.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5564805011079168.docx",
+   "ok": false,
+   "error": "_NotZipFile: File is not a zip file",
+   "seconds": 0.639262000999679,
+   "peak_rss_mb": 117.84765625,
+   "outcome": "error"
+  },
+  "0039.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6061520554164224.docx",
+   "ok": false,
+   "error": "_NotZipFile: File is not a zip file",
+   "seconds": 0.5800667769999563,
+   "peak_rss_mb": 117.79296875,
+   "outcome": "error"
+  },
+  "0040.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6120975439364096.docx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid ZIP central-directory bounds",
+   "seconds": 0.1491871700000047,
+   "peak_rss_mb": 42.21875,
+   "outcome": "error"
+  },
+  "0038.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5569740188549120.docx",
+   "ok": false,
+   "error": "_NotZipFile: File is not a zip file",
+   "seconds": 0.7124672959998861,
+   "peak_rss_mb": 117.8359375,
+   "outcome": "error"
+  },
+  "0041.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6442791109263360.docx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid central-directory record",
+   "seconds": 0.11181072499994116,
+   "peak_rss_mb": 42.37890625,
+   "outcome": "error"
+  },
+  "0042.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6733884933668864.docx",
+   "ok": false,
+   "error": "BadZipFile: Bad CRC-32 for file 'word/theme/theme1.xml'",
+   "seconds": 0.5423893990000579,
+   "peak_rss_mb": 79.3671875,
+   "outcome": "error"
+  },
+  "0044.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/deep-table-cell.docx",
+   "ok": false,
+   "error": "XMLSyntaxError: Excessive depth in document: 256, use XML_PARSE_HUGE option, line 507, column 15 (<string>, line 507)",
+   "seconds": 0.454420232999837,
+   "peak_rss_mb": 81.5625,
+   "outcome": "error"
+  },
+  "0043.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/crash-517626e815e0afa9decd0ebb6d1dee63fb9907dd.docx",
+   "ok": false,
+   "error": "_NotZipFile: File is not a zip file",
+   "seconds": 0.5813711829996464,
+   "peak_rss_mb": 117.7734375,
+   "outcome": "error"
+  },
+  "0046.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5205835528404992.pptx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid central-directory record",
+   "seconds": 0.1609582990004128,
+   "peak_rss_mb": 42.33984375,
+   "outcome": "error"
+  },
+  "0045.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFileHandlerFuzzer-5802475696488448.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: not a readable OLE2 compound file: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+   "seconds": 0.5473015560000931,
+   "peak_rss_mb": 114.6171875,
+   "outcome": "error"
+  },
+  "0047.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5429732352851968.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: PowerPoint Document",
+   "seconds": 0.4952676699999756,
+   "peak_rss_mb": 114.33203125,
+   "outcome": "error"
+  },
+  "0048.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5681320547975168.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: PowerPoint Document",
+   "seconds": 0.5923415929996736,
+   "peak_rss_mb": 114.35546875,
+   "outcome": "error"
+  },
+  "0049.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-6411649193738240.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: PowerPoint Document",
+   "seconds": 0.5752067989997158,
+   "peak_rss_mb": 114.4140625,
+   "outcome": "error"
+  },
+  "0050.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4624961081573376.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: PowerPoint Document",
+   "seconds": 0.6679889550000553,
+   "peak_rss_mb": 114.3515625,
+   "outcome": "error"
+  },
+  "0052.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4838893004128256.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: PowerPoint Document",
+   "seconds": 0.40888110399964717,
+   "peak_rss_mb": 114.34375,
+   "outcome": "error"
+  },
+  "0051.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4630915954114560.ppt",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.6158747670001503,
+   "peak_rss_mb": 78.98046875,
+   "outcome": "empty"
+  },
+  "0053.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4983252485210112.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: PowerPoint 95 or earlier Current User stream is unsupported",
+   "seconds": 0.5269682839998495,
+   "peak_rss_mb": 74.40234375,
+   "outcome": "error"
+  },
+  "0054.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5018229722382336.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: PowerPoint 95 or earlier Current User stream is unsupported",
+   "seconds": 0.3734517779998896,
+   "peak_rss_mb": 74.43359375,
+   "outcome": "error"
+  },
+  "0055.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5231088823566336.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: PowerPoint Document",
+   "seconds": 0.6257752449996588,
+   "peak_rss_mb": 114.41796875,
+   "outcome": "error"
+  },
+  "0056.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5306877435838464.ppt",
+   "ok": false,
+   "error": "LegacyOfficeResourceLimitError: stream 'Pictures' exceeds max_entry_bytes=134217728",
+   "seconds": 0.37954175300001225,
+   "peak_rss_mb": 74.3203125,
+   "outcome": "error"
+  },
+  "0057.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5962760801091584.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: PPT contains no recoverable slides or text",
+   "seconds": 0.5117110109999885,
+   "peak_rss_mb": 74.5078125,
+   "outcome": "error"
+  },
+  "0059.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6032591399288832.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: PPT contains no recoverable slides or text",
+   "seconds": 0.32874331299990445,
+   "peak_rss_mb": 74.56640625,
+   "outcome": "error"
+  },
+  "0060.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6192650357112832.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: PowerPoint 95 or earlier Current User stream is unsupported",
+   "seconds": 0.395776530999683,
+   "peak_rss_mb": 74.484375,
+   "outcome": "error"
+  },
+  "0061.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6360479850954752.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: PPT contains no recoverable slides or text",
+   "seconds": 0.3205757609998727,
+   "peak_rss_mb": 74.49609375,
+   "outcome": "error"
+  },
+  "0058.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6028723156746240.ppt",
+   "ok": true,
+   "chars": 12062,
+   "seconds": 0.9193949109999267,
+   "peak_rss_mb": 81.7421875,
+   "outcome": "ok"
+  },
+  "0063.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6614960949821440.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: PowerPoint 95 or earlier Current User stream is unsupported",
+   "seconds": 0.3906849019999754,
+   "peak_rss_mb": 74.32421875,
+   "outcome": "error"
+  },
+  "0062.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6416153805979648.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: PowerPoint Document",
+   "seconds": 0.4918791240002065,
+   "peak_rss_mb": 113.90625,
+   "outcome": "error"
+  },
+  "0064.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6710128412590080.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: PPT contains no recoverable slides or text",
+   "seconds": 0.4295749009997962,
+   "peak_rss_mb": 74.59765625,
+   "outcome": "error"
+  },
+  "0065.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-4838644450394112.pptx",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.3704471209998701,
+   "peak_rss_mb": 103.78125,
+   "outcome": "error"
+  },
+  "0067.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5463285576892416.pptx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid ZIP central-directory bounds",
+   "seconds": 0.1531160419999651,
+   "peak_rss_mb": 42.16796875,
+   "outcome": "error"
+  },
+  "0066.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-4986044400861184.pptx",
+   "ok": false,
+   "error": "ValueError: Invalid PPTX package: file is not a ZIP archive.",
+   "seconds": 0.5559407650002868,
+   "peak_rss_mb": 118.59765625,
+   "outcome": "error"
+  },
+  "0068.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5471515212382208.pptx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid ZIP central-directory bounds",
+   "seconds": 0.17045821200008504,
+   "peak_rss_mb": 42.0625,
+   "outcome": "error"
+  },
+  "0069.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5611274456596480.pptx",
+   "ok": false,
+   "error": "ValueError: Invalid PPTX package: file is not a ZIP archive.",
+   "seconds": 0.5481219630000851,
+   "peak_rss_mb": 118.72265625,
+   "outcome": "error"
+  },
+  "0070.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6071540680032256.pptx",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.4808167030000732,
+   "peak_rss_mb": 104.03125,
+   "outcome": "error"
+  },
+  "0071.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6254434927378432.pptx",
+   "ok": false,
+   "error": "ValueError: Invalid PPTX package: file is not a ZIP archive.",
+   "seconds": 0.5340186790003827,
+   "peak_rss_mb": 118.8203125,
+   "outcome": "error"
+  },
+  "0072.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6372932378820608.pptx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid ZIP central-directory bounds",
+   "seconds": 0.13306071500028338,
+   "peak_rss_mb": 42.3984375,
+   "outcome": "error"
+  },
+  "0073.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6435650376957952.pptx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid ZIP central-directory bounds",
+   "seconds": 0.1561598410003171,
+   "peak_rss_mb": 42.40625,
+   "outcome": "error"
+  },
+  "0074.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/crash-57308ca363f5b71763c489d1b432aff009d4bc4f.pptx",
+   "ok": false,
+   "error": "ValueError: Invalid PPTX package: file is not a ZIP archive.",
+   "seconds": 0.36743916100022034,
+   "peak_rss_mb": 80.27734375,
+   "outcome": "error"
+  },
+  "0075.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/crash-74c33084f66628ba85e4ab8e71374d39915db381.ppt",
+   "ok": true,
+   "chars": 48,
+   "seconds": 0.532151433999843,
+   "peak_rss_mb": 79.375,
+   "outcome": "ok"
+  },
+  "0076.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIFuzzer-5040805309710336.xlsx",
+   "ok": false,
+   "error": "ValueError: Invalid XLSX package: file is not a ZIP archive.",
+   "seconds": 0.5255520830000933,
+   "peak_rss_mb": 113.953125,
+   "outcome": "error"
+  },
+  "0077.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4651309315719168.xls",
+   "ok": false,
+   "error": "LegacyOfficeEncryptedError: password-protected XLS is not supported",
+   "seconds": 0.5432131120001031,
+   "peak_rss_mb": 113.74609375,
+   "outcome": "error"
+  },
+  "0078.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4657005060816896.xls",
+   "ok": true,
+   "chars": 3833,
+   "seconds": 0.5042446679999557,
+   "peak_rss_mb": 80.625,
+   "outcome": "ok"
+  },
+  "0079.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4734163573080064.xls",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: not a readable OLE2 compound file: incomplete OLE sector",
+   "seconds": 0.5541513299999679,
+   "peak_rss_mb": 113.90234375,
+   "outcome": "error"
+  },
+  "0080.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4819588401201152.xls",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: workbook stream does not start with a BOF record",
+   "seconds": 0.41891982600009214,
+   "peak_rss_mb": 73.39453125,
+   "outcome": "error"
+  },
+  "0081.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4977868385681408.xls",
+   "ok": true,
+   "chars": 158,
+   "seconds": 0.5120124959998975,
+   "peak_rss_mb": 80.375,
+   "outcome": "ok"
+  },
+  "0082.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5175219985448960.xls",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: workbook stream does not start with a BOF record",
+   "seconds": 0.3702309749996857,
+   "peak_rss_mb": 73.34765625,
+   "outcome": "error"
+  },
+  "0083.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5285517825277952.xls",
+   "ok": true,
+   "chars": 158,
+   "seconds": 0.4779463190002389,
+   "peak_rss_mb": 80.234375,
+   "outcome": "ok"
+  },
+  "0084.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5436547081830400.xls",
+   "ok": true,
+   "chars": 158,
+   "seconds": 0.4362742769999386,
+   "peak_rss_mb": 80.30859375,
+   "outcome": "ok"
+  },
+  "0085.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5786329142919168.xls",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: Book",
+   "seconds": 0.5702862899997854,
+   "peak_rss_mb": 113.87890625,
+   "outcome": "error"
+  },
+  "0087.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5889658057523200.xls",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: workbook stream does not start with a BOF record",
+   "seconds": 0.34088202600014483,
+   "peak_rss_mb": 73.1015625,
+   "outcome": "error"
+  },
+  "0086.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5816431116615680.xls",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.5668072859998574,
+   "peak_rss_mb": 80.203125,
+   "outcome": "empty"
+  },
+  "0088.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6137883240824832.xls",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: not a readable OLE2 compound file: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+   "seconds": 0.5045421919999171,
+   "peak_rss_mb": 114.140625,
+   "outcome": "error"
+  },
+  "0089.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6322470200934400.xls",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: workbook contains no worksheet substream",
+   "seconds": 0.44887774200014974,
+   "peak_rss_mb": 73.515625,
+   "outcome": "error"
+  },
+  "0090.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6483562584932352.xls",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: workbook stream does not start with a BOF record",
+   "seconds": 0.46816537199993036,
+   "peak_rss_mb": 73.65234375,
+   "outcome": "error"
+  },
+  "0092.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-4828727001088000.xlsx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid central-directory record",
+   "seconds": 0.1665444010000101,
+   "peak_rss_mb": 42.28125,
+   "outcome": "error"
+  },
+  "0091.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6537773940867072.xls",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: workbook stream does not start with a BOF record",
+   "seconds": 0.3773279330002879,
+   "peak_rss_mb": 73.5546875,
+   "outcome": "error"
+  },
+  "0094.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5185049589579776.xlsx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid ZIP central-directory bounds",
+   "seconds": 0.15624737899997854,
+   "peak_rss_mb": 42.21875,
+   "outcome": "error"
+  },
+  "0093.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5089447305609216.xlsx",
+   "ok": false,
+   "error": "ValueError: Invalid XLSX package: file is not a ZIP archive.",
+   "seconds": 0.4366445290002048,
+   "peak_rss_mb": 113.4765625,
+   "outcome": "error"
+  },
+  "0095.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5265527465181184.xlsx",
+   "ok": false,
+   "error": "DocumentError: OOXML member size disagrees with decompressed data: xl/charts/colors1.xml",
+   "seconds": 0.12165043499999229,
+   "peak_rss_mb": 42.32421875,
+   "outcome": "error"
+  },
+  "0096.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5937385319563264.xlsx",
+   "ok": false,
+   "error": "ValueError: Invalid XLSX package: file is not a ZIP archive.",
+   "seconds": 0.4732818430002226,
+   "peak_rss_mb": 74.3515625,
+   "outcome": "error"
+  },
+  "0097.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6123461607817216.xlsx",
+   "ok": false,
+   "error": "ValueError: Invalid XLSX package: file is not a ZIP archive.",
+   "seconds": 0.4953249959999084,
+   "peak_rss_mb": 113.73046875,
+   "outcome": "error"
+  },
+  "0098.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6419366255919104.xlsx",
+   "ok": false,
+   "error": "ValueError: Invalid XLSX package: file is not a ZIP archive.",
+   "seconds": 0.47832734900021023,
+   "peak_rss_mb": 113.5,
+   "outcome": "error"
+  },
+  "0099.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6448258963341312.xlsx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid ZIP central-directory bounds",
+   "seconds": 0.12012284899992665,
+   "peak_rss_mb": 42.12890625,
+   "outcome": "error"
+  },
+  "0100.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5025401116950528.xlsx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid ZIP central-directory bounds",
+   "seconds": 0.16260192800018558,
+   "peak_rss_mb": 42.1015625,
+   "outcome": "error"
+  },
+  "0101.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5542865479270400.xlsx",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.3062589719997959,
+   "peak_rss_mb": 103.8984375,
+   "outcome": "error"
+  },
+  "0103.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-6504225896792064.xlsx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid central-directory record",
+   "seconds": 0.242847965999772,
+   "peak_rss_mb": 41.9765625,
+   "outcome": "error"
+  },
+  "0102.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5636439151607808.xlsx",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.33128600600002756,
+   "peak_rss_mb": 103.94921875,
+   "outcome": "error"
+  },
+  "0105.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-274d6342e4842d61be0fb48eaadad6208ae767ae.xlsx",
+   "ok": false,
+   "error": "DocumentError: Invalid ZIP directory: Invalid ZIP central-directory bounds",
+   "seconds": 0.11080029200002173,
+   "peak_rss_mb": 42.29296875,
+   "outcome": "error"
+  },
+  "0104.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-6594557414080512.xlsx",
+   "ok": false,
+   "error": "ValueError: Invalid XLSX package: file is not a ZIP archive.",
+   "seconds": 0.6013878610001484,
+   "peak_rss_mb": 113.67578125,
+   "outcome": "error"
+  },
+  "0107.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-e329fca9087fe21bca4a80c8bc472a661c98d860.xls",
+   "ok": true,
+   "chars": 286,
+   "seconds": 0.4728431520002232,
+   "peak_rss_mb": 80.515625,
+   "outcome": "ok"
+  },
+  "0106.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-9bf3cd4bd6f50a8a9339d363c2c7af14b536865c.xlsx",
+   "ok": false,
+   "error": "ValueError: Invalid XLSX package: file is not a ZIP archive.",
+   "seconds": 0.6503250929999922,
+   "peak_rss_mb": 113.78125,
+   "outcome": "error"
+  },
+  "0108.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/deep-data.xlsx",
+   "ok": false,
+   "error": "ValueError: Invalid XLSX package: file is not a ZIP archive.",
+   "seconds": 0.5459282729998449,
+   "peak_rss_mb": 114.56640625,
+   "outcome": "error"
+  },
+  "0109.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-shared-strings.xlsx",
+   "ok": false,
+   "error": "ValidationError: 1 validation error for DataRegion\n0\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+   "seconds": 0.6551911300002757,
+   "peak_rss_mb": 92.31640625,
+   "outcome": "error"
+  },
+  "0110.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb-empty.xlsx",
+   "ok": false,
+   "error": "ParseError: limit on input amplification factor (from DTD and entities) breached: line 11, column 6255",
+   "seconds": 0.8589203269998507,
+   "peak_rss_mb": 74.2734375,
+   "outcome": "error"
+  },
+  "0111.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb.xlsx",
+   "ok": false,
+   "error": "ParseError: limit on input amplification factor (from DTD and entities) breached: line 11, column 2395",
+   "seconds": 0.5794884249999086,
+   "peak_rss_mb": 154.56640625,
+   "outcome": "error"
+  },
+  "0112.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poi-fuzz.xls",
+   "ok": true,
+   "chars": 29,
+   "seconds": 0.44829219400025977,
+   "peak_rss_mb": 79.87890625,
+   "outcome": "ok"
+  }
+ }
+}

@@ -280,57 +280,85 @@ opendockit-open-webui --host 0.0.0.0     # then in Open WebUI: Documents → Ext
 
 ## 与其他工具的比较
 
-六个转换器、同样的文件、一台标准 GitHub runner：4 核，无 GPU，无 API 密钥。
-测量方法、全部原始结果和重跑方式见[完整报告](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/README.md)。
+七个转换器、同样的文件、标准 GitHub runner：4 核，无 GPU，无 API 密钥。简而言之：
+
+- **每种格式都读得好。** 在测试的五种格式上全部达到 0.95 的工具只有 OpenDocKit。
+- **在谁也无法事先准备的 PDF 上与最好的工具同一水平**，而且是前三名中唯一不带模型的。
+- **小巧，而且不易被攻破。** 安装体积 105 MB，在 113 个攻击文件上既未崩溃也未卡死。
+
+落后之处也写在下面，并附上数字。测量方法、全部原始结果和重跑方式见
+[完整报告](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/README.md)。
+
+|  | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc | DocVortex |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **范围** | | | | | | | |
+| 可读格式数，共 31 种 | **26** | 19 | 22 | 24 | 22 | 11 | 16 |
+| HWP 和 HWPX | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **质量** | | | | | | | |
+| 达到 0.95 的办公与网页格式数，共 5 种 | **5** | 2 | 3 | 4 | 4 | 1 | 4 |
+| 通过的结构检查，共 49 项（我们编写） | **49** | 31 | 29 | 12 | 37 | 22 | 35 |
+| 49 个真实 HWPX 文件中丢失的词 | **40** | 不能读 | 不能读 | 不能读 | 不能读 | 915 | 不能读 |
+| 谁也无法事先准备的 PDF，303 个 | 0.804 | 0.646 | 0.689 | 0.664 | 0.804 | **0.806** | 0.787 |
+| 公开 PDF 基准，200 个文件 | 0.891 | 0.589 | 0.689 | 0.697 | 0.892 | **0.965** | 0.907 |
+| **成本** | | | | | | | |
+| 200 个公开 PDF 的耗时（秒） | 35 | 50 | **4** | 56 | 1,402 | 850 | 30 |
+| 新一轮 321 个 PDF 的耗时（秒） | 406 | 364 | **37** | 349 | 14,729 | 96 | 359 |
+| 读公开 PDF 时的峰值内存，MB | 220 | 309 | **79** | 2,129 | 3,029 | 1,242 | 167 |
+| 安装体积，MB | **105** | 337 | 5,792 | 6,763 | 6,000 | 670 | 259 |
+
+### 每种格式都读得好
 
 <p align="center">
   <img alt="同样的 200 份文档以 DOCX、ODT、RTF、HTML、EPUB 读取并与参考答案比对的得分：OpenDocKit 五种格式均为 0.99，其他工具都有一种格式读不了或低于 0.95"
        src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/formats-scored.svg" width="720">
 </p>
 
-**唯一把每种格式都读好的工具。** 把一个公开基准的 200 份文档写成 DOCX、ODT、RTF、HTML 和 EPUB，并用该基准自己的答案评分。
-OpenDocKit 在五种格式上都是 0.99。其他每个工具都有一种格式完全读不了，或在一种格式上低于 0.95。
-
-|  | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **范围** | | | | | | |
-| 可读格式数，共 31 种 | **26** | 19 | 22 | 24 | 22 | 11 |
-| HWP 和 HWPX | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| **质量** | | | | | | |
-| 达到 0.95 的格式数，上述 5 种中 | **5** | 2 | 3 | 4 | 4 | 1 |
-| 通过的结构检查，共 49 项（我们编写） | **49** | 31 | 29 | 12 | 37 | 22 |
-| 49 个真实 HWPX 文件中丢失的词 | **40** | 不能读 | 不能读 | 不能读 | 不能读 | 915 |
-| PDF 基准得分，200 个文件（非我们编写） | 0.889 | 0.589 | 0.689 | 0.697 | 0.892 | **0.965** |
-| **成本** | | | | | | |
-| 读这些 PDF 时是否运行模型 | 否 | 否 | 否 | 否 | 是 | 是 |
-| 这 200 个 PDF 的耗时（秒） | 36 | 33 | **4** | 52 | 1,063 | 387 |
-| 期间的峰值内存，MB | 221 | 310 | **80** | 2,129 | 3,184 | 1,235 |
-| 安装体积，MB | **104** | 337 | 5,792 | 6,752 | 5,989 | 670 |
+把一个公开基准的 200 份文档写成 DOCX、ODT、RTF、HTML 和 EPUB，并用该基准自己的答案评分。OpenDocKit 在五种格式上都是 0.99。
+其他每个工具都有一种格式完全读不了，或在一种格式上低于 0.95。
 
 - **结构得以保留。** 像“合并单元格是否仍属于它所在的行”这样的 49 项检查，OpenDocKit 全部通过，下一个工具通过 37 项。
   这些检查是我们写的，报告里说明了这意味着什么。
-- **不用模型，PDF 与运行模型的工具同一水平。** 在并非我们编写的基准 opendataloader-bench 的 200 个 PDF 上，
-  OpenDocKit 得分 0.889，Docling 0.892。OpenDocKit 用 36 秒和 221 MB，Docling 用 1,063 秒和 3,184 MB。
-  其余未运行模型的工具中最高分为 0.697。
-- **在 Word 和 LibreOffice 生成的 PDF 上领先。** 这两个程序默认会把标题和表格写进 PDF 的标签，
-  OpenDocKit 会读取这些标签。同样的 200 份文档保存为带标签的 PDF 后，OpenDocKit 得分 0.976，kordoc 0.931，
-  Docling 0.916。去掉标签后三者相当：0.929、0.931 和 0.916。
-- **韩文办公文档，以及其余格式。** 只有 OpenDocKit 和 kordoc 能读 HWP 和 HWPX。在 49 个真实 HWPX 文件的 32,166 个词中，
+- **Word 和 LibreOffice 生成的 PDF。** 这两个程序默认会把标题和表格写进 PDF 的标签，OpenDocKit 会读取这些标签。
+  同样的 200 份文档保存为带标签的 PDF 后，OpenDocKit 得分 0.979，DocVortex 0.969，kordoc 0.931，Docling 0.916。
+- **韩文办公文档。** 只有 OpenDocKit 和 kordoc 能读 HWP 和 HWPX。在 49 个真实 HWPX 文件的 32,166 个词中，
   OpenDocKit 丢失 40 个，kordoc 丢失 915 个；OpenDocKit 可读 26 种格式，kordoc 可读 11 种。
-- **为陌生人上传的文件而设计。** 在 113 个模糊测试发现的文件和攻击文件上，它既未崩溃也未卡死，最大的进程为 97 MB。
-  其中一个文件让另外 2 个工具的内存超过 6 GB。
-- **104 MB，无模型，无 GPU。** 其他工具的安装体积在 337 MB 到 6,752 MB 之间。
-- **落后之处。** PDF 基准上得分最高的是 kordoc（0.965）。它运行 OCR 模型，而且这 200 个文件属于它
-  [自己的回归测试集](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md)；OpenDocKit 只用其中 100 个编写规则，另外 100 个只运行不查看。表格是 OpenDocKit
-  最弱的 PDF 得分（0.803，对比 0.981）。它没有 OCR：扫描件和图片需要你接入的视觉模型（OpenAI、Claude 或 Gemini）。Kreuzberg 快得多，
-  Unstructured 在 DOCX 和 ODT 上得分 0.996，OpenDocKit 为 0.992；旧版 `.doc` 和 `.ppt` 的图片需要 LibreOffice。
+
+### 一场无法提前复习的考试
+
+公开基准的文档和答案都是公开的，转换器可以照着它调。这一轮测试没法照着调：文档是从公开网页的 8,410,703 个 PDF 中抽出的，
+用的随机数在宣布这一轮时还不存在。答案取自文档自身的标签，这些标签没有给任何工具看。得分按所有工具都返回了文本的
+303 份文档计算，[规则和每一轮的记录](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/ROUNDS.md)全部公开。
 
 <p align="center">
-  <img alt="通过的结构检查：OpenDocKit 49 项中通过 49，Docling 37，MarkItDown 31，Kreuzberg 29，kordoc 22，Unstructured 12"
-       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/structure-checks.svg" width="720">
-  <img alt="转换 200 个 PDF 的耗时（秒）：Kreuzberg 4，MarkItDown 33，OpenDocKit 36，Unstructured 52，kordoc 387，Docling 1,063"
-       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/pdf-time.svg" width="720">
+  <img alt="公开 PDF 基准与新一轮测试的综合得分：kordoc 0.965 和 0.806，OpenDocKit 0.891 和 0.804，Docling 0.892 和 0.804，DocVortex 0.907 和 0.787"
+       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/fresh-round.svg" width="720">
 </p>
+
+- **与最好的工具同一水平。** kordoc 0.806，OpenDocKit 0.804，Docling 0.804：这个样本分不出三者的高下。
+  三者中只有 OpenDocKit 不带模型。
+- **公开基准上的领先没有延续。** 在公开基准上，kordoc 比 OpenDocKit 高 0.074，DocVortex 高 0.016。
+  在这里，kordoc 与 OpenDocKit 持平，DocVortex 低 0.017。这两个工具都是对着公开文档开发的
+  （[kordoc](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md)、
+  [DocVortex](https://github.com/myhloli/DocVortex/tree/main/tests/unittest/pdfs/flash_review_20261003)）。
+- **每一次都有结果。** 这一轮共抽取 621 份文档。OpenDocKit、MarkItDown 和 Kreuzberg 每一份都返回了文本；
+  DocVortex 有 47 份、Docling 有 27 份什么也没有返回。
+
+这一轮的文档是带标签导出的办公文档：没有扫描件，合并单元格也很少。它说明不了什么，报告里写明了。
+
+### 小巧，而且不易被攻破
+
+- **105 MB，无模型，无 GPU。** 其他工具的安装体积在 259 MB 到 6,763 MB 之间。
+- **为陌生人上传的文件而设计。** 在 113 个模糊测试发现的文件和攻击文件上，它既未崩溃也未卡死，最大的进程为 97 MB。
+  其中一个文件让另外 2 个工具的内存超过 6 GB。
+
+### 落后之处
+
+- **公开 PDF 基准。** kordoc 得分 0.965，DocVortex 0.907，OpenDocKit 0.891。表格是它在那里最弱的得分：0.831，对比 0.981。
+- **新一轮测试中的表格、标题和速度。** kordoc 的表格得分更高（0.636 对 0.580），Docling 的标题得分更高（0.487 对 0.439）。
+  这一轮的 321 个 PDF，kordoc 用 96 秒读完，OpenDocKit 用了 406 秒。
+- **没有 OCR。** 扫描件和图片需要你接入的视觉模型（OpenAI、Claude 或 Gemini）。
+- **其他方面。** Kreuzberg 快得多，Unstructured 在 DOCX 和 ODT 上得分 0.996，OpenDocKit 为 0.992；
+  旧版 `.doc` 和 `.ppt` 的图片需要 LibreOffice。
 
 ## 示例
 

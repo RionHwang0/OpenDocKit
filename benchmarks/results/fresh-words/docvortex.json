@@ -1,0 +1,2408 @@
+{
+ "tool": "docvortex",
+ "version": "0.8.0",
+ "import_seconds": 0.046097533999272855,
+ "wall_seconds": 180.19217819599908,
+ "results": {
+  "0001900": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0001900.pdf",
+   "ok": true,
+   "chars": 8857,
+   "seconds": 1.40914246399916,
+   "peak_rss_mb": 113.88671875,
+   "outcome": "ok"
+  },
+  "0061724": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0061724.pdf",
+   "ok": true,
+   "chars": 283,
+   "seconds": 1.9430804060011724,
+   "peak_rss_mb": 154.17578125,
+   "outcome": "ok"
+  },
+  "0105872": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0105872.pdf",
+   "ok": true,
+   "chars": 4581,
+   "seconds": 1.2711132789991098,
+   "peak_rss_mb": 154.17578125,
+   "outcome": "ok"
+  },
+  "0046582": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0046582.pdf",
+   "ok": true,
+   "chars": 36840,
+   "seconds": 5.035223818998929,
+   "peak_rss_mb": 203.2890625,
+   "outcome": "ok"
+  },
+  "0154764": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0154764.pdf",
+   "ok": true,
+   "chars": 29008,
+   "seconds": 2.71649628600062,
+   "peak_rss_mb": 218.8828125,
+   "outcome": "ok"
+  },
+  "0160379": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0160379.pdf",
+   "ok": true,
+   "chars": 17418,
+   "seconds": 0.9022048730003007,
+   "peak_rss_mb": 203.2890625,
+   "outcome": "ok"
+  },
+  "0161992": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0161992.pdf",
+   "ok": true,
+   "chars": 2843,
+   "seconds": 0.30936057200051437,
+   "peak_rss_mb": 218.8828125,
+   "outcome": "ok"
+  },
+  "0162771": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0162771.pdf",
+   "ok": true,
+   "chars": 3575,
+   "seconds": 0.5121445389995642,
+   "peak_rss_mb": 203.2890625,
+   "outcome": "ok"
+  },
+  "0095679": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0095679.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 5.079593982000006,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "error"
+  },
+  "0203497": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0203497.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.28511008100031177,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "error"
+  },
+  "0179394": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0179394.pdf",
+   "ok": true,
+   "chars": 9462,
+   "seconds": 0.5640199000008579,
+   "peak_rss_mb": 218.8828125,
+   "outcome": "ok"
+  },
+  "0278033": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0278033.pdf",
+   "ok": true,
+   "chars": 2395,
+   "seconds": 0.13701308899908327,
+   "peak_rss_mb": 218.8828125,
+   "outcome": "ok"
+  },
+  "0313698": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0313698.pdf",
+   "ok": true,
+   "chars": 2374,
+   "seconds": 0.06716125599996303,
+   "peak_rss_mb": 218.8828125,
+   "outcome": "ok"
+  },
+  "0182414": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0182414.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.6290543869999965,
+   "peak_rss_mb": 203.2890625,
+   "outcome": "error"
+  },
+  "0247448": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0247448.pdf",
+   "ok": true,
+   "chars": 3919,
+   "seconds": 1.1933966430005967,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "ok"
+  },
+  "0317072": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0317072.pdf",
+   "ok": true,
+   "chars": 19997,
+   "seconds": 2.4761733550003555,
+   "peak_rss_mb": 203.2890625,
+   "outcome": "ok"
+  },
+  "0341872": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0341872.pdf",
+   "ok": true,
+   "chars": 18017,
+   "seconds": 1.781959404999725,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "ok"
+  },
+  "0349710": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0349710.pdf",
+   "ok": true,
+   "chars": 41533,
+   "seconds": 2.1082695969998895,
+   "peak_rss_mb": 228.4765625,
+   "outcome": "ok"
+  },
+  "0403575": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0403575.pdf",
+   "ok": true,
+   "chars": 1185,
+   "seconds": 0.1230605779983307,
+   "peak_rss_mb": 228.4765625,
+   "outcome": "ok"
+  },
+  "0385422": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0385422.pdf",
+   "ok": true,
+   "chars": 62139,
+   "seconds": 3.4667293729999074,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "ok"
+  },
+  "0315014": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0315014.pdf",
+   "ok": true,
+   "chars": 13729,
+   "seconds": 6.524479898998834,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "0445168": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0445168.pdf",
+   "ok": true,
+   "chars": 7170,
+   "seconds": 0.3708978790000401,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "ok"
+  },
+  "0486354": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0486354.pdf",
+   "ok": true,
+   "chars": 2127,
+   "seconds": 0.07323143699977663,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "0531418": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0531418.pdf",
+   "ok": true,
+   "chars": 37723,
+   "seconds": 2.7866369530001975,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "0422963": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0422963.pdf",
+   "ok": true,
+   "chars": 103073,
+   "seconds": 5.162762975000078,
+   "peak_rss_mb": 337.13671875,
+   "outcome": "ok"
+  },
+  "0580408": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0580408.pdf",
+   "ok": true,
+   "chars": 3949,
+   "seconds": 1.2345635620004032,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "0634468": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0634468.pdf",
+   "ok": true,
+   "chars": 15358,
+   "seconds": 1.02692013900014,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "0602154": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0602154.pdf",
+   "ok": true,
+   "chars": 8242,
+   "seconds": 1.7438986819997808,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "0645691": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0645691.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.057504270000208635,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "error"
+  },
+  "0640087": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0640087.pdf",
+   "ok": true,
+   "chars": 1818,
+   "seconds": 0.9468832660004409,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "0670890": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0670890.pdf",
+   "ok": true,
+   "chars": 7475,
+   "seconds": 1.00956880800004,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "0682764": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0682764.pdf",
+   "ok": true,
+   "chars": 1048,
+   "seconds": 0.19023901199943793,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "0716785": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0716785.pdf",
+   "ok": true,
+   "chars": 4529,
+   "seconds": 0.2468851640005596,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "0777079": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0777079.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.16086614099913277,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "error"
+  },
+  "0761025": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0761025.pdf",
+   "ok": true,
+   "chars": 3976,
+   "seconds": 0.5967971270001726,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "0790743": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0790743.pdf",
+   "ok": true,
+   "chars": 1183,
+   "seconds": 0.7305908969992743,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "0814924": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0814924.pdf",
+   "ok": true,
+   "chars": 5589,
+   "seconds": 1.0850953539993498,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "0815123": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0815123.pdf",
+   "ok": true,
+   "chars": 1116,
+   "seconds": 0.5901734339986433,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "0883580": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0883580.pdf",
+   "ok": true,
+   "chars": 7985,
+   "seconds": 0.478426457999376,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "0911438": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0911438.pdf",
+   "ok": true,
+   "chars": 3453,
+   "seconds": 0.23408705099973304,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "0933842": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0933842.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.04364143499878992,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "error"
+  },
+  "0962863": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0962863.pdf",
+   "ok": true,
+   "chars": 622,
+   "seconds": 0.0537823099984962,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "0491696": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0491696.pdf",
+   "ok": true,
+   "chars": 26583,
+   "seconds": 8.994311454000126,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "ok"
+  },
+  "1005293": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1005293.pdf",
+   "ok": true,
+   "chars": 11189,
+   "seconds": 0.9756471000000602,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "ok"
+  },
+  "0852881": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0852881.pdf",
+   "ok": true,
+   "chars": 10149,
+   "seconds": 2.4537755499986815,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1008333": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1008333.pdf",
+   "ok": true,
+   "chars": 9936,
+   "seconds": 0.7205424340008904,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "ok"
+  },
+  "1020020": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1020020.pdf",
+   "ok": true,
+   "chars": 7956,
+   "seconds": 0.358537375999731,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1075223": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1075223.pdf",
+   "ok": true,
+   "chars": 5927,
+   "seconds": 0.25541441300083534,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1095970": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1095970.pdf",
+   "ok": true,
+   "chars": 11594,
+   "seconds": 1.2573450809995848,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1023478": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1023478.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 2.065309666999383,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "error"
+  },
+  "1100438": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1100438.pdf",
+   "ok": true,
+   "chars": 10869,
+   "seconds": 0.6121107220005797,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1132590": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1132590.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.035921568000048865,
+   "peak_rss_mb": 250.34375,
+   "outcome": "error"
+  },
+  "1138712": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1138712.pdf",
+   "ok": true,
+   "chars": 736,
+   "seconds": 0.033814911999797914,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1153556": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1153556.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.09322973799862666,
+   "peak_rss_mb": 250.34375,
+   "outcome": "error"
+  },
+  "1120352": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1120352.pdf",
+   "ok": true,
+   "chars": 10893,
+   "seconds": 0.6572352130006038,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "ok"
+  },
+  "0977168": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0977168.pdf",
+   "ok": true,
+   "chars": 68932,
+   "seconds": 5.1480348910008615,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1228773": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1228773.pdf",
+   "ok": true,
+   "chars": 6781,
+   "seconds": 0.3774875399994926,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1286878": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1286878.pdf",
+   "ok": true,
+   "chars": 1978,
+   "seconds": 0.20436734199938655,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1289267": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1289267.pdf",
+   "ok": true,
+   "chars": 4489,
+   "seconds": 0.2593275520011957,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1210137": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1210137.pdf",
+   "ok": true,
+   "chars": 11647,
+   "seconds": 1.6759503810008027,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "ok"
+  },
+  "1299045": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1299045.pdf",
+   "ok": true,
+   "chars": 3438,
+   "seconds": 0.24905109099927358,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "ok"
+  },
+  "1200479": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1200479.pdf",
+   "ok": true,
+   "chars": 19858,
+   "seconds": 2.4317484220009646,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1352328": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1352328.pdf",
+   "ok": true,
+   "chars": 9765,
+   "seconds": 0.42195570900003077,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1296503": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1296503.pdf",
+   "ok": true,
+   "chars": 1344,
+   "seconds": 1.2444838309984334,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1437403": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1437403.pdf",
+   "ok": true,
+   "chars": 7366,
+   "seconds": 0.6654016230004345,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1435480": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1435480.pdf",
+   "ok": true,
+   "chars": 21684,
+   "seconds": 1.5572927060002257,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1483839": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1483839.pdf",
+   "ok": true,
+   "chars": 2859,
+   "seconds": 0.0812235689991212,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1526609": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1526609.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.02912604300036037,
+   "peak_rss_mb": 250.34375,
+   "outcome": "error"
+  },
+  "1532718": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1532718.pdf",
+   "ok": true,
+   "chars": 2118,
+   "seconds": 0.4021122829999513,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1572547": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1572547.pdf",
+   "ok": true,
+   "chars": 2137,
+   "seconds": 0.4851441370010434,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1603454": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1603454.pdf",
+   "ok": true,
+   "chars": 9476,
+   "seconds": 1.1955654459998186,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1460058": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1460058.pdf",
+   "ok": true,
+   "chars": 41466,
+   "seconds": 3.451567905000047,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1624317": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1624317.pdf",
+   "ok": true,
+   "chars": 2631,
+   "seconds": 0.13062237899976026,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1622019": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1622019.pdf",
+   "ok": true,
+   "chars": 9648,
+   "seconds": 0.8386388630005968,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1626090": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1626090.pdf",
+   "ok": true,
+   "chars": 744,
+   "seconds": 0.03554637500019453,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1630793": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1630793.pdf",
+   "ok": true,
+   "chars": 4702,
+   "seconds": 0.8253397839998797,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1642749": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1642749.pdf",
+   "ok": true,
+   "chars": 7367,
+   "seconds": 0.24333353200017882,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1330510": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1330510.pdf",
+   "ok": true,
+   "chars": 44203,
+   "seconds": 7.01645933600048,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "ok"
+  },
+  "1656076": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1656076.pdf",
+   "ok": true,
+   "chars": 29053,
+   "seconds": 1.1196093879989348,
+   "peak_rss_mb": 250.34375,
+   "outcome": "ok"
+  },
+  "1658448": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1658448.pdf",
+   "ok": true,
+   "chars": 2692,
+   "seconds": 0.8538559580010769,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "ok"
+  },
+  "1625147": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1625147.pdf",
+   "ok": true,
+   "chars": 53911,
+   "seconds": 3.5490434910007025,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1691946": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1691946.pdf",
+   "ok": true,
+   "chars": 4424,
+   "seconds": 0.6458007969995379,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "ok"
+  },
+  "1717819": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1717819.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.006009351998727652,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "error"
+  },
+  "1719157": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1719157.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.02795783399960783,
+   "peak_rss_mb": 377.08984375,
+   "outcome": "error"
+  },
+  "1664632": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1664632.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 2.3468207490004716,
+   "peak_rss_mb": 260.24609375,
+   "outcome": "error"
+  },
+  "1692692": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1692692.pdf",
+   "ok": true,
+   "chars": 11180,
+   "seconds": 3.0470218639984523,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1772676": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1772676.pdf",
+   "ok": true,
+   "chars": 4111,
+   "seconds": 1.8038624669989076,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "1800528": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1800528.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.14591857400046138,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "error"
+  },
+  "1814791": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1814791.pdf",
+   "ok": true,
+   "chars": 12070,
+   "seconds": 0.5242218450002838,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "1826978": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1826978.pdf",
+   "ok": true,
+   "chars": 8536,
+   "seconds": 0.7144160379993991,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "1839270": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1839270.pdf",
+   "ok": true,
+   "chars": 4533,
+   "seconds": 0.32893038899965177,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "1777529": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1777529.pdf",
+   "ok": true,
+   "chars": 2675,
+   "seconds": 1.781866622999587,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1878584": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1878584.pdf",
+   "ok": true,
+   "chars": 10874,
+   "seconds": 0.9759248000009393,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1742643": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1742643.pdf",
+   "ok": true,
+   "chars": 111458,
+   "seconds": 6.66324547899967,
+   "peak_rss_mb": 384.45703125,
+   "outcome": "ok"
+  },
+  "1891312": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1891312.pdf",
+   "ok": true,
+   "chars": 9957,
+   "seconds": 1.1605411479995382,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1907685": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1907685.pdf",
+   "ok": true,
+   "chars": 8434,
+   "seconds": 0.5062316889998328,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "1898864": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1898864.pdf",
+   "ok": true,
+   "chars": 14633,
+   "seconds": 0.921928294999816,
+   "peak_rss_mb": 384.45703125,
+   "outcome": "ok"
+  },
+  "1928224": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1928224.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.03751744799956214,
+   "peak_rss_mb": 384.45703125,
+   "outcome": "error"
+  },
+  "1948967": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1948967.pdf",
+   "ok": true,
+   "chars": 2474,
+   "seconds": 0.14607032899948535,
+   "peak_rss_mb": 384.45703125,
+   "outcome": "ok"
+  },
+  "1870178": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1870178.pdf",
+   "ok": true,
+   "chars": 10458,
+   "seconds": 3.767933262999577,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2042260": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2042260.pdf",
+   "ok": true,
+   "chars": 3086,
+   "seconds": 0.25359138299972983,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2048603": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2048603.pdf",
+   "ok": true,
+   "chars": 6651,
+   "seconds": 0.2858953169998131,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2067691": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2067691.pdf",
+   "ok": true,
+   "chars": 1926,
+   "seconds": 0.18670835699958843,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2091158": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2091158.pdf",
+   "ok": false,
+   "error": "DependencyError: cryptography>=3.1 is required for AES algorithm",
+   "seconds": 0.010768582998935017,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "error"
+  },
+  "2193321": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2193321.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 1.0865317490006419,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "error"
+  },
+  "2371854": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2371854.pdf",
+   "ok": true,
+   "chars": 4703,
+   "seconds": 0.4344967609995365,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2384242": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2384242.pdf",
+   "ok": true,
+   "chars": 11777,
+   "seconds": 0.9983807909993629,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "1993132": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1993132.pdf",
+   "ok": true,
+   "chars": 9477,
+   "seconds": 3.9113457780003955,
+   "peak_rss_mb": 384.45703125,
+   "outcome": "ok"
+  },
+  "1927496": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1927496.pdf",
+   "ok": true,
+   "chars": 99630,
+   "seconds": 8.663406851001128,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "2405349": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2405349.pdf",
+   "ok": true,
+   "chars": 9120,
+   "seconds": 4.5140820699998585,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2446881": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2446881.pdf",
+   "ok": true,
+   "chars": 6812,
+   "seconds": 1.2747043979998125,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "2453478": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2453478.pdf",
+   "ok": true,
+   "chars": 14094,
+   "seconds": 1.1988567119988147,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2466813": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2466813.pdf",
+   "ok": true,
+   "chars": 771,
+   "seconds": 0.14803673900132708,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "2537438": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2537438.pdf",
+   "ok": true,
+   "chars": 1136,
+   "seconds": 0.10815421999905084,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2573409": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2573409.pdf",
+   "ok": true,
+   "chars": 1747,
+   "seconds": 0.09483849099888175,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "2665660": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2665660.pdf",
+   "ok": true,
+   "chars": 3500,
+   "seconds": 0.3303066589996888,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "2698978": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2698978.pdf",
+   "ok": true,
+   "chars": 3114,
+   "seconds": 0.17977360199984105,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "2653608": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2653608.pdf",
+   "ok": true,
+   "chars": 4795,
+   "seconds": 2.2865748799995345,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2706225": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2706225.pdf",
+   "ok": true,
+   "chars": 821,
+   "seconds": 0.1431123109996406,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2700430": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2700430.pdf",
+   "ok": true,
+   "chars": 6968,
+   "seconds": 2.1225983379990794,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "2710934": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2710934.pdf",
+   "ok": true,
+   "chars": 9385,
+   "seconds": 0.26609684100003506,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2756424": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2756424.pdf",
+   "ok": true,
+   "chars": 1036,
+   "seconds": 0.1340532379999786,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2759909": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2759909.pdf",
+   "ok": true,
+   "chars": 42200,
+   "seconds": 1.6532957710005576,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2781406": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2781406.pdf",
+   "ok": true,
+   "chars": 21053,
+   "seconds": 0.8613206459995126,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2787933": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2787933.pdf",
+   "ok": true,
+   "chars": 23200,
+   "seconds": 1.688697712999783,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2806101": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2806101.pdf",
+   "ok": true,
+   "chars": 4470,
+   "seconds": 0.1387372740009596,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3045017": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3045017.pdf",
+   "ok": true,
+   "chars": 2072,
+   "seconds": 0.27319966300092347,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3054994": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3054994.pdf",
+   "ok": true,
+   "chars": 5149,
+   "seconds": 0.4472392129991931,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3067755": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3067755.pdf",
+   "ok": true,
+   "chars": 22866,
+   "seconds": 0.6294045790000382,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3080081": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3080081.pdf",
+   "ok": true,
+   "chars": 3578,
+   "seconds": 0.5936877000003733,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3084612": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3084612.pdf",
+   "ok": true,
+   "chars": 913,
+   "seconds": 0.04793865100145922,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3105717": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3105717.pdf",
+   "ok": true,
+   "chars": 1681,
+   "seconds": 0.2369376859987824,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3138580": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3138580.pdf",
+   "ok": true,
+   "chars": 8025,
+   "seconds": 0.6530553069987945,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3138658": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3138658.pdf",
+   "ok": true,
+   "chars": 3456,
+   "seconds": 0.29409848300019803,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2750927": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2750927.pdf",
+   "ok": true,
+   "chars": 58385,
+   "seconds": 9.067988929000421,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "3369034": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3369034.pdf",
+   "ok": true,
+   "chars": 6039,
+   "seconds": 0.234399538998332,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "3294965": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3294965.pdf",
+   "ok": true,
+   "chars": 42102,
+   "seconds": 2.05150997400051,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3410788": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3410788.pdf",
+   "ok": true,
+   "chars": 3070,
+   "seconds": 0.236121481999362,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3391788": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3391788.pdf",
+   "ok": true,
+   "chars": 5040,
+   "seconds": 0.7901041179993626,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "3449123": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3449123.pdf",
+   "ok": true,
+   "chars": 7532,
+   "seconds": 0.35737676700045995,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "2442215": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2442215.pdf",
+   "ok": true,
+   "chars": 146735,
+   "seconds": 18.996583346999614,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "3456949": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3456949.pdf",
+   "ok": true,
+   "chars": 1143,
+   "seconds": 0.5629352380001365,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "3467201": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3467201.pdf",
+   "ok": true,
+   "chars": 1253,
+   "seconds": 0.1654310469984921,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "3508946": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3508946.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.052733704000274884,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "error"
+  },
+  "3464453": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3464453.pdf",
+   "ok": true,
+   "chars": 22303,
+   "seconds": 0.5057243459996243,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3469076": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3469076.pdf",
+   "ok": true,
+   "chars": 2919,
+   "seconds": 0.830811679999897,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "3541977": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3541977.pdf",
+   "ok": true,
+   "chars": 46572,
+   "seconds": 2.241757425999822,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "3616329": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3616329.pdf",
+   "ok": true,
+   "chars": 13876,
+   "seconds": 0.9138984590008477,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "3581950": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3581950.pdf",
+   "ok": true,
+   "chars": 28707,
+   "seconds": 4.162508561999857,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3693885": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3693885.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.019189264001397532,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "error"
+  },
+  "3707940": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3707940.pdf",
+   "ok": true,
+   "chars": 2132,
+   "seconds": 0.20333236700025736,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3708401": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3708401.pdf",
+   "ok": true,
+   "chars": 8481,
+   "seconds": 0.486847812000633,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3586212": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3586212.pdf",
+   "ok": true,
+   "chars": 473,
+   "seconds": 4.771897098999034,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "3719385": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3719385.pdf",
+   "ok": true,
+   "chars": 2752,
+   "seconds": 0.5647949519989197,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3829079": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3829079.pdf",
+   "ok": true,
+   "chars": 1407,
+   "seconds": 0.1930648919988016,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3840092": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3840092.pdf",
+   "ok": true,
+   "chars": 3511,
+   "seconds": 1.3304261630000838,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3624719": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3624719.pdf",
+   "ok": true,
+   "chars": 22716,
+   "seconds": 4.198274467000374,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "3909762": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3909762.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.04519346200140717,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "error"
+  },
+  "3794196": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3794196.pdf",
+   "ok": true,
+   "chars": 15011,
+   "seconds": 1.8989803250005934,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "3967840": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3967840.pdf",
+   "ok": true,
+   "chars": 2218,
+   "seconds": 0.45460481099871686,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "3971746": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3971746.pdf",
+   "ok": true,
+   "chars": 6488,
+   "seconds": 0.40740327999992587,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "3971816": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3971816.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.21924044099978346,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "error"
+  },
+  "4028859": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4028859.pdf",
+   "ok": true,
+   "chars": 1135,
+   "seconds": 0.05767010399904393,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4055537": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4055537.pdf",
+   "ok": true,
+   "chars": 1970,
+   "seconds": 0.21809427900006995,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4073399": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4073399.pdf",
+   "ok": true,
+   "chars": 3702,
+   "seconds": 0.4231129609997879,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "3849572": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3849572.pdf",
+   "ok": true,
+   "chars": 21501,
+   "seconds": 4.617124976000923,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "4235491": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4235491.pdf",
+   "ok": true,
+   "chars": 1727,
+   "seconds": 0.27903700600109005,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "4247083": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4247083.pdf",
+   "ok": true,
+   "chars": 19602,
+   "seconds": 0.8573871860007785,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "4288413": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4288413.pdf",
+   "ok": true,
+   "chars": 7515,
+   "seconds": 0.91169612900012,
+   "peak_rss_mb": 310.05078125,
+   "outcome": "ok"
+  },
+  "3971387": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3971387.pdf",
+   "ok": true,
+   "chars": 27218,
+   "seconds": 7.15944236300129,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "4337829": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4337829.pdf",
+   "ok": true,
+   "chars": 16880,
+   "seconds": 0.8915541869992012,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "4168919": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4168919.pdf",
+   "ok": true,
+   "chars": 62240,
+   "seconds": 6.807834631999867,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4427193": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4427193.pdf",
+   "ok": true,
+   "chars": 4367,
+   "seconds": 0.3644243140006438,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4467378": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4467378.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.15499890700084507,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "error"
+  },
+  "4478219": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4478219.pdf",
+   "ok": true,
+   "chars": 6766,
+   "seconds": 0.6894128259991703,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4349386": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4349386.pdf",
+   "ok": true,
+   "chars": 32431,
+   "seconds": 2.2414674219999142,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "4522803": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4522803.pdf",
+   "ok": true,
+   "chars": 4378,
+   "seconds": 1.6858632799994666,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4580963": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4580963.pdf",
+   "ok": true,
+   "chars": 2280,
+   "seconds": 0.295417721999911,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4293183": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4293183.pdf",
+   "ok": true,
+   "chars": 87889,
+   "seconds": 7.312155160998373,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "4758779": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4758779.pdf",
+   "ok": true,
+   "chars": 62,
+   "seconds": 0.9340469500002655,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "4686189": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4686189.pdf",
+   "ok": true,
+   "chars": 11816,
+   "seconds": 3.0381033629982994,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4800520": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4800520.pdf",
+   "ok": true,
+   "chars": 3547,
+   "seconds": 0.6084165199990821,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4530850": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4530850.pdf",
+   "ok": true,
+   "chars": 67853,
+   "seconds": 5.4637797880004655,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "4880272": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4880272.pdf",
+   "ok": true,
+   "chars": 9232,
+   "seconds": 1.048759508999865,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "4889446": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4889446.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.39265189900106634,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "error"
+  },
+  "4766246": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4766246.pdf",
+   "ok": true,
+   "chars": 21906,
+   "seconds": 2.7575455740006873,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "4803371": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4803371.pdf",
+   "ok": true,
+   "chars": 12859,
+   "seconds": 5.98703056299928,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4931768": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4931768.pdf",
+   "ok": true,
+   "chars": 2126,
+   "seconds": 0.563913212999978,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4943715": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4943715.pdf",
+   "ok": true,
+   "chars": 6672,
+   "seconds": 0.1952218759997777,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4944056": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4944056.pdf",
+   "ok": true,
+   "chars": 774,
+   "seconds": 0.045396258999971906,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4948770": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4948770.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.20109335000051942,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "error"
+  },
+  "5060562": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5060562.pdf",
+   "ok": true,
+   "chars": 4946,
+   "seconds": 0.385347144001571,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "5120663": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5120663.pdf",
+   "ok": true,
+   "chars": 7548,
+   "seconds": 1.0358692120007618,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4895808": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4895808.pdf",
+   "ok": true,
+   "chars": 75645,
+   "seconds": 8.03547832500044,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "5171361": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5171361.pdf",
+   "ok": true,
+   "chars": 7929,
+   "seconds": 0.5953159639993828,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "5208474": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5208474.pdf",
+   "ok": true,
+   "chars": 3662,
+   "seconds": 1.2978390989992477,
+   "peak_rss_mb": 386.24609375,
+   "outcome": "ok"
+  },
+  "5128785": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5128785.pdf",
+   "ok": true,
+   "chars": 35856,
+   "seconds": 3.9007915199999843,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "5248516": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5248516.pdf",
+   "ok": true,
+   "chars": 3664,
+   "seconds": 0.2522570540004381,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "5282627": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5282627.pdf",
+   "ok": true,
+   "chars": 2243,
+   "seconds": 0.09132307499930903,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "5282713": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5282713.pdf",
+   "ok": true,
+   "chars": 1242,
+   "seconds": 0.149442807000014,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "5307175": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5307175.pdf",
+   "ok": true,
+   "chars": 4436,
+   "seconds": 0.5303204319989163,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "4901555": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4901555.pdf",
+   "ok": true,
+   "chars": 17237,
+   "seconds": 16.093679581001197,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "5309576": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5309576.pdf",
+   "ok": true,
+   "chars": 67479,
+   "seconds": 5.182231323999076,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "5312712": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5312712.pdf",
+   "ok": true,
+   "chars": 5975,
+   "seconds": 0.9173087420003867,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "5351829": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5351829.pdf",
+   "ok": true,
+   "chars": 9984,
+   "seconds": 0.47394285700102046,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "5372630": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5372630.pdf",
+   "ok": true,
+   "chars": 3877,
+   "seconds": 0.18264590300168493,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "5332603": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5332603.pdf",
+   "ok": true,
+   "chars": 2720,
+   "seconds": 1.2637911370002257,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "5376357": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5376357.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.3690217829989706,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "error"
+  },
+  "5408372": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5408372.pdf",
+   "ok": true,
+   "chars": 1995,
+   "seconds": 0.11073158399995009,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "5409605": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5409605.pdf",
+   "ok": true,
+   "chars": 10663,
+   "seconds": 1.2907056330004707,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "5425587": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5425587.pdf",
+   "ok": false,
+   "error": "DependencyError: cryptography>=3.1 is required for AES algorithm",
+   "seconds": 0.007206308999229805,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "error"
+  },
+  "5429002": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5429002.pdf",
+   "ok": true,
+   "chars": 1260,
+   "seconds": 0.10841867800081673,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "5439333": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5439333.pdf",
+   "ok": true,
+   "chars": 2611,
+   "seconds": 0.09468769499835616,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "5491741": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5491741.pdf",
+   "ok": true,
+   "chars": 2118,
+   "seconds": 0.25965468299909844,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "5518219": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5518219.pdf",
+   "ok": true,
+   "chars": 4823,
+   "seconds": 0.9792289689994504,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "5391448": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5391448.pdf",
+   "ok": true,
+   "chars": 24335,
+   "seconds": 3.1256868159998703,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "5529706": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5529706.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.41909417799979565,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "error"
+  },
+  "5527386": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5527386.pdf",
+   "ok": true,
+   "chars": 21562,
+   "seconds": 0.9293079380004201,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "5536675": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5536675.pdf",
+   "ok": true,
+   "chars": 561,
+   "seconds": 0.5037943900006212,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "5762700": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5762700.pdf",
+   "ok": true,
+   "chars": 1722,
+   "seconds": 0.14570948800064798,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "5796324": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5796324.pdf",
+   "ok": true,
+   "chars": 2842,
+   "seconds": 0.17849801400006982,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "5228344": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5228344.pdf",
+   "ok": true,
+   "chars": 128560,
+   "seconds": 13.651598378999552,
+   "peak_rss_mb": 411.75,
+   "outcome": "ok"
+  },
+  "5735574": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5735574.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 1.7494341580004402,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "error"
+  },
+  "5861682": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5861682.pdf",
+   "ok": true,
+   "chars": 1974,
+   "seconds": 0.13728785800049081,
+   "peak_rss_mb": 411.75,
+   "outcome": "ok"
+  },
+  "5882149": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5882149.pdf",
+   "ok": true,
+   "chars": 4358,
+   "seconds": 0.32834679299958225,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "5978787": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5978787.pdf",
+   "ok": true,
+   "chars": 2609,
+   "seconds": 0.5271823780003615,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "6031795": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6031795.pdf",
+   "ok": true,
+   "chars": 8357,
+   "seconds": 0.40215784199972404,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6053068": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6053068.pdf",
+   "ok": true,
+   "chars": 1410,
+   "seconds": 0.11119575100019574,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6043750": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6043750.pdf",
+   "ok": true,
+   "chars": 18128,
+   "seconds": 0.9198558450007113,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "5809595": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5809595.pdf",
+   "ok": true,
+   "chars": 37516,
+   "seconds": 4.635558793999735,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "6057683": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6057683.pdf",
+   "ok": true,
+   "chars": 19112,
+   "seconds": 2.510538930999246,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6163554": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6163554.pdf",
+   "ok": true,
+   "chars": 4641,
+   "seconds": 0.5891392730009102,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6203532": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6203532.pdf",
+   "ok": true,
+   "chars": 3907,
+   "seconds": 0.3909297129994229,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6129752": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6129752.pdf",
+   "ok": true,
+   "chars": 4868,
+   "seconds": 1.3930675290012005,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "6252560": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6252560.pdf",
+   "ok": true,
+   "chars": 26425,
+   "seconds": 3.2117002030008734,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6367134": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6367134.pdf",
+   "ok": true,
+   "chars": 2778,
+   "seconds": 0.5044098850012233,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6071741": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6071741.pdf",
+   "ok": true,
+   "chars": 106618,
+   "seconds": 6.82182213699889,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "6389165": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6389165.pdf",
+   "ok": true,
+   "chars": 2269,
+   "seconds": 0.3026627750004991,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6394104": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6394104.pdf",
+   "ok": true,
+   "chars": 7589,
+   "seconds": 0.2389838970011624,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "6278815": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6278815.pdf",
+   "ok": true,
+   "chars": 86019,
+   "seconds": 5.376019082999846,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "6430023": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6430023.pdf",
+   "ok": true,
+   "chars": 15198,
+   "seconds": 2.2749200239995844,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "6474674": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6474674.pdf",
+   "ok": true,
+   "chars": 4037,
+   "seconds": 0.2983526650004933,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "6421955": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6421955.pdf",
+   "ok": true,
+   "chars": 60412,
+   "seconds": 3.770442312999876,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6503063": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6503063.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.6238569680008368,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "error"
+  },
+  "6537574": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6537574.pdf",
+   "ok": true,
+   "chars": 3158,
+   "seconds": 0.33731433599859884,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6591048": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6591048.pdf",
+   "ok": true,
+   "chars": 1363,
+   "seconds": 0.053875331999734044,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6592678": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6592678.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 1.231863979000991,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "error"
+  },
+  "6596539": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6596539.pdf",
+   "ok": true,
+   "chars": 598,
+   "seconds": 0.5454591710004024,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6473134": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6473134.pdf",
+   "ok": true,
+   "chars": 27877,
+   "seconds": 5.473841203998745,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "6635866": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6635866.pdf",
+   "ok": true,
+   "chars": 10295,
+   "seconds": 1.7319037889992615,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6639359": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6639359.pdf",
+   "ok": true,
+   "chars": 5220,
+   "seconds": 1.532424478999019,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "6640867": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6640867.pdf",
+   "ok": true,
+   "chars": 3332,
+   "seconds": 0.5150736340001458,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6724194": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6724194.pdf",
+   "ok": true,
+   "chars": 1978,
+   "seconds": 0.11564311799884308,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6735105": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6735105.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.7190628839998681,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "error"
+  },
+  "6704948": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6704948.pdf",
+   "ok": true,
+   "chars": 10566,
+   "seconds": 1.2466752840009576,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "6740336": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6740336.pdf",
+   "ok": true,
+   "chars": 5937,
+   "seconds": 0.39898228399943036,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6743473": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6743473.pdf",
+   "ok": true,
+   "chars": 1834,
+   "seconds": 0.16341820399975404,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6758159": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6758159.pdf",
+   "ok": true,
+   "chars": 2266,
+   "seconds": 0.179736561000027,
+   "peak_rss_mb": 367.51953125,
+   "outcome": "ok"
+  },
+  "6741676": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6741676.pdf",
+   "ok": true,
+   "chars": 7325,
+   "seconds": 0.6438052039993636,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "6782681": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6782681.pdf",
+   "ok": true,
+   "chars": 756,
+   "seconds": 0.0542238769994583,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "6876345": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6876345.pdf",
+   "ok": true,
+   "chars": 4440,
+   "seconds": 0.163035764999222,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "6920035": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6920035.pdf",
+   "ok": true,
+   "chars": 1489,
+   "seconds": 0.07127518100060115,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "6955932": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6955932.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.034969575999639346,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "error"
+  },
+  "6968276": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6968276.pdf",
+   "ok": true,
+   "chars": 1352,
+   "seconds": 0.13101411599927815,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "6997381": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6997381.pdf",
+   "ok": true,
+   "chars": 3165,
+   "seconds": 0.41260450600020704,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "6499349": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6499349.pdf",
+   "ok": true,
+   "chars": 91909,
+   "seconds": 9.733212807999735,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7012401": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7012401.pdf",
+   "ok": true,
+   "chars": 14171,
+   "seconds": 1.2310955639986787,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "7025815": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7025815.pdf",
+   "ok": true,
+   "chars": 7313,
+   "seconds": 0.26493506400038314,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7199804": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7199804.pdf",
+   "ok": true,
+   "chars": 3316,
+   "seconds": 0.10750880900013726,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7296454": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7296454.pdf",
+   "ok": true,
+   "chars": 1874,
+   "seconds": 0.0998603190000722,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7327739": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7327739.pdf",
+   "ok": true,
+   "chars": 5216,
+   "seconds": 0.47249998900042556,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7026108": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7026108.pdf",
+   "ok": true,
+   "chars": 11237,
+   "seconds": 1.1561241630006407,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "6773855": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6773855.pdf",
+   "ok": true,
+   "chars": 58952,
+   "seconds": 3.5383816300000035,
+   "peak_rss_mb": 376.0,
+   "outcome": "ok"
+  },
+  "7364193": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7364193.pdf",
+   "ok": true,
+   "chars": 18414,
+   "seconds": 1.1746476140015147,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7420795": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7420795.pdf",
+   "ok": true,
+   "chars": 724,
+   "seconds": 0.9119063899997855,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "7481862": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7481862.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.9123571370000718,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "error"
+  },
+  "7427235": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7427235.pdf",
+   "ok": true,
+   "chars": 34070,
+   "seconds": 6.173103501998412,
+   "peak_rss_mb": 381.44921875,
+   "outcome": "ok"
+  },
+  "7566169": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7566169.pdf",
+   "ok": true,
+   "chars": 4783,
+   "seconds": 0.3200866090010095,
+   "peak_rss_mb": 381.44921875,
+   "outcome": "ok"
+  },
+  "7610004": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7610004.pdf",
+   "ok": true,
+   "chars": 7876,
+   "seconds": 0.6747975620000943,
+   "peak_rss_mb": 381.44921875,
+   "outcome": "ok"
+  },
+  "7465039": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7465039.pdf",
+   "ok": true,
+   "chars": 84435,
+   "seconds": 6.696284454999841,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7622588": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7622588.pdf",
+   "ok": true,
+   "chars": 4582,
+   "seconds": 0.17685284800063528,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7615139": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7615139.pdf",
+   "ok": true,
+   "chars": 5354,
+   "seconds": 0.3952695339994534,
+   "peak_rss_mb": 381.44921875,
+   "outcome": "ok"
+  },
+  "7631330": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7631330.pdf",
+   "ok": true,
+   "chars": 12639,
+   "seconds": 2.577840183999797,
+   "peak_rss_mb": 381.44921875,
+   "outcome": "ok"
+  },
+  "7500309": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7500309.pdf",
+   "ok": true,
+   "chars": 34346,
+   "seconds": 8.369057726000392,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "7701549": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7701549.pdf",
+   "ok": true,
+   "chars": 2453,
+   "seconds": 0.22871256600046763,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "7703600": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7703600.pdf",
+   "ok": true,
+   "chars": 12100,
+   "seconds": 1.067382937999355,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  },
+  "7625775": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7625775.pdf",
+   "ok": true,
+   "chars": 6962,
+   "seconds": 6.565267846999632,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7729722": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7729722.pdf",
+   "ok": true,
+   "chars": 1620,
+   "seconds": 0.17343365799933963,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7768153": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7768153.pdf",
+   "ok": true,
+   "chars": 4571,
+   "seconds": 0.16433104499992623,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7770861": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7770861.pdf",
+   "ok": true,
+   "chars": 3348,
+   "seconds": 0.1502590570016764,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7773531": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7773531.pdf",
+   "ok": true,
+   "chars": 5128,
+   "seconds": 0.4157045409992861,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7824569": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7824569.pdf",
+   "ok": true,
+   "chars": 5305,
+   "seconds": 0.3543624260000797,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7682959": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7682959.pdf",
+   "ok": true,
+   "chars": 3475,
+   "seconds": 5.4749637709992385,
+   "peak_rss_mb": 381.44921875,
+   "outcome": "ok"
+  },
+  "7830195": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7830195.pdf",
+   "ok": true,
+   "chars": 11820,
+   "seconds": 0.6529472479996912,
+   "peak_rss_mb": 381.44921875,
+   "outcome": "ok"
+  },
+  "7839697": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7839697.pdf",
+   "ok": true,
+   "chars": 576,
+   "seconds": 0.09628401000009035,
+   "peak_rss_mb": 381.44921875,
+   "outcome": "ok"
+  },
+  "7829518": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7829518.pdf",
+   "ok": true,
+   "chars": 16057,
+   "seconds": 1.1599067500010278,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7851973": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7851973.pdf",
+   "ok": true,
+   "chars": 7478,
+   "seconds": 0.46521484299955773,
+   "peak_rss_mb": 381.44921875,
+   "outcome": "ok"
+  },
+  "7924612": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7924612.pdf",
+   "ok": true,
+   "chars": 22930,
+   "seconds": 1.9081352569992305,
+   "peak_rss_mb": 381.44921875,
+   "outcome": "ok"
+  },
+  "7900025": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7900025.pdf",
+   "ok": true,
+   "chars": 13810,
+   "seconds": 2.39681929300059,
+   "peak_rss_mb": 427.92578125,
+   "outcome": "ok"
+  },
+  "7710717": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7710717.pdf",
+   "ok": true,
+   "chars": 106026,
+   "seconds": 29.67382885799998,
+   "peak_rss_mb": 483.1953125,
+   "outcome": "ok"
+  }
+ }
+}

@@ -1,279 +1,279 @@
 {
  "tool": "kordoc",
  "version": "4.25.33",
- "import_seconds": 0.172872268,
- "wall_seconds": 3.102069883000013,
+ "import_seconds": 0.232835199,
+ "wall_seconds": 4.616620028000057,
  "results": {
   "analysis.ipynb": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/analysis.ipynb",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.005933599999999984,
-   "peak_rss_mb": 111.4453125,
+   "seconds": 0.006956901000000016,
+   "peak_rss_mb": 109.4765625,
    "outcome": "error"
   },
   "article.html": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/article.html",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.000156185000000022,
-   "peak_rss_mb": 111.4453125,
+   "seconds": 0.00018438100000003034,
+   "peak_rss_mb": 109.4765625,
    "outcome": "error"
   },
   "branch-sales-cp949.csv": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/branch-sales-cp949.csv",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.00012258399999998915,
-   "peak_rss_mb": 111.4453125,
+   "seconds": 0.00016732600000000274,
+   "peak_rss_mb": 109.4765625,
    "outcome": "error"
   },
   "dashboard.mht": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/dashboard.mht",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.00013342099999999845,
-   "peak_rss_mb": 111.4453125,
+   "seconds": 0.00015011100000003808,
+   "peak_rss_mb": 109.4765625,
    "outcome": "error"
   },
   "deck.odp": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/deck.odp",
    "ok": false,
    "error": "HWPX에서 섹션 파일을 찾을 수 없습니다",
-   "seconds": 0.013593356999999997,
-   "peak_rss_mb": 111.4453125,
+   "seconds": 0.09143698,
+   "peak_rss_mb": 110.0859375,
    "outcome": "error"
   },
   "deck.pptx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/deck.pptx",
    "ok": true,
    "chars": 488,
-   "seconds": 0.013607928999999984,
-   "peak_rss_mb": 120.28515625,
+   "seconds": 0.01683444499999996,
+   "peak_rss_mb": 116.4609375,
    "outcome": "ok"
   },
   "fax.tiff": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/fax.tiff",
    "ok": true,
    "chars": 101,
-   "seconds": 1.419580155,
-   "peak_rss_mb": 445.27734375,
+   "seconds": 1.9747989779999997,
+   "peak_rss_mb": 432.98828125,
    "outcome": "ok"
   },
   "html-table-named.xls": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/html-table-named.xls",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.0002783790000000863,
-   "peak_rss_mb": 445.27734375,
+   "seconds": 0.00030929500000002007,
+   "peak_rss_mb": 432.98828125,
    "outcome": "error"
   },
   "inventory-2003.xml": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/inventory-2003.xml",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.0001935320000000047,
-   "peak_rss_mb": 445.27734375,
+   "seconds": 0.00020762500000000728,
+   "peak_rss_mb": 432.98828125,
    "outcome": "error"
   },
   "invoice.png": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/invoice.png",
    "ok": true,
    "chars": 67,
-   "seconds": 0.16039289200000006,
-   "peak_rss_mb": 457.65234375,
+   "seconds": 0.4062736219999997,
+   "peak_rss_mb": 439.43359375,
    "outcome": "ok"
   },
   "legacy-deck.ppt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-deck.ppt",
    "ok": false,
    "error": "FileHeader 스트림 없음",
-   "seconds": 0.0026843719999999393,
-   "peak_rss_mb": 457.65234375,
+   "seconds": 0.0034149489999999788,
+   "peak_rss_mb": 439.60546875,
    "outcome": "error"
   },
   "legacy-report.doc": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-report.doc",
    "ok": false,
    "error": "FileHeader 스트림 없음",
-   "seconds": 0.00041016800000011247,
-   "peak_rss_mb": 457.65234375,
+   "seconds": 0.0004613779999999679,
+   "peak_rss_mb": 439.60546875,
    "outcome": "error"
   },
   "legacy-sales.xls": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-sales.xls",
    "ok": true,
    "chars": 991,
-   "seconds": 0.006787960999999996,
-   "peak_rss_mb": 457.65234375,
+   "seconds": 0.004596896999999899,
+   "peak_rss_mb": 440.6875,
    "outcome": "ok"
   },
   "mailbox.mbox": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/mailbox.mbox",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.00015557400000011513,
-   "peak_rss_mb": 457.65234375,
+   "seconds": 0.0001910200000002078,
+   "peak_rss_mb": 440.6875,
    "outcome": "error"
   },
   "meeting.eml": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/meeting.eml",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.00011693599999989602,
-   "peak_rss_mb": 457.65234375,
+   "seconds": 0.0001708010000002105,
+   "peak_rss_mb": 440.6875,
    "outcome": "error"
   },
   "notes.txt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/notes.txt",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.00012590000000000146,
-   "peak_rss_mb": 457.65234375,
+   "seconds": 0.0001479679999997643,
+   "peak_rss_mb": 440.6875,
    "outcome": "error"
   },
   "notice-cp949.txt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/notice-cp949.txt",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.00011580400000002555,
-   "peak_rss_mb": 457.65234375,
+   "seconds": 0.00017343500000015411,
+   "peak_rss_mb": 440.6875,
    "outcome": "error"
   },
   "numbered-outline.hwpx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/numbered-outline.hwpx",
    "ok": true,
    "chars": 269,
-   "seconds": 0.012528334000000087,
-   "peak_rss_mb": 457.65234375,
+   "seconds": 0.01672685599999977,
+   "peak_rss_mb": 441.4375,
    "outcome": "ok"
   },
   "orders.csv": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/orders.csv",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.00014212399999996705,
-   "peak_rss_mb": 457.65234375,
+   "seconds": 0.00016059599999971398,
+   "peak_rss_mb": 441.4375,
    "outcome": "error"
   },
   "receipt.jpg": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/receipt.jpg",
    "ok": true,
    "chars": 57,
-   "seconds": 0.14456414599999995,
-   "peak_rss_mb": 463.5546875,
+   "seconds": 0.2875832909999999,
+   "peak_rss_mb": 451.08984375,
    "outcome": "ok"
   },
   "release-notes.epub": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/release-notes.epub",
    "ok": false,
    "error": "HWPX에서 섹션 파일을 찾을 수 없습니다",
-   "seconds": 0.0008924130000000332,
-   "peak_rss_mb": 463.5546875,
+   "seconds": 0.0010041959999998653,
+   "peak_rss_mb": 451.08984375,
    "outcome": "error"
   },
   "release-notes.md": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/release-notes.md",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.00014128299999993034,
-   "peak_rss_mb": 463.5546875,
+   "seconds": 0.00029792799999995624,
+   "peak_rss_mb": 451.08984375,
    "outcome": "error"
   },
   "report.docx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.docx",
    "ok": true,
    "chars": 1050,
-   "seconds": 0.019890138999999862,
-   "peak_rss_mb": 465.0546875,
+   "seconds": 0.02490093100000013,
+   "peak_rss_mb": 452.58984375,
    "outcome": "ok"
   },
   "report.odt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.odt",
    "ok": false,
    "error": "HWPX에서 섹션 파일을 찾을 수 없습니다",
-   "seconds": 0.0011223999999999705,
-   "peak_rss_mb": 465.0546875,
+   "seconds": 0.0014291010000001734,
+   "peak_rss_mb": 452.58984375,
    "outcome": "error"
   },
   "report.rtf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.rtf",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.001091282999999976,
-   "peak_rss_mb": 466.3046875,
+   "seconds": 0.0009205539999998109,
+   "peak_rss_mb": 452.58984375,
    "outcome": "error"
   },
   "rich-text.docx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/rich-text.docx",
    "ok": true,
    "chars": 286,
-   "seconds": 0.013183379999999943,
-   "peak_rss_mb": 468.6796875,
+   "seconds": 0.02573394600000029,
+   "peak_rss_mb": 455.83984375,
    "outcome": "ok"
   },
   "rich-text.html": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/rich-text.html",
    "ok": false,
    "error": "지원하지 않는 파일 형식입니다.",
-   "seconds": 0.00016732200000001284,
-   "peak_rss_mb": 468.6796875,
+   "seconds": 0.00047449800000003964,
+   "peak_rss_mb": 455.83984375,
    "outcome": "error"
   },
   "sales.ods": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/sales.ods",
    "ok": false,
    "error": "HWPX에서 섹션 파일을 찾을 수 없습니다",
-   "seconds": 0.0010240320000000339,
-   "peak_rss_mb": 468.6796875,
+   "seconds": 0.0012729409999997188,
+   "peak_rss_mb": 455.83984375,
    "outcome": "error"
   },
   "sales.xlsx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/sales.xlsx",
    "ok": true,
    "chars": 991,
-   "seconds": 0.005623176999999941,
-   "peak_rss_mb": 468.6796875,
+   "seconds": 0.006033729000000221,
+   "peak_rss_mb": 455.83984375,
    "outcome": "ok"
   },
   "scanned-notice.pdf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/scanned-notice.pdf",
    "ok": true,
    "chars": 376,
-   "seconds": 0.9313456980000001,
-   "peak_rss_mb": 642.28125,
+   "seconds": 1.2893272699999998,
+   "peak_rss_mb": 611.10546875,
    "outcome": "ok"
   },
   "score-table.hwpx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/score-table.hwpx",
    "ok": true,
    "chars": 166,
-   "seconds": 0.016955597000000124,
-   "peak_rss_mb": 642.28125,
+   "seconds": 0.01900018799999998,
+   "peak_rss_mb": 611.23046875,
    "outcome": "ok"
   },
   "service-report.pdf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/service-report.pdf",
    "ok": true,
    "chars": 7501,
-   "seconds": 0.06591574099999979,
-   "peak_rss_mb": 642.28125,
+   "seconds": 0.096600461,
+   "peak_rss_mb": 611.23046875,
    "outcome": "ok"
   },
   "table.hwp": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/table.hwp",
    "ok": true,
    "chars": 158,
-   "seconds": 0.0049096230000000105,
-   "peak_rss_mb": 642.28125,
+   "seconds": 0.016424973000000138,
+   "peak_rss_mb": 611.23046875,
    "outcome": "ok"
   },
   "ticket.heic": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/ticket.heic",
    "ok": false,
    "error": "HEIC·HEIF 이미지를 읽으려면 optional dependency 'libheif-js' 가 필요합니다. `npm install libheif-js` 후 다시 실행하세요. 원인: Cannot find package 'libheif-js' imported from /venvs/kordoc/node_modules/kordoc/dist/chunk-SCZ2LXU7.js",
-   "seconds": 0.001105084000000261,
-   "peak_rss_mb": 642.28125,
+   "seconds": 0.00597518300000047,
+   "peak_rss_mb": 611.23046875,
    "outcome": "error"
   }
  }

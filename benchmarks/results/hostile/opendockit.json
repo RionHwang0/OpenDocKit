@@ -1,158 +1,158 @@
 {
  "tool": "opendockit",
- "version": "0.3.16",
- "import_seconds": 0.02215399300007448,
- "wall_seconds": 10.027140218000113,
+ "version": "0.4.0",
+ "import_seconds": 0.024203943999964395,
+ "wall_seconds": 11.081679495000117,
  "results": {
-  "0002.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4652594248613888.pdf",
-   "ok": false,
-   "error": "CorruptedDocumentError: Could not parse the PDF document. The file may be corrupted.",
-   "seconds": 0.1838197570000375,
-   "peak_rss_mb": 67.27734375,
-   "outcome": "error"
-  },
   "0000.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4591020179783680.pdf",
    "ok": false,
    "error": "CorruptedDocumentError: Could not parse the PDF document. The file may be corrupted.",
-   "seconds": 0.19462569500001337,
-   "peak_rss_mb": 66.43359375,
+   "seconds": 0.2033691810001983,
+   "peak_rss_mb": 67.390625,
+   "outcome": "error"
+  },
+  "0002.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4652594248613888.pdf",
+   "ok": false,
+   "error": "CorruptedDocumentError: Could not parse the PDF document. The file may be corrupted.",
+   "seconds": 0.2274561710000853,
+   "peak_rss_mb": 67.47265625,
    "outcome": "error"
   },
   "0001.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4646567755972608.pdf",
    "ok": false,
    "error": "CorruptedDocumentError: The PDF structure could not be read.",
-   "seconds": 0.20327769000004992,
-   "peak_rss_mb": 67.41015625,
+   "seconds": 0.25227178500017544,
+   "peak_rss_mb": 69.0625,
    "outcome": "error"
   },
   "0003.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4691742750474240.pdf",
    "ok": false,
    "error": "CorruptedDocumentError: The PDF structure could not be read.",
-   "seconds": 0.1278121679999913,
-   "peak_rss_mb": 66.796875,
+   "seconds": 0.1459668090001287,
+   "peak_rss_mb": 67.37890625,
    "outcome": "error"
   },
   "0005.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4736668896133120.pdf",
    "ok": false,
    "error": "CorruptedDocumentError: Could not parse the PDF document. The file may be corrupted.",
-   "seconds": 0.17413265400000455,
-   "peak_rss_mb": 67.01171875,
+   "seconds": 0.20919500099989818,
+   "peak_rss_mb": 67.4765625,
    "outcome": "error"
   },
   "0004.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4715311080734720.pdf",
    "ok": false,
    "error": "CorruptedDocumentError: Could not parse the PDF document. The file may be corrupted.",
-   "seconds": 0.1986160019998806,
-   "peak_rss_mb": 67.0625,
+   "seconds": 0.24018566499989902,
+   "peak_rss_mb": 67.51171875,
    "outcome": "error"
   },
   "0006.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4833695495684096.pdf",
    "ok": true,
    "chars": 62,
-   "seconds": 0.13404792599999382,
-   "peak_rss_mb": 67.41796875,
+   "seconds": 0.15286044300000867,
+   "peak_rss_mb": 67.66015625,
    "outcome": "ok"
   },
   "0008.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5177159198507008.pdf",
    "ok": false,
    "error": "CorruptedDocumentError: The PDF structure could not be read.",
-   "seconds": 0.17114176099994438,
-   "peak_rss_mb": 67.28515625,
-   "outcome": "error"
-  },
-  "0007.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4927662560968704.pdf",
-   "ok": false,
-   "error": "CorruptedDocumentError: Could not parse the PDF document. The file may be corrupted.",
-   "seconds": 0.18765796499997123,
-   "peak_rss_mb": 67.34375,
+   "seconds": 0.20991309900000488,
+   "peak_rss_mb": 67.46875,
    "outcome": "error"
   },
   "0009.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5317294594523136.pdf",
    "ok": false,
    "error": "CorruptedDocumentError: Could not parse the PDF document. The file may be corrupted.",
-   "seconds": 0.1387104249999993,
-   "peak_rss_mb": 67.1953125,
+   "seconds": 0.16004115700025068,
+   "peak_rss_mb": 67.6171875,
    "outcome": "error"
   },
-  "0012.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5809779695484928.pdf",
+  "0007.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4927662560968704.pdf",
    "ok": false,
-   "error": "CorruptedDocumentError: The PDF structure could not be read.",
-   "seconds": 0.13305668400016657,
-   "peak_rss_mb": 67.41796875,
+   "error": "CorruptedDocumentError: Could not parse the PDF document. The file may be corrupted.",
+   "seconds": 0.2297388580000188,
+   "peak_rss_mb": 67.78515625,
    "outcome": "error"
   },
   "0010.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5452007745323008.pdf",
    "ok": true,
    "chars": 75,
-   "seconds": 0.1801198570001361,
-   "peak_rss_mb": 66.07421875,
+   "seconds": 0.15189529100007348,
+   "peak_rss_mb": 67.796875,
    "outcome": "ok"
+  },
+  "0012.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5809779695484928.pdf",
+   "ok": false,
+   "error": "CorruptedDocumentError: The PDF structure could not be read.",
+   "seconds": 0.21694269199997507,
+   "peak_rss_mb": 67.01953125,
+   "outcome": "error"
   },
   "0011.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5592736912179200.pdf",
    "ok": true,
-   "chars": 31,
-   "seconds": 0.18619183800001338,
-   "peak_rss_mb": 66.40234375,
+   "chars": 33,
+   "seconds": 0.22794685899998512,
+   "peak_rss_mb": 67.41796875,
    "outcome": "ok"
   },
   "0013.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5903429863538688.pdf",
    "ok": true,
    "chars": 33,
-   "seconds": 0.14003704300012032,
-   "peak_rss_mb": 67.51171875,
+   "seconds": 0.15815678299986757,
+   "peak_rss_mb": 67.91015625,
    "outcome": "ok"
-  },
-  "0015.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6013812888633344.pdf",
-   "ok": false,
-   "error": "CorruptedDocumentError: The PDF structure could not be read.",
-   "seconds": 0.16776272299989614,
-   "peak_rss_mb": 67.0546875,
-   "outcome": "error"
   },
   "0014.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5914823472250880.pdf",
    "ok": true,
    "chars": 0,
-   "seconds": 0.17384896599992317,
-   "peak_rss_mb": 66.70703125,
+   "seconds": 0.20986200400011512,
+   "peak_rss_mb": 67.3046875,
    "outcome": "empty"
   },
-  "0017.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6400141380878336.pdf",
+  "0015.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6013812888633344.pdf",
    "ok": false,
-   "error": "UnsupportedFormatError: This binary file format is not supported.",
-   "seconds": 0.057428688000072725,
-   "peak_rss_mb": 48.23828125,
+   "error": "CorruptedDocumentError: The PDF structure could not be read.",
+   "seconds": 0.20534100499980923,
+   "peak_rss_mb": 67.44921875,
    "outcome": "error"
   },
   "0016.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6085913544818688.pdf",
    "ok": true,
    "chars": 521,
-   "seconds": 0.22492944700002226,
-   "peak_rss_mb": 56.828125,
+   "seconds": 0.1848716979998244,
+   "peak_rss_mb": 57.02734375,
    "outcome": "ok"
+  },
+  "0017.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6400141380878336.pdf",
+   "ok": false,
+   "error": "UnsupportedFormatError: This binary file format is not supported.",
+   "seconds": 0.09152548800011573,
+   "peak_rss_mb": 48.3203125,
+   "outcome": "error"
   },
   "0018.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6515565732102144.pdf",
    "ok": true,
    "chars": 0,
-   "seconds": 0.16608049100000244,
+   "seconds": 0.20320079800012536,
    "peak_rss_mb": 66.8671875,
    "outcome": "empty"
   },
@@ -160,752 +160,752 @@
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIFuzzer-6709287337197568.docx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.060731929999974454,
-   "peak_rss_mb": 48.36328125,
+   "seconds": 0.08009042100002262,
+   "peak_rss_mb": 48.2890625,
    "outcome": "error"
   },
   "0020.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-POIHWPFFuzzer-5696094627495936.doc",
    "ok": false,
    "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
-   "seconds": 0.6306564300000446,
-   "peak_rss_mb": 60.6953125,
+   "seconds": 0.68555659499998,
+   "peak_rss_mb": 61.34765625,
    "outcome": "error"
   },
   "0019.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Fuzzed.doc",
    "ok": true,
-   "chars": 8511,
-   "seconds": 0.7459560190000047,
-   "peak_rss_mb": 64.52734375,
+   "chars": 8597,
+   "seconds": 0.8267580899996574,
+   "peak_rss_mb": 65.23828125,
    "outcome": "ok"
   },
   "0022.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4892412469968896.doc",
    "ok": true,
-   "chars": 8556,
-   "seconds": 0.8571641329999693,
-   "peak_rss_mb": 64.86328125,
+   "chars": 8642,
+   "seconds": 0.8250451270000667,
+   "peak_rss_mb": 65.20703125,
    "outcome": "ok"
   },
   "0023.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4947285593948160.doc",
    "ok": true,
    "chars": 0,
-   "seconds": 0.49367175799989127,
-   "peak_rss_mb": 60.6796875,
+   "seconds": 0.6647197900001629,
+   "peak_rss_mb": 61.49609375,
    "outcome": "empty"
   },
   "0024.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4951943183990784.doc",
    "ok": true,
    "chars": 6428,
-   "seconds": 0.6674770590000207,
-   "peak_rss_mb": 62.296875,
+   "seconds": 0.7146910139999818,
+   "peak_rss_mb": 62.9609375,
    "outcome": "ok"
   },
   "0025.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5050208641482752.doc",
    "ok": true,
    "chars": 0,
-   "seconds": 0.5839908880000166,
-   "peak_rss_mb": 60.671875,
+   "seconds": 0.6060168429999067,
+   "peak_rss_mb": 61.40625,
    "outcome": "empty"
   },
   "0026.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5074346559012864.doc",
    "ok": false,
    "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
-   "seconds": 0.5653611679999813,
-   "peak_rss_mb": 60.54296875,
+   "seconds": 0.6173813729997164,
+   "peak_rss_mb": 61.375,
    "outcome": "error"
   },
   "0028.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5418937293340672.doc",
    "ok": true,
    "chars": 14,
-   "seconds": 0.5504303509999318,
-   "peak_rss_mb": 60.703125,
-   "outcome": "ok"
-  },
-  "0027.doc": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5195207308541952.doc",
-   "ok": true,
-   "chars": 8651,
-   "seconds": 0.9666273459999957,
-   "peak_rss_mb": 66.70703125,
+   "seconds": 0.5658406739999009,
+   "peak_rss_mb": 61.22265625,
    "outcome": "ok"
   },
   "0029.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5440721166139392.doc",
    "ok": false,
    "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
-   "seconds": 0.5907727419998992,
-   "peak_rss_mb": 60.25390625,
+   "seconds": 0.5711174139996729,
+   "peak_rss_mb": 61.3671875,
    "outcome": "error"
+  },
+  "0027.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5195207308541952.doc",
+   "ok": true,
+   "chars": 8651,
+   "seconds": 1.1890162889999374,
+   "peak_rss_mb": 67.2890625,
+   "outcome": "ok"
   },
   "0032.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4791943399604224.docx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.07978546599997571,
-   "peak_rss_mb": 48.25390625,
+   "seconds": 0.06393564200016044,
+   "peak_rss_mb": 48.609375,
    "outcome": "error"
   },
   "0033.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4959857092198400.docx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.07923545700009527,
-   "peak_rss_mb": 48.37109375,
-   "outcome": "error"
-  },
-  "0034.docx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4961551840247808.docx",
-   "ok": false,
-   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.07828976300015711,
-   "peak_rss_mb": 48.375,
+   "seconds": 0.07490796000001865,
+   "peak_rss_mb": 48.4921875,
    "outcome": "error"
   },
   "0030.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5832867957309440.doc",
    "ok": false,
    "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
-   "seconds": 0.5380536449999909,
-   "peak_rss_mb": 60.46484375,
+   "seconds": 0.5976339489998281,
+   "peak_rss_mb": 61.3828125,
+   "outcome": "error"
+  },
+  "0034.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4961551840247808.docx",
+   "ok": false,
+   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
+   "seconds": 0.06448439999985567,
+   "peak_rss_mb": 48.5703125,
    "outcome": "error"
   },
   "0035.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5166796835258368.docx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.0772591120000925,
-   "peak_rss_mb": 48.3046875,
+   "seconds": 0.08955865699999777,
+   "peak_rss_mb": 48.58203125,
    "outcome": "error"
-  },
-  "0031.doc": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-6610789829836800.doc",
-   "ok": true,
-   "chars": 2633,
-   "seconds": 0.5037224929999411,
-   "peak_rss_mb": 60.89453125,
-   "outcome": "ok"
   },
   "0036.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5313273089884160.docx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.06734428499999012,
-   "peak_rss_mb": 48.0859375,
-   "outcome": "error"
-  },
-  "0039.docx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6061520554164224.docx",
-   "ok": false,
-   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.06097559799991359,
-   "peak_rss_mb": 48.37109375,
+   "seconds": 0.09169076800026232,
+   "peak_rss_mb": 48.4765625,
    "outcome": "error"
   },
   "0037.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5564805011079168.docx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08180407400004697,
-   "peak_rss_mb": 48.4375,
+   "seconds": 0.09098922400016818,
+   "peak_rss_mb": 48.484375,
    "outcome": "error"
   },
   "0038.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5569740188549120.docx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08195778500021333,
-   "peak_rss_mb": 48.47265625,
+   "seconds": 0.06712312699983158,
+   "peak_rss_mb": 48.5546875,
+   "outcome": "error"
+  },
+  "0031.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-6610789829836800.doc",
+   "ok": true,
+   "chars": 2633,
+   "seconds": 0.6192798659999426,
+   "peak_rss_mb": 61.6484375,
+   "outcome": "ok"
+  },
+  "0039.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6061520554164224.docx",
+   "ok": false,
+   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
+   "seconds": 0.06434688800027288,
+   "peak_rss_mb": 48.60546875,
    "outcome": "error"
   },
   "0040.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6120975439364096.docx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.06194922300005601,
-   "peak_rss_mb": 48.3515625,
+   "seconds": 0.09133044600002904,
+   "peak_rss_mb": 48.53125,
    "outcome": "error"
   },
   "0041.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6442791109263360.docx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08237689699990369,
-   "peak_rss_mb": 48.375,
+   "seconds": 0.08849392799993439,
+   "peak_rss_mb": 48.5703125,
    "outcome": "error"
   },
   "0042.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6733884933668864.docx",
    "ok": true,
    "chars": 156,
-   "seconds": 0.1237712960000863,
-   "peak_rss_mb": 53.37109375,
+   "seconds": 0.0986590630000137,
+   "peak_rss_mb": 53.5546875,
    "outcome": "ok"
-  },
-  "0043.docx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/crash-517626e815e0afa9decd0ebb6d1dee63fb9907dd.docx",
-   "ok": false,
-   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.06026098200004526,
-   "peak_rss_mb": 48.44921875,
-   "outcome": "error"
   },
   "0045.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFileHandlerFuzzer-5802475696488448.ppt",
    "ok": false,
    "error": "CorruptedDocumentError: Could not parse the file format. The file may be corrupted.",
-   "seconds": 0.06056308600000193,
-   "peak_rss_mb": 48.46875,
+   "seconds": 0.0634520399999019,
+   "peak_rss_mb": 48.55859375,
+   "outcome": "error"
+  },
+  "0043.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/crash-517626e815e0afa9decd0ebb6d1dee63fb9907dd.docx",
+   "ok": false,
+   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
+   "seconds": 0.09125270200001978,
+   "peak_rss_mb": 48.55859375,
    "outcome": "error"
   },
   "0044.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/deep-table-cell.docx",
    "ok": false,
    "error": "CorruptedDocumentError: Could not parse the DOCX document. The file may be corrupted.",
-   "seconds": 0.12131994499986831,
-   "peak_rss_mb": 55.34765625,
+   "seconds": 0.13770226599990565,
+   "peak_rss_mb": 55.58203125,
    "outcome": "error"
   },
   "0046.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5205835528404992.pptx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.081065591999959,
-   "peak_rss_mb": 48.4296875,
+   "seconds": 0.08409326600030909,
+   "peak_rss_mb": 48.55859375,
    "outcome": "error"
   },
   "0047.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5429732352851968.ppt",
    "ok": false,
    "error": "EncryptedDocumentError: The Office document is password-protected. Please remove the password and upload it again.",
-   "seconds": 0.060047870000062176,
-   "peak_rss_mb": 48.18359375,
+   "seconds": 0.08444811800018215,
+   "peak_rss_mb": 48.35546875,
    "outcome": "error"
   },
   "0048.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5681320547975168.ppt",
    "ok": false,
    "error": "EncryptedDocumentError: The Office document is password-protected. Please remove the password and upload it again.",
-   "seconds": 0.08109704000003148,
-   "peak_rss_mb": 48.13671875,
+   "seconds": 0.08312104400010867,
+   "peak_rss_mb": 48.40625,
    "outcome": "error"
   },
   "0049.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-6411649193738240.ppt",
    "ok": false,
    "error": "EncryptedDocumentError: The Office document is password-protected. Please remove the password and upload it again.",
-   "seconds": 0.07997733399997742,
-   "peak_rss_mb": 48.05859375,
+   "seconds": 0.06678797400036274,
+   "peak_rss_mb": 48.58203125,
    "outcome": "error"
   },
   "0050.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4624961081573376.ppt",
    "ok": false,
    "error": "EncryptedDocumentError: The Office document is password-protected. Please remove the password and upload it again.",
-   "seconds": 0.060571408999976484,
-   "peak_rss_mb": 48.0078125,
+   "seconds": 0.0892547589996866,
+   "peak_rss_mb": 48.48828125,
    "outcome": "error"
   },
   "0052.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4838893004128256.ppt",
    "ok": false,
    "error": "EncryptedDocumentError: The Office document is password-protected. Please remove the password and upload it again.",
-   "seconds": 0.0822296250000818,
-   "peak_rss_mb": 48.01171875,
-   "outcome": "error"
-  },
-  "0054.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5018229722382336.ppt",
-   "ok": false,
-   "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
-   "seconds": 0.40470245300002716,
-   "peak_rss_mb": 60.38671875,
-   "outcome": "error"
-  },
-  "0053.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4983252485210112.ppt",
-   "ok": false,
-   "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
-   "seconds": 0.5386875720000717,
-   "peak_rss_mb": 60.7265625,
+   "seconds": 0.06345657700012453,
+   "peak_rss_mb": 48.359375,
    "outcome": "error"
   },
   "0051.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4630915954114560.ppt",
    "ok": true,
    "chars": 22,
-   "seconds": 0.5895558980000715,
-   "peak_rss_mb": 60.765625,
+   "seconds": 0.6140774620002958,
+   "peak_rss_mb": 61.48828125,
    "outcome": "ok"
+  },
+  "0054.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5018229722382336.ppt",
+   "ok": false,
+   "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
+   "seconds": 0.4899811380000756,
+   "peak_rss_mb": 61.25390625,
+   "outcome": "error"
+  },
+  "0053.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4983252485210112.ppt",
+   "ok": false,
+   "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
+   "seconds": 0.5596305889998803,
+   "peak_rss_mb": 61.37890625,
+   "outcome": "error"
   },
   "0055.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5231088823566336.ppt",
    "ok": false,
    "error": "EncryptedDocumentError: The Office document is password-protected. Please remove the password and upload it again.",
-   "seconds": 0.06035199799998736,
-   "peak_rss_mb": 48.0234375,
+   "seconds": 0.09057866000011927,
+   "peak_rss_mb": 48.375,
    "outcome": "error"
   },
   "0056.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5306877435838464.ppt",
    "ok": false,
    "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
-   "seconds": 0.5810701990001235,
-   "peak_rss_mb": 60.765625,
+   "seconds": 0.5040688920003049,
+   "peak_rss_mb": 61.4453125,
    "outcome": "error"
   },
   "0057.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5962760801091584.ppt",
    "ok": true,
    "chars": 10,
-   "seconds": 0.5849731600001178,
-   "peak_rss_mb": 60.84765625,
+   "seconds": 0.5640267530002347,
+   "peak_rss_mb": 61.7578125,
    "outcome": "ok"
+  },
+  "0059.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6032591399288832.ppt",
+   "ok": false,
+   "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
+   "seconds": 0.4061301600004299,
+   "peak_rss_mb": 61.41015625,
+   "outcome": "error"
   },
   "0058.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6028723156746240.ppt",
    "ok": true,
    "chars": 10490,
-   "seconds": 0.693114721000029,
-   "peak_rss_mb": 72.28515625,
+   "seconds": 1.0306072369999129,
+   "peak_rss_mb": 72.98046875,
    "outcome": "ok"
   },
   "0060.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6192650357112832.ppt",
    "ok": false,
    "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
-   "seconds": 0.44346156799997516,
-   "peak_rss_mb": 60.47265625,
-   "outcome": "error"
-  },
-  "0059.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6032591399288832.ppt",
-   "ok": false,
-   "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
-   "seconds": 0.47277824999991935,
-   "peak_rss_mb": 60.61328125,
+   "seconds": 0.5714081020000776,
+   "peak_rss_mb": 61.30859375,
    "outcome": "error"
   },
   "0061.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6360479850954752.ppt",
    "ok": false,
    "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
-   "seconds": 0.4193864940000367,
-   "peak_rss_mb": 60.48828125,
+   "seconds": 0.5060113519998595,
+   "peak_rss_mb": 61.33984375,
    "outcome": "error"
   },
   "0063.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6614960949821440.ppt",
    "ok": false,
    "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
-   "seconds": 0.4083668210000724,
-   "peak_rss_mb": 59.671875,
+   "seconds": 0.4579599040002904,
+   "peak_rss_mb": 61.35546875,
    "outcome": "error"
   },
   "0065.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-4838644450394112.pptx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.0762891919998765,
-   "peak_rss_mb": 48.36328125,
-   "outcome": "error"
-  },
-  "0064.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6710128412590080.ppt",
-   "ok": false,
-   "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
-   "seconds": 0.42800011799999993,
-   "peak_rss_mb": 60.54296875,
+   "seconds": 0.06498633999990489,
+   "peak_rss_mb": 48.5390625,
    "outcome": "error"
   },
   "0062.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6416153805979648.ppt",
    "ok": false,
    "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
-   "seconds": 0.6255998619999446,
-   "peak_rss_mb": 59.59765625,
+   "seconds": 0.6557497990002048,
+   "peak_rss_mb": 61.4609375,
    "outcome": "error"
   },
   "0066.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-4986044400861184.pptx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.06364966399996774,
-   "peak_rss_mb": 48.3828125,
+   "seconds": 0.0911695290001262,
+   "peak_rss_mb": 48.56640625,
    "outcome": "error"
   },
   "0067.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5463285576892416.pptx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.07245518099989567,
-   "peak_rss_mb": 48.4609375,
-   "outcome": "error"
-  },
-  "0069.pptx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5611274456596480.pptx",
-   "ok": false,
-   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.05889865100016323,
-   "peak_rss_mb": 48.15625,
+   "seconds": 0.07360195100000055,
+   "peak_rss_mb": 48.546875,
    "outcome": "error"
   },
   "0068.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5471515212382208.pptx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08048056300003736,
-   "peak_rss_mb": 48.25,
+   "seconds": 0.06352424599981532,
+   "peak_rss_mb": 48.51953125,
+   "outcome": "error"
+  },
+  "0069.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5611274456596480.pptx",
+   "ok": false,
+   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
+   "seconds": 0.071153724999931,
+   "peak_rss_mb": 48.66015625,
+   "outcome": "error"
+  },
+  "0064.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6710128412590080.ppt",
+   "ok": false,
+   "error": "CorruptedDocumentError: LibreOffice could not convert the document. The file may be corrupted.",
+   "seconds": 0.5631555149998348,
+   "peak_rss_mb": 61.36328125,
    "outcome": "error"
   },
   "0070.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6071540680032256.pptx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08152004299995497,
-   "peak_rss_mb": 48.125,
+   "seconds": 0.0862115860004451,
+   "peak_rss_mb": 48.5,
    "outcome": "error"
   },
   "0071.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6254434927378432.pptx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.06590568999990865,
-   "peak_rss_mb": 48.26953125,
+   "seconds": 0.072880959000031,
+   "peak_rss_mb": 48.54296875,
    "outcome": "error"
   },
   "0072.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6372932378820608.pptx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.07866017199989983,
-   "peak_rss_mb": 48.36328125,
+   "seconds": 0.0674251320001531,
+   "peak_rss_mb": 48.52734375,
    "outcome": "error"
   },
   "0073.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6435650376957952.pptx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08106332900001689,
-   "peak_rss_mb": 48.36328125,
+   "seconds": 0.09151856299968131,
+   "peak_rss_mb": 48.703125,
    "outcome": "error"
   },
   "0074.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/crash-57308ca363f5b71763c489d1b432aff009d4bc4f.pptx",
    "ok": true,
    "chars": 10,
-   "seconds": 0.10574321499984762,
-   "peak_rss_mb": 57.484375,
+   "seconds": 0.15925890999960757,
+   "peak_rss_mb": 57.66015625,
    "outcome": "ok"
   },
   "0076.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIFuzzer-5040805309710336.xlsx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08199122699988948,
-   "peak_rss_mb": 48.2578125,
+   "seconds": 0.09165979099998367,
+   "peak_rss_mb": 48.61328125,
    "outcome": "error"
   },
   "0077.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4651309315719168.xls",
    "ok": false,
    "error": "CorruptedDocumentError: Could not parse the XLS document. The file may be corrupted.",
-   "seconds": 0.1566785790000722,
-   "peak_rss_mb": 55.7734375,
+   "seconds": 0.15965881500005707,
+   "peak_rss_mb": 55.8359375,
    "outcome": "error"
   },
   "0078.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4657005060816896.xls",
    "ok": false,
    "error": "CorruptedDocumentError: Could not parse the XLS document. The file may be corrupted.",
-   "seconds": 0.1466856629999711,
-   "peak_rss_mb": 55.9453125,
+   "seconds": 0.16614638600003673,
+   "peak_rss_mb": 56.09375,
    "outcome": "error"
   },
   "0079.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4734163573080064.xls",
    "ok": false,
    "error": "CorruptedDocumentError: The OLE structure of the document is corrupted.",
-   "seconds": 0.08678306000001612,
-   "peak_rss_mb": 48.46875,
+   "seconds": 0.09162862600032895,
+   "peak_rss_mb": 48.609375,
    "outcome": "error"
   },
   "0075.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/crash-74c33084f66628ba85e4ab8e71374d39915db381.ppt",
    "ok": true,
    "chars": 54,
-   "seconds": 0.5345554060002087,
-   "peak_rss_mb": 61.05078125,
+   "seconds": 0.5053627070001312,
+   "peak_rss_mb": 61.890625,
    "outcome": "ok"
   },
   "0080.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4819588401201152.xls",
    "ok": false,
    "error": "CorruptedDocumentError: The XLS document structure could not be read.",
-   "seconds": 0.15044306000004326,
-   "peak_rss_mb": 55.734375,
+   "seconds": 0.1636892770002305,
+   "peak_rss_mb": 55.91796875,
+   "outcome": "error"
+  },
+  "0082.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5175219985448960.xls",
+   "ok": false,
+   "error": "CorruptedDocumentError: The XLS document structure could not be read.",
+   "seconds": 0.1157887459999074,
+   "peak_rss_mb": 56.0234375,
    "outcome": "error"
   },
   "0081.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4977868385681408.xls",
    "ok": true,
    "chars": 288,
-   "seconds": 0.1606825049998406,
-   "peak_rss_mb": 59.90625,
+   "seconds": 0.17613751399994726,
+   "peak_rss_mb": 60.25390625,
    "outcome": "ok"
   },
-  "0082.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5175219985448960.xls",
-   "ok": false,
-   "error": "CorruptedDocumentError: The XLS document structure could not be read.",
-   "seconds": 0.1135406140001578,
-   "peak_rss_mb": 55.8671875,
-   "outcome": "error"
+  "0084.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5436547081830400.xls",
+   "ok": true,
+   "chars": 288,
+   "seconds": 0.11982429999989108,
+   "peak_rss_mb": 56.37890625,
+   "outcome": "ok"
   },
   "0083.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5285517825277952.xls",
    "ok": true,
    "chars": 288,
-   "seconds": 0.13168558100005612,
-   "peak_rss_mb": 56.09765625,
+   "seconds": 0.16985944599991853,
+   "peak_rss_mb": 56.3203125,
    "outcome": "ok"
   },
   "0085.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5786329142919168.xls",
    "ok": false,
    "error": "UnsupportedFormatError: This OLE document format is not supported.",
-   "seconds": 0.08208317499997975,
-   "peak_rss_mb": 48.0234375,
+   "seconds": 0.09086656399995263,
+   "peak_rss_mb": 48.421875,
    "outcome": "error"
-  },
-  "0084.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5436547081830400.xls",
-   "ok": true,
-   "chars": 288,
-   "seconds": 0.15459796499999356,
-   "peak_rss_mb": 55.921875,
-   "outcome": "ok"
   },
   "0086.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5816431116615680.xls",
    "ok": false,
    "error": "CorruptedDocumentError: Could not parse the XLS document. The file may be corrupted.",
-   "seconds": 0.10909431599998243,
-   "peak_rss_mb": 55.7890625,
+   "seconds": 0.11781105500040212,
+   "peak_rss_mb": 56.0078125,
    "outcome": "error"
   },
   "0088.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6137883240824832.xls",
    "ok": false,
    "error": "CorruptedDocumentError: Could not parse the file format. The file may be corrupted.",
-   "seconds": 0.08198447700010547,
-   "peak_rss_mb": 48.328125,
+   "seconds": 0.0894924889998947,
+   "peak_rss_mb": 48.59375,
    "outcome": "error"
   },
   "0087.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5889658057523200.xls",
    "ok": false,
    "error": "CorruptedDocumentError: The XLS document structure could not be read.",
-   "seconds": 0.14521984699990753,
-   "peak_rss_mb": 55.8671875,
+   "seconds": 0.16445093799984534,
+   "peak_rss_mb": 56.0703125,
    "outcome": "error"
   },
   "0089.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6322470200934400.xls",
    "ok": false,
    "error": "CorruptedDocumentError: Could not parse the XLS document. The file may be corrupted.",
-   "seconds": 0.10717165599999134,
-   "peak_rss_mb": 55.80859375,
+   "seconds": 0.11592329399991286,
+   "peak_rss_mb": 55.82421875,
    "outcome": "error"
   },
   "0092.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-4828727001088000.xlsx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.060016524000047866,
-   "peak_rss_mb": 48.2734375,
+   "seconds": 0.06307232099970861,
+   "peak_rss_mb": 48.6484375,
    "outcome": "error"
   },
   "0090.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6483562584932352.xls",
    "ok": false,
    "error": "CorruptedDocumentError: The XLS document structure could not be read.",
-   "seconds": 0.14572581800007356,
-   "peak_rss_mb": 55.9375,
+   "seconds": 0.16482979700003852,
+   "peak_rss_mb": 55.98828125,
    "outcome": "error"
   },
   "0091.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6537773940867072.xls",
    "ok": false,
    "error": "CorruptedDocumentError: The XLS document structure could not be read.",
-   "seconds": 0.1487518739997995,
-   "peak_rss_mb": 55.87109375,
+   "seconds": 0.1642005200001222,
+   "peak_rss_mb": 56.0,
    "outcome": "error"
   },
   "0093.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5089447305609216.xlsx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.06127596999999696,
-   "peak_rss_mb": 48.23046875,
+   "seconds": 0.0633604650001871,
+   "peak_rss_mb": 48.6015625,
    "outcome": "error"
   },
   "0094.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5185049589579776.xlsx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08221911000009641,
-   "peak_rss_mb": 48.28515625,
+   "seconds": 0.09010284800024237,
+   "peak_rss_mb": 48.55859375,
    "outcome": "error"
   },
   "0095.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5265527465181184.xlsx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08169317800002318,
-   "peak_rss_mb": 48.5,
-   "outcome": "error"
-  },
-  "0096.xlsx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5937385319563264.xlsx",
-   "ok": false,
-   "error": "CorruptedDocumentError: Could not parse the XLSX document. The file may be corrupted.",
-   "seconds": 0.11196722499994394,
-   "peak_rss_mb": 55.98828125,
-   "outcome": "error"
-  },
-  "0097.xlsx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6123461607817216.xlsx",
-   "ok": false,
-   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08364931300002354,
-   "peak_rss_mb": 48.41796875,
-   "outcome": "error"
-  },
-  "0099.xlsx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6448258963341312.xlsx",
-   "ok": false,
-   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.06366096099986862,
-   "peak_rss_mb": 48.1328125,
+   "seconds": 0.0738754539997899,
+   "peak_rss_mb": 48.59765625,
    "outcome": "error"
   },
   "0098.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6419366255919104.xlsx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08481698999980836,
-   "peak_rss_mb": 48.31640625,
+   "seconds": 0.06225171100004445,
+   "peak_rss_mb": 48.64453125,
+   "outcome": "error"
+  },
+  "0097.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6123461607817216.xlsx",
+   "ok": false,
+   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
+   "seconds": 0.09066570699997101,
+   "peak_rss_mb": 48.65625,
+   "outcome": "error"
+  },
+  "0096.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5937385319563264.xlsx",
+   "ok": false,
+   "error": "CorruptedDocumentError: Could not parse the XLSX document. The file may be corrupted.",
+   "seconds": 0.17168015200013542,
+   "peak_rss_mb": 55.77734375,
    "outcome": "error"
   },
   "0100.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5025401116950528.xlsx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08036858400009805,
-   "peak_rss_mb": 48.23046875,
+   "seconds": 0.06377341300003536,
+   "peak_rss_mb": 48.640625,
+   "outcome": "error"
+  },
+  "0099.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6448258963341312.xlsx",
+   "ok": false,
+   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
+   "seconds": 0.09002043700002105,
+   "peak_rss_mb": 48.49609375,
    "outcome": "error"
   },
   "0101.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5542865479270400.xlsx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.0629370110000309,
-   "peak_rss_mb": 48.35546875,
+   "seconds": 0.08968244899961064,
+   "peak_rss_mb": 48.59765625,
    "outcome": "error"
   },
   "0102.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5636439151607808.xlsx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08247797000012724,
-   "peak_rss_mb": 48.29296875,
-   "outcome": "error"
-  },
-  "0104.xlsx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-6594557414080512.xlsx",
-   "ok": false,
-   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.06333589099995152,
-   "peak_rss_mb": 48.4296875,
+   "seconds": 0.06397176600012244,
+   "peak_rss_mb": 48.55078125,
    "outcome": "error"
   },
   "0103.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-6504225896792064.xlsx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08310648600013337,
-   "peak_rss_mb": 48.23046875,
+   "seconds": 0.09164902599968627,
+   "peak_rss_mb": 48.65234375,
+   "outcome": "error"
+  },
+  "0104.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-6594557414080512.xlsx",
+   "ok": false,
+   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
+   "seconds": 0.08898766600032104,
+   "peak_rss_mb": 48.6171875,
    "outcome": "error"
   },
   "0105.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-274d6342e4842d61be0fb48eaadad6208ae767ae.xlsx",
    "ok": false,
    "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08357998900009989,
-   "peak_rss_mb": 48.390625,
+   "seconds": 0.06319101500002944,
+   "peak_rss_mb": 48.53515625,
+   "outcome": "error"
+  },
+  "0108.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/deep-data.xlsx",
+   "ok": false,
+   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
+   "seconds": 0.06363477899958525,
+   "peak_rss_mb": 49.3203125,
    "outcome": "error"
   },
   "0106.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-9bf3cd4bd6f50a8a9339d363c2c7af14b536865c.xlsx",
    "ok": false,
    "error": "EncryptedDocumentError: The Office document is password-protected. Please remove the password and upload it again.",
-   "seconds": 0.06331351800008633,
-   "peak_rss_mb": 48.07421875,
+   "seconds": 0.09121596799968756,
+   "peak_rss_mb": 48.4453125,
    "outcome": "error"
   },
   "0107.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-e329fca9087fe21bca4a80c8bc472a661c98d860.xls",
    "ok": true,
    "chars": 7264,
-   "seconds": 0.15325614599987603,
-   "peak_rss_mb": 55.6875,
+   "seconds": 0.17121530299982624,
+   "peak_rss_mb": 55.86328125,
    "outcome": "ok"
-  },
-  "0108.xlsx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/deep-data.xlsx",
-   "ok": false,
-   "error": "CorruptedDocumentError: The archive structure of the document is corrupted.",
-   "seconds": 0.08335441899998841,
-   "peak_rss_mb": 49.2734375,
-   "outcome": "error"
   },
   "0109.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-shared-strings.xlsx",
    "ok": true,
    "chars": 500000,
-   "seconds": 0.3521682850000616,
-   "peak_rss_mb": 78.91796875,
+   "seconds": 0.42319191300020975,
+   "peak_rss_mb": 78.94921875,
    "outcome": "ok"
-  },
-  "0111.xlsx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb.xlsx",
-   "ok": false,
-   "error": "CorruptedDocumentError: Could not parse the XLSX document. The file may be corrupted.",
-   "seconds": 0.26597520200016334,
-   "peak_rss_mb": 96.5234375,
-   "outcome": "error"
   },
   "0110.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb-empty.xlsx",
    "ok": false,
    "error": "CorruptedDocumentError: Could not parse the XLSX document. The file may be corrupted.",
-   "seconds": 0.30954917199983356,
-   "peak_rss_mb": 55.21875,
+   "seconds": 0.4167475500003093,
+   "peak_rss_mb": 56.10546875,
+   "outcome": "error"
+  },
+  "0111.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb.xlsx",
+   "ok": false,
+   "error": "CorruptedDocumentError: Could not parse the XLSX document. The file may be corrupted.",
+   "seconds": 0.30794615800004976,
+   "peak_rss_mb": 97.421875,
    "outcome": "error"
   },
   "0112.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poi-fuzz.xls",
    "ok": true,
    "chars": 48,
-   "seconds": 0.10593745799997123,
-   "peak_rss_mb": 55.3515625,
+   "seconds": 0.11377861499977371,
+   "peak_rss_mb": 55.71875,
    "outcome": "ok"
   }
  }

@@ -1,279 +1,279 @@
 {
  "tool": "unstructured",
  "version": "0.27.38",
- "import_seconds": 0.01989430599996922,
- "wall_seconds": 33.191464698999994,
+ "import_seconds": 0.025018095000064022,
+ "wall_seconds": 47.38175931300009,
  "results": {
   "analysis.ipynb": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/analysis.ipynb",
    "ok": true,
    "chars": 581,
-   "seconds": 1.6985829010000089,
-   "peak_rss_mb": 123.1796875,
+   "seconds": 1.7540271310000435,
+   "peak_rss_mb": 123.39453125,
    "outcome": "ok"
   },
   "article.html": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/article.html",
    "ok": true,
    "chars": 840,
-   "seconds": 5.721952299999998,
-   "peak_rss_mb": 787.734375,
+   "seconds": 6.485474260999922,
+   "peak_rss_mb": 788.47265625,
    "outcome": "ok"
   },
   "branch-sales-cp949.csv": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/branch-sales-cp949.csv",
    "ok": false,
    "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb3 in position 4: invalid start byte",
-   "seconds": 0.006798596999999518,
-   "peak_rss_mb": 788.234375,
+   "seconds": 0.0075169130000176665,
+   "peak_rss_mb": 788.97265625,
    "outcome": "error"
   },
   "dashboard.mht": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/dashboard.mht",
    "ok": true,
    "chars": 132,
-   "seconds": 14.590371403000006,
-   "peak_rss_mb": 1700.2421875,
+   "seconds": 21.716900111000086,
+   "peak_rss_mb": 1700.43359375,
    "outcome": "ok"
   },
   "deck.odp": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/deck.odp",
    "ok": false,
    "error": "UnsupportedFileFormatError: Partitioning is not supported for the FileType.UNK file type.",
-   "seconds": 0.004057170000010046,
-   "peak_rss_mb": 1702.7421875,
+   "seconds": 0.12763859099993624,
+   "peak_rss_mb": 1703.671875,
    "outcome": "error"
   },
   "deck.pptx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/deck.pptx",
    "ok": true,
    "chars": 496,
-   "seconds": 0.12949684400001615,
-   "peak_rss_mb": 1707.50390625,
+   "seconds": 0.18765181800006303,
+   "peak_rss_mb": 1708.3125,
    "outcome": "ok"
   },
   "fax.tiff": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/fax.tiff",
    "ok": true,
    "chars": 55,
-   "seconds": 3.2815682190000075,
-   "peak_rss_mb": 1902.26171875,
+   "seconds": 5.021352537999974,
+   "peak_rss_mb": 1903.046875,
    "outcome": "ok"
   },
   "html-table-named.xls": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/html-table-named.xls",
    "ok": true,
    "chars": 301,
-   "seconds": 0.0034467899999981455,
-   "peak_rss_mb": 1902.26171875,
+   "seconds": 0.004329141999960484,
+   "peak_rss_mb": 1903.046875,
    "outcome": "ok"
   },
   "inventory-2003.xml": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/inventory-2003.xml",
    "ok": true,
    "chars": 71,
-   "seconds": 0.01251774799999339,
-   "peak_rss_mb": 1902.38671875,
+   "seconds": 0.01658973899998273,
+   "peak_rss_mb": 1903.296875,
    "outcome": "ok"
   },
   "invoice.png": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/invoice.png",
    "ok": true,
    "chars": 43,
-   "seconds": 0.73072738999997,
-   "peak_rss_mb": 1913.0234375,
+   "seconds": 1.5472486410000101,
+   "peak_rss_mb": 1913.99609375,
    "outcome": "ok"
   },
   "legacy-deck.ppt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-deck.ppt",
    "ok": true,
    "chars": 492,
-   "seconds": 0.8000178180000148,
-   "peak_rss_mb": 1913.0234375,
+   "seconds": 1.2082832610000196,
+   "peak_rss_mb": 1913.99609375,
    "outcome": "ok"
   },
   "legacy-report.doc": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-report.doc",
    "ok": true,
    "chars": 960,
-   "seconds": 0.3098969810000085,
-   "peak_rss_mb": 1916.0234375,
+   "seconds": 0.36652623899999526,
+   "peak_rss_mb": 1916.99609375,
    "outcome": "ok"
   },
   "legacy-sales.xls": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-sales.xls",
    "ok": true,
    "chars": 765,
-   "seconds": 0.20287921200002756,
-   "peak_rss_mb": 1921.47265625,
+   "seconds": 0.3066518599999881,
+   "peak_rss_mb": 1922.51953125,
    "outcome": "ok"
   },
   "mailbox.mbox": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/mailbox.mbox",
    "ok": false,
    "error": "UnsupportedFileFormatError: Partitioning is not supported for the FileType.UNK file type.",
-   "seconds": 0.0005907390000174928,
-   "peak_rss_mb": 1921.47265625,
+   "seconds": 0.000750525000057678,
+   "peak_rss_mb": 1922.51953125,
    "outcome": "error"
   },
   "meeting.eml": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/meeting.eml",
    "ok": false,
    "error": "PdfiumError: Failed to load document (PDFium: Data format error).",
-   "seconds": 0.11671083099997759,
-   "peak_rss_mb": 1927.1171875,
+   "seconds": 0.38864363799996227,
+   "peak_rss_mb": 1928.2578125,
    "outcome": "error"
   },
   "notes.txt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/notes.txt",
    "ok": true,
    "chars": 83,
-   "seconds": 0.007373293000000558,
-   "peak_rss_mb": 1927.1171875,
+   "seconds": 0.010032459000058225,
+   "peak_rss_mb": 1928.3828125,
    "outcome": "ok"
   },
   "notice-cp949.txt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/notice-cp949.txt",
    "ok": true,
    "chars": 44,
-   "seconds": 0.006862353000030907,
-   "peak_rss_mb": 1927.4140625,
+   "seconds": 0.009603781999999228,
+   "peak_rss_mb": 1928.8046875,
    "outcome": "ok"
   },
   "numbered-outline.hwpx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/numbered-outline.hwpx",
    "ok": false,
    "error": "UnsupportedFileFormatError: Partitioning is not supported for the FileType.UNK file type.",
-   "seconds": 0.0007136250000030486,
-   "peak_rss_mb": 1927.4140625,
+   "seconds": 0.0008352309999963836,
+   "peak_rss_mb": 1928.8046875,
    "outcome": "error"
   },
   "orders.csv": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/orders.csv",
    "ok": true,
    "chars": 183,
-   "seconds": 0.004870414000038181,
-   "peak_rss_mb": 1927.55078125,
+   "seconds": 0.005882882000037171,
+   "peak_rss_mb": 1928.9375,
    "outcome": "ok"
   },
   "receipt.jpg": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/receipt.jpg",
    "ok": true,
    "chars": 35,
-   "seconds": 1.239291014999992,
-   "peak_rss_mb": 1935.76953125,
+   "seconds": 1.5098434999999881,
+   "peak_rss_mb": 1937.16796875,
    "outcome": "ok"
   },
   "release-notes.epub": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/release-notes.epub",
    "ok": true,
    "chars": 377,
-   "seconds": 0.3651213790000156,
-   "peak_rss_mb": 1935.76953125,
+   "seconds": 0.5198591839999835,
+   "peak_rss_mb": 1937.54296875,
    "outcome": "ok"
   },
   "release-notes.md": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/release-notes.md",
    "ok": true,
    "chars": 377,
-   "seconds": 0.03811287999997148,
-   "peak_rss_mb": 1936.39453125,
+   "seconds": 0.29074227399996744,
+   "peak_rss_mb": 1937.54296875,
    "outcome": "ok"
   },
   "report.docx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.docx",
    "ok": true,
    "chars": 960,
-   "seconds": 0.012305780000019695,
-   "peak_rss_mb": 1936.39453125,
+   "seconds": 0.019284239000057823,
+   "peak_rss_mb": 1937.54296875,
    "outcome": "ok"
   },
   "report.odt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.odt",
    "ok": true,
    "chars": 958,
-   "seconds": 0.08034179100002348,
-   "peak_rss_mb": 1936.39453125,
+   "seconds": 0.2900503900000331,
+   "peak_rss_mb": 1937.54296875,
    "outcome": "ok"
   },
   "report.rtf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.rtf",
    "ok": true,
    "chars": 1003,
-   "seconds": 1.2483938500000136,
-   "peak_rss_mb": 1936.39453125,
+   "seconds": 1.4930106570000135,
+   "peak_rss_mb": 1937.54296875,
    "outcome": "ok"
   },
   "rich-text.docx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/rich-text.docx",
    "ok": true,
    "chars": 315,
-   "seconds": 0.01196393499998294,
-   "peak_rss_mb": 1936.39453125,
+   "seconds": 0.015145644000085667,
+   "peak_rss_mb": 1937.54296875,
    "outcome": "ok"
   },
   "rich-text.html": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/rich-text.html",
    "ok": true,
    "chars": 221,
-   "seconds": 0.002847307000024557,
-   "peak_rss_mb": 1936.39453125,
+   "seconds": 0.0039035280000234707,
+   "peak_rss_mb": 1937.54296875,
    "outcome": "ok"
   },
   "sales.ods": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/sales.ods",
    "ok": false,
    "error": "UnsupportedFileFormatError: Partitioning is not supported for the FileType.UNK file type.",
-   "seconds": 0.000654404999977487,
-   "peak_rss_mb": 1936.39453125,
+   "seconds": 0.0008511130000670164,
+   "peak_rss_mb": 1937.54296875,
    "outcome": "error"
   },
   "sales.xlsx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/sales.xlsx",
    "ok": true,
    "chars": 765,
-   "seconds": 0.03437963800001853,
-   "peak_rss_mb": 1937.04296875,
+   "seconds": 0.0504964540000401,
+   "peak_rss_mb": 1938.35546875,
    "outcome": "ok"
   },
   "scanned-notice.pdf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/scanned-notice.pdf",
    "ok": true,
    "chars": 345,
-   "seconds": 1.5317312690000335,
-   "peak_rss_mb": 2072.29296875,
+   "seconds": 2.1623064640000393,
+   "peak_rss_mb": 2069.52734375,
    "outcome": "ok"
   },
   "score-table.hwpx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/score-table.hwpx",
    "ok": false,
    "error": "UnsupportedFileFormatError: Partitioning is not supported for the FileType.UNK file type.",
-   "seconds": 0.0010029310000163605,
-   "peak_rss_mb": 2072.29296875,
+   "seconds": 0.0011352920000717859,
+   "peak_rss_mb": 2069.52734375,
    "outcome": "error"
   },
   "service-report.pdf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/service-report.pdf",
    "ok": true,
    "chars": 7298,
-   "seconds": 0.10443412500001159,
-   "peak_rss_mb": 2072.29296875,
+   "seconds": 0.14890819499998997,
+   "peak_rss_mb": 2069.52734375,
    "outcome": "ok"
   },
   "table.hwp": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/table.hwp",
    "ok": false,
    "error": "UnsupportedFileFormatError: Partitioning is not supported for the FileType.UNK file type.",
-   "seconds": 0.00077234299999418,
-   "peak_rss_mb": 2072.29296875,
+   "seconds": 0.0009728699999413948,
+   "peak_rss_mb": 2069.52734375,
    "outcome": "error"
   },
   "ticket.heic": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/ticket.heic",
    "ok": true,
    "chars": 35,
-   "seconds": 0.7383695340000145,
-   "peak_rss_mb": 2072.29296875,
+   "seconds": 1.5560243469999477,
+   "peak_rss_mb": 2069.52734375,
    "outcome": "ok"
   }
  }

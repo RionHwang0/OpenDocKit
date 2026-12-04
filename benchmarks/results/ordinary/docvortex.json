@@ -1,0 +1,5950 @@
+{
+ "tool": "docvortex",
+ "version": "0.8.0",
+ "import_seconds": 0.03224592800006576,
+ "wall_seconds": 180.10908791700012,
+ "results": {
+  "0000.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/47304.doc",
+   "ok": true,
+   "chars": 14,
+   "seconds": 0.6049642519997178,
+   "peak_rss_mb": 78.796875,
+   "outcome": "ok"
+  },
+  "0003.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/51921-Word-Crash067.doc",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.004312331999699381,
+   "peak_rss_mb": 78.98046875,
+   "outcome": "empty"
+  },
+  "0004.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/52117.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: WordDocument FIB magic is invalid",
+   "seconds": 0.0026561019999462587,
+   "peak_rss_mb": 79.10546875,
+   "outcome": "error"
+  },
+  "0002.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/47950_normal.doc",
+   "ok": true,
+   "chars": 30,
+   "seconds": 0.6024193220000598,
+   "peak_rss_mb": 79.0078125,
+   "outcome": "ok"
+  },
+  "0001.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/47950_lower.doc",
+   "ok": true,
+   "chars": 30,
+   "seconds": 0.6453505149997909,
+   "peak_rss_mb": 117.76171875,
+   "outcome": "ok"
+  },
+  "0007.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/57603-seven_columns.doc",
+   "ok": true,
+   "chars": 66,
+   "seconds": 0.00817793599981087,
+   "peak_rss_mb": 117.88671875,
+   "outcome": "ok"
+  },
+  "0008.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/57843.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: WordDocument FIB magic is invalid",
+   "seconds": 0.0018092049999722803,
+   "peak_rss_mb": 118.01171875,
+   "outcome": "error"
+  },
+  "0009.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/58804_1.doc",
+   "ok": true,
+   "chars": 30,
+   "seconds": 0.04237509799986583,
+   "peak_rss_mb": 121.88671875,
+   "outcome": "ok"
+  },
+  "0010.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/59322.doc",
+   "ok": true,
+   "chars": 120,
+   "seconds": 0.007534918999681395,
+   "peak_rss_mb": 122.01171875,
+   "outcome": "ok"
+  },
+  "0011.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/61490.doc",
+   "ok": true,
+   "chars": 324,
+   "seconds": 0.010589948999950138,
+   "peak_rss_mb": 122.01171875,
+   "outcome": "ok"
+  },
+  "0006.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/53446.doc",
+   "ok": true,
+   "chars": 20715,
+   "seconds": 0.11771894000003158,
+   "peak_rss_mb": 81.5078125,
+   "outcome": "ok"
+  },
+  "0012.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/61586.doc",
+   "ok": true,
+   "chars": 99,
+   "seconds": 0.0048888110000007146,
+   "peak_rss_mb": 122.01171875,
+   "outcome": "ok"
+  },
+  "0013.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/64132.doc",
+   "ok": true,
+   "chars": 1300,
+   "seconds": 0.026798374000009062,
+   "peak_rss_mb": 81.85546875,
+   "outcome": "ok"
+  },
+  "0015.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug33519.doc",
+   "ok": true,
+   "chars": 5001,
+   "seconds": 0.05627877799997805,
+   "peak_rss_mb": 82.10546875,
+   "outcome": "ok"
+  },
+  "0016.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug34898.doc",
+   "ok": true,
+   "chars": 6,
+   "seconds": 0.0018252089998895826,
+   "peak_rss_mb": 82.10546875,
+   "outcome": "ok"
+  },
+  "0017.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug44292.doc",
+   "ok": true,
+   "chars": 160,
+   "seconds": 0.002310232999661821,
+   "peak_rss_mb": 82.10546875,
+   "outcome": "ok"
+  },
+  "0014.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/AIOOB-Tap.doc",
+   "ok": true,
+   "chars": 11757,
+   "seconds": 0.09027349300004062,
+   "peak_rss_mb": 122.88671875,
+   "outcome": "ok"
+  },
+  "0018.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug44431.doc",
+   "ok": true,
+   "chars": 235,
+   "seconds": 0.004576180999720236,
+   "peak_rss_mb": 82.10546875,
+   "outcome": "ok"
+  },
+  "0020.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug45473.doc",
+   "ok": true,
+   "chars": 498,
+   "seconds": 0.006015701999785961,
+   "peak_rss_mb": 82.10546875,
+   "outcome": "ok"
+  },
+  "0019.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug45269.doc",
+   "ok": true,
+   "chars": 308,
+   "seconds": 0.007786659999965195,
+   "peak_rss_mb": 122.88671875,
+   "outcome": "ok"
+  },
+  "0022.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug46610_1.doc",
+   "ok": true,
+   "chars": 506,
+   "seconds": 0.007654415000160952,
+   "peak_rss_mb": 122.88671875,
+   "outcome": "ok"
+  },
+  "0021.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug46220.doc",
+   "ok": true,
+   "chars": 308,
+   "seconds": 0.028478519000145752,
+   "peak_rss_mb": 89.265625,
+   "outcome": "ok"
+  },
+  "0024.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug46817.doc",
+   "ok": true,
+   "chars": 1022,
+   "seconds": 0.01471664700011388,
+   "peak_rss_mb": 89.265625,
+   "outcome": "ok"
+  },
+  "0025.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug47287.doc",
+   "ok": true,
+   "chars": 1960,
+   "seconds": 0.018818889999693056,
+   "peak_rss_mb": 89.265625,
+   "outcome": "ok"
+  },
+  "0023.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug46610_3.doc",
+   "ok": true,
+   "chars": 7112,
+   "seconds": 0.14372427599982984,
+   "peak_rss_mb": 123.13671875,
+   "outcome": "ok"
+  },
+  "0027.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug47742.doc",
+   "ok": true,
+   "chars": 1841,
+   "seconds": 0.02145209900027112,
+   "peak_rss_mb": 123.13671875,
+   "outcome": "ok"
+  },
+  "0028.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug48065.doc",
+   "ok": true,
+   "chars": 129,
+   "seconds": 0.006007279000186827,
+   "peak_rss_mb": 123.13671875,
+   "outcome": "ok"
+  },
+  "0029.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug48075.doc",
+   "ok": true,
+   "chars": 2727,
+   "seconds": 0.03407279900011417,
+   "peak_rss_mb": 123.13671875,
+   "outcome": "ok"
+  },
+  "0030.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug49908.doc",
+   "ok": true,
+   "chars": 19,
+   "seconds": 0.004385879999972531,
+   "peak_rss_mb": 123.13671875,
+   "outcome": "ok"
+  },
+  "0031.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug49919.doc",
+   "ok": true,
+   "chars": 182,
+   "seconds": 0.006304826999894431,
+   "peak_rss_mb": 123.13671875,
+   "outcome": "ok"
+  },
+  "0032.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug50075.doc",
+   "ok": true,
+   "chars": 36,
+   "seconds": 0.007419088000006013,
+   "peak_rss_mb": 123.13671875,
+   "outcome": "ok"
+  },
+  "0005.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/53379.doc",
+   "ok": true,
+   "chars": 52394,
+   "seconds": 0.9949129859996901,
+   "peak_rss_mb": 151.62890625,
+   "outcome": "ok"
+  },
+  "0026.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug47731.doc",
+   "ok": true,
+   "chars": 94,
+   "seconds": 1.240415865000159,
+   "peak_rss_mb": 119.1953125,
+   "outcome": "ok"
+  },
+  "0035.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug50955.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: WordDocument FIB magic is invalid",
+   "seconds": 0.002544298999964667,
+   "peak_rss_mb": 119.1953125,
+   "outcome": "error"
+  },
+  "0036.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug51686.doc",
+   "ok": true,
+   "chars": 1105,
+   "seconds": 0.011875658000008116,
+   "peak_rss_mb": 119.1953125,
+   "outcome": "ok"
+  },
+  "0037.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug51834.doc",
+   "ok": true,
+   "chars": 6555,
+   "seconds": 0.09048207800015007,
+   "peak_rss_mb": 119.1953125,
+   "outcome": "ok"
+  },
+  "0038.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug51944.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: WordDocument FIB magic is invalid",
+   "seconds": 0.002062589000161097,
+   "peak_rss_mb": 119.1953125,
+   "outcome": "error"
+  },
+  "0033.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug50936_1.doc",
+   "ok": true,
+   "chars": 24476,
+   "seconds": 1.1886050490002162,
+   "peak_rss_mb": 152.1171875,
+   "outcome": "ok"
+  },
+  "0039.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug52032_1.doc",
+   "ok": true,
+   "chars": 1117,
+   "seconds": 0.019696682000358123,
+   "peak_rss_mb": 119.1953125,
+   "outcome": "ok"
+  },
+  "0041.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug52311.doc",
+   "ok": true,
+   "chars": 295,
+   "seconds": 0.010008647000177007,
+   "peak_rss_mb": 119.1953125,
+   "outcome": "ok"
+  },
+  "0042.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug53182.doc",
+   "ok": true,
+   "chars": 87,
+   "seconds": 0.0038404679999075597,
+   "peak_rss_mb": 119.1953125,
+   "outcome": "ok"
+  },
+  "0043.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug53380_1.doc",
+   "ok": true,
+   "chars": 13393,
+   "seconds": 0.17064090699977896,
+   "peak_rss_mb": 119.1953125,
+   "outcome": "ok"
+  },
+  "0040.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug52032_3.doc",
+   "ok": true,
+   "chars": 20760,
+   "seconds": 0.21486858399975972,
+   "peak_rss_mb": 152.1171875,
+   "outcome": "ok"
+  },
+  "0045.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug53380_4.doc",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.003723356000136846,
+   "peak_rss_mb": 152.1171875,
+   "outcome": "empty"
+  },
+  "0046.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug60936.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: WordDocument FIB magic is invalid",
+   "seconds": 0.0009556079999128997,
+   "peak_rss_mb": 152.1171875,
+   "outcome": "error"
+  },
+  "0047.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug60942.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: WordDocument FIB magic is invalid",
+   "seconds": 0.0008104640000965446,
+   "peak_rss_mb": 152.1171875,
+   "outcome": "error"
+  },
+  "0044.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug53380_3.doc",
+   "ok": true,
+   "chars": 52394,
+   "seconds": 0.9971554670000842,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0049.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/DiffFirstPageHeadFoot.doc",
+   "ok": true,
+   "chars": 263,
+   "seconds": 0.008047959000123228,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0050.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/FloatingPictures.doc",
+   "ok": true,
+   "chars": 9329,
+   "seconds": 0.16761282500010566,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0051.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/GaiaTest.doc",
+   "ok": true,
+   "chars": 70,
+   "seconds": 0.012933997999880376,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0052.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/HeaderFooterProblematic.doc",
+   "ok": true,
+   "chars": 21236,
+   "seconds": 0.10813733300028616,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0053.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/HeaderWithMacros.doc",
+   "ok": true,
+   "chars": 20,
+   "seconds": 0.004819391999717482,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0054.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/ListEntryNoListTable.doc",
+   "ok": true,
+   "chars": 34,
+   "seconds": 0.002831893000347918,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0055.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/MarkAuthorsTable.doc",
+   "ok": true,
+   "chars": 16482,
+   "seconds": 0.17672526199976346,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0056.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/NoHeadFoot.doc",
+   "ok": true,
+   "chars": 184,
+   "seconds": 0.0053594159999192925,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0057.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/PasswordProtected.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: truncated FIB FibRgFcLcb",
+   "seconds": 0.0013860429999112966,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "error"
+  },
+  "0058.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Picture_Alternative_Text.doc",
+   "ok": true,
+   "chars": 30,
+   "seconds": 0.003847319000215066,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0059.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/ProblemExtracting.doc",
+   "ok": true,
+   "chars": 77684,
+   "seconds": 0.9058886520001579,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0060.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/SampleDoc.doc",
+   "ok": true,
+   "chars": 140,
+   "seconds": 0.0061525159999291645,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0061.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/SimpleMacro.doc",
+   "ok": true,
+   "chars": 40,
+   "seconds": 0.003687033000005613,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0062.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/ThreeColFoot.doc",
+   "ok": true,
+   "chars": 220,
+   "seconds": 0.006381632999818976,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0034.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug50936_3.doc",
+   "ok": true,
+   "chars": 87708,
+   "seconds": 3.2587379800002054,
+   "peak_rss_mb": 151.62890625,
+   "outcome": "ok"
+  },
+  "0063.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/ThreeColHeadFoot.doc",
+   "ok": true,
+   "chars": 242,
+   "seconds": 0.006768082000235154,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0065.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Word6_sections.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: WordDocument FIB magic is invalid",
+   "seconds": 0.0012775930003954272,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "error"
+  },
+  "0064.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/WithArtShapes.doc",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.003084884999680071,
+   "peak_rss_mb": 151.62890625,
+   "outcome": "empty"
+  },
+  "0066.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Word6_sections2.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: WordDocument FIB magic is invalid",
+   "seconds": 0.0012460060002013051,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "error"
+  },
+  "0068.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/bug65255.doc",
+   "ok": true,
+   "chars": 39,
+   "seconds": 0.004265434999979334,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0067.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/au.edu.utas.www___data_assets_word_doc_0003_154335_International-Travel-Approval-Request-Form.doc",
+   "ok": true,
+   "chars": 8246,
+   "seconds": 0.11282691199994588,
+   "peak_rss_mb": 151.62890625,
+   "outcome": "ok"
+  },
+  "0070.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/capitalized.doc",
+   "ok": true,
+   "chars": 35,
+   "seconds": 0.003590429999803746,
+   "peak_rss_mb": 151.62890625,
+   "outcome": "ok"
+  },
+  "0071.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/documentProperties.doc",
+   "ok": true,
+   "chars": 21,
+   "seconds": 0.0025855499998215237,
+   "peak_rss_mb": 151.62890625,
+   "outcome": "ok"
+  },
+  "0072.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/empty.doc",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.0018676519998734875,
+   "peak_rss_mb": 151.62890625,
+   "outcome": "empty"
+  },
+  "0069.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/cap.stanford.edu_profiles_viewbiosketch_facultyid=4009&name=m_maciver.doc",
+   "ok": true,
+   "chars": 10160,
+   "seconds": 0.1388661190003404,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0074.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/footnote.doc",
+   "ok": true,
+   "chars": 291,
+   "seconds": 0.0037352940003074764,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0075.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/header_footer_replace.doc",
+   "ok": true,
+   "chars": 8,
+   "seconds": 0.004087331999926391,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0073.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/equation.doc",
+   "ok": true,
+   "chars": 30,
+   "seconds": 0.033103105000009236,
+   "peak_rss_mb": 151.62890625,
+   "outcome": "ok"
+  },
+  "0077.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/hyperlink.doc",
+   "ok": true,
+   "chars": 80,
+   "seconds": 0.003863872999772866,
+   "peak_rss_mb": 151.62890625,
+   "outcome": "ok"
+  },
+  "0078.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/lists-margins.doc",
+   "ok": true,
+   "chars": 186,
+   "seconds": 0.004886419999820646,
+   "peak_rss_mb": 151.62890625,
+   "outcome": "ok"
+  },
+  "0076.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/header_image.doc",
+   "ok": true,
+   "chars": 1393,
+   "seconds": 0.037516658000186,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0080.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/page-break-before.doc",
+   "ok": true,
+   "chars": 14,
+   "seconds": 0.0028638500002671208,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0081.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/page-break.doc",
+   "ok": true,
+   "chars": 14,
+   "seconds": 0.002657445000295411,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0079.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/o_kurs.doc",
+   "ok": true,
+   "chars": 6153,
+   "seconds": 0.1179926930003603,
+   "peak_rss_mb": 151.62890625,
+   "outcome": "ok"
+  },
+  "0083.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/password_password_cryptoapi.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: truncated FIB FibRgFcLcb",
+   "seconds": 0.001697290999800316,
+   "peak_rss_mb": 151.62890625,
+   "outcome": "error"
+  },
+  "0084.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/picture.doc",
+   "ok": true,
+   "chars": 1802,
+   "seconds": 0.8805229670001609,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0085.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/pictures_escher.doc",
+   "ok": true,
+   "chars": 1123,
+   "seconds": 0.02413834599974507,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0082.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/parentinvguid.doc",
+   "ok": true,
+   "chars": 150786,
+   "seconds": 1.2311740869999994,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0087.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/simple-list.doc",
+   "ok": true,
+   "chars": 206,
+   "seconds": 0.004420894000304543,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0088.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/simple-table2.doc",
+   "ok": true,
+   "chars": 160,
+   "seconds": 0.004916082999898208,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0089.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/simple.doc",
+   "ok": true,
+   "chars": 47,
+   "seconds": 0.0024786319995655504,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0090.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/test-fields.doc",
+   "ok": true,
+   "chars": 444,
+   "seconds": 0.008785914999862143,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0091.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/test.doc",
+   "ok": true,
+   "chars": 546,
+   "seconds": 0.012663988999975118,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0092.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/testCroppedPictures.doc",
+   "ok": true,
+   "chars": 83,
+   "seconds": 0.015228909000143176,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0086.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/saved-by-table.doc",
+   "ok": true,
+   "chars": 27183,
+   "seconds": 0.311593079999966,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0094.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/testRangeInsertion.doc",
+   "ok": true,
+   "chars": 273,
+   "seconds": 0.011018075000265526,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0095.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/testRangeReplacement.doc",
+   "ok": true,
+   "chars": 431,
+   "seconds": 0.014300590999937413,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0093.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/testPictures.doc",
+   "ok": true,
+   "chars": 349,
+   "seconds": 0.2830970029999662,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0097.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/watermark.doc",
+   "ok": true,
+   "chars": 1857,
+   "seconds": 0.017360929999995278,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0098.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/word95err.doc",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: WordDocument FIB magic is invalid",
+   "seconds": 0.0015880390001257183,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "error"
+  },
+  "0099.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/word_with_embeded.doc",
+   "ok": true,
+   "chars": 163,
+   "seconds": 0.33035632700011774,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0100.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/51921-Word-Crash067.docx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.09639675400012493,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "empty"
+  },
+  "0101.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/52288.docx",
+   "ok": true,
+   "chars": 60,
+   "seconds": 0.00995381599977918,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0102.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/52449.docx",
+   "ok": true,
+   "chars": 287,
+   "seconds": 0.025412423000034323,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0103.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/55733.docx",
+   "ok": true,
+   "chars": 4,
+   "seconds": 0.00542425200001162,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0104.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/55966.docx",
+   "ok": true,
+   "chars": 156,
+   "seconds": 0.0103211979999287,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0105.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/56392.docx",
+   "ok": true,
+   "chars": 693,
+   "seconds": 0.02260395499979495,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0106.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/57312.docx",
+   "ok": true,
+   "chars": 446,
+   "seconds": 0.01204440599985901,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0107.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/58618.docx",
+   "ok": true,
+   "chars": 79,
+   "seconds": 0.008625168999969901,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0108.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/59030.docx",
+   "ok": true,
+   "chars": 44,
+   "seconds": 0.020486886000071536,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0109.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/59378.docx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.01507127600007152,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "empty"
+  },
+  "0110.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/60293.docx",
+   "ok": true,
+   "chars": 6,
+   "seconds": 0.011055949999899894,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0111.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/60316.docx",
+   "ok": true,
+   "chars": 920,
+   "seconds": 0.039165727000181505,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0112.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/60329.docx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.02046707699992112,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "empty"
+  },
+  "0113.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/61745.docx",
+   "ok": true,
+   "chars": 376,
+   "seconds": 0.027146629000071698,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0114.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/61787.docx",
+   "ok": true,
+   "chars": 4376,
+   "seconds": 0.03491992199997185,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0115.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/61991.docx",
+   "ok": true,
+   "chars": 700,
+   "seconds": 0.013153831000181526,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0116.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/65099.docx",
+   "ok": true,
+   "chars": 371,
+   "seconds": 0.036108554000293225,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0096.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/vector_image.doc",
+   "ok": true,
+   "chars": 30,
+   "seconds": 1.12663379300011,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0117.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug51170.docx",
+   "ok": true,
+   "chars": 10111,
+   "seconds": 0.15501345099983155,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0119.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug54849.docx",
+   "ok": true,
+   "chars": 406,
+   "seconds": 0.047594467000180884,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0118.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug54771a.docx",
+   "ok": true,
+   "chars": 38,
+   "seconds": 0.08008319700002176,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0120.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug55142.docx",
+   "ok": true,
+   "chars": 306,
+   "seconds": 0.0337545349998436,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0122.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug60341.docx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.0035294799999974202,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "empty"
+  },
+  "0123.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug62859.docx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.007864829000027385,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "empty"
+  },
+  "0124.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug64561.docx",
+   "ok": true,
+   "chars": 7,
+   "seconds": 0.009200567000334559,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0125.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug66263-paragraph.docx",
+   "ok": true,
+   "chars": 101,
+   "seconds": 0.006973185000333615,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0126.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug66988.docx",
+   "ok": true,
+   "chars": 17,
+   "seconds": 0.011136487999920064,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0121.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug60337.docx",
+   "ok": true,
+   "chars": 132,
+   "seconds": 0.06541261000029408,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0128.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/DiffFirstPageHeadFoot.docx",
+   "ok": true,
+   "chars": 263,
+   "seconds": 0.022740475999853516,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0127.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/ComplexNumberedLists.docx",
+   "ok": true,
+   "chars": 306,
+   "seconds": 0.024554038999667682,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0130.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/EmptyDocumentWithHeaderFooter.docx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.009323015999598283,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "empty"
+  },
+  "0131.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/EnforcedWith.docx",
+   "ok": true,
+   "chars": 27,
+   "seconds": 0.007377350000297156,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0129.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/EmbeddedDocument.docx",
+   "ok": true,
+   "chars": 80,
+   "seconds": 0.026232691999666713,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0132.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/FancyFoot.docx",
+   "ok": true,
+   "chars": 213,
+   "seconds": 0.017956648000108544,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0133.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/FieldCodes.docx",
+   "ok": true,
+   "chars": 20,
+   "seconds": 0.012213925999731146,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0134.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/FldSimple.docx",
+   "ok": true,
+   "chars": 14,
+   "seconds": 0.007321929000227101,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0136.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Headers.docx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.013387244999648829,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "empty"
+  },
+  "0135.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/HeaderFooterUnicode.docx",
+   "ok": true,
+   "chars": 420,
+   "seconds": 0.01972248899983242,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0138.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/NoHeadFoot.docx",
+   "ok": true,
+   "chars": 184,
+   "seconds": 0.010868715000015072,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0139.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Numbering.docx",
+   "ok": true,
+   "chars": 213,
+   "seconds": 0.025339035000342847,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0140.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/NumberingWOverrides.docx",
+   "ok": true,
+   "chars": 64,
+   "seconds": 0.017222596000010526,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0141.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/NumberingWithOutOfOrderId.docx",
+   "ok": true,
+   "chars": 9,
+   "seconds": 0.007684242000323138,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0142.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/PageSpecificHeadFoot.docx",
+   "ok": true,
+   "chars": 230,
+   "seconds": 0.02065860899983818,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0143.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/SampleDoc.docx",
+   "ok": true,
+   "chars": 140,
+   "seconds": 0.01127925899982074,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0144.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Styles.docx",
+   "ok": true,
+   "chars": 62,
+   "seconds": 0.009865606999937881,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0145.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/TestDocument.docx",
+   "ok": true,
+   "chars": 262,
+   "seconds": 0.01350045199978922,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0146.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/TestPoiXMLDocumentCorePropertiesGetKeywords.docx",
+   "ok": true,
+   "chars": 66,
+   "seconds": 0.006530531999942468,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0147.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/TestTableCellAlign.docx",
+   "ok": true,
+   "chars": 44,
+   "seconds": 0.01735263800037501,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0148.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/TestTableColumns.docx",
+   "ok": true,
+   "chars": 163,
+   "seconds": 0.02458819899993614,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0149.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/ThreeColFoot.docx",
+   "ok": true,
+   "chars": 220,
+   "seconds": 0.016422186999989208,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0150.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/ThreeColHead.docx",
+   "ok": true,
+   "chars": 219,
+   "seconds": 0.015467970999907266,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0151.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Tika-792.docx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.007799882999734109,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "empty"
+  },
+  "0137.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/IllustrativeCases.docx",
+   "ok": true,
+   "chars": 10239,
+   "seconds": 0.33430823899971074,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0153.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/WithGIF.docx",
+   "ok": true,
+   "chars": 735,
+   "seconds": 0.05568683100000271,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0154.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/WithTabs.docx",
+   "ok": true,
+   "chars": 3,
+   "seconds": 0.008313047999763512,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0155.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/WordWithAttachments.docx",
+   "ok": true,
+   "chars": 1167,
+   "seconds": 0.28222901399976763,
+   "peak_rss_mb": 155.2734375,
+   "outcome": "ok"
+  },
+  "0152.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/VariousPictures.docx",
+   "ok": true,
+   "chars": 550,
+   "seconds": 0.9020552330002829,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0157.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/bug-paragraph-alignment.docx",
+   "ok": true,
+   "chars": 195,
+   "seconds": 0.00835288700000092,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0158.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/bug53475-password-is-pass.docx",
+   "ok": false,
+   "error": "_NotZipFile: File is not a zip file",
+   "seconds": 0.06873366499985423,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "error"
+  },
+  "0159.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/bug53475-password-is-solrcell.docx",
+   "ok": false,
+   "error": "LegacyOfficeEncryptedError: encrypted OOXML package is not a binary DOC",
+   "seconds": 0.0012975119998372975,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "error"
+  },
+  "0160.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/bug56075-changeTracking_off.docx",
+   "ok": true,
+   "chars": 19,
+   "seconds": 0.016005311999833793,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0161.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/bug56075-changeTracking_on.docx",
+   "ok": true,
+   "chars": 18,
+   "seconds": 0.01272885500020493,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0162.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/bug56076.docx",
+   "ok": true,
+   "chars": 7,
+   "seconds": 0.012939695000113716,
+   "peak_rss_mb": 178.21484375,
+   "outcome": "ok"
+  },
+  "0156.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/bib-chernigovka.netdo.ru_download_docs_17459.docx",
+   "ok": true,
+   "chars": 35610,
+   "seconds": 1.1145836489999965,
+   "peak_rss_mb": 161.08203125,
+   "outcome": "ok"
+  },
+  "0163.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/bug59058.docx",
+   "ok": true,
+   "chars": 156545,
+   "seconds": 2.5520576580001944,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0165.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/bug65738.docx",
+   "ok": true,
+   "chars": 1102,
+   "seconds": 0.04908730799979821,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0166.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/bug66312.docx",
+   "ok": true,
+   "chars": 24,
+   "seconds": 0.009919652000007773,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0167.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/bug69628.docx",
+   "ok": true,
+   "chars": 1305,
+   "seconds": 0.09882218900020234,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0168.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/capitalized.docx",
+   "ok": true,
+   "chars": 35,
+   "seconds": 0.00816935500006366,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0169.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/checkboxes.docx",
+   "ok": true,
+   "chars": 388,
+   "seconds": 0.04635721899967393,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0170.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/comment.docx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.005151183000180026,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "empty"
+  },
+  "0171.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/delins.docx",
+   "ok": true,
+   "chars": 2496,
+   "seconds": 0.0581287169998177,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0172.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/documentProperties.docx",
+   "ok": true,
+   "chars": 12,
+   "seconds": 0.00740706400029012,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0173.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/documentProtection_comments_no_password.docx",
+   "ok": true,
+   "chars": 24,
+   "seconds": 0.006258622999666841,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0174.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/documentProtection_forms_no_password.docx",
+   "ok": true,
+   "chars": 29,
+   "seconds": 0.006152677000045514,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0175.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/documentProtection_no_protection_tag_existing.docx",
+   "ok": true,
+   "chars": 24,
+   "seconds": 0.006178724999699625,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0176.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/documentProtection_readonly_no_password.docx",
+   "ok": true,
+   "chars": 24,
+   "seconds": 0.006165154999962397,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0177.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/documentProtection_trackedChanges_no_password.docx",
+   "ok": true,
+   "chars": 31,
+   "seconds": 0.006125556999904802,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0178.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/drawing.docx",
+   "ok": true,
+   "chars": 61214,
+   "seconds": 0.6683417870003723,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0179.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/emptyPPr.docx",
+   "ok": true,
+   "chars": 62,
+   "seconds": 0.010624759999700473,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0180.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/endnotes.docx",
+   "ok": true,
+   "chars": 942,
+   "seconds": 0.016544663999866316,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0181.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/footnotes.docx",
+   "ok": true,
+   "chars": 33,
+   "seconds": 0.008731913000247005,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0182.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/headerFooter.docx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.010343286000079388,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "empty"
+  },
+  "0183.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/headerPic.docx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.006548378999923443,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "empty"
+  },
+  "0184.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/heading123.docx",
+   "ok": true,
+   "chars": 1829,
+   "seconds": 0.021462914000039746,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0185.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/issue_51265_1.docx",
+   "ok": true,
+   "chars": 149,
+   "seconds": 0.019367890000012267,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0186.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/issue_51265_2.docx",
+   "ok": true,
+   "chars": 149,
+   "seconds": 0.019435539999903995,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0187.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/issue_51265_3.docx",
+   "ok": true,
+   "chars": 383,
+   "seconds": 0.029037694000180636,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0188.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/rtl.docx",
+   "ok": true,
+   "chars": 1962,
+   "seconds": 0.04387997300000279,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0189.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/sample.docx",
+   "ok": true,
+   "chars": 1544,
+   "seconds": 0.010843803000170738,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0190.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/saut_page.docx",
+   "ok": true,
+   "chars": 33,
+   "seconds": 0.16476406700030566,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0191.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/shapes-with-text.docx",
+   "ok": true,
+   "chars": 123,
+   "seconds": 0.016613445000075444,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0192.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/smarttag-snippet.docx",
+   "ok": true,
+   "chars": 305,
+   "seconds": 0.014671577000171965,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0193.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/table-alignment.docx",
+   "ok": true,
+   "chars": 772,
+   "seconds": 0.0650815919998422,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0194.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/table_footnotes.docx",
+   "ok": true,
+   "chars": 94,
+   "seconds": 0.017790557999887824,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0195.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/testComment.docx",
+   "ok": true,
+   "chars": 28,
+   "seconds": 0.008722300000044925,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0196.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/tika-3388.docx",
+   "ok": true,
+   "chars": 30,
+   "seconds": 0.013907712000218453,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0197.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/tika-3816.docx",
+   "ok": true,
+   "chars": 111,
+   "seconds": 0.02418149599998287,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0198.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/truncated62886.docx",
+   "ok": false,
+   "error": "_NotZipFile: File is not a zip file",
+   "seconds": 0.01218137099976957,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0199.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/unicode-path.docx",
+   "ok": true,
+   "chars": 1,
+   "seconds": 0.0078189900000325,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0200.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/blank.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.014156408999951964,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0201.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/etc.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: Book",
+   "seconds": 0.014876147999984823,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0202.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/ole.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.010708814000281563,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0203.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/각주미주.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.013226500000200758,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0204.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/구버전(5.0.2.2) Picture 컨트롤.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.012080313000296883,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0205.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/그림.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.008214282000153617,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0206.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/글상자-압축.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.008535725000001548,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0207.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/글상자.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.00809802099956869,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0208.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/글자겹침.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.008100063999791018,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0209.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/다각형.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: Book",
+   "seconds": 0.013381587999901967,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0210.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/덧말.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.012365922999833856,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0211.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/머리글꼬리글.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.0077471639997384045,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0212.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/묶음.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.008473342999877786,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0213.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/문단번호 1-10 수준.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.00770204799982821,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0214.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/바탕쪽.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.008204896999814082,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0215.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/새번호지정.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.012550675000056799,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0216.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/선-사각형-타원.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.007123124999907304,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0217.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/수식.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: Book",
+   "seconds": 0.008170888000222476,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0218.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/숨은설명.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.00805096100020819,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0219.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/이미지추가.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.00765724200027762,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0220.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/차트.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.007727865000106249,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0221.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/책갈피.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.008486612000069726,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0222.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/페이지숨김.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.012215069999911066,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0223.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/표.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.007964274000187288,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0224.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/필드-누름틀.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.007559528000001592,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0225.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/필드.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.011653363999812427,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0226.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/basic/호-곡선.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: Book",
+   "seconds": 0.008286727999802679,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0227.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/big_file.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.014835809000032896,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0228.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/blank.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: Book",
+   "seconds": 0.008600781000041025,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0229.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/changing-image.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: thumbsdb",
+   "seconds": 0.007585536000078719,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0230.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/changing-paragraph-text.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.007611743999859755,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0231.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/distribution.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.008745724000164046,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0232.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/extracting_ParaHead.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.008293408000099589,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0233.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/finding-all-field.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: thumbsdb",
+   "seconds": 0.011882991999755177,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0234.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/finding-control.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: Book",
+   "seconds": 0.01261694200002239,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0235.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/getting_clickhere_text.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.011504025000249385,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0236.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/inserting_image_cell.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: thumbsdb",
+   "seconds": 0.00801785200019367,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0237.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/making_caption.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: thumbsdb",
+   "seconds": 0.013336401999822556,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0238.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/merging-cell.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: thumbsdb",
+   "seconds": 0.011404738000237558,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0239.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/removing-row.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.007540119000168488,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0240.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/setting-celltext-by-field.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.01210319600022558,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0241.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/setting-fields.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: thumbsdb",
+   "seconds": 0.013060024999958841,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0242.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/source.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.008126641999751882,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0243.hwp": {
+   "path": "/home/runner/work/_temp/corpus/hwplib/sample_hwp/target.hwp",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.0069376930000544235,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0244.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20230413/test.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.004569747000005009,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0245.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20230426/HwpxTest1.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0012796529999832273,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0246.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20230728/test.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0012264160000086122,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0247.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20230809/test.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0012019390001114516,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0248.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20230818/test.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0011771019999287091,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0249.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20231219/test1.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0011568730001272343,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0250.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20240305/2022.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0011934069998460473,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0251.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20240416/presentation오류.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0011243850003666012,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0252.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20240626/no_manifest.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0010746419998213241,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0253.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20240919/테스트문서.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0010101870002472424,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0254.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20241104/mot.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0013170689999242313,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0255.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20250523/프로젝트 계획서.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.001305971999954636,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0256.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20250808/2015년_12월_재난안전종합상황_분석_및_전망.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.006906116000209295,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0257.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20251107/test.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0013122410000505624,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0258.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20251107/test_re.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0011487209999359038,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0259.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20260805/고정폭빈칸_문서.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.001133288999881188,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0260.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/error/20260806/표전체 형광색인 경우 오류.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0012209070000608335,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0261.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/ChangeTrack.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.001112617000217142,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0262.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/HeaderFooter.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0010835250000127417,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0263.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/MultiColumn.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0010897750003096007,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0264.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/PageFunctions.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0010029959998973936,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0265.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/PageSize_Margin.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0009920699999383942,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0266.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleArc.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0009983190002458286,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0267.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleButtons.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0009854809995886171,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0268.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleComboBox.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0010492149999663525,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0269.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleCompose.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.000970798999787803,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0270.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleConnectLine.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0009879340000225056,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0271.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleContainer.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0011053469997932552,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0272.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleCurve.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0010200919996350422,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0273.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleDutmal.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0009882449999167875,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0274.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleEdit.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0010492950000298151,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0275.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleEllipse.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.000991480000266165,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0276.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleEquation.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0009785299998839037,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0277.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleLine.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0009419970001545153,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0278.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleOLE.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0008476779999000428,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0279.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimplePicture.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0008382940000046801,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0280.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimplePolygon.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.000802071000180149,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0281.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleRectangle.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0007757819998914783,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0282.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleTable.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0008210689998122689,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0283.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleTextArt.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0007699330003561045,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0284.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/SimpleVideo.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.000844122999751562,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0285.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/reader_writer/sample1.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0007465690000572067,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0286.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/tool/blank.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0006976770000619581,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0287.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/tool/finder/TestFinder.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.000781379999807541,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0288.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/tool/textextractor/ParaHead.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0007792770002197358,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0289.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/tool/textextractor/RectInPara.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0007631039998159395,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0290.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/tool/textextractor/RectInRect.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0007638540000698413,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0291.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/tool/textextractor/Table.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0007618409999849973,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0292.hwpx": {
+   "path": "/home/runner/work/_temp/corpus/hwpxlib/testFile/tool/textextractor/multipara.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0007787760000610433,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "error"
+  },
+  "0293.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/examples/pdfs/ag-energy-round-up-2017-02-24.pdf",
+   "ok": true,
+   "chars": 5062,
+   "seconds": 1.2347336409998206,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0294.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/examples/pdfs/background-checks.pdf",
+   "ok": true,
+   "chars": 18103,
+   "seconds": 0.9271696989999327,
+   "peak_rss_mb": 216.18359375,
+   "outcome": "ok"
+  },
+  "0164.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/bug65649.docx",
+   "ok": true,
+   "chars": 584235,
+   "seconds": 17.746183456999916,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0296.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/examples/pdfs/san-jose-pd-firearm-sample.pdf",
+   "ok": true,
+   "chars": 2287,
+   "seconds": 0.7800000680003905,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0297.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/150109DSP-Milw-505-90D.pdf",
+   "ok": true,
+   "chars": 6981,
+   "seconds": 0.557436442999915,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0298.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/2023-06-20-PV.pdf",
+   "ok": true,
+   "chars": 2134,
+   "seconds": 0.09646385199994256,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0295.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/examples/pdfs/ca-warn-report.pdf",
+   "ok": true,
+   "chars": 67265,
+   "seconds": 16.737891434000176,
+   "peak_rss_mb": 428.3359375,
+   "outcome": "ok"
+  },
+  "0300.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/annotations-rotated-180.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.0036974159997953393,
+   "peak_rss_mb": 428.3359375,
+   "outcome": "error"
+  },
+  "0301.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/annotations-rotated-270.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.00312342000006538,
+   "peak_rss_mb": 428.3359375,
+   "outcome": "error"
+  },
+  "0302.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/annotations-rotated-90.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.002727957999923092,
+   "peak_rss_mb": 428.3359375,
+   "outcome": "error"
+  },
+  "0303.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/annotations-unicode-issues.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.001181049000024359,
+   "peak_rss_mb": 428.3359375,
+   "outcome": "error"
+  },
+  "0304.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/annotations.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.0022820210001555097,
+   "peak_rss_mb": 428.3359375,
+   "outcome": "error"
+  },
+  "0048.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Bug61268.doc",
+   "ok": true,
+   "chars": 294060,
+   "seconds": 37.4471378369999,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0306.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/cupertino_usd_4-6-16.pdf",
+   "ok": true,
+   "chars": 3019,
+   "seconds": 0.6159546100002444,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0307.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/empty.pdf",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: empty",
+   "seconds": 0.00056475200017303,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "error"
+  },
+  "0308.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/extra-attrs-example.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.004040781999719911,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "error"
+  },
+  "0309.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/federal-register-2020-17221.pdf",
+   "ok": true,
+   "chars": 57493,
+   "seconds": 3.362947259000066,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0310.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/figure_structure.pdf",
+   "ok": true,
+   "chars": 47,
+   "seconds": 0.05467903600037971,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0311.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/hello_structure.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.004307358999994904,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "error"
+  },
+  "0312.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/image_structure.pdf",
+   "ok": true,
+   "chars": 199,
+   "seconds": 0.032297832000040216,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0313.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-1054-example.pdf",
+   "ok": true,
+   "chars": 238,
+   "seconds": 0.0321038260003661,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0314.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-1114-dedupe-chars.pdf",
+   "ok": true,
+   "chars": 128,
+   "seconds": 0.017651010000008682,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0305.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/chelsea_pdta.pdf",
+   "ok": true,
+   "chars": 95646,
+   "seconds": 12.579880881999998,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0315.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-1147-example.pdf",
+   "ok": true,
+   "chars": 1791,
+   "seconds": 1.1273393900000883,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0316.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-1181.pdf",
+   "ok": true,
+   "chars": 238,
+   "seconds": 0.04389360699997269,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0318.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-13-151201DSP-Fond-581-90D.pdf",
+   "ok": true,
+   "chars": 7587,
+   "seconds": 0.2634094710001591,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0317.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-1279-example.pdf",
+   "ok": true,
+   "chars": 1559,
+   "seconds": 0.3983958530002383,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0319.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-140-example.pdf",
+   "ok": true,
+   "chars": 1360,
+   "seconds": 0.10526992499990229,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0321.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-203-decimalize.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.0020392459996401158,
+   "peak_rss_mb": 491.625,
+   "outcome": "error"
+  },
+  "0322.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-297-example.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.0008655560000079277,
+   "peak_rss_mb": 491.625,
+   "outcome": "error"
+  },
+  "0299.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/WARN-Report-for-7-1-2015-to-03-25-2016.pdf",
+   "ok": true,
+   "chars": 67265,
+   "seconds": 17.216334964999987,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0320.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-192-example.pdf",
+   "ok": true,
+   "chars": 4764,
+   "seconds": 0.5916091720000622,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0325.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-336-example.pdf",
+   "ok": true,
+   "chars": 3070,
+   "seconds": 0.2716623559999789,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0324.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-33-lorem-ipsum.pdf",
+   "ok": true,
+   "chars": 4874,
+   "seconds": 0.502291914000125,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0327.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-463-example.pdf",
+   "ok": true,
+   "chars": 1672,
+   "seconds": 0.17730842300034055,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0328.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-466-example.pdf",
+   "ok": true,
+   "chars": 785,
+   "seconds": 0.09798071999966851,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0326.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-461-example.pdf",
+   "ok": true,
+   "chars": 1072,
+   "seconds": 0.3451870349999808,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0330.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-598-example.pdf",
+   "ok": true,
+   "chars": 1486,
+   "seconds": 0.10502206999990449,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0323.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-316-example.pdf",
+   "ok": true,
+   "chars": 43413,
+   "seconds": 1.6216190919999462,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0329.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-53-example.pdf",
+   "ok": true,
+   "chars": 12764,
+   "seconds": 1.2140348739999354,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0333.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-71-duplicate-chars.pdf",
+   "ok": true,
+   "chars": 1422,
+   "seconds": 0.1520918599999277,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0334.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-842-example.pdf",
+   "ok": true,
+   "chars": 147,
+   "seconds": 0.044779431999813823,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0335.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-848.pdf",
+   "ok": true,
+   "chars": 7752,
+   "seconds": 0.4987426049997339,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0336.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-90-example.pdf",
+   "ok": true,
+   "chars": 5532,
+   "seconds": 1.0401562780002678,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0337.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-905.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.0028484059998845623,
+   "peak_rss_mb": 905.625,
+   "outcome": "error"
+  },
+  "0338.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-912.pdf",
+   "ok": true,
+   "chars": 1085,
+   "seconds": 0.21306428500020047,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0331.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-67-example.pdf",
+   "ok": true,
+   "chars": 18923,
+   "seconds": 3.1466816399997697,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0340.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-987-test.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.004001694999715255,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "error"
+  },
+  "0341.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/la-precinct-bulletin-2014-p1.pdf",
+   "ok": true,
+   "chars": 2290,
+   "seconds": 0.20630315599964888,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0342.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/line-char-render-example.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.0021166980000089097,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "error"
+  },
+  "0343.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/malformed-from-issue-932.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.001314166000156547,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "error"
+  },
+  "0344.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/mcid_example.pdf",
+   "ok": true,
+   "chars": 47,
+   "seconds": 0.030995357999927364,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0332.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-71-duplicate-chars-2.pdf",
+   "ok": true,
+   "chars": 41724,
+   "seconds": 3.0776961480000864,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0345.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/nics-background-checks-2015-11-rotated.pdf",
+   "ok": true,
+   "chars": 20494,
+   "seconds": 0.5152748970003813,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0347.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/page-boxes-example.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.0013932319998275489,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "error"
+  },
+  "0348.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/password-example.pdf",
+   "ok": false,
+   "error": "PdfiumError: Failed to load document (PDFium: Incorrect password error).",
+   "seconds": 0.0017976079998334171,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "error"
+  },
+  "0349.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/pdf_structure.pdf",
+   "ok": true,
+   "chars": 1368,
+   "seconds": 0.0395020089999889,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0350.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/pdffill-demo.pdf",
+   "ok": true,
+   "chars": 1880,
+   "seconds": 0.13439823600037926,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0351.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/pr-136-example.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.04432780700017247,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "error"
+  },
+  "0346.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/nics-background-checks-2015-11.pdf",
+   "ok": true,
+   "chars": 18103,
+   "seconds": 0.884901402000196,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0353.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/pr-88-example.pdf",
+   "ok": true,
+   "chars": 258,
+   "seconds": 0.045107485999778874,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0354.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/scotus-transcript-p1.pdf",
+   "ok": true,
+   "chars": 571,
+   "seconds": 0.366122918000201,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0355.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/senate-expenditures.pdf",
+   "ok": true,
+   "chars": 11918,
+   "seconds": 0.2597570560001259,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0339.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/issue-982-example.pdf",
+   "ok": true,
+   "chars": 30942,
+   "seconds": 2.0944981909997296,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0357.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/test-punkt.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.008583755000017845,
+   "peak_rss_mb": 905.625,
+   "outcome": "error"
+  },
+  "0358.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/word365_structure.pdf",
+   "ok": true,
+   "chars": 556,
+   "seconds": 0.0412406599998576,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0352.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/pr-138-example.pdf",
+   "ok": true,
+   "chars": 20902,
+   "seconds": 1.032462637000208,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0360.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/2100a8d44da546f97ab7795c500a58bed6cb655d.ppt",
+   "ok": true,
+   "chars": 124,
+   "seconds": 0.024064959000043018,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0359.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/119877_all type background_save_by_AOO.ppt",
+   "ok": true,
+   "chars": 2379,
+   "seconds": 0.04924769400031437,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0356.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/table-curves-example.pdf",
+   "ok": true,
+   "chars": 3277,
+   "seconds": 0.26757097599966073,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0362.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/2cade576206d5bf9a89479446973deeda5a9b549.ppt",
+   "ok": true,
+   "chars": 7980,
+   "seconds": 0.10742163800023263,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0364.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/41071.ppt",
+   "ok": true,
+   "chars": 31,
+   "seconds": 0.005286988000079873,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0363.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/38256.ppt",
+   "ok": true,
+   "chars": 221,
+   "seconds": 0.20992241700014347,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0365.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/41246-1.ppt",
+   "ok": true,
+   "chars": 10039,
+   "seconds": 0.31366356399985307,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0367.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/42474-1.ppt",
+   "ok": true,
+   "chars": 248,
+   "seconds": 0.005135904999860941,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0366.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/41246-2.ppt",
+   "ok": true,
+   "chars": 9481,
+   "seconds": 0.5758810629999971,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0369.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/42485.ppt",
+   "ok": true,
+   "chars": 240,
+   "seconds": 0.00809633600010784,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0370.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/42486.ppt",
+   "ok": true,
+   "chars": 15170,
+   "seconds": 0.7527702510001291,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0371.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/43781.ppt",
+   "ok": true,
+   "chars": 23,
+   "seconds": 0.0043449310001051344,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0372.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/44296.ppt",
+   "ok": true,
+   "chars": 234,
+   "seconds": 0.00608038599966676,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0368.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/42474-2.ppt",
+   "ok": true,
+   "chars": 25837,
+   "seconds": 1.9484176930000103,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0374.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/45537_Header.ppt",
+   "ok": true,
+   "chars": 28,
+   "seconds": 0.004095682999832206,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0373.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/44770.ppt",
+   "ok": true,
+   "chars": 2585,
+   "seconds": 1.2235624830000233,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0376.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/45776.ppt",
+   "ok": true,
+   "chars": 612,
+   "seconds": 0.01019846300005156,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0377.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/47261.ppt",
+   "ok": true,
+   "chars": 1547,
+   "seconds": 0.04853464500001792,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0378.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/49648.ppt",
+   "ok": true,
+   "chars": 31,
+   "seconds": 0.0034029919997919933,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0379.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/51731.ppt",
+   "ok": true,
+   "chars": 98,
+   "seconds": 0.006081979000100546,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0380.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/52244.ppt",
+   "ok": true,
+   "chars": 439,
+   "seconds": 0.010044576999916899,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0381.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/52599.ppt",
+   "ok": true,
+   "chars": 34,
+   "seconds": 0.0035660730000017793,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0382.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/54111.ppt",
+   "ok": true,
+   "chars": 449,
+   "seconds": 0.009251627999674383,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0375.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/45543.ppt",
+   "ok": true,
+   "chars": 2519,
+   "seconds": 0.9152792849999969,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0384.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/54332b.ppt",
+   "ok": true,
+   "chars": 1218,
+   "seconds": 0.09233198999982051,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0385.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/54541_cropped_bitmap2.ppt",
+   "ok": true,
+   "chars": 126,
+   "seconds": 0.04966141400018387,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0386.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/54722.ppt",
+   "ok": true,
+   "chars": 112,
+   "seconds": 0.008692303999850992,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0387.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/54880_chinese.ppt",
+   "ok": true,
+   "chars": 48,
+   "seconds": 0.007268035999913991,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0388.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/56260.ppt",
+   "ok": true,
+   "chars": 2202,
+   "seconds": 0.060062965999804874,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0389.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/59302.ppt",
+   "ok": true,
+   "chars": 11,
+   "seconds": 0.005173762000140414,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0390.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/60003.ppt",
+   "ok": true,
+   "chars": 4489,
+   "seconds": 0.2738048890000755,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0391.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/60294.ppt",
+   "ok": true,
+   "chars": 849,
+   "seconds": 0.020633614999951533,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0392.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/60f557c0a46bcb0068b1c3e15589dac383307bc8.ppt",
+   "ok": true,
+   "chars": 26,
+   "seconds": 0.005695841000033397,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0393.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/6afff8111a22b118d1ed4eba5007c153de0b0ad7.ppt",
+   "ok": true,
+   "chars": 7996,
+   "seconds": 0.10264846600011879,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0394.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/7ffe3cabb976ebc593dfe2f9461bdeac980a626c.ppt",
+   "ok": true,
+   "chars": 31,
+   "seconds": 0.004823724999823753,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0395.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/PPT95.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: PowerPoint 95 or earlier Current User stream is unsupported",
+   "seconds": 0.006305458000042563,
+   "peak_rss_mb": 905.625,
+   "outcome": "error"
+  },
+  "0383.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/54332a.ppt",
+   "ok": true,
+   "chars": 38,
+   "seconds": 2.1033798299999944,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0397.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/Password_Protected-hello.ppt",
+   "ok": false,
+   "error": "LegacyOfficeEncryptedError: password-protected PPT is unsupported",
+   "seconds": 0.0013768579997304187,
+   "peak_rss_mb": 491.625,
+   "outcome": "error"
+  },
+  "0398.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/Password_Protected-np-hello.ppt",
+   "ok": false,
+   "error": "LegacyOfficeEncryptedError: password-protected PPT is unsupported",
+   "seconds": 0.0008574529997531499,
+   "peak_rss_mb": 491.625,
+   "outcome": "error"
+  },
+  "0399.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/PictureTypeZero.ppt",
+   "ok": true,
+   "chars": 23479,
+   "seconds": 0.2837773690002905,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0400.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/SimpleMacro.ppt",
+   "ok": true,
+   "chars": 39,
+   "seconds": 0.004729357000087475,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0401.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/Single_Coloured_Page.ppt",
+   "ok": true,
+   "chars": 124,
+   "seconds": 0.004037428000174259,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0402.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/Single_Coloured_Page_With_Fonts_and_Alignments.ppt",
+   "ok": true,
+   "chars": 229,
+   "seconds": 0.004574117999709415,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0403.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/WithComments.ppt",
+   "ok": true,
+   "chars": 34,
+   "seconds": 0.0030603580003116804,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0404.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/WithMacros.ppt",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.002298275999692123,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0405.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/WithMaster.ppt",
+   "ok": true,
+   "chars": 143,
+   "seconds": 0.006655573999978515,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0406.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/alterman_security.ppt",
+   "ok": true,
+   "chars": 9234,
+   "seconds": 1.3164334960001725,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0407.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/backgrounds.ppt",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.0033757930000319902,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0408.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/basic_test_ppt_file.ppt",
+   "ok": true,
+   "chars": 500,
+   "seconds": 0.006675003000054858,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0361.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/23884_defense_FINAL_OOimport_edit.ppt",
+   "ok": true,
+   "chars": 26567,
+   "seconds": 7.130606102000002,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0410.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/br.com.tvcamboriu.www_pps_Pensar_5b1_5d.ppt",
+   "ok": true,
+   "chars": 2866,
+   "seconds": 0.07108684499962692,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0411.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug45088.ppt",
+   "ok": true,
+   "chars": 59,
+   "seconds": 0.006477762000031362,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0409.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/br.com.diversas.palestras_Nelson_20-_20Temas_20Diversos_20XXXVI_pmrg_462538ba7a204-programa_alianca_12-04-2007.ppt",
+   "ok": true,
+   "chars": 65036,
+   "seconds": 0.5603762850000749,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0413.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug45908.ppt",
+   "ok": true,
+   "chars": 9,
+   "seconds": 0.0039482460001636355,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0414.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug46441.ppt",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.0031995330000427202,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0412.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug45124.ppt",
+   "ok": true,
+   "chars": 48,
+   "seconds": 0.009315040999808843,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0416.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug53192.ppt",
+   "ok": true,
+   "chars": 199,
+   "seconds": 0.010818064999966737,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0417.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug55030.ppt",
+   "ok": true,
+   "chars": 13,
+   "seconds": 0.004241468000145687,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0415.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug52297.ppt",
+   "ok": true,
+   "chars": 792,
+   "seconds": 0.0168421399998806,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0419.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug56240.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: PowerPoint 95 or earlier Current User stream is unsupported",
+   "seconds": 0.0032411550000688294,
+   "peak_rss_mb": 491.625,
+   "outcome": "error"
+  },
+  "0418.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug55732.ppt",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.004717399000128353,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "empty"
+  },
+  "0420.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug57820-initTableNullRefrenceException.ppt",
+   "ok": true,
+   "chars": 8,
+   "seconds": 0.00473526599989782,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0421.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug58144-headers-footers-2003.ppt",
+   "ok": true,
+   "chars": 6,
+   "seconds": 0.00405808799996521,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0422.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug58159_headers-and-footers.ppt",
+   "ok": true,
+   "chars": 323,
+   "seconds": 0.005464208999910625,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0423.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug58516.ppt",
+   "ok": true,
+   "chars": 1519,
+   "seconds": 0.028410299999904964,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0425.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug58718_008524.ppt",
+   "ok": true,
+   "chars": 10752,
+   "seconds": 0.14372013699994568,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0424.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug58718_008495.ppt",
+   "ok": true,
+   "chars": 8359,
+   "seconds": 0.16863185400006842,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0426.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug58718_349008.ppt",
+   "ok": true,
+   "chars": 628,
+   "seconds": 0.010600295000131155,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0427.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug58733_671884.ppt",
+   "ok": true,
+   "chars": 9868,
+   "seconds": 0.09326364199978343,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0429.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug60345_paperfigures.ppt",
+   "ok": true,
+   "chars": 851,
+   "seconds": 0.04575707300000431,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0430.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug60993.ppt",
+   "ok": true,
+   "chars": 366,
+   "seconds": 0.009445753999898443,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0428.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug60345_Jankovic_final_Retreat_2002.ppt",
+   "ok": true,
+   "chars": 4907,
+   "seconds": 0.148166477000359,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0432.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug62092.ppt",
+   "ok": true,
+   "chars": 260,
+   "seconds": 0.02300684000010733,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0433.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug62591.ppt",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.006249575999845547,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "empty"
+  },
+  "0434.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bullets.ppt",
+   "ok": true,
+   "chars": 280,
+   "seconds": 0.00907814199990753,
+   "peak_rss_mb": 646.8515625,
+   "outcome": "ok"
+  },
+  "0396.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/ParagraphStylesShorterThanCharStyles.ppt",
+   "ok": true,
+   "chars": 3935,
+   "seconds": 3.6797548950003147,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0436.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/cryptoapi-proc2356.ppt",
+   "ok": false,
+   "error": "LegacyOfficeEncryptedError: password-protected PPT is unsupported",
+   "seconds": 0.004618221999862726,
+   "peak_rss_mb": 905.625,
+   "outcome": "error"
+  },
+  "0437.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/datetime.ppt",
+   "ok": true,
+   "chars": 50,
+   "seconds": 0.010261666000133118,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0438.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/empty.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMalformedError: PPT contains no recoverable slides or text",
+   "seconds": 0.003029052000329102,
+   "peak_rss_mb": 905.625,
+   "outcome": "error"
+  },
+  "0439.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/empty_textbox.ppt",
+   "ok": true,
+   "chars": 65,
+   "seconds": 0.005799383000066882,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0440.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/headers_footers.ppt",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.004558675999760453,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0441.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/iisd_report.ppt",
+   "ok": true,
+   "chars": 3847,
+   "seconds": 0.11975968300021123,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0442.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/incorrect_slide_order.ppt",
+   "ok": true,
+   "chars": 101,
+   "seconds": 0.0072635299998182745,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0443.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/master_text.ppt",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.005488795000019309,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0431.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug61881.ppt",
+   "ok": true,
+   "chars": 9029,
+   "seconds": 0.24868213199988531,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0445.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/next_test_ppt_file.ppt",
+   "ok": true,
+   "chars": 538,
+   "seconds": 0.0063418409999940195,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0446.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/npe.ppt",
+   "ok": true,
+   "chars": 16097,
+   "seconds": 2.8184762050000245,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0447.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/numbers.ppt",
+   "ok": true,
+   "chars": 380,
+   "seconds": 0.009755229999882431,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0448.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/numbers3.ppt",
+   "ok": true,
+   "chars": 228,
+   "seconds": 0.025783510000110255,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0449.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/ole2-embedding-2003.ppt",
+   "ok": true,
+   "chars": 79,
+   "seconds": 0.297540762999688,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0450.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/pictures.ppt",
+   "ok": true,
+   "chars": 126,
+   "seconds": 0.2783564239998668,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0451.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/pp40only.ppt",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: PowerPoint Document",
+   "seconds": 0.010092677000102412,
+   "peak_rss_mb": 491.625,
+   "outcome": "error"
+  },
+  "0452.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/ppt_with_png.ppt",
+   "ok": true,
+   "chars": 52,
+   "seconds": 0.005602703000022302,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0453.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/ppt_with_png_encrypted.ppt",
+   "ok": false,
+   "error": "LegacyOfficeEncryptedError: password-protected PPT is unsupported",
+   "seconds": 0.0009957659999599855,
+   "peak_rss_mb": 491.625,
+   "outcome": "error"
+  },
+  "0454.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/slide_master.ppt",
+   "ok": true,
+   "chars": 576,
+   "seconds": 0.011876494999796705,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0455.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/sound.ppt",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.003945100999771967,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0456.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/testPPT_oleWorkbook.ppt",
+   "ok": true,
+   "chars": 37,
+   "seconds": 0.044950124000024516,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0457.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/text-margins.ppt",
+   "ok": true,
+   "chars": 26,
+   "seconds": 0.0049976810000771366,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0458.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/text_shapes.ppt",
+   "ok": true,
+   "chars": 67,
+   "seconds": 0.005127563999849372,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0444.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/missing-moveto.ppt",
+   "ok": true,
+   "chars": 1074,
+   "seconds": 3.9827649300000303,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0459.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/2411-Performance_Up.pptx",
+   "ok": true,
+   "chars": 12643,
+   "seconds": 0.6149538300001041,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0460.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/45541_Footer.pptx",
+   "ok": true,
+   "chars": 2446,
+   "seconds": 0.20922014200004924,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0461.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/45541_Header.pptx",
+   "ok": true,
+   "chars": 3799,
+   "seconds": 0.11855310500004634,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0463.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/49386-null_dates.pptx",
+   "ok": true,
+   "chars": 8,
+   "seconds": 0.011461352999958763,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0462.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/45545_Comment.pptx",
+   "ok": true,
+   "chars": 2432,
+   "seconds": 0.11279637500001627,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0464.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/51187.pptx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.01245288400014033,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0466.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/56812.pptx",
+   "ok": true,
+   "chars": 301,
+   "seconds": 0.013377385000239883,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0467.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/60042.pptx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.013713661000110733,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0465.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/54542_cropped_bitmap.pptx",
+   "ok": true,
+   "chars": 126,
+   "seconds": 0.04313923700010491,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0469.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/61515.pptx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.011159417999806465,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0470.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/63200.pptx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.008914702000311081,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0471.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/ArtisticEffectSample.pptx",
+   "ok": true,
+   "chars": 139,
+   "seconds": 0.025555094000083045,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0472.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/Divino_Revelado.pptx",
+   "ok": false,
+   "error": "ValueError: Invalid PPTX package: file is not a ZIP archive.",
+   "seconds": 0.013172153000141407,
+   "peak_rss_mb": 905.625,
+   "outcome": "error"
+  },
+  "0473.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/EmbeddedAudio.pptx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.01855894900018029,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0474.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/EmbeddedVideo.pptx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.018934921999971266,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0475.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/KEY02.pptx",
+   "ok": true,
+   "chars": 241,
+   "seconds": 0.04237280799998189,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0476.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/LIBRE_OFFICE-100610-0.pptx",
+   "ok": true,
+   "chars": 4515,
+   "seconds": 0.18892175199971462,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0468.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/60810.pptx",
+   "ok": true,
+   "chars": 25053,
+   "seconds": 0.3476759149998543,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0477.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/OverlappingRelations.pptx",
+   "ok": true,
+   "chars": 131,
+   "seconds": 0.026899855000010575,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0478.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/SampleShow.pptx",
+   "ok": true,
+   "chars": 674,
+   "seconds": 0.026290237000011984,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0479.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/SmartArt.pptx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.00983221299975412,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0480.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/WithMaster.pptx",
+   "ok": true,
+   "chars": 100,
+   "seconds": 0.02112389699959749,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0481.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/aascu.org_hbcu_leadershipsummit_cooper_.pptx",
+   "ok": true,
+   "chars": 13824,
+   "seconds": 0.512154381000073,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0482.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/aascu.org_workarea_downloadasset.aspx_id=5864.pptx",
+   "ok": true,
+   "chars": 25562,
+   "seconds": 0.6620748210002603,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0483.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/ae.ac.uaeu.faculty_nafaachbili_GeomLec1.pptx",
+   "ok": true,
+   "chars": 2944,
+   "seconds": 0.3839893269996537,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0485.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/aptia.pptx",
+   "ok": true,
+   "chars": 2742,
+   "seconds": 0.09458719200029009,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0484.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/alterman_security.pptx",
+   "ok": true,
+   "chars": 9542,
+   "seconds": 0.5541069289997722,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0486.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/at.ecodesign.www_downloads_Vertiefungsvortrag_elektronik.pptx",
+   "ok": true,
+   "chars": 12330,
+   "seconds": 0.3913947949999965,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0488.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/backgrounds.pptx",
+   "ok": true,
+   "chars": 184,
+   "seconds": 0.03679953800019575,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0489.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bar-chart.pptx",
+   "ok": true,
+   "chars": 115,
+   "seconds": 0.01869887499969991,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0490.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug54570.pptx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.009872653000002174,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0491.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug58144-headers-footers-2007.pptx",
+   "ok": true,
+   "chars": 195,
+   "seconds": 0.020245042000169633,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0492.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug60499.pptx",
+   "ok": true,
+   "chars": 213,
+   "seconds": 0.015949725000155013,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0493.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug60715.pptx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.012965017999704287,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0494.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug60993.pptx",
+   "ok": true,
+   "chars": 425,
+   "seconds": 0.012107485000342422,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0487.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/au.asn.aes.www_conferences_2011_presentations_Fri_20Room4Level4_20930_20Maloney.pptx",
+   "ok": true,
+   "chars": 26412,
+   "seconds": 0.42449356199995236,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0496.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug62736.pptx",
+   "ok": true,
+   "chars": 100,
+   "seconds": 0.025034737000169116,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0495.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug62513.pptx",
+   "ok": true,
+   "chars": 4762,
+   "seconds": 0.1800357920001261,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0497.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug63290.pptx",
+   "ok": true,
+   "chars": 42,
+   "seconds": 0.009785714999907213,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0499.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug65228.pptx",
+   "ok": true,
+   "chars": 42,
+   "seconds": 0.014633284999945317,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0498.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug64693.pptx",
+   "ok": true,
+   "chars": 33,
+   "seconds": 0.02264165300039167,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0500.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug65523.pptx",
+   "ok": true,
+   "chars": 47,
+   "seconds": 0.012932329999784997,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0501.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug65551.pptx",
+   "ok": true,
+   "chars": 121,
+   "seconds": 0.009845082000083494,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0502.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug65673.pptx",
+   "ok": true,
+   "chars": 53,
+   "seconds": 0.014153950000036275,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0503.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/bug68703.pptx",
+   "ok": true,
+   "chars": 752,
+   "seconds": 0.015386335000130202,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0505.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/chart-picture-bg.pptx",
+   "ok": true,
+   "chars": 187,
+   "seconds": 0.019170819000009942,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0506.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/chart-slide-bg.pptx",
+   "ok": true,
+   "chars": 187,
+   "seconds": 0.020312540999839257,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0507.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/chart-texture-bg.pptx",
+   "ok": true,
+   "chars": 187,
+   "seconds": 0.018536865999976726,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0508.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/copy-slide-demo.pptx",
+   "ok": true,
+   "chars": 23,
+   "seconds": 0.011973818000114989,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0509.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/crop-to-0.pptx",
+   "ok": true,
+   "chars": 62,
+   "seconds": 0.007220955999855505,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0510.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/customGeo.pptx",
+   "ok": true,
+   "chars": 30947,
+   "seconds": 0.38137864999998783,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0511.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/ececapstonespring2012.pptx",
+   "ok": true,
+   "chars": 4271,
+   "seconds": 0.09699318599996332,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0512.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/highlight-test-case.pptx",
+   "ok": true,
+   "chars": 112,
+   "seconds": 0.01156947300023603,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0513.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/keyframes.pptx",
+   "ok": true,
+   "chars": 6598,
+   "seconds": 0.14630476899992573,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0514.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/layouts.pptx",
+   "ok": true,
+   "chars": 1138,
+   "seconds": 0.1153682829999525,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0515.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/line-chart.pptx",
+   "ok": true,
+   "chars": 116,
+   "seconds": 0.019877310000083526,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0516.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/minimal-gradient-fill-issue.pptx",
+   "ok": true,
+   "chars": 125,
+   "seconds": 0.016932773000007728,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0517.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/missing-blip-fill.pptx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.010969229000238556,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0518.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/picture-transparency.pptx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.006821167999987665,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0519.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/pie-chart.pptx",
+   "ok": true,
+   "chars": 115,
+   "seconds": 0.018466762000116432,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0520.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/placeholder-layout-color.pptx",
+   "ok": true,
+   "chars": 12,
+   "seconds": 0.008902132999992318,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0521.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/pptx2svg.pptx",
+   "ok": true,
+   "chars": 775,
+   "seconds": 0.020137523999892437,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0522.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/prProps.pptx",
+   "ok": true,
+   "chars": 40,
+   "seconds": 0.009901424999952724,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0523.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/present1.pptx",
+   "ok": true,
+   "chars": 16,
+   "seconds": 0.011890104000030988,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0524.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/radar-chart.pptx",
+   "ok": true,
+   "chars": 117,
+   "seconds": 0.020720853000057105,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0525.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/rain.pptx",
+   "ok": true,
+   "chars": 6,
+   "seconds": 0.01054064699974333,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0526.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/sample.pptx",
+   "ok": true,
+   "chars": 154,
+   "seconds": 0.02487600399990697,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0527.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/sample_pptx_grouping_issues.pptx",
+   "ok": true,
+   "chars": 115,
+   "seconds": 0.03851545499992426,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0528.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/scatter-chart.pptx",
+   "ok": true,
+   "chars": 119,
+   "seconds": 0.01899820499966154,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0529.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/shapes.pptx",
+   "ok": true,
+   "chars": 955,
+   "seconds": 0.03364783500001067,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0530.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/smartart-rotated-text.pptx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.00785811499963529,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0531.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/smartart-simple.pptx",
+   "ok": true,
+   "chars": 284,
+   "seconds": 0.011801743999967584,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0532.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/table-with-different-font-colors.pptx",
+   "ok": true,
+   "chars": 372,
+   "seconds": 0.013918162000209122,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0533.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/table-with-no-theme.pptx",
+   "ok": true,
+   "chars": 35,
+   "seconds": 0.008419523000156914,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0534.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/table-with-theme.pptx",
+   "ok": true,
+   "chars": 51,
+   "seconds": 0.008430217999830347,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0535.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/table_test.pptx",
+   "ok": true,
+   "chars": 85,
+   "seconds": 0.009560101999795734,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0536.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/table_test2.pptx",
+   "ok": true,
+   "chars": 1004,
+   "seconds": 0.017078107000088494,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0537.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/templatePPTWithOnlyOneText.pptx",
+   "ok": true,
+   "chars": 16,
+   "seconds": 0.008922854000047664,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0538.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/testPPT.pptx",
+   "ok": true,
+   "chars": 293,
+   "seconds": 0.029019557000083296,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0539.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/text-highlight.pptx",
+   "ok": true,
+   "chars": 116,
+   "seconds": 0.011001456000030885,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0504.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/ca.ubc.cs.people_~emhill_presentations_HowWeRefactor.pptx",
+   "ok": true,
+   "chars": 16004,
+   "seconds": 1.2860723399999188,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0540.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/themes.pptx",
+   "ok": true,
+   "chars": 739,
+   "seconds": 0.0873935659997187,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0541.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/tika-2605.pptx",
+   "ok": true,
+   "chars": 1801,
+   "seconds": 0.06591733999994176,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0542.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/with_japanese.pptx",
+   "ok": true,
+   "chars": 693,
+   "seconds": 0.03005085599988888,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0544.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/13224.xls",
+   "ok": true,
+   "chars": 4,
+   "seconds": 0.004937552999763284,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0545.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/14460.xls",
+   "ok": true,
+   "chars": 79,
+   "seconds": 0.006021319999945263,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0546.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/15573.xls",
+   "ok": true,
+   "chars": 108,
+   "seconds": 0.006522739000047295,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0543.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/12561-1.xls",
+   "ok": true,
+   "chars": 13796,
+   "seconds": 0.06153383199989548,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0548.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/25695.xls",
+   "ok": true,
+   "chars": 75,
+   "seconds": 0.005536867000046186,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0549.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/27349-vlookupAcrossSheets.xls",
+   "ok": true,
+   "chars": 165,
+   "seconds": 0.005756470000051195,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0550.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/27933.xls",
+   "ok": true,
+   "chars": 2025,
+   "seconds": 0.01999151800009713,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0547.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/19599-2.xls",
+   "ok": true,
+   "chars": 27762,
+   "seconds": 0.16517473100020652,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0552.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/30978-alt.xls",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.0041769330000533955,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0553.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/31979.xls",
+   "ok": true,
+   "chars": 10,
+   "seconds": 0.004576901999826077,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0554.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/35564.xls",
+   "ok": true,
+   "chars": 7597,
+   "seconds": 0.04101313399996798,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0555.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/37376.xls",
+   "ok": true,
+   "chars": 318,
+   "seconds": 0.04801828400013619,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0556.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/37684.xls",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.006730384999627859,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0557.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/3dFormulas.xls",
+   "ok": true,
+   "chars": 180,
+   "seconds": 0.006750453000222478,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0558.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/42016.xls",
+   "ok": true,
+   "chars": 49,
+   "seconds": 0.00465314400025818,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0559.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/42844.xls",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.0029284540000844572,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0560.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/43902.xls",
+   "ok": true,
+   "chars": 251,
+   "seconds": 0.005090107999876636,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0561.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/44200.xls",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.0032389610000791436,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0551.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/29942.xls",
+   "ok": true,
+   "chars": 24697,
+   "seconds": 0.6943679189998875,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0563.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/44840.xls",
+   "ok": true,
+   "chars": 39,
+   "seconds": 0.01112891299999319,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0564.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/44958_1.xls",
+   "ok": true,
+   "chars": 279,
+   "seconds": 0.006794408000132535,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0562.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/44593.xls",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.5312112010001329,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0566.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/45538_classic_Header.xls",
+   "ok": true,
+   "chars": 11646,
+   "seconds": 0.10490062400003808,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0567.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/45672.xls",
+   "ok": true,
+   "chars": 567,
+   "seconds": 0.009254843000235269,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0568.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/46136-NoWarnings.xls",
+   "ok": true,
+   "chars": 3,
+   "seconds": 0.00317747999997664,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0569.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/46368.xls",
+   "ok": true,
+   "chars": 65549,
+   "seconds": 0.01898488599999837,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0570.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/46670_local.xls",
+   "ok": true,
+   "chars": 4,
+   "seconds": 0.004475343000194698,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0571.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/47154.xls",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.0035174310000911646,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0572.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/47701.xls",
+   "ok": true,
+   "chars": 47,
+   "seconds": 0.005207351000080962,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0573.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/48026.xls",
+   "ok": true,
+   "chars": 18679,
+   "seconds": 0.15515473100003874,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0574.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/48968.xls",
+   "ok": true,
+   "chars": 754,
+   "seconds": 0.016336975999820424,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0575.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/49237.xls",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.0033308660003967816,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0576.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/49581.xls",
+   "ok": true,
+   "chars": 1165,
+   "seconds": 0.10008107400017252,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0577.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/49896.xls",
+   "ok": true,
+   "chars": 199,
+   "seconds": 0.007602689000123064,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0578.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/50298.xls",
+   "ok": true,
+   "chars": 78,
+   "seconds": 0.006614063000142778,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0579.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/50779_2.xls",
+   "ok": true,
+   "chars": 4436,
+   "seconds": 0.013318368999989616,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0580.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/51262.xls",
+   "ok": true,
+   "chars": 29,
+   "seconds": 0.004773109999860026,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0581.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/51670.xls",
+   "ok": true,
+   "chars": 5397,
+   "seconds": 0.020576720999997633,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0582.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/52527.xls",
+   "ok": true,
+   "chars": 456,
+   "seconds": 0.010730956999850605,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0583.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/53404.xls",
+   "ok": true,
+   "chars": 115,
+   "seconds": 0.003454298999713501,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0584.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/53691.xls",
+   "ok": true,
+   "chars": 28,
+   "seconds": 0.004234306999933324,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0565.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/45365-2.xls",
+   "ok": true,
+   "chars": 102067,
+   "seconds": 1.9176580969997303,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0586.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/55341_CellStyleBorder.xls",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.005552739999984624,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0587.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/56325.xls",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.00410884300026737,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0588.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/56563a.xls",
+   "ok": true,
+   "chars": 364099,
+   "seconds": 7.778517293999812,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0589.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/57074.xls",
+   "ok": true,
+   "chars": 7,
+   "seconds": 0.005739553999774216,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0590.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/57798.xls",
+   "ok": true,
+   "chars": 41,
+   "seconds": 0.00628850400016745,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0591.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/59830.xls",
+   "ok": true,
+   "chars": 48362,
+   "seconds": 0.1441657310001574,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0592.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/60405.xls",
+   "ok": true,
+   "chars": 341,
+   "seconds": 0.008738621999782481,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0593.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/61287.xls",
+   "ok": true,
+   "chars": 8336,
+   "seconds": 0.03122990200017739,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0594.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/64261.xls",
+   "ok": true,
+   "chars": 43,
+   "seconds": 0.006328371000108746,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0595.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/AreaErrPtg.xls",
+   "ok": true,
+   "chars": 5,
+   "seconds": 0.004100669999843376,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0596.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/CodeFunctionTestCaseData.xls",
+   "ok": true,
+   "chars": 1822,
+   "seconds": 0.010890001999996457,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0597.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/ComplexFunctionTestCaseData.xls",
+   "ok": true,
+   "chars": 1958,
+   "seconds": 0.013405716999841388,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0598.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/DBCSSheetName.xls",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.00404526900001656,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0599.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/DateTimeToNumberTestCases.xls",
+   "ok": true,
+   "chars": 2317,
+   "seconds": 0.018238966999888362,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0600.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/EmbeddedChartHeaderTest.xls",
+   "ok": true,
+   "chars": 182,
+   "seconds": 0.007723216000158573,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0601.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/ForShifting.xls",
+   "ok": true,
+   "chars": 497,
+   "seconds": 0.014451979000114079,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0602.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/FormulaEvalTestData.xls",
+   "ok": true,
+   "chars": 72575,
+   "seconds": 1.0059159170000385,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0603.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/IfFormulaTest.xls",
+   "ok": true,
+   "chars": 32,
+   "seconds": 0.005599388000064209,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0604.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/ImaginaryFunctionTestCaseData.xls",
+   "ok": true,
+   "chars": 1885,
+   "seconds": 0.012763401000029262,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0605.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/IntersectionPtg.xls",
+   "ok": true,
+   "chars": 64,
+   "seconds": 0.005609052000181691,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0606.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/LookupFunctionsTestCaseData.xls",
+   "ok": true,
+   "chars": 20911,
+   "seconds": 0.30435487499971714,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0607.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/MissingBits.xls",
+   "ok": true,
+   "chars": 180,
+   "seconds": 0.00813940999978513,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0608.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/PercentPtg.xls",
+   "ok": true,
+   "chars": 30,
+   "seconds": 0.0061850609999964945,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0609.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/ReferencePtg.xls",
+   "ok": true,
+   "chars": 112,
+   "seconds": 0.009750602999702096,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0610.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/RowFunctionTestCaseData.xls",
+   "ok": true,
+   "chars": 1860,
+   "seconds": 0.013574534999861498,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0611.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/SheetWithDrawing.xls",
+   "ok": true,
+   "chars": 30,
+   "seconds": 0.006613803000163898,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0612.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/SimpleMacro.xls",
+   "ok": true,
+   "chars": 24,
+   "seconds": 0.005965005999769346,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0613.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/SimpleWithChoose.xls",
+   "ok": true,
+   "chars": 114,
+   "seconds": 0.006094516999837651,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0614.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/SimpleWithFormula.xls",
+   "ok": true,
+   "chars": 58,
+   "seconds": 0.004799719999937224,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0615.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/SimpleWithPrintArea.xls",
+   "ok": true,
+   "chars": 20,
+   "seconds": 0.004295667000405956,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0616.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/SolverContainerAfterSPGR.xls",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.005496325999956753,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0617.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/SubtotalsNested.xls",
+   "ok": true,
+   "chars": 227,
+   "seconds": 0.009984617999634793,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0618.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/Trend.xls",
+   "ok": true,
+   "chars": 11130,
+   "seconds": 0.1000329920002514,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0619.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/UncalcedRecord.xls",
+   "ok": true,
+   "chars": 1,
+   "seconds": 0.004172366000148031,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0620.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/WeekNumFunctionTestCaseData2013.xls",
+   "ok": true,
+   "chars": 1987,
+   "seconds": 0.012664694999784842,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0621.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/WithEmbeddedObjects.xls",
+   "ok": true,
+   "chars": 72,
+   "seconds": 0.06428358199991635,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0622.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/WithThreeCharts.xls",
+   "ok": true,
+   "chars": 170,
+   "seconds": 0.009694340000351076,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0623.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/XRefCalc.xls",
+   "ok": true,
+   "chars": 172,
+   "seconds": 0.005702600000404345,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0624.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/at.gv.land-oberoesterreich.www_cps_rde_xbcr_SID-4A1B954F-5C07F98E_ooe_stat_download_bp10.xls",
+   "ok": true,
+   "chars": 348295,
+   "seconds": 1.8713908700001411,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0585.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/54016.xls",
+   "ok": true,
+   "chars": 777716,
+   "seconds": 14.825097974000073,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0626.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/chinese-provinces.xls",
+   "ok": true,
+   "chars": 105,
+   "seconds": 0.004905435999717156,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0627.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/countblankExamples.xls",
+   "ok": true,
+   "chars": 354,
+   "seconds": 0.007851515999846015,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0628.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/duprich1.xls",
+   "ok": true,
+   "chars": 3948,
+   "seconds": 0.05024725299972488,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0629.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/ex41187-19267.xls",
+   "ok": true,
+   "chars": 46,
+   "seconds": 0.003575637999801984,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0630.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/ex42570-20305.xls",
+   "ok": true,
+   "chars": 2073,
+   "seconds": 0.07574695899984363,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0631.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/ex45672.xls",
+   "ok": true,
+   "chars": 73,
+   "seconds": 0.005556575999889901,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0632.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/ex47747-sharedFormula.xls",
+   "ok": true,
+   "chars": 130,
+   "seconds": 0.008479342000100587,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0633.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/external_image.xls",
+   "ok": true,
+   "chars": 34919,
+   "seconds": 0.13988248300029227,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0634.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/intercept.xls",
+   "ok": true,
+   "chars": 247,
+   "seconds": 0.007090715999765962,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0635.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/moodle.iamm.fr_pluginfile.php_2971_mod_resource_content_4_evaluation_module_decouverte_qesamed.xls",
+   "ok": true,
+   "chars": 7159,
+   "seconds": 0.02497653500040542,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0636.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/named-cell-in-formula-test.xls",
+   "ok": true,
+   "chars": 36,
+   "seconds": 0.006325027999992017,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0637.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/ole2-embedding.xls",
+   "ok": true,
+   "chars": 89,
+   "seconds": 0.06527855800004545,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0638.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/rde.imf.ru_sites_default_files_rde_documents_vodootvedenie_2020.xlsb.xls",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.018282793999787827,
+   "peak_rss_mb": 905.625,
+   "outcome": "error"
+  },
+  "0639.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/styles-3563.xls",
+   "ok": true,
+   "chars": 30766,
+   "seconds": 0.23867074600002525,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0640.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/testArraysAndTables.xls",
+   "ok": true,
+   "chars": 1098,
+   "seconds": 0.020903905000068335,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0641.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/testEXCEL_95.xls",
+   "ok": true,
+   "chars": 510,
+   "seconds": 0.012211148999995203,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0642.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/text.xls",
+   "ok": true,
+   "chars": 7,
+   "seconds": 0.005700658000023395,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0643.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/123233_charts.xlsx",
+   "ok": true,
+   "chars": 572,
+   "seconds": 0.024830128999838053,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0644.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/45540_classic_Footer.xlsx",
+   "ok": true,
+   "chars": 12753,
+   "seconds": 0.1228592249999565,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0645.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/45540_form_Header.xlsx",
+   "ok": true,
+   "chars": 20926,
+   "seconds": 0.09561024200002066,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0646.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/46536.xlsx",
+   "ok": true,
+   "chars": 108,
+   "seconds": 0.009370324999963486,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0647.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/47737.xlsx",
+   "ok": true,
+   "chars": 1528,
+   "seconds": 0.019200906000151008,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0648.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/47862.xlsx",
+   "ok": true,
+   "chars": 88,
+   "seconds": 0.008050699999785138,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0649.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/48539.xlsx",
+   "ok": true,
+   "chars": 1494,
+   "seconds": 0.02832421700031773,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0650.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/48962.xlsx",
+   "ok": true,
+   "chars": 1215,
+   "seconds": 0.01867145599999276,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0651.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/49325.xlsx",
+   "ok": true,
+   "chars": 65,
+   "seconds": 0.006413348000023689,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0652.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/49872.xlsx",
+   "ok": true,
+   "chars": 79,
+   "seconds": 0.008160211999893363,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0653.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/50299.xlsx",
+   "ok": true,
+   "chars": 6499,
+   "seconds": 0.08740473399984694,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0654.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/50786-indexed_colours.xlsx",
+   "ok": true,
+   "chars": 4,
+   "seconds": 0.006258761000026425,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0655.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/50867_with_table.xlsx",
+   "ok": true,
+   "chars": 61,
+   "seconds": 0.008846462000292377,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0656.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/51585.xlsx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 1.414392345000124,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0657.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/51710.xlsx",
+   "ok": true,
+   "chars": 76434,
+   "seconds": 1.6146916929997133,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0658.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/51998.xlsx",
+   "ok": true,
+   "chars": 98,
+   "seconds": 0.014708677999806241,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0659.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/52716.xlsx",
+   "ok": true,
+   "chars": 7056,
+   "seconds": 0.03615746700006639,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0660.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/53282.xlsx",
+   "ok": true,
+   "chars": 241,
+   "seconds": 0.011420655000165425,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0661.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/53734.xlsx",
+   "ok": true,
+   "chars": 15,
+   "seconds": 0.007896303000052285,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0662.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/54071.xlsx",
+   "ok": true,
+   "chars": 542,
+   "seconds": 0.009228795999661088,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0663.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/54288-ref.xlsx",
+   "ok": true,
+   "chars": 50036,
+   "seconds": 0.3935375739997653,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0664.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/54436.xlsx",
+   "ok": true,
+   "chars": 348,
+   "seconds": 0.012438473999736743,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0665.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/54764.xlsx",
+   "ok": false,
+   "error": "ParseError: limit on input amplification factor (from DTD and entities) breached: line 19, column 10",
+   "seconds": 0.006225490999895555,
+   "peak_rss_mb": 905.625,
+   "outcome": "error"
+  },
+  "0666.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/55745.xlsx",
+   "ok": true,
+   "chars": 61,
+   "seconds": 0.011601221000091755,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0667.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/55864.xlsx",
+   "ok": true,
+   "chars": 79,
+   "seconds": 0.008430128999862063,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0668.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/55926.xlsx",
+   "ok": true,
+   "chars": 57,
+   "seconds": 0.008617053999842028,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0669.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/56017.xlsx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.007282288000169501,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0670.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/56274.xlsx",
+   "ok": true,
+   "chars": 88,
+   "seconds": 0.011840362999919307,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0671.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/56420.xlsx",
+   "ok": true,
+   "chars": 61,
+   "seconds": 0.008658946999730688,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0672.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/56514.xlsx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.009269776000110141,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0673.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/56644.xlsx",
+   "ok": true,
+   "chars": 9595,
+   "seconds": 0.08592191899970203,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0674.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/56688_4.xlsx",
+   "ok": true,
+   "chars": 54,
+   "seconds": 0.008204376000321645,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0675.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/56737.xlsx",
+   "ok": true,
+   "chars": 176,
+   "seconds": 0.009222906999639235,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0676.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/57171_57163_57165.xlsx",
+   "ok": true,
+   "chars": 186,
+   "seconds": 0.020630753000205004,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0677.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/57362.xlsx",
+   "ok": true,
+   "chars": 107,
+   "seconds": 0.012614553999810596,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0678.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/57523.xlsx",
+   "ok": true,
+   "chars": 29218,
+   "seconds": 0.46930590500005565,
+   "peak_rss_mb": 905.625,
+   "outcome": "ok"
+  },
+  "0679.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/57826.xlsx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.008743560999846522,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0625.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/bug66319.xls",
+   "ok": true,
+   "chars": 661549,
+   "seconds": 9.271062641000299,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0681.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/58315.xlsx",
+   "ok": true,
+   "chars": 27,
+   "seconds": 0.012367154999992636,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0682.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/58616.xlsx",
+   "ok": false,
+   "error": "ValueError: Invalid XLSX package: file is not a ZIP archive.",
+   "seconds": 0.01693601499982833,
+   "peak_rss_mb": 491.625,
+   "outcome": "error"
+  },
+  "0683.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/58760.xlsx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.00857193499996356,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0684.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/59026.xlsx",
+   "ok": true,
+   "chars": 253,
+   "seconds": 0.00944738399994094,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0685.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/59264.xlsx",
+   "ok": true,
+   "chars": 161,
+   "seconds": 0.010353459999805636,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0686.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/59746_NoRowNums.xlsx",
+   "ok": true,
+   "chars": 7121,
+   "seconds": 0.28469917900019936,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0687.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/60289.xlsx",
+   "ok": true,
+   "chars": 59,
+   "seconds": 0.0072472840001864824,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0688.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/60709.xlsx",
+   "ok": true,
+   "chars": 77,
+   "seconds": 0.007696957000007387,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0689.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/61063.xlsx",
+   "ok": true,
+   "chars": 48,
+   "seconds": 0.008689579000019876,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0690.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/61652.xlsx",
+   "ok": true,
+   "chars": 241,
+   "seconds": 0.019259757000327227,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0691.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/62629_toMerge.xlsx",
+   "ok": true,
+   "chars": 73,
+   "seconds": 0.016738463999899977,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0692.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/64508.xlsx",
+   "ok": true,
+   "chars": 483,
+   "seconds": 0.00954261500010034,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0693.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/64759.xlsx",
+   "ok": true,
+   "chars": 106,
+   "seconds": 0.008539638000002014,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0694.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/70005-countifs.xlsx",
+   "ok": true,
+   "chars": 105,
+   "seconds": 0.009491239999988466,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0695.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/BrNotClosed.xlsx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.007302245000119001,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0696.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/CustomXMLMapping-singleattributenamespace.xlsx",
+   "ok": true,
+   "chars": 33,
+   "seconds": 0.011662117000014405,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0697.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/CustomXmlMappings-inverse-order.xlsx",
+   "ok": true,
+   "chars": 164,
+   "seconds": 0.009611937000045145,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0698.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/DataValidations-49244.xlsx",
+   "ok": true,
+   "chars": 2830,
+   "seconds": 0.02642715499996484,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0699.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/ElapsedFormatTests.xlsx",
+   "ok": true,
+   "chars": 3484,
+   "seconds": 0.03889849300003334,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0700.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/Excel_file_with_trash_item.xlsx",
+   "ok": true,
+   "chars": 56381,
+   "seconds": 0.6721360709998407,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0701.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/FormatConditionTests.xlsx",
+   "ok": true,
+   "chars": 2307,
+   "seconds": 0.03943567399983294,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0702.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/FormulaEvalTestData_Copy.xlsx",
+   "ok": true,
+   "chars": 68231,
+   "seconds": 0.6384568749999744,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0703.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/GroupTest.xlsx",
+   "ok": true,
+   "chars": 346,
+   "seconds": 0.011940587000026426,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0704.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/InlineStrings.xlsx",
+   "ok": true,
+   "chars": 264,
+   "seconds": 0.013529497000035917,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0705.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/LIBRE_OFFICE-128382-0.xlsx",
+   "ok": true,
+   "chars": 6274,
+   "seconds": 0.16883707799979675,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0706.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/NewStyleConditionalFormattings.xlsx",
+   "ok": true,
+   "chars": 2170,
+   "seconds": 0.04329565999978513,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0707.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/RepeatingRowsCols.xlsx",
+   "ok": true,
+   "chars": 423,
+   "seconds": 0.01872211599993534,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0708.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/SheetTabColors.xlsx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.007463993000328628,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0709.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/SimpleNormal.xlsx",
+   "ok": true,
+   "chars": 301,
+   "seconds": 0.011868881000282272,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0710.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/SingleCellTable.xlsx",
+   "ok": true,
+   "chars": 2,
+   "seconds": 0.006831773000158137,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0711.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/Tables.xlsx",
+   "ok": true,
+   "chars": 76679,
+   "seconds": 0.2787989190001099,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0712.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/TextFormatTests.xlsx",
+   "ok": true,
+   "chars": 1257,
+   "seconds": 0.02358707100029278,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0713.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/TwoSheetsOneHidden.xlsx",
+   "ok": true,
+   "chars": 8,
+   "seconds": 0.008662138999625313,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0714.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/WidthsAndHeights.xlsx",
+   "ok": true,
+   "chars": 97,
+   "seconds": 0.006924669999989419,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0715.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/WithConditionalFormatting.xlsx",
+   "ok": true,
+   "chars": 125,
+   "seconds": 0.011274326000147994,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0716.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/WithTable.xlsx",
+   "ok": true,
+   "chars": 33,
+   "seconds": 0.008867130999988149,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0717.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/WithThreeCharts.xlsx",
+   "ok": true,
+   "chars": 170,
+   "seconds": 0.016406615000050806,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0718.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/XSSFSheet.copyRows.xlsx",
+   "ok": true,
+   "chars": 2991,
+   "seconds": 0.017180655000174738,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0719.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/bug60848_sumproduct_unary_minus.xlsx",
+   "ok": true,
+   "chars": 1,
+   "seconds": 0.01973004999990735,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0720.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/bug63189.xlsx",
+   "ok": true,
+   "chars": 72,
+   "seconds": 0.012232456999754504,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0721.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/bug65464.xlsx",
+   "ok": true,
+   "chars": 7526,
+   "seconds": 0.039845708000029845,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0722.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/bug67784.xlsx",
+   "ok": true,
+   "chars": 153,
+   "seconds": 0.01075866600012887,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0723.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/bug70146.xlsx",
+   "ok": true,
+   "chars": 31,
+   "seconds": 0.009389800000008108,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0724.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/chartTitle_withTitleFormula.xlsx",
+   "ok": true,
+   "chars": 155,
+   "seconds": 0.01257378999980574,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0725.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/comments.xlsx",
+   "ok": true,
+   "chars": 47,
+   "seconds": 0.0097166309997192,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0726.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/conditional_formatting_with_formula_on_second_sheet.xlsx",
+   "ok": true,
+   "chars": 36,
+   "seconds": 0.020979460000035033,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0727.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/dataValidationTableRange.xlsx",
+   "ok": true,
+   "chars": 103446,
+   "seconds": 1.0839229870002782,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0728.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/evaluate_formula_with_structured_table_references.xlsx",
+   "ok": true,
+   "chars": 60,
+   "seconds": 0.008975610000106826,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0729.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/headerFooterTest.xlsx",
+   "ok": true,
+   "chars": 27,
+   "seconds": 0.006793426000058389,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0730.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/link-external-workbook-b.xlsx",
+   "ok": true,
+   "chars": 4,
+   "seconds": 0.006154345000140893,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0731.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/picture-and-shape-same-size.xlsx",
+   "ok": true,
+   "chars": 82,
+   "seconds": 0.016001068000150553,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0732.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/ref-56737.xlsx",
+   "ok": true,
+   "chars": 255,
+   "seconds": 0.012586518000262004,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0733.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/resize_compare.xlsx",
+   "ok": true,
+   "chars": 134,
+   "seconds": 0.018375204999756534,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0734.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/sample.xlsx",
+   "ok": true,
+   "chars": 439,
+   "seconds": 0.01704139999992549,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0735.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/sheetProtection_allLocked.xlsx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 0.007037654999749066,
+   "peak_rss_mb": 491.625,
+   "outcome": "empty"
+  },
+  "0736.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/simple-table-named-range.xlsx",
+   "ok": true,
+   "chars": 64,
+   "seconds": 0.008124406000206363,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0737.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/tableStyle.xlsx",
+   "ok": true,
+   "chars": 155,
+   "seconds": 0.011164352999912808,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0738.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/testSharedFormulasSetBlank.xlsx",
+   "ok": true,
+   "chars": 67,
+   "seconds": 0.009234051000021282,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0739.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/unicodeSheetName.xlsx",
+   "ok": true,
+   "chars": 61,
+   "seconds": 0.007458695999957854,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0740.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/workbookProtection_not_protected.xlsx",
+   "ok": true,
+   "chars": 47,
+   "seconds": 0.006619139000122232,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0741.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/workbookProtection_workbook_windows_protected.xlsx",
+   "ok": true,
+   "chars": 47,
+   "seconds": 0.0068260440002632095,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0742.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/xlsx-corrupted.xlsx",
+   "ok": true,
+   "chars": 222,
+   "seconds": 0.012060713999744621,
+   "peak_rss_mb": 491.625,
+   "outcome": "ok"
+  },
+  "0680.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/57893-many-merges.xlsx",
+   "ok": true,
+   "chars": 0,
+   "seconds": 7.738056868000058,
+   "peak_rss_mb": 905.625,
+   "outcome": "empty"
+  },
+  "0435.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/cf5f6fde99a8b3ea5a4946c258b7abad6f30b0c5.ppt",
+   "ok": false,
+   "outcome": "timeout",
+   "seconds": 120.37918003799996
+  }
+ }
+}

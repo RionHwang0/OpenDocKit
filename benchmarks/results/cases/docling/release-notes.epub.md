@@ -14,6 +14,6 @@
 | #812    | Export | Dates lost their time zone    |
 | #840    | Login  | Session expired during upload |
 
-```
+```python
 client.upload(path, retries=3)
 ```

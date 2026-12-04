@@ -1,911 +1,911 @@
 {
  "tool": "docling",
  "version": "2.154.0",
- "import_seconds": 0.03213486499998908,
- "wall_seconds": 149.66940658800013,
+ "import_seconds": 0.03364276299998892,
+ "wall_seconds": 149.47540389200003,
  "results": {
-  "0001.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4646567755972608.pdf",
+  "0000.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4591020179783680.pdf",
    "ok": false,
-   "error": "ConversionError: Conversion failed for: 4646567755972608.pdf with status: failure. Errors: docling-parse could not load document c2c4efbc27e61f7302f25b69a790b3bc0c41c88c21745704d0f64510f5b2efd2: Failed to load document with key key=c2c4efbc27e61f7302f25b69a790b3bc0c41c88c21745704d0f64510f5b2efd2: pa",
-   "seconds": 2.7095868729998074,
-   "peak_rss_mb": 684.83203125,
+   "error": "ConversionError: Conversion failed for: 4591020179783680.pdf with status: failure. Errors: docling-parse could not load document 1fa395f36909b6bae45a86b0611f95bd7bbc07ef6d8fe3c01b4bc9651d89888c: Failed to load document with key key=1fa395f36909b6bae45a86b0611f95bd7bbc07ef6d8fe3c01b4bc9651d89888c: pa",
+   "seconds": 2.7237965419999455,
+   "peak_rss_mb": 680.6015625,
    "outcome": "error"
   },
   "0002.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4652594248613888.pdf",
    "ok": false,
    "error": "ConversionError: Conversion failed for: 4652594248613888.pdf with status: failure. Errors: docling-parse could not load document bc7cac33fa6a69568661a9a0db515402e029c4f4f4b46f3b949610d8bfed89c0: Failed to load document with key key=bc7cac33fa6a69568661a9a0db515402e029c4f4f4b46f3b949610d8bfed89c0: pa",
-   "seconds": 3.18662392799979,
-   "peak_rss_mb": 684.7265625,
+   "seconds": 3.2275829489999524,
+   "peak_rss_mb": 680.55078125,
    "outcome": "error"
   },
-  "0000.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4591020179783680.pdf",
+  "0001.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4646567755972608.pdf",
    "ok": false,
-   "error": "ConversionError: Conversion failed for: 4591020179783680.pdf with status: failure. Errors: docling-parse could not load document 1fa395f36909b6bae45a86b0611f95bd7bbc07ef6d8fe3c01b4bc9651d89888c: Failed to load document with key key=1fa395f36909b6bae45a86b0611f95bd7bbc07ef6d8fe3c01b4bc9651d89888c: pa",
-   "seconds": 3.3554128529999616,
-   "peak_rss_mb": 685.2109375,
+   "error": "ConversionError: Conversion failed for: 4646567755972608.pdf with status: failure. Errors: docling-parse could not load document c2c4efbc27e61f7302f25b69a790b3bc0c41c88c21745704d0f64510f5b2efd2: Failed to load document with key key=c2c4efbc27e61f7302f25b69a790b3bc0c41c88c21745704d0f64510f5b2efd2: pa",
+   "seconds": 3.4356318749996717,
+   "peak_rss_mb": 680.41796875,
    "outcome": "error"
   },
   "0003.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4691742750474240.pdf",
    "ok": false,
    "error": "ConversionError: Conversion failed for: 4691742750474240.pdf with status: failure. Errors: docling-parse could not load document 28ba22794afc99978a51006cdca55f2561aa8e8e731d46e19eb8bd6c522a856d: Failed to load document with key key=28ba22794afc99978a51006cdca55f2561aa8e8e731d46e19eb8bd6c522a856d: pa",
-   "seconds": 3.1360159470000326,
-   "peak_rss_mb": 684.9609375,
+   "seconds": 3.071646488999704,
+   "peak_rss_mb": 680.48828125,
    "outcome": "error"
   },
   "0004.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4715311080734720.pdf",
    "ok": false,
    "error": "ConversionError: Conversion failed for: 4715311080734720.pdf with status: failure. Errors: docling-parse could not load document 0c0bd494344002b53edf0f3dfbcdd769f61c5b339c12f5aec4911dd903cc2c86: Failed to load document with key key=0c0bd494344002b53edf0f3dfbcdd769f61c5b339c12f5aec4911dd903cc2c86: pa",
-   "seconds": 2.822443762999683,
-   "peak_rss_mb": 685.1640625,
+   "seconds": 3.1551519360000384,
+   "peak_rss_mb": 680.8515625,
    "outcome": "error"
   },
   "0005.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4736668896133120.pdf",
    "ok": false,
    "error": "ConversionError: Conversion failed for: 4736668896133120.pdf with status: failure. Errors: docling-parse could not load document 608407d60ac531afaf5bed5711c8b78651e0497f3c87b3dcabf45c8d82dd0a64: Failed to load document with key key=608407d60ac531afaf5bed5711c8b78651e0497f3c87b3dcabf45c8d82dd0a64: pa",
-   "seconds": 3.412307841999791,
-   "peak_rss_mb": 684.88671875,
+   "seconds": 3.0676716269999815,
+   "peak_rss_mb": 680.44921875,
    "outcome": "error"
   },
   "0008.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5177159198507008.pdf",
    "ok": false,
    "error": "ConversionError: Conversion failed for: 5177159198507008.pdf with status: failure. Errors: docling-parse could not load document f0d110e67572cc3be55a1aef11f484969a6a1cabd75cabb2fe625a57842ee6e5: Failed to load document with key key=f0d110e67572cc3be55a1aef11f484969a6a1cabd75cabb2fe625a57842ee6e5: pa",
-   "seconds": 2.6081067999998595,
-   "peak_rss_mb": 684.9921875,
+   "seconds": 3.3678684559999965,
+   "peak_rss_mb": 680.484375,
    "outcome": "error"
   },
   "0007.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4927662560968704.pdf",
    "ok": false,
    "error": "ConversionError: Conversion failed for: 4927662560968704.pdf with status: failure. Errors: Page 1 failed to parse.",
-   "seconds": 8.454604233000282,
-   "peak_rss_mb": 1445.3359375,
+   "seconds": 7.672426051000002,
+   "peak_rss_mb": 1447.47265625,
    "outcome": "error"
   },
   "0006.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/4833695495684096.pdf",
    "ok": true,
    "chars": 48,
-   "seconds": 10.982732636000037,
-   "peak_rss_mb": 1520.515625,
+   "seconds": 11.930113047000305,
+   "peak_rss_mb": 1545.91015625,
    "outcome": "ok"
   },
   "0009.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5317294594523136.pdf",
    "ok": true,
    "chars": 0,
-   "seconds": 10.144685381000272,
-   "peak_rss_mb": 1631.33984375,
+   "seconds": 10.969204692999938,
+   "peak_rss_mb": 1631.4609375,
    "outcome": "empty"
-  },
-  "0012.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5809779695484928.pdf",
-   "ok": false,
-   "error": "ConversionError: Conversion failed for: 5809779695484928.pdf with status: failure. Errors: docling-parse could not load document f9aa195dfe87c5dde89710e962695af872f247cd7ba3ebabe5c64f1c7aed19fb: Failed to load document with key key=f9aa195dfe87c5dde89710e962695af872f247cd7ba3ebabe5c64f1c7aed19fb: pa",
-   "seconds": 3.4125450380001894,
-   "peak_rss_mb": 684.99609375,
-   "outcome": "error"
   },
   "0010.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5452007745323008.pdf",
    "ok": true,
    "chars": 48,
-   "seconds": 9.623882955000227,
-   "peak_rss_mb": 1467.8984375,
+   "seconds": 9.417532642999959,
+   "peak_rss_mb": 1472.7109375,
    "outcome": "ok"
+  },
+  "0012.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5809779695484928.pdf",
+   "ok": false,
+   "error": "ConversionError: Conversion failed for: 5809779695484928.pdf with status: failure. Errors: docling-parse could not load document f9aa195dfe87c5dde89710e962695af872f247cd7ba3ebabe5c64f1c7aed19fb: Failed to load document with key key=f9aa195dfe87c5dde89710e962695af872f247cd7ba3ebabe5c64f1c7aed19fb: pa",
+   "seconds": 3.5782017570004427,
+   "peak_rss_mb": 680.73828125,
+   "outcome": "error"
   },
   "0011.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5592736912179200.pdf",
    "ok": true,
    "chars": 0,
-   "seconds": 9.50961749499993,
-   "peak_rss_mb": 1472.38671875,
+   "seconds": 9.402144818999659,
+   "peak_rss_mb": 1459.06640625,
    "outcome": "empty"
   },
   "0014.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5914823472250880.pdf",
    "ok": false,
    "error": "ConversionError: Conversion failed for: 5914823472250880.pdf with status: failure. Errors: docling-parse could not load document 62144e76824f3b99162f68303ca0dce751b3da8461fe4e555880261a175c808c: Failed to load document with key key=62144e76824f3b99162f68303ca0dce751b3da8461fe4e555880261a175c808c: pa",
-   "seconds": 3.5597547120000854,
-   "peak_rss_mb": 684.86328125,
+   "seconds": 3.6192323020000003,
+   "peak_rss_mb": 680.81640625,
    "outcome": "error"
   },
   "0015.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6013812888633344.pdf",
    "ok": false,
    "error": "ConversionError: Conversion failed for: 6013812888633344.pdf with status: failure. Errors: docling-parse could not load document d27e210d1c14bd093ed048c820526a73f4319e3c1335a8954748702d02c5dc0b: Failed to load document with key key=d27e210d1c14bd093ed048c820526a73f4319e3c1335a8954748702d02c5dc0b: pa",
-   "seconds": 2.8234418779998123,
-   "peak_rss_mb": 685.0703125,
+   "seconds": 2.7188422959998206,
+   "peak_rss_mb": 680.54296875,
    "outcome": "error"
   },
   "0016.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6085913544818688.pdf",
    "ok": false,
    "error": "ConversionError: Conversion failed for: 6085913544818688.pdf with status: failure. Errors: docling-parse could not load document 91c46fe061b16b4c055aff84b4c22ba9ddd2fad5c36c6c13f9f3c5fa95963d93: Failed to load document with key key=91c46fe061b16b4c055aff84b4c22ba9ddd2fad5c36c6c13f9f3c5fa95963d93: pa",
-   "seconds": 3.5585281039998335,
-   "peak_rss_mb": 684.9765625,
-   "outcome": "error"
-  },
-  "0017.pdf": {
-   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6400141380878336.pdf",
-   "ok": false,
-   "error": "ConversionError: Conversion failed for: 6400141380878336.pdf with status: failure. Errors: docling-parse could not load document 4418f36f97b0e0b07be734bbeee1ef4a7becf20527857d7d0ea2665a35c69ec3: Failed to load document with key key=4418f36f97b0e0b07be734bbeee1ef4a7becf20527857d7d0ea2665a35c69ec3: pa",
-   "seconds": 3.114627896000002,
-   "peak_rss_mb": 685.02734375,
+   "seconds": 3.423129714999959,
+   "peak_rss_mb": 680.4140625,
    "outcome": "error"
   },
   "0013.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/5903429863538688.pdf",
    "ok": true,
    "chars": 14,
-   "seconds": 9.943516828999691,
-   "peak_rss_mb": 1508.26953125,
+   "seconds": 9.361166756999864,
+   "peak_rss_mb": 1459.375,
    "outcome": "ok"
+  },
+  "0017.pdf": {
+   "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6400141380878336.pdf",
+   "ok": false,
+   "error": "ConversionError: Conversion failed for: 6400141380878336.pdf with status: failure. Errors: docling-parse could not load document 4418f36f97b0e0b07be734bbeee1ef4a7becf20527857d7d0ea2665a35c69ec3: Failed to load document with key key=4418f36f97b0e0b07be734bbeee1ef4a7becf20527857d7d0ea2665a35c69ec3: pa",
+   "seconds": 3.2690907730002436,
+   "peak_rss_mb": 680.63671875,
+   "outcome": "error"
   },
   "0020.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-POIHWPFFuzzer-5696094627495936.doc",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_r10ghrny', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'docx', '--outdir', '/tmp/tmpnf_ixm1d', '/tmp/tmpnf_ixm1d/input.doc']' returned non-zero exi",
-   "seconds": 3.196290375999979,
-   "peak_rss_mb": 679.921875,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_gwtydygs', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'docx', '--outdir', '/tmp/tmpamx2ydc1', '/tmp/tmpamx2ydc1/input.doc']' returned non-zero exi",
+   "seconds": 3.02473880000025,
+   "peak_rss_mb": 675.93359375,
+   "outcome": "error"
+  },
+  "0021.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIFuzzer-6709287337197568.docx",
+   "ok": false,
+   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIFuzzer-6709287337197568.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash dda9dd500d6922d60205d5045adb7496bc3ff431a4dad702da1c26af030766fc",
+   "seconds": 3.1519469620002383,
+   "peak_rss_mb": 675.4140625,
    "outcome": "error"
   },
   "0019.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/Fuzzed.doc",
    "ok": true,
    "chars": 8888,
-   "seconds": 6.5726536100000885,
-   "peak_rss_mb": 739.1171875,
+   "seconds": 7.00198278400012,
+   "peak_rss_mb": 734.7109375,
    "outcome": "ok"
-  },
-  "0021.docx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIFuzzer-6709287337197568.docx",
-   "ok": false,
-   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIFuzzer-6709287337197568.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash dda9dd500d6922d60205d5045adb7496bc3ff431a4dad702da1c26af030766fc",
-   "seconds": 2.799422198999764,
-   "peak_rss_mb": 680.3984375,
-   "outcome": "error"
   },
   "0018.pdf": {
    "path": "/home/runner/work/_temp/corpus/pdfplumber/tests/pdfs/from-oss-fuzz/load/6515565732102144.pdf",
    "ok": true,
    "chars": 47,
-   "seconds": 10.276975393000157,
-   "peak_rss_mb": 1507.60546875,
+   "seconds": 11.935470467999949,
+   "peak_rss_mb": 1540.15234375,
    "outcome": "ok"
   },
   "0023.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4947285593948160.doc",
    "ok": true,
    "chars": 0,
-   "seconds": 3.7921375730002183,
-   "peak_rss_mb": 680.63671875,
+   "seconds": 4.107052776999808,
+   "peak_rss_mb": 676.0625,
    "outcome": "empty"
   },
   "0022.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4892412469968896.doc",
    "ok": true,
    "chars": 8888,
-   "seconds": 6.187361756999962,
-   "peak_rss_mb": 728.58984375,
-   "outcome": "ok"
-  },
-  "0024.doc": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4951943183990784.doc",
-   "ok": true,
-   "chars": 59852,
-   "seconds": 3.9497837320000144,
-   "peak_rss_mb": 682.85546875,
+   "seconds": 6.551665136999873,
+   "peak_rss_mb": 724.125,
    "outcome": "ok"
   },
   "0025.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5050208641482752.doc",
    "ok": true,
    "chars": 0,
-   "seconds": 3.319767764000062,
-   "peak_rss_mb": 680.21875,
+   "seconds": 3.2364292890001707,
+   "peak_rss_mb": 676.08203125,
    "outcome": "empty"
+  },
+  "0024.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4951943183990784.doc",
+   "ok": true,
+   "chars": 59852,
+   "seconds": 3.8060545289999936,
+   "peak_rss_mb": 678.37109375,
+   "outcome": "ok"
   },
   "0026.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5074346559012864.doc",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_odtus3mg', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'docx', '--outdir', '/tmp/tmp5wugk46k', '/tmp/tmp5wugk46k/input.doc']' returned non-zero exi",
-   "seconds": 3.7440773569996963,
-   "peak_rss_mb": 679.8125,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_losne08h', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'docx', '--outdir', '/tmp/tmpaih63aty', '/tmp/tmpaih63aty/input.doc']' returned non-zero exi",
+   "seconds": 4.079926904999866,
+   "peak_rss_mb": 675.4375,
    "outcome": "error"
   },
   "0028.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5418937293340672.doc",
    "ok": true,
    "chars": 14,
-   "seconds": 3.291167504999976,
-   "peak_rss_mb": 680.37890625,
+   "seconds": 3.867351496000083,
+   "peak_rss_mb": 675.76171875,
    "outcome": "ok"
   },
   "0027.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5195207308541952.doc",
    "ok": true,
    "chars": 9556,
-   "seconds": 4.106119049999961,
-   "peak_rss_mb": 686.95703125,
+   "seconds": 4.132519955999669,
+   "peak_rss_mb": 682.79296875,
    "outcome": "ok"
   },
   "0029.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5440721166139392.doc",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_gy9aihdk', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'docx', '--outdir', '/tmp/tmp5msh2y49', '/tmp/tmp5msh2y49/input.doc']' returned non-zero exi",
-   "seconds": 3.696267535000061,
-   "peak_rss_mb": 679.70703125,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_limji28t', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'docx', '--outdir', '/tmp/tmpesznlxmh', '/tmp/tmpesznlxmh/input.doc']' returned non-zero exi",
+   "seconds": 3.4718143619998045,
+   "peak_rss_mb": 675.3984375,
+   "outcome": "error"
+  },
+  "0030.doc": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5832867957309440.doc",
+   "ok": false,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_yhstiqgk', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'docx', '--outdir', '/tmp/tmp_3c1i_0u', '/tmp/tmp_3c1i_0u/input.doc']' returned non-zero exi",
+   "seconds": 3.212741969000035,
+   "peak_rss_mb": 675.7421875,
    "outcome": "error"
   },
   "0031.doc": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-6610789829836800.doc",
    "ok": true,
    "chars": 3088,
-   "seconds": 3.374095552000199,
-   "peak_rss_mb": 680.73046875,
+   "seconds": 3.7303140979997806,
+   "peak_rss_mb": 676.29296875,
    "outcome": "ok"
-  },
-  "0030.doc": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-5832867957309440.doc",
-   "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_1mplk02k', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'docx', '--outdir', '/tmp/tmpyerq38t1', '/tmp/tmpyerq38t1/input.doc']' returned non-zero exi",
-   "seconds": 3.7754685940003583,
-   "peak_rss_mb": 679.8671875,
-   "outcome": "error"
   },
   "0032.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4791943399604224.docx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-4791943399604224.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash 096a1119c0fd110d7fb7b93db16bd1a302513732d8dd0bd7641ecedafbe36f43",
-   "seconds": 3.4042974810004125,
-   "peak_rss_mb": 680.0,
-   "outcome": "error"
-  },
-  "0034.docx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4961551840247808.docx",
-   "ok": false,
-   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-4961551840247808.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash 04a57da257ee6af6d33ba88999e2c12a54d266c1d1ffb56eefc1cd04bd1c9be6",
-   "seconds": 2.741056114999992,
-   "peak_rss_mb": 680.171875,
+   "seconds": 3.203589815000214,
+   "peak_rss_mb": 675.73828125,
    "outcome": "error"
   },
   "0033.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4959857092198400.docx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-4959857092198400.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash f45e20bb8d8c4ed61413c9874927a784307b75e22a6d7be775e6485dc60e1abb",
-   "seconds": 3.5701187130002836,
-   "peak_rss_mb": 679.90625,
+   "seconds": 3.105467792000127,
+   "peak_rss_mb": 675.81640625,
    "outcome": "error"
   },
-  "0036.docx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5313273089884160.docx",
+  "0034.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-4961551840247808.docx",
    "ok": false,
-   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-5313273089884160.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash b418f2b0e307e6f526f85ef90979fe582d5c2644a4597a882597ccd18300d838",
-   "seconds": 2.9703319360000933,
-   "peak_rss_mb": 679.7421875,
+   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-4961551840247808.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash 04a57da257ee6af6d33ba88999e2c12a54d266c1d1ffb56eefc1cd04bd1c9be6",
+   "seconds": 2.8009119200000896,
+   "peak_rss_mb": 675.640625,
    "outcome": "error"
   },
   "0035.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5166796835258368.docx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-5166796835258368.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash 9a78086d1bfd6aab90fa1c1e12569c166267a1d7e1e6c5d36e4bfb64c5ee10b9",
-   "seconds": 3.593773236999823,
-   "peak_rss_mb": 679.31640625,
+   "seconds": 3.1258951689997048,
+   "peak_rss_mb": 675.75390625,
+   "outcome": "error"
+  },
+  "0036.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5313273089884160.docx",
+   "ok": false,
+   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-5313273089884160.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash b418f2b0e307e6f526f85ef90979fe582d5c2644a4597a882597ccd18300d838",
+   "seconds": 2.8999188230000073,
+   "peak_rss_mb": 675.8046875,
    "outcome": "error"
   },
   "0037.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5564805011079168.docx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-5564805011079168.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash d9eb560e2285db6cf38c5b2ed0edd7a44b1b4de45343085c9232b82426c51632",
-   "seconds": 3.1069876569999906,
-   "peak_rss_mb": 680.5,
+   "seconds": 3.310388408000108,
+   "peak_rss_mb": 675.72265625,
    "outcome": "error"
   },
   "0038.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-5569740188549120.docx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-5569740188549120.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash 9c9d14a0ed831cc9adca4ca212a86ec19df760f54ce0c495996808fd9c015af7",
-   "seconds": 3.3662064939999254,
-   "peak_rss_mb": 679.9140625,
-   "outcome": "error"
-  },
-  "0040.docx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6120975439364096.docx",
-   "ok": false,
-   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-6120975439364096.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash 7d34e905b8df2a09b9b671e1e1243c7898da94cf935797b98fc4131faeb55f25",
-   "seconds": 2.956183306999719,
-   "peak_rss_mb": 680.29296875,
+   "seconds": 3.3974257329996362,
+   "peak_rss_mb": 675.6875,
    "outcome": "error"
   },
   "0039.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6061520554164224.docx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-6061520554164224.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash af0490674ff7c414b1d34ae6bae2140e9e2a3166e5b7ef524201ffb576c74d57",
-   "seconds": 3.4636893270003384,
-   "peak_rss_mb": 680.08203125,
+   "seconds": 3.3345845640001244,
+   "peak_rss_mb": 675.4609375,
+   "outcome": "error"
+  },
+  "0040.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6120975439364096.docx",
+   "ok": false,
+   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-6120975439364096.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash 7d34e905b8df2a09b9b671e1e1243c7898da94cf935797b98fc4131faeb55f25",
+   "seconds": 2.6863117069997315,
+   "peak_rss_mb": 675.85546875,
    "outcome": "error"
   },
   "0041.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6442791109263360.docx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-6442791109263360.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash dbb8b118a4bc0a3d75a65722805f4ab039d3067626c98b209dde41a2f0af86f8",
-   "seconds": 2.8592924779995883,
-   "peak_rss_mb": 680.36328125,
-   "outcome": "error"
-  },
-  "0042.docx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6733884933668864.docx",
-   "ok": false,
-   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-6733884933668864.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash a1f9d9fd811700ea52b571c72aaaceea012d53f83ef2e6baace0238168c4b206",
-   "seconds": 2.855318476999855,
-   "peak_rss_mb": 680.29296875,
+   "seconds": 2.966699943000094,
+   "peak_rss_mb": 675.640625,
    "outcome": "error"
   },
   "0043.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/crash-517626e815e0afa9decd0ebb6d1dee63fb9907dd.docx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: crash-517626e815e0afa9decd0ebb6d1dee63fb9907dd.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash 4fa1dc1cd5bddeaa5a14169d9a4f5abdc687d732c3beb06901cf9a701533d466",
-   "seconds": 3.211004518000209,
-   "peak_rss_mb": 680.19140625,
+   "seconds": 3.028901238000344,
+   "peak_rss_mb": 675.51953125,
+   "outcome": "error"
+  },
+  "0042.docx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/document/clusterfuzz-testcase-minimized-POIXWPFFuzzer-6733884933668864.docx",
+   "ok": false,
+   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXWPFFuzzer-6733884933668864.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash a1f9d9fd811700ea52b571c72aaaceea012d53f83ef2e6baace0238168c4b206",
+   "seconds": 3.3770775299999514,
+   "peak_rss_mb": 675.89453125,
    "outcome": "error"
   },
   "0044.docx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/document/deep-table-cell.docx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: deep-table-cell.docx with status: failure. Errors: MsWordDocumentBackend could not load document with hash 31c5bfe1f68c98699cb356891de2e02fe223f633706d666c430ca79fd2cdf6bb",
-   "seconds": 3.599145005000082,
-   "peak_rss_mb": 682.26953125,
+   "seconds": 3.4372805780003546,
+   "peak_rss_mb": 677.78125,
+   "outcome": "error"
+  },
+  "0045.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFileHandlerFuzzer-5802475696488448.ppt",
+   "ok": false,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_qae2g2br', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp8n9iob_3', '/tmp/tmp8n9iob_3/input.ppt']' returned non-zero exi",
+   "seconds": 3.1568065500000557,
+   "peak_rss_mb": 675.56640625,
    "outcome": "error"
   },
   "0046.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5205835528404992.pptx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIFuzzer-5205835528404992.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash f568b01439e5012760839f4d0d197dba99c57ca72a66b277515428fb07e0e136",
-   "seconds": 2.7854710599999635,
-   "peak_rss_mb": 680.0234375,
-   "outcome": "error"
-  },
-  "0045.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFileHandlerFuzzer-5802475696488448.ppt",
-   "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_wi_habum', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp5972k8bs', '/tmp/tmp5972k8bs/input.ppt']' returned non-zero exi",
-   "seconds": 3.941879844000141,
-   "peak_rss_mb": 679.6640625,
-   "outcome": "error"
-  },
-  "0048.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5681320547975168.ppt",
-   "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_vk7p_asl', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmphxwy63z7', '/tmp/tmphxwy63z7/input.ppt']' returned non-zero exi",
-   "seconds": 3.057811734000097,
-   "peak_rss_mb": 679.58984375,
+   "seconds": 3.1615419949998795,
+   "peak_rss_mb": 675.43359375,
    "outcome": "error"
   },
   "0047.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5429732352851968.ppt",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_8j15c1ht', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp0lyajuyo', '/tmp/tmp0lyajuyo/input.ppt']' returned non-zero exi",
-   "seconds": 3.9001117650000197,
-   "peak_rss_mb": 679.7890625,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_o6l89c_k', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp66_mwtxh', '/tmp/tmp66_mwtxh/input.ppt']' returned non-zero exi",
+   "seconds": 3.2435970910000833,
+   "peak_rss_mb": 675.2421875,
+   "outcome": "error"
+  },
+  "0048.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-5681320547975168.ppt",
+   "ok": false,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_zcmdiroa', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp3amrv1pr', '/tmp/tmp3amrv1pr/input.ppt']' returned non-zero exi",
+   "seconds": 3.6795720049999545,
+   "peak_rss_mb": 675.3671875,
    "outcome": "error"
   },
   "0049.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIFuzzer-6411649193738240.ppt",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_ascwtrfv', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmpwzrk_2ir', '/tmp/tmpwzrk_2ir/input.ppt']' returned non-zero exi",
-   "seconds": 3.901086967000083,
-   "peak_rss_mb": 679.90625,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_in8q58y0', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp8z7n_ymv', '/tmp/tmp8z7n_ymv/input.ppt']' returned non-zero exi",
+   "seconds": 3.6490857110002253,
+   "peak_rss_mb": 675.34375,
    "outcome": "error"
   },
   "0050.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4624961081573376.ppt",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_ayyhiirl', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmphu0bjbet', '/tmp/tmphu0bjbet/input.ppt']' returned non-zero exi",
-   "seconds": 3.2959827550002956,
-   "peak_rss_mb": 680.0078125,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_sm_bc60i', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmpgy06wu48', '/tmp/tmpgy06wu48/input.ppt']' returned non-zero exi",
+   "seconds": 3.401681058000122,
+   "peak_rss_mb": 675.46484375,
+   "outcome": "error"
+  },
+  "0052.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4838893004128256.ppt",
+   "ok": false,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_32nu0kng', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmph1nyhhkp', '/tmp/tmph1nyhhkp/input.ppt']' returned non-zero exi",
+   "seconds": 3.4446069240002544,
+   "peak_rss_mb": 675.26953125,
    "outcome": "error"
   },
   "0051.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4630915954114560.ppt",
    "ok": true,
    "chars": 0,
-   "seconds": 3.307178603000011,
-   "peak_rss_mb": 680.734375,
+   "seconds": 3.8811784519998582,
+   "peak_rss_mb": 676.1015625,
    "outcome": "empty"
-  },
-  "0052.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4838893004128256.ppt",
-   "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_4cf9gr2_', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmpfe1_veoy', '/tmp/tmpfe1_veoy/input.ppt']' returned non-zero exi",
-   "seconds": 3.6877757529996416,
-   "peak_rss_mb": 679.73828125,
-   "outcome": "error"
   },
   "0053.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-4983252485210112.ppt",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_fctnv71r', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp0ni135dg', '/tmp/tmp0ni135dg/input.ppt']' returned non-zero exi",
-   "seconds": 3.6400117930002125,
-   "peak_rss_mb": 679.859375,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_gmgb3bs2', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp25tbbmhc', '/tmp/tmp25tbbmhc/input.ppt']' returned non-zero exi",
+   "seconds": 3.5770046590000675,
+   "peak_rss_mb": 675.3125,
    "outcome": "error"
   },
   "0054.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5018229722382336.ppt",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_jxd163nj', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmpdbq61yre', '/tmp/tmpdbq61yre/input.ppt']' returned non-zero exi",
-   "seconds": 3.641294273999847,
-   "peak_rss_mb": 679.7890625,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_1xv6u2xa', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmpfdgd_g9w', '/tmp/tmpfdgd_g9w/input.ppt']' returned non-zero exi",
+   "seconds": 3.478862630000094,
+   "peak_rss_mb": 675.43359375,
    "outcome": "error"
   },
   "0055.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5231088823566336.ppt",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_9z3xouhw', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp3btqlkns', '/tmp/tmp3btqlkns/input.ppt']' returned non-zero exi",
-   "seconds": 3.645588464999946,
-   "peak_rss_mb": 679.7578125,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_vy6g50pz', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmpt7oc0850', '/tmp/tmpt7oc0850/input.ppt']' returned non-zero exi",
+   "seconds": 3.227213044000109,
+   "peak_rss_mb": 675.35546875,
    "outcome": "error"
   },
   "0056.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5306877435838464.ppt",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_sf9p7dwm', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmpj_altk_i', '/tmp/tmpj_altk_i/input.ppt']' returned non-zero exi",
-   "seconds": 3.898491085999922,
-   "peak_rss_mb": 679.6875,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_hxwt46v7', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmpnb2blneh', '/tmp/tmpnb2blneh/input.ppt']' returned non-zero exi",
+   "seconds": 3.9781233440003234,
+   "peak_rss_mb": 675.5390625,
    "outcome": "error"
   },
   "0057.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-5962760801091584.ppt",
    "ok": true,
    "chars": 0,
-   "seconds": 3.718668684000022,
-   "peak_rss_mb": 680.52734375,
+   "seconds": 3.0343916950000676,
+   "peak_rss_mb": 676.2109375,
    "outcome": "empty"
   },
   "0058.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6028723156746240.ppt",
    "ok": true,
    "chars": 9149,
-   "seconds": 4.199727820999669,
-   "peak_rss_mb": 692.9140625,
+   "seconds": 4.144423698999617,
+   "peak_rss_mb": 688.38671875,
    "outcome": "ok"
-  },
-  "0060.ppt": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6192650357112832.ppt",
-   "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_cygu7f6x', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmpdj5xa5or', '/tmp/tmpdj5xa5or/input.ppt']' returned non-zero exi",
-   "seconds": 3.018071365999731,
-   "peak_rss_mb": 679.93359375,
-   "outcome": "error"
   },
   "0059.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6032591399288832.ppt",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_c_oi0l56', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp869iudeo', '/tmp/tmp869iudeo/input.ppt']' returned non-zero exi",
-   "seconds": 3.6896055580000393,
-   "peak_rss_mb": 679.7109375,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_f25dyxzq', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp5qnzn8dh', '/tmp/tmp5qnzn8dh/input.ppt']' returned non-zero exi",
+   "seconds": 3.5309501259998797,
+   "peak_rss_mb": 675.26171875,
+   "outcome": "error"
+  },
+  "0060.ppt": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6192650357112832.ppt",
+   "ok": false,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_qboobdnt', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmprd4u6r03', '/tmp/tmprd4u6r03/input.ppt']' returned non-zero exi",
+   "seconds": 3.6870549370000845,
+   "peak_rss_mb": 675.41015625,
    "outcome": "error"
   },
   "0061.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6360479850954752.ppt",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_hv0fyc33', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp6scbixfj', '/tmp/tmp6scbixfj/input.ppt']' returned non-zero exi",
-   "seconds": 3.6773823930002436,
-   "peak_rss_mb": 679.921875,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_njrtbnz1', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp3lkhx4mj', '/tmp/tmp3lkhx4mj/input.ppt']' returned non-zero exi",
+   "seconds": 3.108528283999931,
+   "peak_rss_mb": 675.62890625,
    "outcome": "error"
   },
   "0062.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6416153805979648.ppt",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_a70qmzjw', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmpf4k167c7', '/tmp/tmpf4k167c7/input.ppt']' returned non-zero exi",
-   "seconds": 3.32582179200017,
-   "peak_rss_mb": 679.84765625,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_iijsvrm4', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmps7hxo20y', '/tmp/tmps7hxo20y/input.ppt']' returned non-zero exi",
+   "seconds": 3.1455026839998936,
+   "peak_rss_mb": 675.421875,
    "outcome": "error"
   },
   "0063.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6614960949821440.ppt",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_qs1las6r', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmpoj5oz3e0', '/tmp/tmpoj5oz3e0/input.ppt']' returned non-zero exi",
-   "seconds": 3.0794257459997425,
-   "peak_rss_mb": 679.85546875,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_2rmlcf9r', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmpx3dz5xvn', '/tmp/tmpx3dz5xvn/input.ppt']' returned non-zero exi",
+   "seconds": 3.8329521709997607,
+   "peak_rss_mb": 675.40234375,
    "outcome": "error"
   },
   "0064.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIHSLFFuzzer-6710128412590080.ppt",
    "ok": false,
-   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_38lzqhl_', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmpnvyn8muq', '/tmp/tmpnvyn8muq/input.ppt']' returned non-zero exi",
-   "seconds": 3.428017931999875,
-   "peak_rss_mb": 679.6328125,
-   "outcome": "error"
-  },
-  "0066.pptx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-4986044400861184.pptx",
-   "ok": false,
-   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSLFFuzzer-4986044400861184.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash 8a40f3c434103aaa959ef3deb3d1d7e19230a615cb817188a1fea755faa8f00d",
-   "seconds": 2.8082301560002634,
-   "peak_rss_mb": 679.390625,
+   "error": "CalledProcessError: Command '['/usr/bin/libreoffice', '-env:UserInstallation=file:///tmp/docling_lo_profile_fw0yybr6', '--headless', '--norestore', '--nologo', '--nolockcheck', '--nodefault', '--convert-to', 'pptx', '--outdir', '/tmp/tmp0t62nr6_', '/tmp/tmp0t62nr6_/input.ppt']' returned non-zero exi",
+   "seconds": 3.4070076529997095,
+   "peak_rss_mb": 675.33203125,
    "outcome": "error"
   },
   "0065.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-4838644450394112.pptx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSLFFuzzer-4838644450394112.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash b09ec6479441ec761a3736c09453a6c6cc8ad413c571e738d3810b8338893270",
-   "seconds": 3.2720257569999376,
-   "peak_rss_mb": 679.4609375,
+   "seconds": 3.240055683999799,
+   "peak_rss_mb": 675.515625,
    "outcome": "error"
   },
   "0067.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5463285576892416.pptx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSLFFuzzer-5463285576892416.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash d135b4f69cf7e7195c73d711a702dbd0b665c3e61bd6d29f6b79fdd3a5d26d45",
-   "seconds": 3.5304368279998926,
-   "peak_rss_mb": 679.953125,
+   "seconds": 2.793731514999763,
+   "peak_rss_mb": 675.28515625,
+   "outcome": "error"
+  },
+  "0066.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-4986044400861184.pptx",
+   "ok": false,
+   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSLFFuzzer-4986044400861184.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash 8a40f3c434103aaa959ef3deb3d1d7e19230a615cb817188a1fea755faa8f00d",
+   "seconds": 3.2679341630000636,
+   "peak_rss_mb": 675.31640625,
    "outcome": "error"
   },
   "0068.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5471515212382208.pptx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSLFFuzzer-5471515212382208.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash 433b17dd0f7ab6b528033f506c40fdd886f2dd0b3a269ce587cec6933b83245b",
-   "seconds": 3.1949719790000017,
-   "peak_rss_mb": 680.0,
+   "seconds": 2.997785553000085,
+   "peak_rss_mb": 675.2734375,
    "outcome": "error"
   },
   "0069.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-5611274456596480.pptx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSLFFuzzer-5611274456596480.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash e098775305cc81413b8a53a3c28df3862cd73ffc4eacf2395649bef0afc0d1ec",
-   "seconds": 2.7468137129999377,
-   "peak_rss_mb": 680.046875,
-   "outcome": "error"
-  },
-  "0072.pptx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6372932378820608.pptx",
-   "ok": false,
-   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSLFFuzzer-6372932378820608.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash 62c8407d18590a32039424926e33a0bfedf15c35fa364eb8779c1051d2b49dbb",
-   "seconds": 2.9745419810001295,
-   "peak_rss_mb": 680.08203125,
+   "seconds": 3.1581769180002084,
+   "peak_rss_mb": 675.17578125,
    "outcome": "error"
   },
   "0070.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6071540680032256.pptx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSLFFuzzer-6071540680032256.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash eebc0ddd70073edbc37b7ba26d942c16179ae94fd2825aad8569d12d23215545",
-   "seconds": 3.290694472999803,
-   "peak_rss_mb": 679.859375,
+   "seconds": 3.1973142460001327,
+   "peak_rss_mb": 675.53515625,
    "outcome": "error"
   },
   "0071.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6254434927378432.pptx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSLFFuzzer-6254434927378432.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash 27fb0d0641003899ab36e96e1aa1811eac43c5e1ac496a148b9d1f217db31ffc",
-   "seconds": 3.1060797769996498,
-   "peak_rss_mb": 679.7265625,
+   "seconds": 3.220967228000063,
+   "peak_rss_mb": 675.49609375,
    "outcome": "error"
   },
-  "0074.pptx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/crash-57308ca363f5b71763c489d1b432aff009d4bc4f.pptx",
+  "0072.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6372932378820608.pptx",
    "ok": false,
-   "error": "ConversionError: Conversion failed for: crash-57308ca363f5b71763c489d1b432aff009d4bc4f.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash 133d4b668ae3d116eaeda20ec21746c784038fe295d9069a0ed772fca73e85ee",
-   "seconds": 3.1323561060003158,
-   "peak_rss_mb": 679.91015625,
+   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSLFFuzzer-6372932378820608.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash 62c8407d18590a32039424926e33a0bfedf15c35fa364eb8779c1051d2b49dbb",
+   "seconds": 3.0819229319999977,
+   "peak_rss_mb": 675.6328125,
    "outcome": "error"
   },
   "0073.pptx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/clusterfuzz-testcase-minimized-POIXSLFFuzzer-6435650376957952.pptx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSLFFuzzer-6435650376957952.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash d825a57baa28f20513c50849e076ea166a69451cf52eb60acec73bdba61d00b7",
-   "seconds": 3.2664930840001034,
-   "peak_rss_mb": 679.76953125,
+   "seconds": 2.938895192000018,
+   "peak_rss_mb": 675.484375,
+   "outcome": "error"
+  },
+  "0074.pptx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/crash-57308ca363f5b71763c489d1b432aff009d4bc4f.pptx",
+   "ok": false,
+   "error": "ConversionError: Conversion failed for: crash-57308ca363f5b71763c489d1b432aff009d4bc4f.pptx with status: failure. Errors: MsPowerpointDocumentBackend could not load document with hash 133d4b668ae3d116eaeda20ec21746c784038fe295d9069a0ed772fca73e85ee",
+   "seconds": 2.902957389999756,
+   "peak_rss_mb": 675.6875,
+   "outcome": "error"
+  },
+  "0076.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIFuzzer-5040805309710336.xlsx",
+   "ok": false,
+   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIFuzzer-5040805309710336.xlsx with status: failure. Errors: MsWordDocumentBackend could not load document with hash ab7e62cbb8990befd18ac61d9114af4bdeb8d4d8dcc9ed2b219b74244d19652d",
+   "seconds": 3.328794506000122,
+   "peak_rss_mb": 675.8046875,
    "outcome": "error"
   },
   "0075.ppt": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/slideshow/crash-74c33084f66628ba85e4ab8e71374d39915db381.ppt",
    "ok": true,
    "chars": 48,
-   "seconds": 3.422675288999926,
-   "peak_rss_mb": 680.765625,
-   "outcome": "ok"
-  },
-  "0076.xlsx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIFuzzer-5040805309710336.xlsx",
-   "ok": false,
-   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIFuzzer-5040805309710336.xlsx with status: failure. Errors: MsWordDocumentBackend could not load document with hash ab7e62cbb8990befd18ac61d9114af4bdeb8d4d8dcc9ed2b219b74244d19652d",
-   "seconds": 3.2297409749999133,
-   "peak_rss_mb": 680.18359375,
-   "outcome": "error"
-  },
-  "0078.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4657005060816896.xls",
-   "ok": true,
-   "chars": 2560611,
-   "seconds": 3.3874492299996746,
-   "peak_rss_mb": 707.59375,
+   "seconds": 3.6873602149998987,
+   "peak_rss_mb": 676.35546875,
    "outcome": "ok"
   },
   "0077.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4651309315719168.xls",
    "ok": true,
    "chars": 0,
-   "seconds": 3.8778274020000936,
-   "peak_rss_mb": 680.078125,
+   "seconds": 3.6957826220000243,
+   "peak_rss_mb": 675.99609375,
    "outcome": "empty"
   },
   "0079.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4734163573080064.xls",
    "ok": true,
    "chars": 67121,
-   "seconds": 3.817238492999877,
-   "peak_rss_mb": 681.2734375,
+   "seconds": 3.0151576860002933,
+   "peak_rss_mb": 676.96875,
    "outcome": "ok"
   },
-  "0081.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4977868385681408.xls",
+  "0078.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4657005060816896.xls",
    "ok": true,
-   "chars": 277,
-   "seconds": 3.0817634800000633,
-   "peak_rss_mb": 681.78515625,
+   "chars": 2560611,
+   "seconds": 4.002342923000015,
+   "peak_rss_mb": 701.0859375,
    "outcome": "ok"
   },
   "0080.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4819588401201152.xls",
    "ok": true,
    "chars": 33180,
-   "seconds": 3.7421377790001316,
-   "peak_rss_mb": 680.98828125,
+   "seconds": 3.761311233000015,
+   "peak_rss_mb": 676.375,
    "outcome": "ok"
   },
-  "0084.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5436547081830400.xls",
+  "0081.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-4977868385681408.xls",
    "ok": true,
-   "chars": 261,
-   "seconds": 3.118706528000075,
-   "peak_rss_mb": 680.34765625,
-   "outcome": "ok"
-  },
-  "0083.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5285517825277952.xls",
-   "ok": true,
-   "chars": 261,
-   "seconds": 3.8718916149996403,
-   "peak_rss_mb": 681.29296875,
+   "chars": 277,
+   "seconds": 3.565117124000153,
+   "peak_rss_mb": 676.9765625,
    "outcome": "ok"
   },
   "0082.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5175219985448960.xls",
    "ok": true,
    "chars": 489113,
-   "seconds": 3.96428538400005,
-   "peak_rss_mb": 692.046875,
+   "seconds": 3.375182801000392,
+   "peak_rss_mb": 685.953125,
    "outcome": "ok"
   },
-  "0087.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5889658057523200.xls",
+  "0083.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5285517825277952.xls",
    "ok": true,
-   "chars": 233579,
-   "seconds": 3.2979254340002626,
-   "peak_rss_mb": 682.55859375,
+   "chars": 261,
+   "seconds": 3.837790071999734,
+   "peak_rss_mb": 676.93359375,
+   "outcome": "ok"
+  },
+  "0084.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5436547081830400.xls",
+   "ok": true,
+   "chars": 261,
+   "seconds": 3.0993313929998294,
+   "peak_rss_mb": 675.86328125,
    "outcome": "ok"
   },
   "0085.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5786329142919168.xls",
    "ok": true,
    "chars": 114143,
-   "seconds": 3.7540594020001663,
-   "peak_rss_mb": 681.16015625,
+   "seconds": 3.8833830630001103,
+   "peak_rss_mb": 676.8125,
    "outcome": "ok"
   },
   "0086.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5816431116615680.xls",
    "ok": true,
    "chars": 0,
-   "seconds": 3.8773930150000524,
-   "peak_rss_mb": 680.19140625,
+   "seconds": 3.3338807139998607,
+   "peak_rss_mb": 675.875,
    "outcome": "empty"
   },
-  "0089.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6322470200934400.xls",
+  "0087.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-5889658057523200.xls",
    "ok": true,
-   "chars": 7958,
-   "seconds": 3.6440457890003017,
-   "peak_rss_mb": 680.1875,
+   "chars": 233579,
+   "seconds": 3.6901023460000033,
+   "peak_rss_mb": 678.38671875,
    "outcome": "ok"
   },
   "0088.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6137883240824832.xls",
    "ok": true,
    "chars": 4511,
-   "seconds": 3.717277576000015,
-   "peak_rss_mb": 680.23046875,
+   "seconds": 3.7697463039999093,
+   "peak_rss_mb": 675.703125,
+   "outcome": "ok"
+  },
+  "0089.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6322470200934400.xls",
+   "ok": true,
+   "chars": 7958,
+   "seconds": 3.467717946999983,
+   "peak_rss_mb": 675.95703125,
    "outcome": "ok"
   },
   "0090.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6483562584932352.xls",
    "ok": true,
    "chars": 729075,
-   "seconds": 3.424040722999962,
-   "peak_rss_mb": 696.47265625,
+   "seconds": 3.6874059920000946,
+   "peak_rss_mb": 691.55078125,
+   "outcome": "ok"
+  },
+  "0091.xls": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6537773940867072.xls",
+   "ok": true,
+   "chars": 6884,
+   "seconds": 3.5543179590004,
+   "peak_rss_mb": 676.1171875,
    "outcome": "ok"
   },
   "0092.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-4828727001088000.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSSFFuzzer-4828727001088000.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 95d38f6b6ba90f977a30428ae11ea673a1519984165827f7818a8a310964d34d",
-   "seconds": 2.7010880640000323,
-   "peak_rss_mb": 679.7734375,
+   "seconds": 3.3143336110001655,
+   "peak_rss_mb": 675.63671875,
    "outcome": "error"
   },
   "0093.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5089447305609216.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSSFFuzzer-5089447305609216.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 81b40a100a7521f5b560bc3d1d7128c54bf1a0711e3da8e72dad8b70ace2e255",
-   "seconds": 3.085744049999903,
-   "peak_rss_mb": 679.85546875,
+   "seconds": 2.668671637999978,
+   "peak_rss_mb": 675.171875,
    "outcome": "error"
-  },
-  "0091.xls": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIHSSFFuzzer-6537773940867072.xls",
-   "ok": true,
-   "chars": 6884,
-   "seconds": 3.921344715000032,
-   "peak_rss_mb": 680.19140625,
-   "outcome": "ok"
   },
   "0094.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5185049589579776.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSSFFuzzer-5185049589579776.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash fe393e289221e5d0fc1611ec9a416a826bfa8cf4d4d3cc061a45b93ef447e378",
-   "seconds": 2.921761542999775,
-   "peak_rss_mb": 679.94140625,
+   "seconds": 3.3421985160002805,
+   "peak_rss_mb": 675.3984375,
    "outcome": "error"
   },
   "0095.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5265527465181184.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSSFFuzzer-5265527465181184.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 3df2702db5e10050701637415465bad583d97e8126121660c229b331c3e3c439",
-   "seconds": 3.382911232999959,
-   "peak_rss_mb": 679.9765625,
+   "seconds": 2.7775494759998764,
+   "peak_rss_mb": 675.69921875,
    "outcome": "error"
   },
   "0096.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-5937385319563264.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSSFFuzzer-5937385319563264.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 150097f203a5d18f29c4799a477e403565c95d16a7f03d9503cba73429f4266a",
-   "seconds": 3.191225126000063,
-   "peak_rss_mb": 681.9296875,
+   "seconds": 3.368304910000006,
+   "peak_rss_mb": 677.13671875,
    "outcome": "error"
   },
   "0097.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6123461607817216.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSSFFuzzer-6123461607817216.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 759df2993da5c960644be3f51e01073502a8a80b2d63c52253f4ec853bf32f5d",
-   "seconds": 3.1930638809999436,
-   "peak_rss_mb": 679.765625,
-   "outcome": "error"
-  },
-  "0099.xlsx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6448258963341312.xlsx",
-   "ok": false,
-   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSSFFuzzer-6448258963341312.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 002b86de5d3bc0764bbba7f52ca7416c7d813640a205a23b55529dd50669c3d9",
-   "seconds": 2.7852911660002064,
-   "peak_rss_mb": 679.8515625,
+   "seconds": 3.3844828840001355,
+   "peak_rss_mb": 675.45703125,
    "outcome": "error"
   },
   "0098.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6419366255919104.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSSFFuzzer-6419366255919104.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 0a98e11497a7596b6b0d8e4dee5a537b7a02d3cc558d06ee05a6563399d14ffd",
-   "seconds": 3.3167090639999515,
-   "peak_rss_mb": 680.03125,
+   "seconds": 2.8807229789999838,
+   "peak_rss_mb": 675.1875,
+   "outcome": "error"
+  },
+  "0099.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-POIXSSFFuzzer-6448258963341312.xlsx",
+   "ok": false,
+   "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-POIXSSFFuzzer-6448258963341312.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 002b86de5d3bc0764bbba7f52ca7416c7d813640a205a23b55529dd50669c3d9",
+   "seconds": 3.207103282999924,
+   "peak_rss_mb": 675.38671875,
    "outcome": "error"
   },
   "0100.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5025401116950528.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5025401116950528.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 2471661d4400985eaaa1d3f41de214da43b84c8ace42b0a9e9cfb386d910509a",
-   "seconds": 3.2158805939998274,
-   "peak_rss_mb": 680.23046875,
+   "seconds": 3.002906818000156,
+   "peak_rss_mb": 675.62890625,
    "outcome": "error"
   },
   "0101.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5542865479270400.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5542865479270400.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 11d74c8026c6635b4175d6250cae75d4cace74e1d92e71124a3863bc7bcb3274",
-   "seconds": 3.0231078329998127,
-   "peak_rss_mb": 680.05078125,
+   "seconds": 3.055227921999631,
+   "peak_rss_mb": 675.55078125,
    "outcome": "error"
   },
   "0102.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5636439151607808.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-5636439151607808.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 57c472b9fbb1a5ca1337189465c010cfab59516d532e446b172f2a4d5f88e23f",
-   "seconds": 3.00244148999991,
-   "peak_rss_mb": 680.0234375,
+   "seconds": 3.4029040760001408,
+   "peak_rss_mb": 675.69921875,
    "outcome": "error"
   },
   "0103.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-6504225896792064.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-6504225896792064.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash a4e85686a0c801774ca5fad9beac37073ffbc68772bb2937bf133bc34695d482",
-   "seconds": 3.456908418999774,
-   "peak_rss_mb": 680.02734375,
+   "seconds": 2.966836682000121,
+   "peak_rss_mb": 675.46875,
    "outcome": "error"
   },
   "0104.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-6594557414080512.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: clusterfuzz-testcase-minimized-XLSX2CSVFuzzer-6594557414080512.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 9313f4e25f326db2bc1ef5d4087db9e94267184df76b1bd4b6aff1e4d7171f7b",
-   "seconds": 2.8200313299998925,
-   "peak_rss_mb": 680.046875,
+   "seconds": 3.15385603499999,
+   "peak_rss_mb": 675.73046875,
    "outcome": "error"
   },
   "0105.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-274d6342e4842d61be0fb48eaadad6208ae767ae.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: crash-274d6342e4842d61be0fb48eaadad6208ae767ae.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 002b86de5d3bc0764bbba7f52ca7416c7d813640a205a23b55529dd50669c3d9",
-   "seconds": 3.2771575240003585,
-   "peak_rss_mb": 679.7890625,
+   "seconds": 2.871800876999714,
+   "peak_rss_mb": 675.5625,
    "outcome": "error"
   },
   "0106.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-9bf3cd4bd6f50a8a9339d363c2c7af14b536865c.xlsx",
    "ok": true,
    "chars": 47274,
-   "seconds": 3.4499680829999306,
-   "peak_rss_mb": 680.92578125,
+   "seconds": 3.9222129300001143,
+   "peak_rss_mb": 676.21484375,
    "outcome": "ok"
   },
   "0108.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/deep-data.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: deep-data.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 382a42a0febe5e79a3053059c81bd8b15486e28e1ed9632b5675cb53980d0c96",
-   "seconds": 3.2636798980001913,
-   "peak_rss_mb": 680.92578125,
+   "seconds": 2.586789974999647,
+   "peak_rss_mb": 676.609375,
    "outcome": "error"
   },
   "0107.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/crash-e329fca9087fe21bca4a80c8bc472a661c98d860.xls",
    "ok": true,
    "chars": 359,
-   "seconds": 4.174931402999846,
-   "peak_rss_mb": 683.578125,
+   "seconds": 4.170801425999798,
+   "peak_rss_mb": 679.078125,
    "outcome": "ok"
   },
   "0109.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-shared-strings.xlsx",
    "ok": false,
    "error": "RuntimeError: Pipeline SimplePipeline failed",
-   "seconds": 3.239948687999913,
-   "peak_rss_mb": 689.65234375,
-   "outcome": "error"
-  },
-  "0111.xlsx": {
-   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb.xlsx",
-   "ok": false,
-   "error": "ConversionError: Conversion failed for: poc-xmlbomb.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 5edcd16d3efccd3a8ae5e0bddd7ae5ed52abb0359ba71af81370cbf869ab8d56",
-   "seconds": 2.9497282990000713,
-   "peak_rss_mb": 680.03515625,
+   "seconds": 2.811493143000007,
+   "peak_rss_mb": 685.44140625,
    "outcome": "error"
   },
   "0110.xlsx": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb-empty.xlsx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: poc-xmlbomb-empty.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 4ba7b6c26d74df6da8b46fab945b09f96180a75aad88914cea7b98e787a5cb11",
-   "seconds": 3.2881862250001177,
-   "peak_rss_mb": 680.05078125,
+   "seconds": 3.479135441999915,
+   "peak_rss_mb": 675.703125,
+   "outcome": "error"
+  },
+  "0111.xlsx": {
+   "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poc-xmlbomb.xlsx",
+   "ok": false,
+   "error": "ConversionError: Conversion failed for: poc-xmlbomb.xlsx with status: failure. Errors: MsExcelDocumentBackend could not load document with hash 5edcd16d3efccd3a8ae5e0bddd7ae5ed52abb0359ba71af81370cbf869ab8d56",
+   "seconds": 3.0344692419998864,
+   "peak_rss_mb": 675.68359375,
    "outcome": "error"
   },
   "0112.xls": {
    "path": "/home/runner/work/_temp/corpus/poi/test-data/spreadsheet/poi-fuzz.xls",
    "ok": true,
    "chars": 71,
-   "seconds": 3.017528926999603,
-   "peak_rss_mb": 680.30078125,
+   "seconds": 2.9106435099997725,
+   "peak_rss_mb": 675.90234375,
    "outcome": "ok"
   }
  }

@@ -1,0 +1,2408 @@
+{
+ "tool": "kreuzberg",
+ "version": "4.10.4",
+ "import_seconds": 0.04216227100005199,
+ "wall_seconds": 18.753684222999254,
+ "results": {
+  "0061724": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0061724.pdf",
+   "ok": true,
+   "chars": 1223,
+   "seconds": 0.13082757699976355,
+   "peak_rss_mb": 53.609375,
+   "outcome": "ok"
+  },
+  "0001900": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0001900.pdf",
+   "ok": true,
+   "chars": 8232,
+   "seconds": 0.1309038760000476,
+   "peak_rss_mb": 53.03515625,
+   "outcome": "ok"
+  },
+  "0105872": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0105872.pdf",
+   "ok": true,
+   "chars": 4133,
+   "seconds": 0.04047921999972459,
+   "peak_rss_mb": 55.23046875,
+   "outcome": "ok"
+  },
+  "0154764": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0154764.pdf",
+   "ok": true,
+   "chars": 27154,
+   "seconds": 0.16442260400071973,
+   "peak_rss_mb": 62.2578125,
+   "outcome": "ok"
+  },
+  "0160379": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0160379.pdf",
+   "ok": true,
+   "chars": 17042,
+   "seconds": 0.055192684999383346,
+   "peak_rss_mb": 62.2578125,
+   "outcome": "ok"
+  },
+  "0161992": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0161992.pdf",
+   "ok": true,
+   "chars": 1999,
+   "seconds": 0.022091231000558764,
+   "peak_rss_mb": 62.5078125,
+   "outcome": "ok"
+  },
+  "0046582": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0046582.pdf",
+   "ok": true,
+   "chars": 30956,
+   "seconds": 0.43432677000055264,
+   "peak_rss_mb": 61.5625,
+   "outcome": "ok"
+  },
+  "0162771": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0162771.pdf",
+   "ok": true,
+   "chars": 2703,
+   "seconds": 0.03689633599969966,
+   "peak_rss_mb": 62.6328125,
+   "outcome": "ok"
+  },
+  "0179394": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0179394.pdf",
+   "ok": true,
+   "chars": 9435,
+   "seconds": 0.11508269499972812,
+   "peak_rss_mb": 76.8828125,
+   "outcome": "ok"
+  },
+  "0203497": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0203497.pdf",
+   "ok": true,
+   "chars": 27493,
+   "seconds": 0.2614061029998993,
+   "peak_rss_mb": 82.99609375,
+   "outcome": "ok"
+  },
+  "0247448": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0247448.pdf",
+   "ok": true,
+   "chars": 2856,
+   "seconds": 0.030096439999397262,
+   "peak_rss_mb": 83.265625,
+   "outcome": "ok"
+  },
+  "0278033": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0278033.pdf",
+   "ok": true,
+   "chars": 2294,
+   "seconds": 0.02459207999982027,
+   "peak_rss_mb": 83.390625,
+   "outcome": "ok"
+  },
+  "0313698": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0313698.pdf",
+   "ok": true,
+   "chars": 2357,
+   "seconds": 0.022453280000263476,
+   "peak_rss_mb": 83.390625,
+   "outcome": "ok"
+  },
+  "0182414": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0182414.pdf",
+   "ok": true,
+   "chars": 34647,
+   "seconds": 0.48457179900015035,
+   "peak_rss_mb": 64.3828125,
+   "outcome": "ok"
+  },
+  "0315014": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0315014.pdf",
+   "ok": true,
+   "chars": 12511,
+   "seconds": 0.2068659389997265,
+   "peak_rss_mb": 88.140625,
+   "outcome": "ok"
+  },
+  "0341872": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0341872.pdf",
+   "ok": true,
+   "chars": 18537,
+   "seconds": 0.12052069699984713,
+   "peak_rss_mb": 100.765625,
+   "outcome": "ok"
+  },
+  "0317072": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0317072.pdf",
+   "ok": true,
+   "chars": 20034,
+   "seconds": 0.31489406899981986,
+   "peak_rss_mb": 65.171875,
+   "outcome": "ok"
+  },
+  "0349710": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0349710.pdf",
+   "ok": true,
+   "chars": 40427,
+   "seconds": 0.18414928899983352,
+   "peak_rss_mb": 101.140625,
+   "outcome": "ok"
+  },
+  "0403575": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0403575.pdf",
+   "ok": true,
+   "chars": 1014,
+   "seconds": 0.01040958999965369,
+   "peak_rss_mb": 101.140625,
+   "outcome": "ok"
+  },
+  "0422963": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0422963.pdf",
+   "ok": true,
+   "chars": 103555,
+   "seconds": 0.48837806499977887,
+   "peak_rss_mb": 101.140625,
+   "outcome": "ok"
+  },
+  "0445168": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0445168.pdf",
+   "ok": true,
+   "chars": 7099,
+   "seconds": 0.06323049599996011,
+   "peak_rss_mb": 101.140625,
+   "outcome": "ok"
+  },
+  "0486354": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0486354.pdf",
+   "ok": true,
+   "chars": 1837,
+   "seconds": 0.019210268999813707,
+   "peak_rss_mb": 101.140625,
+   "outcome": "ok"
+  },
+  "0095679": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0095679.pdf",
+   "ok": true,
+   "chars": 139772,
+   "seconds": 1.9905274499997176,
+   "peak_rss_mb": 71.93359375,
+   "outcome": "ok"
+  },
+  "0385422": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0385422.pdf",
+   "ok": true,
+   "chars": 16482,
+   "seconds": 0.8740686929995718,
+   "peak_rss_mb": 67.046875,
+   "outcome": "ok"
+  },
+  "0491696": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0491696.pdf",
+   "ok": true,
+   "chars": 26269,
+   "seconds": 0.24729406500046025,
+   "peak_rss_mb": 107.640625,
+   "outcome": "ok"
+  },
+  "0580408": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0580408.pdf",
+   "ok": true,
+   "chars": 3142,
+   "seconds": 0.1460627710002882,
+   "peak_rss_mb": 69.765625,
+   "outcome": "ok"
+  },
+  "0602154": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0602154.pdf",
+   "ok": true,
+   "chars": 3379,
+   "seconds": 0.09475933799967606,
+   "peak_rss_mb": 107.765625,
+   "outcome": "ok"
+  },
+  "0531418": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0531418.pdf",
+   "ok": true,
+   "chars": 31548,
+   "seconds": 0.2053658920003727,
+   "peak_rss_mb": 73.30078125,
+   "outcome": "ok"
+  },
+  "0640087": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0640087.pdf",
+   "ok": true,
+   "chars": 1470,
+   "seconds": 0.019255671000792063,
+   "peak_rss_mb": 107.765625,
+   "outcome": "ok"
+  },
+  "0670890": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0670890.pdf",
+   "ok": true,
+   "chars": 4385,
+   "seconds": 0.06697530699966592,
+   "peak_rss_mb": 107.765625,
+   "outcome": "ok"
+  },
+  "0682764": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0682764.pdf",
+   "ok": true,
+   "chars": 1007,
+   "seconds": 0.014470490000348946,
+   "peak_rss_mb": 107.765625,
+   "outcome": "ok"
+  },
+  "0634468": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0634468.pdf",
+   "ok": true,
+   "chars": 14325,
+   "seconds": 0.14032874700023967,
+   "peak_rss_mb": 70.015625,
+   "outcome": "ok"
+  },
+  "0645691": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0645691.pdf",
+   "ok": true,
+   "chars": 2118,
+   "seconds": 0.09287446100006491,
+   "peak_rss_mb": 73.30078125,
+   "outcome": "ok"
+  },
+  "0716785": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0716785.pdf",
+   "ok": true,
+   "chars": 1306,
+   "seconds": 0.0242390820003493,
+   "peak_rss_mb": 107.765625,
+   "outcome": "ok"
+  },
+  "0761025": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0761025.pdf",
+   "ok": true,
+   "chars": 3005,
+   "seconds": 0.03933145200062427,
+   "peak_rss_mb": 70.140625,
+   "outcome": "ok"
+  },
+  "0790743": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0790743.pdf",
+   "ok": true,
+   "chars": 1025,
+   "seconds": 0.024839571000484284,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "0815123": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0815123.pdf",
+   "ok": true,
+   "chars": 847,
+   "seconds": 0.017306916999586974,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "0814924": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0814924.pdf",
+   "ok": true,
+   "chars": 5575,
+   "seconds": 0.08164345399927697,
+   "peak_rss_mb": 70.28125,
+   "outcome": "ok"
+  },
+  "0883580": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0883580.pdf",
+   "ok": true,
+   "chars": 8193,
+   "seconds": 0.05045977800000401,
+   "peak_rss_mb": 70.46484375,
+   "outcome": "ok"
+  },
+  "0911438": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0911438.pdf",
+   "ok": true,
+   "chars": 3197,
+   "seconds": 0.03985376000036922,
+   "peak_rss_mb": 70.46484375,
+   "outcome": "ok"
+  },
+  "0852881": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0852881.pdf",
+   "ok": true,
+   "chars": 6426,
+   "seconds": 0.18714645500040206,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "0962863": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0962863.pdf",
+   "ok": true,
+   "chars": 423,
+   "seconds": 0.009176522999950976,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "0933842": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0933842.pdf",
+   "ok": true,
+   "chars": 8716,
+   "seconds": 0.19090950999998313,
+   "peak_rss_mb": 70.46484375,
+   "outcome": "ok"
+  },
+  "1005293": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1005293.pdf",
+   "ok": true,
+   "chars": 14821,
+   "seconds": 0.174465396999949,
+   "peak_rss_mb": 70.46484375,
+   "outcome": "ok"
+  },
+  "1008333": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1008333.pdf",
+   "ok": true,
+   "chars": 9718,
+   "seconds": 0.06034399599957396,
+   "peak_rss_mb": 70.46484375,
+   "outcome": "ok"
+  },
+  "0777079": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0777079.pdf",
+   "ok": true,
+   "chars": 57541,
+   "seconds": 0.6380921670006501,
+   "peak_rss_mb": 80.05078125,
+   "outcome": "ok"
+  },
+  "1020020": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1020020.pdf",
+   "ok": true,
+   "chars": 7819,
+   "seconds": 0.04193486500025756,
+   "peak_rss_mb": 70.58984375,
+   "outcome": "ok"
+  },
+  "1075223": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1075223.pdf",
+   "ok": true,
+   "chars": 4663,
+   "seconds": 0.03596492299948295,
+   "peak_rss_mb": 70.58984375,
+   "outcome": "ok"
+  },
+  "1095970": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1095970.pdf",
+   "ok": true,
+   "chars": 10274,
+   "seconds": 0.10318933399958041,
+   "peak_rss_mb": 78.58984375,
+   "outcome": "ok"
+  },
+  "0977168": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/0977168.pdf",
+   "ok": true,
+   "chars": 61371,
+   "seconds": 0.6193057310001677,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "1100438": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1100438.pdf",
+   "ok": true,
+   "chars": 10636,
+   "seconds": 0.06523535599990282,
+   "peak_rss_mb": 78.58984375,
+   "outcome": "ok"
+  },
+  "1132590": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1132590.pdf",
+   "ok": true,
+   "chars": 4123,
+   "seconds": 0.0873607629991966,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1120352": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1120352.pdf",
+   "ok": true,
+   "chars": 8475,
+   "seconds": 0.11153563300013047,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "1138712": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1138712.pdf",
+   "ok": true,
+   "chars": 703,
+   "seconds": 0.017359436000333517,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1023478": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1023478.pdf",
+   "ok": true,
+   "chars": 28722,
+   "seconds": 0.5236781300000075,
+   "peak_rss_mb": 83.4453125,
+   "outcome": "ok"
+  },
+  "1200479": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1200479.pdf",
+   "ok": true,
+   "chars": 19396,
+   "seconds": 0.20745015300053637,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1228773": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1228773.pdf",
+   "ok": true,
+   "chars": 6762,
+   "seconds": 0.06227892599963525,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1286878": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1286878.pdf",
+   "ok": true,
+   "chars": 1655,
+   "seconds": 0.01934312800040061,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1289267": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1289267.pdf",
+   "ok": true,
+   "chars": 2791,
+   "seconds": 0.052100799000072584,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1153556": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1153556.pdf",
+   "ok": true,
+   "chars": 57399,
+   "seconds": 0.4792815939999855,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "1210137": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1210137.pdf",
+   "ok": true,
+   "chars": 9732,
+   "seconds": 0.32481193900002836,
+   "peak_rss_mb": 98.375,
+   "outcome": "ok"
+  },
+  "1299045": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1299045.pdf",
+   "ok": true,
+   "chars": 2921,
+   "seconds": 0.09563768199950573,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "1296503": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1296503.pdf",
+   "ok": true,
+   "chars": 1193,
+   "seconds": 0.24244365799950174,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1352328": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1352328.pdf",
+   "ok": true,
+   "chars": 9573,
+   "seconds": 0.12477991700052371,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "1330510": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1330510.pdf",
+   "ok": true,
+   "chars": 38470,
+   "seconds": 0.36975732800055994,
+   "peak_rss_mb": 98.375,
+   "outcome": "ok"
+  },
+  "1435480": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1435480.pdf",
+   "ok": true,
+   "chars": 20854,
+   "seconds": 0.337783988999945,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1483839": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1483839.pdf",
+   "ok": true,
+   "chars": 2511,
+   "seconds": 0.032874083999558934,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1437403": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1437403.pdf",
+   "ok": true,
+   "chars": 7046,
+   "seconds": 0.29339045799952146,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "1526609": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1526609.pdf",
+   "ok": true,
+   "chars": 5382,
+   "seconds": 0.04988938099995721,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1572547": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1572547.pdf",
+   "ok": true,
+   "chars": 1706,
+   "seconds": 0.031062137999469996,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1603454": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1603454.pdf",
+   "ok": true,
+   "chars": 7868,
+   "seconds": 0.0834071799999947,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1532718": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1532718.pdf",
+   "ok": true,
+   "chars": 1893,
+   "seconds": 0.13096825299999182,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "1460058": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1460058.pdf",
+   "ok": true,
+   "chars": 37264,
+   "seconds": 0.25918991200069286,
+   "peak_rss_mb": 98.375,
+   "outcome": "ok"
+  },
+  "1624317": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1624317.pdf",
+   "ok": true,
+   "chars": 2607,
+   "seconds": 0.019947814000261133,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "1626090": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1626090.pdf",
+   "ok": true,
+   "chars": 738,
+   "seconds": 0.018177268000727054,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "1622019": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1622019.pdf",
+   "ok": true,
+   "chars": 10905,
+   "seconds": 0.13983959300003335,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1630793": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1630793.pdf",
+   "ok": true,
+   "chars": 2965,
+   "seconds": 0.1501894529992569,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "1642749": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1642749.pdf",
+   "ok": true,
+   "chars": 6771,
+   "seconds": 0.08119199700013269,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1625147": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1625147.pdf",
+   "ok": true,
+   "chars": 51367,
+   "seconds": 0.22548022599949036,
+   "peak_rss_mb": 98.375,
+   "outcome": "ok"
+  },
+  "1658448": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1658448.pdf",
+   "ok": true,
+   "chars": 1520,
+   "seconds": 0.06337110399999801,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1691946": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1691946.pdf",
+   "ok": true,
+   "chars": 3805,
+   "seconds": 0.03633843599982356,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1692692": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1692692.pdf",
+   "ok": true,
+   "chars": 11922,
+   "seconds": 0.11394732900043891,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1717819": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1717819.pdf",
+   "ok": true,
+   "chars": 1400,
+   "seconds": 0.01610619199982466,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1719157": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1719157.pdf",
+   "ok": true,
+   "chars": 5621,
+   "seconds": 0.02924195099967619,
+   "peak_rss_mb": 88.19140625,
+   "outcome": "ok"
+  },
+  "1656076": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1656076.pdf",
+   "ok": true,
+   "chars": 27885,
+   "seconds": 0.3027720740001314,
+   "peak_rss_mb": 107.890625,
+   "outcome": "ok"
+  },
+  "1772676": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1772676.pdf",
+   "ok": true,
+   "chars": 3902,
+   "seconds": 0.054025215999899956,
+   "peak_rss_mb": 108.015625,
+   "outcome": "ok"
+  },
+  "1777529": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1777529.pdf",
+   "ok": true,
+   "chars": 2177,
+   "seconds": 0.03687562100003561,
+   "peak_rss_mb": 108.265625,
+   "outcome": "ok"
+  },
+  "1800528": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1800528.pdf",
+   "ok": true,
+   "chars": 5408,
+   "seconds": 0.04528722299983201,
+   "peak_rss_mb": 108.265625,
+   "outcome": "ok"
+  },
+  "1814791": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1814791.pdf",
+   "ok": true,
+   "chars": 11750,
+   "seconds": 0.08450189100040006,
+   "peak_rss_mb": 108.265625,
+   "outcome": "ok"
+  },
+  "1826978": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1826978.pdf",
+   "ok": true,
+   "chars": 9892,
+   "seconds": 0.11449040200022864,
+   "peak_rss_mb": 108.265625,
+   "outcome": "ok"
+  },
+  "1664632": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1664632.pdf",
+   "ok": true,
+   "chars": 56559,
+   "seconds": 0.6021461600003022,
+   "peak_rss_mb": 98.375,
+   "outcome": "ok"
+  },
+  "1870178": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1870178.pdf",
+   "ok": true,
+   "chars": 7280,
+   "seconds": 0.07789239199973963,
+   "peak_rss_mb": 98.375,
+   "outcome": "ok"
+  },
+  "1839270": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1839270.pdf",
+   "ok": true,
+   "chars": 3564,
+   "seconds": 0.11250914500033105,
+   "peak_rss_mb": 108.265625,
+   "outcome": "ok"
+  },
+  "1878584": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1878584.pdf",
+   "ok": true,
+   "chars": 2874,
+   "seconds": 0.05246277999958693,
+   "peak_rss_mb": 98.375,
+   "outcome": "ok"
+  },
+  "1742643": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1742643.pdf",
+   "ok": true,
+   "chars": 97175,
+   "seconds": 0.5759806030000618,
+   "peak_rss_mb": 96.39453125,
+   "outcome": "ok"
+  },
+  "1898864": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1898864.pdf",
+   "ok": true,
+   "chars": 14131,
+   "seconds": 0.09673896499953116,
+   "peak_rss_mb": 98.375,
+   "outcome": "ok"
+  },
+  "1891312": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1891312.pdf",
+   "ok": true,
+   "chars": 8938,
+   "seconds": 0.2057153460000336,
+   "peak_rss_mb": 108.265625,
+   "outcome": "ok"
+  },
+  "1907685": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1907685.pdf",
+   "ok": true,
+   "chars": 8888,
+   "seconds": 0.09599227699982293,
+   "peak_rss_mb": 97.89453125,
+   "outcome": "ok"
+  },
+  "1948967": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1948967.pdf",
+   "ok": true,
+   "chars": 1942,
+   "seconds": 0.028128941999966628,
+   "peak_rss_mb": 97.89453125,
+   "outcome": "ok"
+  },
+  "1928224": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1928224.pdf",
+   "ok": true,
+   "chars": 15647,
+   "seconds": 0.25273523300074885,
+   "peak_rss_mb": 108.390625,
+   "outcome": "ok"
+  },
+  "1927496": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1927496.pdf",
+   "ok": true,
+   "chars": 96374,
+   "seconds": 0.40829829899939796,
+   "peak_rss_mb": 105.43359375,
+   "outcome": "ok"
+  },
+  "2042260": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2042260.pdf",
+   "ok": true,
+   "chars": 2418,
+   "seconds": 0.09657043700008217,
+   "peak_rss_mb": 108.390625,
+   "outcome": "ok"
+  },
+  "2067691": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2067691.pdf",
+   "ok": true,
+   "chars": 1838,
+   "seconds": 0.035860190000676084,
+   "peak_rss_mb": 108.390625,
+   "outcome": "ok"
+  },
+  "2091158": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2091158.pdf",
+   "ok": true,
+   "chars": 1208,
+   "seconds": 0.01790169200012315,
+   "peak_rss_mb": 108.390625,
+   "outcome": "ok"
+  },
+  "1993132": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/1993132.pdf",
+   "ok": true,
+   "chars": 7780,
+   "seconds": 0.5456280340004014,
+   "peak_rss_mb": 97.89453125,
+   "outcome": "ok"
+  },
+  "2371854": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2371854.pdf",
+   "ok": true,
+   "chars": 4587,
+   "seconds": 0.03199335399949632,
+   "peak_rss_mb": 97.89453125,
+   "outcome": "ok"
+  },
+  "2048603": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2048603.pdf",
+   "ok": true,
+   "chars": 6417,
+   "seconds": 0.4543448360000184,
+   "peak_rss_mb": 105.43359375,
+   "outcome": "ok"
+  },
+  "2193321": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2193321.pdf",
+   "ok": true,
+   "chars": 18448,
+   "seconds": 0.44448257599924546,
+   "peak_rss_mb": 108.390625,
+   "outcome": "ok"
+  },
+  "2405349": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2405349.pdf",
+   "ok": true,
+   "chars": 9404,
+   "seconds": 0.07746476200009056,
+   "peak_rss_mb": 106.18359375,
+   "outcome": "ok"
+  },
+  "2446881": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2446881.pdf",
+   "ok": true,
+   "chars": 5136,
+   "seconds": 0.055693117000373604,
+   "peak_rss_mb": 106.18359375,
+   "outcome": "ok"
+  },
+  "2453478": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2453478.pdf",
+   "ok": true,
+   "chars": 9393,
+   "seconds": 0.07458887899974798,
+   "peak_rss_mb": 106.18359375,
+   "outcome": "ok"
+  },
+  "2466813": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2466813.pdf",
+   "ok": true,
+   "chars": 736,
+   "seconds": 0.011311319000014919,
+   "peak_rss_mb": 106.18359375,
+   "outcome": "ok"
+  },
+  "2537438": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2537438.pdf",
+   "ok": true,
+   "chars": 1059,
+   "seconds": 0.021037350999904447,
+   "peak_rss_mb": 106.18359375,
+   "outcome": "ok"
+  },
+  "2573409": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2573409.pdf",
+   "ok": true,
+   "chars": 1623,
+   "seconds": 0.0192652839996299,
+   "peak_rss_mb": 106.18359375,
+   "outcome": "ok"
+  },
+  "2653608": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2653608.pdf",
+   "ok": true,
+   "chars": 2637,
+   "seconds": 0.050053011999807495,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "2665660": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2665660.pdf",
+   "ok": true,
+   "chars": 3367,
+   "seconds": 0.04414989499946387,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "2698978": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2698978.pdf",
+   "ok": true,
+   "chars": 2603,
+   "seconds": 0.06342362399936974,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "2700430": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2700430.pdf",
+   "ok": true,
+   "chars": 6012,
+   "seconds": 0.053333130000282836,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "2706225": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2706225.pdf",
+   "ok": true,
+   "chars": 717,
+   "seconds": 0.016978613999526715,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "2710934": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2710934.pdf",
+   "ok": true,
+   "chars": 9429,
+   "seconds": 0.06401120400005311,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "2384242": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2384242.pdf",
+   "ok": true,
+   "chars": 6976,
+   "seconds": 0.7798601710001094,
+   "peak_rss_mb": 97.89453125,
+   "outcome": "ok"
+  },
+  "2756424": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2756424.pdf",
+   "ok": true,
+   "chars": 858,
+   "seconds": 0.011628902999291313,
+   "peak_rss_mb": 97.89453125,
+   "outcome": "ok"
+  },
+  "2750927": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2750927.pdf",
+   "ok": true,
+   "chars": 30629,
+   "seconds": 0.20570731000043452,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "2759909": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2759909.pdf",
+   "ok": true,
+   "chars": 33193,
+   "seconds": 0.21122735000062676,
+   "peak_rss_mb": 97.89453125,
+   "outcome": "ok"
+  },
+  "2781406": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2781406.pdf",
+   "ok": true,
+   "chars": 7261,
+   "seconds": 0.08670239900038723,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "2806101": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2806101.pdf",
+   "ok": true,
+   "chars": 4224,
+   "seconds": 0.03234776699991926,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3045017": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3045017.pdf",
+   "ok": true,
+   "chars": 1731,
+   "seconds": 0.020506657000623818,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3054994": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3054994.pdf",
+   "ok": true,
+   "chars": 4546,
+   "seconds": 0.04075612300039211,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "2787933": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2787933.pdf",
+   "ok": true,
+   "chars": 17115,
+   "seconds": 0.15018394200069451,
+   "peak_rss_mb": 97.89453125,
+   "outcome": "ok"
+  },
+  "3067755": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3067755.pdf",
+   "ok": true,
+   "chars": 22934,
+   "seconds": 0.09747472100025334,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3084612": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3084612.pdf",
+   "ok": true,
+   "chars": 879,
+   "seconds": 0.009106984000027296,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3105717": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3105717.pdf",
+   "ok": true,
+   "chars": 975,
+   "seconds": 0.014594362999559962,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3138580": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3138580.pdf",
+   "ok": true,
+   "chars": 7241,
+   "seconds": 0.05026356600046711,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3080081": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3080081.pdf",
+   "ok": true,
+   "chars": 3171,
+   "seconds": 0.18969426399962686,
+   "peak_rss_mb": 97.89453125,
+   "outcome": "ok"
+  },
+  "3138658": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3138658.pdf",
+   "ok": true,
+   "chars": 2523,
+   "seconds": 0.08488901500004431,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3369034": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3369034.pdf",
+   "ok": true,
+   "chars": 5944,
+   "seconds": 0.024129256999913196,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3391788": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3391788.pdf",
+   "ok": true,
+   "chars": 4363,
+   "seconds": 0.054207396000492736,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3410788": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3410788.pdf",
+   "ok": true,
+   "chars": 3054,
+   "seconds": 0.018246046000058413,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3449123": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3449123.pdf",
+   "ok": true,
+   "chars": 7549,
+   "seconds": 0.05625111100016511,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3456949": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3456949.pdf",
+   "ok": true,
+   "chars": 932,
+   "seconds": 0.010247207000247727,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3464453": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3464453.pdf",
+   "ok": true,
+   "chars": 1451,
+   "seconds": 0.03797178300010273,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3467201": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3467201.pdf",
+   "ok": true,
+   "chars": 823,
+   "seconds": 0.008199906000299961,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3469076": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3469076.pdf",
+   "ok": true,
+   "chars": 2551,
+   "seconds": 0.02644082300048467,
+   "peak_rss_mb": 118.18359375,
+   "outcome": "ok"
+  },
+  "3294965": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3294965.pdf",
+   "ok": true,
+   "chars": 42217,
+   "seconds": 0.2603243659996224,
+   "peak_rss_mb": 107.89453125,
+   "outcome": "ok"
+  },
+  "3508946": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3508946.pdf",
+   "ok": true,
+   "chars": 33626,
+   "seconds": 0.33828213899960247,
+   "peak_rss_mb": 119.18359375,
+   "outcome": "ok"
+  },
+  "3581950": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3581950.pdf",
+   "ok": true,
+   "chars": 21957,
+   "seconds": 0.23670179799955804,
+   "peak_rss_mb": 119.30859375,
+   "outcome": "ok"
+  },
+  "2442215": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/2442215.pdf",
+   "ok": true,
+   "chars": 129014,
+   "seconds": 2.470417479000389,
+   "peak_rss_mb": 117.015625,
+   "outcome": "ok"
+  },
+  "3541977": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3541977.pdf",
+   "ok": true,
+   "chars": 46264,
+   "seconds": 1.1077358869997624,
+   "peak_rss_mb": 107.89453125,
+   "outcome": "ok"
+  },
+  "3616329": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3616329.pdf",
+   "ok": true,
+   "chars": 13433,
+   "seconds": 0.12483712700031901,
+   "peak_rss_mb": 117.015625,
+   "outcome": "ok"
+  },
+  "3586212": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3586212.pdf",
+   "ok": true,
+   "chars": 81541,
+   "seconds": 0.697047231000397,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "3693885": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3693885.pdf",
+   "ok": true,
+   "chars": 2918,
+   "seconds": 0.050272462999600975,
+   "peak_rss_mb": 117.015625,
+   "outcome": "ok"
+  },
+  "3707940": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3707940.pdf",
+   "ok": true,
+   "chars": 1793,
+   "seconds": 0.029604093000671128,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "3719385": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3719385.pdf",
+   "ok": true,
+   "chars": 2323,
+   "seconds": 0.028253865999431582,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "3708401": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3708401.pdf",
+   "ok": true,
+   "chars": 8375,
+   "seconds": 0.051904928000112704,
+   "peak_rss_mb": 117.015625,
+   "outcome": "ok"
+  },
+  "3829079": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3829079.pdf",
+   "ok": true,
+   "chars": 912,
+   "seconds": 0.01297930000055203,
+   "peak_rss_mb": 117.015625,
+   "outcome": "ok"
+  },
+  "3840092": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3840092.pdf",
+   "ok": true,
+   "chars": 1567,
+   "seconds": 0.03216133899968554,
+   "peak_rss_mb": 117.015625,
+   "outcome": "ok"
+  },
+  "3794196": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3794196.pdf",
+   "ok": true,
+   "chars": 7524,
+   "seconds": 0.1343732130007993,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "3624719": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3624719.pdf",
+   "ok": true,
+   "chars": 17702,
+   "seconds": 0.39706881300026,
+   "peak_rss_mb": 107.89453125,
+   "outcome": "ok"
+  },
+  "3909762": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3909762.pdf",
+   "ok": true,
+   "chars": 16377,
+   "seconds": 0.11637240599975485,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "3967840": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3967840.pdf",
+   "ok": true,
+   "chars": 1932,
+   "seconds": 0.08278122100000473,
+   "peak_rss_mb": 109.39453125,
+   "outcome": "ok"
+  },
+  "3971746": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3971746.pdf",
+   "ok": true,
+   "chars": 6185,
+   "seconds": 0.05212006100009603,
+   "peak_rss_mb": 109.39453125,
+   "outcome": "ok"
+  },
+  "3849572": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3849572.pdf",
+   "ok": true,
+   "chars": 10126,
+   "seconds": 0.3271601449996524,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "4028859": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4028859.pdf",
+   "ok": true,
+   "chars": 1014,
+   "seconds": 0.015325811999900907,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "3971387": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3971387.pdf",
+   "ok": true,
+   "chars": 7307,
+   "seconds": 0.1517468669999289,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "3971816": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/3971816.pdf",
+   "ok": true,
+   "chars": 4742,
+   "seconds": 0.10401307600022847,
+   "peak_rss_mb": 109.39453125,
+   "outcome": "ok"
+  },
+  "4055537": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4055537.pdf",
+   "ok": true,
+   "chars": 1933,
+   "seconds": 0.022628929000347853,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "4073399": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4073399.pdf",
+   "ok": true,
+   "chars": 3651,
+   "seconds": 0.04545831300038117,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "4235491": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4235491.pdf",
+   "ok": true,
+   "chars": 1443,
+   "seconds": 0.06509208799980115,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "4288413": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4288413.pdf",
+   "ok": true,
+   "chars": 7062,
+   "seconds": 0.08063059699998121,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "4247083": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4247083.pdf",
+   "ok": true,
+   "chars": 19183,
+   "seconds": 0.11820988199997373,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "4337829": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4337829.pdf",
+   "ok": true,
+   "chars": 17452,
+   "seconds": 0.0754615730002115,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "4168919": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4168919.pdf",
+   "ok": true,
+   "chars": 48632,
+   "seconds": 0.4529535809997469,
+   "peak_rss_mb": 109.39453125,
+   "outcome": "ok"
+  },
+  "4349386": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4349386.pdf",
+   "ok": true,
+   "chars": 32100,
+   "seconds": 0.24727906100088148,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "4427193": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4427193.pdf",
+   "ok": true,
+   "chars": 3266,
+   "seconds": 0.025699414999508008,
+   "peak_rss_mb": 109.39453125,
+   "outcome": "ok"
+  },
+  "4478219": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4478219.pdf",
+   "ok": true,
+   "chars": 6373,
+   "seconds": 0.07682938000016293,
+   "peak_rss_mb": 109.39453125,
+   "outcome": "ok"
+  },
+  "4293183": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4293183.pdf",
+   "ok": true,
+   "chars": 87033,
+   "seconds": 0.4349831979998271,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "4522803": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4522803.pdf",
+   "ok": true,
+   "chars": 2800,
+   "seconds": 0.0354996559999563,
+   "peak_rss_mb": 109.39453125,
+   "outcome": "ok"
+  },
+  "4580963": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4580963.pdf",
+   "ok": true,
+   "chars": 2020,
+   "seconds": 0.023262183999577246,
+   "peak_rss_mb": 109.39453125,
+   "outcome": "ok"
+  },
+  "4686189": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4686189.pdf",
+   "ok": true,
+   "chars": 11663,
+   "seconds": 0.11077193699929921,
+   "peak_rss_mb": 109.39453125,
+   "outcome": "ok"
+  },
+  "4530850": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4530850.pdf",
+   "ok": true,
+   "chars": 44083,
+   "seconds": 0.6175405969997882,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "4467378": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4467378.pdf",
+   "ok": true,
+   "chars": 26116,
+   "seconds": 1.720920290000322,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "4800520": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4800520.pdf",
+   "ok": true,
+   "chars": 2195,
+   "seconds": 0.038195709999854444,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "4758779": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4758779.pdf",
+   "ok": true,
+   "chars": 24843,
+   "seconds": 1.6770457789998545,
+   "peak_rss_mb": 110.39453125,
+   "outcome": "ok"
+  },
+  "4766246": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4766246.pdf",
+   "ok": true,
+   "chars": 21513,
+   "seconds": 1.2030752780001421,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "4803371": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4803371.pdf",
+   "ok": true,
+   "chars": 9941,
+   "seconds": 0.17860081300023012,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "4880272": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4880272.pdf",
+   "ok": true,
+   "chars": 2552,
+   "seconds": 0.053935943999931624,
+   "peak_rss_mb": 110.39453125,
+   "outcome": "ok"
+  },
+  "4889446": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4889446.pdf",
+   "ok": true,
+   "chars": 4411,
+   "seconds": 0.07151775199963595,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "4931768": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4931768.pdf",
+   "ok": true,
+   "chars": 1610,
+   "seconds": 0.01485834600043745,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "4943715": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4943715.pdf",
+   "ok": true,
+   "chars": 1109,
+   "seconds": 0.012949775000379304,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "4944056": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4944056.pdf",
+   "ok": true,
+   "chars": 770,
+   "seconds": 0.009980627999539138,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "4948770": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4948770.pdf",
+   "ok": true,
+   "chars": 10631,
+   "seconds": 0.10338384699934977,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "5060562": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5060562.pdf",
+   "ok": true,
+   "chars": 4973,
+   "seconds": 0.047996122999393265,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "5120663": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5120663.pdf",
+   "ok": true,
+   "chars": 8215,
+   "seconds": 0.046180945999367395,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "5128785": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5128785.pdf",
+   "ok": true,
+   "chars": 26712,
+   "seconds": 0.1232016060002934,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "5171361": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5171361.pdf",
+   "ok": true,
+   "chars": 7725,
+   "seconds": 0.04562663199976669,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "5208474": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5208474.pdf",
+   "ok": true,
+   "chars": 3700,
+   "seconds": 0.02041901600023266,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "4895808": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4895808.pdf",
+   "ok": true,
+   "chars": 55346,
+   "seconds": 0.6009562670005835,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5248516": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5248516.pdf",
+   "ok": true,
+   "chars": 3452,
+   "seconds": 0.053843140999561,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5282627": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5282627.pdf",
+   "ok": true,
+   "chars": 2174,
+   "seconds": 0.033532721000483434,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5282713": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5282713.pdf",
+   "ok": true,
+   "chars": 506,
+   "seconds": 0.014227808999748959,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5307175": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5307175.pdf",
+   "ok": true,
+   "chars": 4638,
+   "seconds": 0.04541767299997446,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5309576": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5309576.pdf",
+   "ok": true,
+   "chars": 63028,
+   "seconds": 0.41490416200031177,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5312712": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5312712.pdf",
+   "ok": true,
+   "chars": 4638,
+   "seconds": 0.08053200099948299,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5332603": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5332603.pdf",
+   "ok": true,
+   "chars": 2454,
+   "seconds": 0.026866936000260466,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5351829": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5351829.pdf",
+   "ok": true,
+   "chars": 10646,
+   "seconds": 0.0758814769997116,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "4901555": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/4901555.pdf",
+   "ok": true,
+   "chars": 14079,
+   "seconds": 1.3086664219999875,
+   "peak_rss_mb": 112.01953125,
+   "outcome": "ok"
+  },
+  "5372630": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5372630.pdf",
+   "ok": true,
+   "chars": 3798,
+   "seconds": 0.04459760000008828,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5376357": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5376357.pdf",
+   "ok": true,
+   "chars": 786,
+   "seconds": 0.14010316199983208,
+   "peak_rss_mb": 112.01953125,
+   "outcome": "ok"
+  },
+  "5408372": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5408372.pdf",
+   "ok": true,
+   "chars": 1961,
+   "seconds": 0.023186084999906598,
+   "peak_rss_mb": 112.01953125,
+   "outcome": "ok"
+  },
+  "5409605": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5409605.pdf",
+   "ok": true,
+   "chars": 9607,
+   "seconds": 0.06795028400028968,
+   "peak_rss_mb": 114.51953125,
+   "outcome": "ok"
+  },
+  "5391448": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5391448.pdf",
+   "ok": true,
+   "chars": 22284,
+   "seconds": 0.285786425999504,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5425587": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5425587.pdf",
+   "ok": true,
+   "chars": 5941,
+   "seconds": 0.10605003000000579,
+   "peak_rss_mb": 114.51953125,
+   "outcome": "ok"
+  },
+  "5429002": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5429002.pdf",
+   "ok": true,
+   "chars": 1007,
+   "seconds": 0.01431892899927334,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5491741": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5491741.pdf",
+   "ok": true,
+   "chars": 1494,
+   "seconds": 0.03868120400056796,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5439333": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5439333.pdf",
+   "ok": true,
+   "chars": 2071,
+   "seconds": 0.05892473699987022,
+   "peak_rss_mb": 114.51953125,
+   "outcome": "ok"
+  },
+  "5518219": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5518219.pdf",
+   "ok": true,
+   "chars": 3373,
+   "seconds": 0.060483739000119385,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5529706": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5529706.pdf",
+   "ok": true,
+   "chars": 5449,
+   "seconds": 0.11015220799981762,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5527386": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5527386.pdf",
+   "ok": true,
+   "chars": 21577,
+   "seconds": 0.17431217199919047,
+   "peak_rss_mb": 114.51953125,
+   "outcome": "ok"
+  },
+  "5536675": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5536675.pdf",
+   "ok": true,
+   "chars": 423,
+   "seconds": 0.03203706900058023,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5762700": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5762700.pdf",
+   "ok": true,
+   "chars": 1415,
+   "seconds": 0.026075011000102677,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5796324": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5796324.pdf",
+   "ok": true,
+   "chars": 2808,
+   "seconds": 0.02387306000036915,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5228344": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5228344.pdf",
+   "ok": true,
+   "chars": 125701,
+   "seconds": 1.5717699340002582,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "5861682": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5861682.pdf",
+   "ok": true,
+   "chars": 1946,
+   "seconds": 0.011229126000216638,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "5882149": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5882149.pdf",
+   "ok": true,
+   "chars": 4362,
+   "seconds": 0.11485679199995502,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "5978787": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5978787.pdf",
+   "ok": true,
+   "chars": 2054,
+   "seconds": 0.020043663999786077,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "6031795": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6031795.pdf",
+   "ok": true,
+   "chars": 7818,
+   "seconds": 0.0942895589996624,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "6043750": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6043750.pdf",
+   "ok": true,
+   "chars": 17334,
+   "seconds": 0.07407945500017377,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "6053068": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6053068.pdf",
+   "ok": true,
+   "chars": 1236,
+   "seconds": 0.008540764999452222,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "5809595": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5809595.pdf",
+   "ok": true,
+   "chars": 34250,
+   "seconds": 0.4349729629993817,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "5735574": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/5735574.pdf",
+   "ok": true,
+   "chars": 28217,
+   "seconds": 0.5727622250005879,
+   "peak_rss_mb": 128.14453125,
+   "outcome": "ok"
+  },
+  "6057683": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6057683.pdf",
+   "ok": true,
+   "chars": 16982,
+   "seconds": 0.12067337799999223,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "6129752": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6129752.pdf",
+   "ok": true,
+   "chars": 3892,
+   "seconds": 0.0548879770003623,
+   "peak_rss_mb": 128.14453125,
+   "outcome": "ok"
+  },
+  "6163554": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6163554.pdf",
+   "ok": true,
+   "chars": 3102,
+   "seconds": 0.05816966899965337,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "6203532": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6203532.pdf",
+   "ok": true,
+   "chars": 3343,
+   "seconds": 0.037671965999834356,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6252560": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6252560.pdf",
+   "ok": true,
+   "chars": 26042,
+   "seconds": 0.14780108200011455,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "6367134": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6367134.pdf",
+   "ok": true,
+   "chars": 715,
+   "seconds": 0.01599567700031912,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "6389165": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6389165.pdf",
+   "ok": true,
+   "chars": 2045,
+   "seconds": 0.020111920000090322,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "6394104": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6394104.pdf",
+   "ok": true,
+   "chars": 6426,
+   "seconds": 0.05420514799970988,
+   "peak_rss_mb": 121.515625,
+   "outcome": "ok"
+  },
+  "6071741": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6071741.pdf",
+   "ok": true,
+   "chars": 104554,
+   "seconds": 0.6076794030004748,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "6421955": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6421955.pdf",
+   "ok": true,
+   "chars": 58361,
+   "seconds": 0.24215928500052541,
+   "peak_rss_mb": 121.640625,
+   "outcome": "ok"
+  },
+  "6473134": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6473134.pdf",
+   "ok": true,
+   "chars": 20320,
+   "seconds": 0.1662979369993991,
+   "peak_rss_mb": 121.765625,
+   "outcome": "ok"
+  },
+  "6474674": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6474674.pdf",
+   "ok": true,
+   "chars": 3327,
+   "seconds": 0.018821114000274974,
+   "peak_rss_mb": 121.765625,
+   "outcome": "ok"
+  },
+  "6278815": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6278815.pdf",
+   "ok": true,
+   "chars": 86214,
+   "seconds": 0.6785531969999283,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6503063": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6503063.pdf",
+   "ok": true,
+   "chars": 11479,
+   "seconds": 0.11797792300058063,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6430023": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6430023.pdf",
+   "ok": true,
+   "chars": 13193,
+   "seconds": 0.41050126100071793,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "6591048": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6591048.pdf",
+   "ok": true,
+   "chars": 1352,
+   "seconds": 0.017977236000660923,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "6537574": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6537574.pdf",
+   "ok": true,
+   "chars": 2914,
+   "seconds": 0.11818951100030972,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6596539": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6596539.pdf",
+   "ok": true,
+   "chars": 639,
+   "seconds": 0.05703574600011052,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6635866": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6635866.pdf",
+   "ok": true,
+   "chars": 8825,
+   "seconds": 0.07898669999940466,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6592678": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6592678.pdf",
+   "ok": true,
+   "chars": 20638,
+   "seconds": 0.23541153800033499,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "6639359": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6639359.pdf",
+   "ok": true,
+   "chars": 3727,
+   "seconds": 0.06763056500039966,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6640867": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6640867.pdf",
+   "ok": true,
+   "chars": 3379,
+   "seconds": 0.0384219600000506,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "6724194": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6724194.pdf",
+   "ok": true,
+   "chars": 1968,
+   "seconds": 0.01967163600056665,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "6704948": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6704948.pdf",
+   "ok": true,
+   "chars": 9867,
+   "seconds": 0.06658664200040221,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6740336": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6740336.pdf",
+   "ok": true,
+   "chars": 6666,
+   "seconds": 0.056430934000673005,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6741676": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6741676.pdf",
+   "ok": true,
+   "chars": 7146,
+   "seconds": 0.08091711100041721,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6743473": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6743473.pdf",
+   "ok": true,
+   "chars": 1563,
+   "seconds": 0.018832927000403288,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6758159": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6758159.pdf",
+   "ok": true,
+   "chars": 2509,
+   "seconds": 0.010956385000099544,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6735105": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6735105.pdf",
+   "ok": true,
+   "chars": 16372,
+   "seconds": 0.27374275799957104,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "6782681": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6782681.pdf",
+   "ok": true,
+   "chars": 662,
+   "seconds": 0.010051371000372455,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "6876345": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6876345.pdf",
+   "ok": true,
+   "chars": 4462,
+   "seconds": 0.02972625400070683,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "6920035": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6920035.pdf",
+   "ok": true,
+   "chars": 1466,
+   "seconds": 0.02429913800006034,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "6499349": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6499349.pdf",
+   "ok": true,
+   "chars": 87419,
+   "seconds": 0.8760535840001467,
+   "peak_rss_mb": 132.265625,
+   "outcome": "ok"
+  },
+  "6968276": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6968276.pdf",
+   "ok": true,
+   "chars": 994,
+   "seconds": 0.021324232000552,
+   "peak_rss_mb": 132.265625,
+   "outcome": "ok"
+  },
+  "6773855": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6773855.pdf",
+   "ok": true,
+   "chars": 57524,
+   "seconds": 0.2249782740000228,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6997381": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6997381.pdf",
+   "ok": true,
+   "chars": 2469,
+   "seconds": 0.07748909800011461,
+   "peak_rss_mb": 132.265625,
+   "outcome": "ok"
+  },
+  "7012401": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7012401.pdf",
+   "ok": true,
+   "chars": 13486,
+   "seconds": 0.054094291999717825,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "7025815": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7025815.pdf",
+   "ok": true,
+   "chars": 7199,
+   "seconds": 0.03195818199947098,
+   "peak_rss_mb": 132.265625,
+   "outcome": "ok"
+  },
+  "7199804": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7199804.pdf",
+   "ok": true,
+   "chars": 3229,
+   "seconds": 0.034604114000103436,
+   "peak_rss_mb": 132.265625,
+   "outcome": "ok"
+  },
+  "7296454": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7296454.pdf",
+   "ok": true,
+   "chars": 1773,
+   "seconds": 0.014543930000399996,
+   "peak_rss_mb": 132.265625,
+   "outcome": "ok"
+  },
+  "7026108": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7026108.pdf",
+   "ok": true,
+   "chars": 11047,
+   "seconds": 0.0689619369995853,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "7327739": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7327739.pdf",
+   "ok": true,
+   "chars": 4852,
+   "seconds": 0.05280407699956413,
+   "peak_rss_mb": 132.265625,
+   "outcome": "ok"
+  },
+  "7364193": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7364193.pdf",
+   "ok": true,
+   "chars": 18427,
+   "seconds": 0.07810950800012506,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "6955932": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/6955932.pdf",
+   "ok": true,
+   "chars": 9549,
+   "seconds": 0.3817601780001496,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "7420795": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7420795.pdf",
+   "ok": true,
+   "chars": 19236,
+   "seconds": 0.1982713990000775,
+   "peak_rss_mb": 132.265625,
+   "outcome": "ok"
+  },
+  "7427235": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7427235.pdf",
+   "ok": true,
+   "chars": 28071,
+   "seconds": 0.27203732799989666,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "7500309": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7500309.pdf",
+   "ok": true,
+   "chars": 33887,
+   "seconds": 0.1603996570001982,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "7566169": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7566169.pdf",
+   "ok": true,
+   "chars": 4974,
+   "seconds": 0.023283087999516283,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "7610004": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7610004.pdf",
+   "ok": true,
+   "chars": 7813,
+   "seconds": 0.02466645399999834,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "7615139": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7615139.pdf",
+   "ok": true,
+   "chars": 5491,
+   "seconds": 0.02336980800009769,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "7622588": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7622588.pdf",
+   "ok": true,
+   "chars": 4569,
+   "seconds": 0.01672316799977125,
+   "peak_rss_mb": 128.2890625,
+   "outcome": "ok"
+  },
+  "7625775": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7625775.pdf",
+   "ok": true,
+   "chars": 5436,
+   "seconds": 0.0502895500003433,
+   "peak_rss_mb": 132.9140625,
+   "outcome": "ok"
+  },
+  "7631330": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7631330.pdf",
+   "ok": true,
+   "chars": 12391,
+   "seconds": 0.3356881109993992,
+   "peak_rss_mb": 132.9140625,
+   "outcome": "ok"
+  },
+  "7682959": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7682959.pdf",
+   "ok": true,
+   "chars": 1986,
+   "seconds": 0.13138683899978787,
+   "peak_rss_mb": 132.9140625,
+   "outcome": "ok"
+  },
+  "7701549": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7701549.pdf",
+   "ok": true,
+   "chars": 2744,
+   "seconds": 0.0429811919993881,
+   "peak_rss_mb": 132.9140625,
+   "outcome": "ok"
+  },
+  "7703600": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7703600.pdf",
+   "ok": true,
+   "chars": 11916,
+   "seconds": 0.062264371999845025,
+   "peak_rss_mb": 132.9140625,
+   "outcome": "ok"
+  },
+  "7465039": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7465039.pdf",
+   "ok": true,
+   "chars": 82359,
+   "seconds": 1.311773632999575,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "7729722": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7729722.pdf",
+   "ok": true,
+   "chars": 1461,
+   "seconds": 0.022181823999744665,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "7481862": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7481862.pdf",
+   "ok": true,
+   "chars": 79333,
+   "seconds": 1.2694344129995443,
+   "peak_rss_mb": 138.46875,
+   "outcome": "ok"
+  },
+  "7770861": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7770861.pdf",
+   "ok": true,
+   "chars": 1833,
+   "seconds": 0.03539679999994405,
+   "peak_rss_mb": 138.46875,
+   "outcome": "ok"
+  },
+  "7768153": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7768153.pdf",
+   "ok": true,
+   "chars": 4493,
+   "seconds": 0.06995083999936469,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "7773531": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7773531.pdf",
+   "ok": true,
+   "chars": 5123,
+   "seconds": 0.049679398000080255,
+   "peak_rss_mb": 138.46875,
+   "outcome": "ok"
+  },
+  "7824569": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7824569.pdf",
+   "ok": true,
+   "chars": 4978,
+   "seconds": 0.053680015000281855,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "7830195": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7830195.pdf",
+   "ok": true,
+   "chars": 11754,
+   "seconds": 0.10060572899965337,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "7839697": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7839697.pdf",
+   "ok": true,
+   "chars": 577,
+   "seconds": 0.010944475000542297,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "7851973": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7851973.pdf",
+   "ok": true,
+   "chars": 7371,
+   "seconds": 0.031465550000575604,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "7900025": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7900025.pdf",
+   "ok": true,
+   "chars": 11453,
+   "seconds": 0.0894080939997366,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "7924612": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7924612.pdf",
+   "ok": true,
+   "chars": 22670,
+   "seconds": 0.133622153000033,
+   "peak_rss_mb": 141.80859375,
+   "outcome": "ok"
+  },
+  "7710717": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7710717.pdf",
+   "ok": true,
+   "chars": 164182,
+   "seconds": 0.9250546420007595,
+   "peak_rss_mb": 134.9140625,
+   "outcome": "ok"
+  },
+  "7829518": {
+   "path": "/home/runner/work/_temp/fresh/words/pdf/7829518.pdf",
+   "ok": true,
+   "chars": 12437,
+   "seconds": 0.7222151010000744,
+   "peak_rss_mb": 138.46875,
+   "outcome": "ok"
+  }
+ }
+}
