@@ -6,7 +6,7 @@ import pytest
 
 from opendockit import ConvertOptions, convert
 from opendockit.exceptions import UnsupportedFormatError
-from opendockit.extractors import legacy
+from opendockit.extractors import _ppt_binary, legacy
 from opendockit.extractors._ppt_binary import read_ppt
 from tests.builder import ole_container, ppt_bytes
 
@@ -324,3 +324,27 @@ class TestSymbolFonts:
         deck = ppt_bytes([("T", [(4, text)], None)], styles={text: [(4, 0, None), (1, 0, 1), (2, 0, None)]})
 
         assert convert(deck, "a.ppt").text == plain
+
+    def test_many_fonts_named_symbol_do_not_have_each_record_searched_for_each(self):
+        # the review: 2,000 fonts of that name and a record of 20 MB took 8 seconds
+        document, current_user = ppt_bytes([("T", [(4, "abc")], None)], fonts=["Symbol"] * 2000, styles={"abc": bytes(100)},
+                                           streams=True)
+        reader_fonts = []
+        original = _ppt_binary._Records._with_symbols
+
+        def spy(self, text, start, end):
+            result = original(self, text, start, end)
+            reader_fonts.append(len(self._symbol))
+            return result
+
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(_ppt_binary._Records, "_with_symbols", spy)
+            read_ppt(document, current_user)
+
+        assert reader_fonts and max(reader_fonts) <= 4
+
+    def test_runs_of_no_characters_are_not_kept(self):
+        empty = struct.pack("<II", 0, 0) * 1000
+        record = struct.pack("<IHI", 7, 0, 0) + empty + struct.pack("<IIH", 7, 0x10000, 1)
+
+        assert _ppt_binary._fonts_of_characters(record, 0, len(record), 6) == [(7, 1, 1)]

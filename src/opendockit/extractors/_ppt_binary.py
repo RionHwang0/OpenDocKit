@@ -33,6 +33,7 @@ _OUTLINE_TEXT_REF = 0x0F9E
 _STYLE_TEXT_PROP = 0x0FA1
 _FONT_ENTITY = 0x0FB7
 _FONTS_MAX = 2000
+_SYMBOL_FONTS_MAX = 4
 # The numbers of a symbol font as PowerPoint keeps them in a text: moved into the private use area
 _SYMBOL_CODES = re.compile("[\uf020-\uf0ff]")
 _USER_EDIT = 0x0FF5
@@ -261,7 +262,8 @@ def _fonts_of_characters(document: bytes, start: int, end: int, length: int) -> 
             plain = document[at + font_at] | document[at + font_at + 1] << 8 if font_at >= 0 else -1
             font = document[at + symbol_at] | document[at + symbol_at + 1] << 8 if symbol_at >= 0 else plain
             at += size
-            runs.append((count, font, plain))
+            if count:  # a run of no characters says nothing: three million of them took 230 MB
+                runs.append((count, font, plain))
     except struct.error:
         return None
     return runs if not left else None
@@ -548,8 +550,9 @@ class _Records:
         Pinned by: test_legacy_native_ppt.py::TestSymbolFonts"""
         if self._symbol is None:
             # the indexes of Symbol as the two bytes a run names it by: its plain letters are symbols too
+            # (a few at most: two thousand fonts of that name made each record be searched two thousand times)
             self._symbol = [index.to_bytes(2, "little") for index, name in self._fonts.items()
-                            if name.strip().lower() == "symbol" and index < 0x10000]
+                            if name.strip().lower() == "symbol" and index < 0x10000][:_SYMBOL_FONTS_MAX]
         # most texts hold no symbol and name no Symbol: they are not read further
         if _SYMBOL_CODES.search(text) is None and not any(self._document.find(index, start, end) >= 0 for index in self._symbol):
             return text
