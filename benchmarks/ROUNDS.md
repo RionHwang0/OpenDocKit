@@ -50,4 +50,4 @@ OpenDocKit's maintainers wrote this, so the rules below are made to be checked b
 
 | Round | Beacon round | Named in | Drawn by run | Result |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | 6698100 (made 2026-12-04 08:47:00 UTC) | the commit that adds this row, pushed before that time | | |
+| 1 | 6698100 (made 2026-12-04 08:47:00 UTC) | [`0f42229`](https://github.com/hyeonsang010716/OpenDocKit/commit/0f42229928f53873d85556af34f5ba08aaf36b85), pushed 08:00 UTC | [47300612114](https://github.com/hyeonsang010716/OpenDocKit/actions/runs/47300612114), from `0eb1ec6` | [section 3 of the report](README.md#a-round-nobody-could-prepare-for); [`fresh-round.json`](results/fresh-round.json), [`fresh-scores.json`](results/fresh-scores.json) |

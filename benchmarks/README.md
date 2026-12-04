@@ -5,7 +5,7 @@ reports what came out, including the places where OpenDocKit is not the best cho
 
 > **Read this first.** OpenDocKit's maintainers wrote this benchmark, so treat it as you would any vendor's. Sections 1
 > and 2 use documents and checks we made. Sections 3 and 4 use a PDF benchmark we did not make, and sections 5 and 6 use
-> other projects' test files. A program does the scoring and the results are saved in [`results/`](results/).
+> other projects' test files. Section 3 ends with a round of documents drawn by a public random number after every tool was released. A program does the scoring and the results are saved in [`results/`](results/).
 > Everything needed to rerun it on a free GitHub runner is in this folder. If a check is unfair to a tool, or a tool
 > was set up badly, please open an issue and we will fix the benchmark.
 
@@ -24,6 +24,10 @@ reports what came out, including the places where OpenDocKit is not the best cho
   OpenDocKit loses is tables (0.831 against 0.981, 0.925 and 0.921). The documents
   and their answers are public: kordoc and DocVortex were developed with them at hand, and OpenDocKit keeps them as a
   regression gate (section 3).
+- **PDF, on documents nobody could prepare for.** 303 PDFs of the public web, drawn by a public
+  random number after every tool was released, with answers from the documents' own tags and every tool given the
+  file without them: kordoc 0.806, Docling 0.804, OpenDocKit 0.804, DocVortex 0.787, Kreuzberg 0.689, Unstructured 0.664, MarkItDown 0.646.
+  Behind OpenDocKit by more than chance: DocVortex, Kreuzberg, Unstructured and MarkItDown; not told apart from it by this sample: kordoc and Docling. Of the 621 documents of the round's two draws, OpenDocKit returned text for every one; no text came from DocVortex for 47, Docling for 27, Unstructured for 3 and kordoc for 1. Section 3 has the rules, the limits and the other tables.
 - **Korean documents.** OpenDocKit and kordoc read HWP and HWPX; the other five do not.
 - **Speed.** Kreuzberg is in a class of its own (7 s for 743 real files). OpenDocKit takes
   212 s, of which 121 s is LibreOffice converting 200 legacy `.doc` and `.ppt` files;
@@ -240,12 +244,13 @@ scorer was checked against the per-document scores the benchmark itself publishe
   40 times, on a machine without a GPU; OpenDocKit stayed under 220 MB.
 - **Three of these scores are not blind tests.** kordoc's
   [changelog](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md) tracks these 200 documents one by
-  one. DocVortex's repository keeps pages of at least 85 of them as test files
+  one. DocVortex's repository keeps at least 85 of them as test files, with the note that their expected results
+  come from the look of the pages and not from the benchmark's answers
   ([`tests/unittest/pdfs/flash_review_20261003`](https://github.com/myhloli/DocVortex/tree/main/tests/unittest/pdfs/flash_review_20261003),
   [`tests/fixtures/benchmark_native_manifest.json`](https://github.com/myhloli/DocVortex/blob/main/tests/fixtures/benchmark_native_manifest.json)).
   OpenDocKit keeps the 200 as a regression gate (no change may lower a mean,
   [`evals/README.md`](../evals/README.md)). All three are likely to score higher here than on PDFs none of them has
-  seen.
+  seen; the round at the end of this section is that test.
 - **Half of them OpenDocKit only runs.** Since November 2026 its rules are written on 100 of the
   documents and the other 100 are scored but never read
   ([`evals/pdf_benchmark_holdout.txt`](../evals/pdf_benchmark_holdout.txt); before that, all 200 were open). On that
@@ -257,6 +262,77 @@ scorer was checked against the per-document scores the benchmark itself publishe
   published figures are in its README; the scores here are from this run only, with each tool's current version.
 - OpenDocKit ran with page markers and image placeholders switched off, as in its own scorecard: they are marks it
   adds, not text of the document ([`adapters.py`](adapters.py)).
+
+### A round nobody could prepare for
+
+The 200 PDFs of section 3 and their answers are public, and a converter can be developed against them until it scores
+well there. So we drew documents that did not exist as a test set when any of these tools was released:
+round 6,698,100 of the drand beacon, named in [`ROUNDS.md`](ROUNDS.md) before the beacon reached it. The number orders 8,410,703 PDFs of the public web (Common Crawl, 2021, as kept by
+Digital Corpora); nobody chose it and nobody chose the documents ([`fresh_draw.py`](fresh_draw.py)).
+
+The answers are not ours either. 2,049,985 of those PDFs were exported with tags by Word, Excel, PowerPoint, Publisher
+or LibreOffice: the file itself says which lines the author made headings and which cells form a table.
+Poppler's `pdfinfo` (version 26.01.0) reads those tags into a reference ([`fresh_truth.py`](fresh_truth.py)), no converter takes part, and a
+reference is used only when checks that look at no converter's output pass. Every tool was then given the PDF with the
+tags and the outline taken out ([`fresh_strip.py`](fresh_strip.py)) and scored exactly as in section 3. 119
+documents have a table and 100 have headings. In brackets: the range the mean stays in when the documents are
+drawn again from the same sample 2,000 times (95%).
+
+| 321 documents | kordoc | OpenDocKit | Docling | DocVortex | Kreuzberg | Unstructured | MarkItDown |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Overall | 0.803 (0.780–0.826) | 0.800 (0.777–0.823) | 0.787 (0.763–0.811) | 0.753 (0.725–0.781) | 0.685 (0.655–0.716) | 0.660 (0.630–0.690) | 0.646 (0.617–0.675) |
+| Reading order (NID) | 0.916 (0.901–0.929) | 0.923 (0.909–0.937) | 0.902 (0.883–0.919) | 0.879 (0.853–0.901) | 0.907 (0.891–0.922) | 0.891 (0.872–0.909) | 0.890 (0.873–0.906) |
+| Tables (TEDS) | 0.632 (0.561–0.702) | 0.572 (0.497–0.646) | 0.567 (0.497–0.642) | 0.522 (0.439–0.604) | 0.011 (0.001–0.026) | 0.000 (0.000–0.000) | 0.126 (0.093–0.161) |
+| Headings (MHS) | 0.434 (0.374–0.496) | 0.439 (0.382–0.496) | 0.474 (0.416–0.532) | 0.415 (0.358–0.474) | 0.326 (0.275–0.383) | 0.233 (0.196–0.274) | 0.001 (0.000–0.004) |
+| Documents it gave no text for | 0 | 0 | 5 | 13 | 0 | 0 | 0 |
+
+A document a tool gave no text for counts as an empty text above. On the documents every tool gave text for:
+
+| 303 documents every tool gave text for | kordoc | OpenDocKit | Docling | DocVortex | Kreuzberg | Unstructured | MarkItDown |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Overall | 0.806 (0.783–0.830) | 0.804 (0.781–0.827) | 0.804 (0.783–0.826) | 0.787 (0.764–0.811) | 0.689 (0.659–0.719) | 0.664 (0.633–0.694) | 0.646 (0.618–0.676) |
+| Reading order (NID) | 0.922 (0.908–0.935) | 0.929 (0.916–0.941) | 0.921 (0.909–0.934) | 0.917 (0.905–0.930) | 0.913 (0.897–0.928) | 0.897 (0.879–0.914) | 0.895 (0.879–0.911) |
+| Tables (TEDS) | 0.636 (0.563–0.704) | 0.580 (0.504–0.657) | 0.588 (0.515–0.660) | 0.553 (0.472–0.630) | 0.011 (0.001–0.028) | 0.000 (0.000–0.000) | 0.123 (0.087–0.159) |
+| Headings (MHS) | 0.435 (0.374–0.498) | 0.439 (0.381–0.499) | 0.487 (0.428–0.547) | 0.421 (0.362–0.480) | 0.330 (0.275–0.388) | 0.237 (0.197–0.280) | 0.001 (0.000–0.004) |
+
+| Difference to OpenDocKit, same documents | kordoc | Docling | DocVortex | Kreuzberg | Unstructured | MarkItDown |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Overall | +0.003 (-0.016 to +0.021) | +0.000 (-0.014 to +0.014) | **-0.017 (-0.031 to -0.001)** | **-0.115 (-0.141 to -0.091)** | **-0.140 (-0.166 to -0.116)** | **-0.157 (-0.181 to -0.135)** |
+| Reading order (NID) | -0.007 (-0.015 to +0.001) | -0.007 (-0.017 to +0.002) | **-0.012 (-0.020 to -0.004)** | **-0.015 (-0.030 to -0.001)** | **-0.032 (-0.047 to -0.018)** | **-0.034 (-0.046 to -0.021)** |
+| Tables (TEDS) | +0.056 (-0.028 to +0.138) | +0.008 (-0.049 to +0.067) | -0.028 (-0.097 to +0.042) | **-0.569 (-0.644 to -0.490)** | **-0.580 (-0.655 to -0.500)** | **-0.458 (-0.531 to -0.383)** |
+| Headings (MHS) | -0.005 (-0.052 to +0.042) | **+0.047 (+0.001 to +0.099)** | -0.018 (-0.063 to +0.026) | **-0.109 (-0.168 to -0.053)** | **-0.202 (-0.252 to -0.153)** | **-0.438 (-0.496 to -0.379)** |
+
+A difference in bold is one the sample is large enough to show; the others may be chance.
+
+**Words.** A second draw takes PDFs of any kind and asks how many of the words `pdftotext` reads on the pages are in
+each tool's output:
+
+| 300 PDFs of any kind | kordoc | OpenDocKit | MarkItDown | Unstructured | Kreuzberg | Docling | DocVortex |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Words of the page in the output | 0.953 (0.940–0.965) | 0.952 (0.937–0.965) | 0.950 (0.932–0.966) | 0.937 (0.916–0.957) | 0.918 (0.900–0.934) | 0.852 (0.818–0.883) | 0.821 (0.785–0.856) |
+| The same, on the 250 every tool gave text for | 0.962 (0.952–0.971) | 0.965 (0.955–0.974) | 0.967 (0.955–0.978) | 0.969 (0.955–0.980) | 0.927 (0.910–0.942) | 0.934 (0.915–0.951) | 0.927 (0.908–0.944) |
+| Documents it gave no text for | 1 | 0 | 0 | 3 | 0 | 22 | 34 |
+
+**The same tools on the public set and on the fresh round:**
+
+|  | kordoc | DocVortex | Docling | OpenDocKit | Unstructured | Kreuzberg | MarkItDown |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| The 200 public PDFs (section 3) | 0.965 | 0.907 | 0.892 | 0.891 | 0.697 | 0.689 | 0.589 |
+| Rank there | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| The fresh round | 0.803 | 0.753 | 0.787 | 0.800 | 0.660 | 0.685 | 0.646 |
+| Rank here | 1 | 4 | 3 | 2 | 6 | 5 | 7 |
+| Against OpenDocKit on the public PDFs | +0.074 | +0.016 | +0.000 | · | -0.195 | -0.202 | -0.303 |
+| Against OpenDocKit on the fresh round | +0.003 | -0.047 | -0.012 | · | -0.140 | -0.115 | -0.154 |
+
+![The public PDF benchmark and a round nobody could prepare for](charts/fresh-round.svg)
+
+The last two rows are what the round is for. A lead that comes from having had the public documents has no reason to
+hold on documents nobody had. The two sets are also different kinds of document: the public one has more ruled and
+hard tables, where a model helps, and the round is office documents. A lead that shrinks is therefore not proof that a
+tool was fitted, and a lead that holds is not proof that it was not; the round says who reads unseen office PDFs
+best, and only that. [`ROUNDS.md`](ROUNDS.md) has the rules and says plainly what a round cannot show: the references
+are the author's styles, not the look of the page; there are no scans and few merged cells; and OpenDocKit's
+maintainers wrote it.
 
 ## 4. The same documents in five more formats
 

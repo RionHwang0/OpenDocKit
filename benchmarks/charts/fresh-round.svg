@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 396" width="760" height="396" role="img" aria-label="The public PDF benchmark and a round nobody could prepare for">
+<style>
+  .surface { fill: #fcfcfb; } .title { fill: #0b0b0b; font-weight: 600; } .label { fill: #0b0b0b; }
+  .note, .tick { fill: #52514e; } .axis { stroke: #d8d7d2; } .bar { fill: #9a9993; } .bar.us { fill: #2a78d6; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #1a1a19; } .title, .label { fill: #f0efec; } .note, .tick { fill: #c3c2b7; }
+    .axis { stroke: #3a3a37; } .bar { fill: #7d7c76; } .bar.us { fill: #3987e5; }
+  }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; }
+</style>
+<rect class="surface" width="760" height="396" rx="8"/>
+<text class="title" x="24" y="32" font-size="16">The public PDF benchmark and a round nobody could prepare for</text>
+<text class="tick" x="150.0" y="68" font-size="13">PUBLIC 200</text>
+<line class="axis" x1="150.0" y1="78" x2="150.0" y2="344"/>
+<text class="tick" x="443.0" y="68" font-size="13">FRESH ROUND</text>
+<line class="axis" x1="443.0" y1="78" x2="443.0" y2="344"/>
+<text class="label" x="138" y="102" text-anchor="end">kordoc</text>
+<path class="bar" d="M150.0,86 h52.0 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-52.0 z"/>
+<text class="label" x="212.0" y="102" font-size="13">0.96</text>
+<path class="bar" d="M443.0,86 h42.6 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-42.6 z"/>
+<text class="label" x="495.6" y="102" font-size="13">0.80</text>
+<text class="label" x="138" y="140" text-anchor="end" font-weight="600">OpenDocKit</text>
+<path class="bar us" d="M150.0,124 h47.7 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-47.7 z"/>
+<text class="label" x="207.7" y="140" font-size="13">0.89</text>
+<path class="bar us" d="M443.0,124 h42.4 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-42.4 z"/>
+<text class="label" x="495.4" y="140" font-size="13">0.80</text>
+<text class="label" x="138" y="178" text-anchor="end">Docling</text>
+<path class="bar" d="M150.0,162 h47.7 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-47.7 z"/>
+<text class="label" x="207.7" y="178" font-size="13">0.89</text>
+<path class="bar" d="M443.0,162 h41.7 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-41.7 z"/>
+<text class="label" x="494.7" y="178" font-size="13">0.79</text>
+<text class="label" x="138" y="216" text-anchor="end">DocVortex</text>
+<path class="bar" d="M150.0,200 h48.6 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-48.6 z"/>
+<text class="label" x="208.6" y="216" font-size="13">0.91</text>
+<path class="bar" d="M443.0,200 h39.7 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-39.7 z"/>
+<text class="label" x="492.7" y="216" font-size="13">0.75</text>
+<text class="label" x="138" y="254" text-anchor="end">Kreuzberg</text>
+<path class="bar" d="M150.0,238 h36.0 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-36.0 z"/>
+<text class="label" x="196.0" y="254" font-size="13">0.69</text>
+<path class="bar" d="M443.0,238 h35.7 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-35.7 z"/>
+<text class="label" x="488.7" y="254" font-size="13">0.69</text>
+<text class="label" x="138" y="292" text-anchor="end">Unstructured</text>
+<path class="bar" d="M150.0,276 h36.4 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-36.4 z"/>
+<text class="label" x="196.4" y="292" font-size="13">0.70</text>
+<path class="bar" d="M443.0,276 h34.3 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-34.3 z"/>
+<text class="label" x="487.3" y="292" font-size="13">0.66</text>
+<text class="label" x="138" y="330" text-anchor="end">MarkItDown</text>
+<path class="bar" d="M150.0,314 h30.1 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-30.1 z"/>
+<text class="label" x="190.1" y="330" font-size="13">0.59</text>
+<path class="bar" d="M443.0,314 h33.5 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-33.5 z"/>
+<text class="label" x="486.5" y="330" font-size="13">0.65</text>
+<text class="note" x="24" y="380" font-size="12">Fresh round: 321 PDFs drawn by a public random number. Tool versions and method: benchmarks/README.md</text>
+</svg>

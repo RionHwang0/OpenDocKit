@@ -290,7 +290,7 @@ opendockit-open-webui --host 0.0.0.0     # then in Open WebUI: Documents → Ext
 
 ## 다른 도구와의 비교
 
-변환기 여섯 개에 같은 파일을 주고, 표준 GitHub 러너 한 대에서 돌렸습니다. 4코어, GPU 없음, API 키 없음.
+변환기 일곱 개에 같은 파일을 주고, 표준 GitHub 러너 한 대에서 돌렸습니다. 4코어, GPU 없음, API 키 없음.
 측정 방법과 모든 원본 결과, 다시 돌리는 방법은 [전체 보고서](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/README.md)에 있습니다.
 
 <p align="center">
@@ -302,45 +302,67 @@ opendockit-open-webui --host 0.0.0.0     # then in Open WebUI: Documents → Ext
 정답으로 채점했습니다. OpenDocKit은 다섯 형식 모두 0.99입니다. 다른 도구는 모두 한 형식을 아예 읽지 못하거나 한
 형식에서 0.95 아래로 떨어집니다.
 
-|  | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **범위** | | | | | | |
-| 읽는 형식 수, 31개 중 | **26** | 19 | 22 | 24 | 22 | 11 |
-| HWP와 HWPX | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| **품질** | | | | | | |
-| 0.95 이상인 형식 수, 위 5개 중 | **5** | 2 | 3 | 4 | 4 | 1 |
-| 통과한 구조 검사, 49개 중 (우리가 만든 검사) | **49** | 31 | 29 | 12 | 37 | 22 |
-| 실제 HWPX 파일 49개에서 빠뜨린 단어 | **40** | 못 읽음 | 못 읽음 | 못 읽음 | 못 읽음 | 915 |
-| PDF 벤치마크 점수, 200개 (우리가 만들지 않음) | 0.889 | 0.589 | 0.689 | 0.697 | 0.892 | **0.965** |
-| **비용** | | | | | | |
-| 그 PDF에 모델을 돌렸는가 | 아니오 | 아니오 | 아니오 | 아니오 | 예 | 예 |
-| 그 PDF 200개에 걸린 초 | 36 | 33 | **4** | 52 | 1,063 | 387 |
-| 그때의 최대 메모리, MB | 221 | 310 | **80** | 2,129 | 3,184 | 1,235 |
-| 설치 크기, MB | **104** | 337 | 5,792 | 6,752 | 5,989 | 670 |
+|  | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc | DocVortex |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **범위** | | | | | | | |
+| 읽는 형식 수, 31개 중 | **26** | 19 | 22 | 24 | 22 | 11 | 16 |
+| HWP와 HWPX | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **품질** | | | | | | | |
+| 0.95 이상인 형식 수, 위 5개 중 | **5** | 2 | 3 | 4 | 4 | 1 | 4 |
+| 통과한 구조 검사, 49개 중 (우리가 만든 검사) | **49** | 31 | 29 | 12 | 37 | 22 | 35 |
+| 실제 HWPX 파일 49개에서 빠뜨린 단어 | **40** | 못 읽음 | 못 읽음 | 못 읽음 | 못 읽음 | 915 | 못 읽음 |
+| 아무도 준비할 수 없었던 PDF, 303개 | 0.804 | 0.646 | 0.689 | 0.664 | 0.804 | **0.806** | 0.787 |
+| 공개 PDF 벤치마크, 200개 | 0.891 | 0.589 | 0.689 | 0.697 | 0.892 | **0.965** | 0.907 |
+| **비용** | | | | | | | |
+| 그 PDF에 모델을 돌렸는가 | 아니오 | 아니오 | 아니오 | 아니오 | 예 | 예 | 아니오 |
+| 공개 PDF 200개에 걸린 초 | 35 | 50 | **4** | 56 | 1,402 | 850 | 30 |
+| 그때의 최대 메모리, MB | 220 | 309 | **79** | 2,129 | 3,029 | 1,242 | 167 |
+| 설치 크기, MB | **105** | 337 | 5,792 | 6,763 | 6,000 | 670 | 259 |
+
+### 미리 공부할 수 없는 시험
+
+공개 벤치마크는 문서와 정답이 모두 공개되어 있습니다. 거기에 맞춰 다듬은 변환기는 그 벤치마크에서만 점수가 높고,
+사용자가 실제로 넣는 파일에서는 그만큼 나오지 않습니다. 그래서 준비할 수 없는 라운드를 돌렸습니다. 공개 웹 수집본의 PDF
+8,410,703개 가운데 303개를, 생기기 전에 번호부터 등록해 둔 난수로 뽑았습니다. 정답은 문서 자체의 태그에서 가져왔고,
+모든 도구에는 태그를 뺀 파일을 주었습니다. [규칙과 모든 라운드](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/ROUNDS.md)는 공개되어 있습니다.
+
+<p align="center">
+  <img alt="공개 PDF 벤치마크와 새 라운드의 종합 점수: kordoc 0.96과 0.80, OpenDocKit 0.89와 0.80, Docling 0.89와 0.79, DocVortex 0.91과 0.75"
+       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/fresh-round.svg" width="720">
+</p>
+
+- **모델 없이, 최상위와 같은 수준.** kordoc 0.806, OpenDocKit 0.804, Docling 0.804. 이 표본으로는 셋을 가를 수
+  없습니다. kordoc과 Docling은 모델을 돌립니다. 공개 PDF 200개에 둘은 850초와 1,402초, OpenDocKit은 35초가 걸렸습니다.
+- **공개 벤치마크의 우위는 여기서 이어지지 않습니다.** 공개 벤치마크에서는 kordoc이 OpenDocKit보다 0.074, DocVortex가
+  0.016 높습니다. 새 라운드에서는 kordoc이 같은 수준이고 DocVortex는 0.017 낮습니다. 두 도구 모두 공개 문서를 곁에 두고
+  개발되었습니다([kordoc](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md),
+  [DocVortex](https://github.com/myhloli/DocVortex/tree/main/tests/unittest/pdfs/flash_review_20261003)).
+- **한 번도 빈손으로 돌아오지 않았습니다.** 라운드는 두 번의 추첨으로 뽑은 문서 621개입니다. OpenDocKit은 전부 텍스트를
+  돌려주었고, DocVortex는 47개, Docling은 27개에서 아무것도 돌려주지 못했습니다.
+
+이 라운드의 문서는 태그와 함께 저장된 오피스 문서입니다. 스캔은 없고 병합된 칸도 드뭅니다. 라운드가 보여 주지 못하는 것은 보고서에 적었습니다.
+
+### 그 밖의 결과
 
 - **구조가 남습니다.** "병합된 칸이 자기 행에 붙어 있는가" 같은 검사 49개를 OpenDocKit은 모두 통과합니다. 다음 도구는
   37개입니다. 이 검사는 우리가 만들었고, 그것이 무엇을 뜻하는지는 보고서에 적었습니다.
-- **모델 없이, 모델을 돌리는 도구와 같은 수준의 PDF.** 우리가 만들지 않은 벤치마크인 opendataloader-bench의 PDF
-  200개에서 OpenDocKit은 0.889, Docling은 0.892입니다. OpenDocKit은 36초와 221 MB, Docling은 1,063초와 3,184 MB가
-  듭니다. 모델을 돌리지 않은 나머지 도구 중 가장 높은 점수는 0.697입니다.
 - **Word와 LibreOffice로 만든 PDF에서 앞섭니다.** 두 프로그램은 PDF를 저장할 때 제목과 표를 태그로 함께 적고,
-  OpenDocKit은 그 태그를 읽습니다. 같은 문서 200개를 태그 있는 PDF로 저장하면 OpenDocKit 0.976, kordoc 0.931,
-  Docling 0.916입니다. 태그를 빼면 셋이 비슷합니다(0.929, 0.931, 0.916).
+  OpenDocKit은 그 태그를 읽습니다. 같은 문서 200개를 태그 있는 PDF로 저장하면 OpenDocKit 0.979, DocVortex 0.969,
+  kordoc 0.931, Docling 0.916입니다.
 - **한국어 문서도, 나머지 형식도.** HWP와 HWPX를 읽는 도구는 OpenDocKit과 kordoc뿐입니다. 실제 HWPX 파일 49개의 단어
   32,166개 중 OpenDocKit은 40개, kordoc은 915개를 빠뜨립니다. 읽는 형식은 OpenDocKit 26개, kordoc 11개입니다.
 - **모르는 사람이 올린 파일을 위해 만들었습니다.** 퍼저가 찾은 파일과 공격용 파일 113개에서 한 번도 죽거나 멈추지
   않았고, 가장 큰 프로세스가 97 MB였습니다. 그 파일 중 하나는 다른 도구 2개를 6 GB 넘게 밀어 올렸습니다.
-- **104 MB, 모델 없음, GPU 없음.** 다른 도구의 설치 크기는 337 MB에서 6,752 MB입니다.
-- **뒤지는 곳.** PDF 벤치마크에서는 kordoc이 가장 높습니다(0.965). kordoc은 OCR 모델을 돌리고, 그 200개 파일은 kordoc
-  [자체 회귀 테스트 문서](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md)에 들어 있습니다. OpenDocKit은 그중 100개로만 규칙을 만들고 나머지 100개는 돌리기만
-  합니다. 표가 OpenDocKit의 가장 약한 PDF 점수입니다(0.803, kordoc 0.981). OCR이 없어서 스캔과 이미지는 직접 연결하는
-  비전 모델(OpenAI, Claude, Gemini)이 필요합니다. Kreuzberg가 훨씬 빠르고, DOCX와 ODT는 Unstructured가 0.996으로 OpenDocKit의 0.992보다 높으며,
-  옛 `.doc`와 `.ppt`의 그림은 LibreOffice가 있어야 읽습니다.
+- **105 MB, 모델 없음, GPU 없음.** 다른 도구의 설치 크기는 259 MB에서 6,763 MB입니다.
+- **뒤지는 곳.** 공개 PDF 벤치마크에서는 kordoc과 DocVortex가 앞섭니다(0.965와 0.907, OpenDocKit 0.891). 거기서
+  OpenDocKit의 가장 약한 점수는 표입니다(0.831, kordoc 0.981). OCR이 없어서 스캔과 이미지는 직접 연결하는 비전
+  모델(OpenAI, Claude, Gemini)이 필요합니다. Kreuzberg가 훨씬 빠르고, DOCX와 ODT는 Unstructured가 0.996으로 OpenDocKit의
+  0.992보다 높으며, 옛 `.doc`와 `.ppt`의 그림은 LibreOffice가 있어야 읽습니다.
 
 <p align="center">
-  <img alt="통과한 구조 검사: OpenDocKit 49개 중 49, Docling 37, MarkItDown 31, Kreuzberg 29, kordoc 22, Unstructured 12"
+  <img alt="통과한 구조 검사: OpenDocKit 49개 중 49, Docling 37, DocVortex 35, MarkItDown 31, Kreuzberg 29, kordoc 22, Unstructured 12"
        src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/structure-checks.svg" width="720">
-  <img alt="PDF 200개 변환에 걸린 초: Kreuzberg 4, MarkItDown 33, OpenDocKit 36, Unstructured 52, kordoc 387, Docling 1,063"
+  <img alt="PDF 200개 변환에 걸린 초: Kreuzberg 4, DocVortex 30, OpenDocKit 35, MarkItDown 50, Unstructured 56, kordoc 850, Docling 1,402"
        src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/pdf-time.svg" width="720">
 </p>
 

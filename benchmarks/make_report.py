@@ -426,10 +426,17 @@ def fresh_summary(tools: list[str]) -> str:
              f"ahead of it by more than chance: {join(ahead)}" if ahead else "",
              f"not told apart from it by this sample: {join(level)}" if level else ""]
     verdict = "; ".join(part for part in parts if part)
+    kept = scores["words"]
+    drawn = structure["opendockit"]["means"]["overall"]["documents"] + kept["opendockit"]["means"]["words"]["documents"]
+    silent = {tool: len(structure[tool]["no_text"]) + len(kept[tool]["no_text"]) for tool in ran}
+    refused = sorted((tool for tool in ran if silent[tool]), key=lambda tool: -silent[tool])
+    silence = (f" Of the {drawn} documents of the round's two draws, OpenDocKit returned text for "
+               + ("every one" if not silent["opendockit"] else f"all but {silent['opendockit']}")
+               + (f"; no text came from {join([f'{NAMES[tool]} for {silent[tool]}' for tool in refused if tool != 'opendockit'])}." if refused else "."))
     return (f"- **PDF, on documents nobody could prepare for.** {scores['structure_read_by_all']} PDFs of the public web, drawn by a public\n"
             f"  random number after every tool was released, with answers from the documents' own tags and every tool given the\n"
             f"  file without them: {', '.join(NAMES[tool] + ' ' + format(structure[tool]['means_read_by_all']['overall']['mean'], '.3f') for tool in order)}.\n"
-            f"  {verdict[:1].upper() + verdict[1:]}. Section 3 has the rules, the limits and the other tables.\n")
+            f"  {verdict[:1].upper() + verdict[1:]}.{silence} Section 3 has the rules, the limits and the other tables.\n")
 
 
 def join(names: list[str]) -> str:
@@ -646,7 +653,8 @@ scorer was checked against the per-document scores the benchmark itself publishe
   {pdf_docling_times} times, on a machine without a GPU; OpenDocKit stayed under {pdf_us_memory} MB.
 - **Three of these scores are not blind tests.** kordoc's
   [changelog](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md) tracks these 200 documents one by
-  one. DocVortex's repository keeps pages of at least 85 of them as test files
+  one. DocVortex's repository keeps at least 85 of them as test files, with the note that their expected results
+  come from the look of the pages and not from the benchmark's answers
   ([`tests/unittest/pdfs/flash_review_20261003`](https://github.com/myhloli/DocVortex/tree/main/tests/unittest/pdfs/flash_review_20261003),
   [`tests/fixtures/benchmark_native_manifest.json`](https://github.com/myhloli/DocVortex/blob/main/tests/fixtures/benchmark_native_manifest.json)).
   OpenDocKit keeps the 200 as a regression gate (no change may lower a mean,
