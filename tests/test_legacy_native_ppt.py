@@ -6,7 +6,7 @@ import pytest
 
 from opendockit import ConvertOptions, convert
 from opendockit.exceptions import EncryptedDocumentError, UnsupportedFormatError
-from opendockit.extractors import legacy
+from opendockit.extractors import _ppt_binary, legacy
 from opendockit.extractors._ppt_binary import read_ppt
 from tests.builder import ole_container, ole_file, ppt_bytes
 
@@ -356,3 +356,81 @@ class TestPowerPoint95:
         assert "\uc62c\ud574\uc758 \ubaa9\ud45c\ub294" in result.text
         assert result.warnings == [legacy.NATIVE_PPT95_WARNING]
         assert len(garbled.warnings) == 2 and garbled.warnings[0] == legacy.NATIVE_PPT95_WARNING
+
+
+class TestSymbolFonts:
+    """The characters of a symbol font, kept as U+F020 to U+F0FF, were left out or written as the box of another font:
+    42 of 207 public presentations lost a Greek letter, an arrow or a sign."""
+
+    _FONTS = ["Arial", "Symbol", "Wingdings", "Wingdings 3"]
+
+    def _deck(self, text, runs, **more):
+        return ppt_bytes([("T", [(4, text)], None)], fonts=self._FONTS, styles={text: runs}, **more)
+
+    def test_the_font_named_for_symbols_says_what_the_character_is(self):
+        text = "290 \uf06dm \uf0ae 3 \uf0e0 end"
+        deck = self._deck(text, [(4, 0, None), (1, 0, 1), (2, 0, None), (1, None, 1), (3, 0, None), (1, 0, 2), (5, 0, None)])
+
+        assert "290 \u03bcm \u2192 3 \u2192 end" in convert(deck, "a.ppt").text
+
+    def test_the_text_kept_in_the_list_of_slides_too(self):
+        text = "290 \uf06dm"
+        deck = self._deck(text, [(4, 0, None), (1, 0, 1), (2, 0, None)], outline=True)
+
+        assert "290 \u03bcm" in convert(deck, "a.ppt").text
+
+    def test_plain_letters_written_in_symbol_are_the_letters_they_show(self):
+        # `p/K` with its first letter in Symbol reads pi/K, as on the slide
+        deck = self._deck("p/K and p", [(1, 1, None), (9, 0, None)])
+
+        assert "\u03c0/K and p" in convert(deck, "a.ppt").text
+
+    def test_each_symbol_font_is_read_by_its_own_table(self):
+        # one number is a box in Wingdings and an arrow in Wingdings 3: main wrote the box for every font
+        deck = self._deck("a \uf06e b", [(2, 0, None), (1, 0, 3), (3, 0, None)])
+
+        assert "a \u2194 b" in convert(deck, "a.ppt").text
+
+    @pytest.mark.parametrize("runs", [
+        [(3, 0, None), (1, 0, 1), (9, 0, None)],  # the runs count more characters than the text has
+        [(3, 0, None), (1, 0, 1)],  # or fewer
+        struct.pack("<IHI", 7, 0, 0) + struct.pack("<II", 7, 0x800000),  # the record ends before the font it promises
+        struct.pack("<IHI", 7, 0, 0x100000) + struct.pack("<H", 60000),  # tab stops beyond the record
+        b"",
+    ])
+    def test_a_record_that_does_not_count_the_text_changes_nothing(self, runs):
+        text = "290 \uf06dm"
+        plain = convert(ppt_bytes([("T", [(4, text)], None)], fonts=self._FONTS), "a.ppt").text
+
+        assert convert(self._deck(text, runs), "a.ppt").text == plain
+
+    def test_a_font_the_document_does_not_name_changes_nothing(self):
+        text = "290 \uf06dm"
+        plain = convert(ppt_bytes([("T", [(4, text)], None)]), "a.ppt").text
+        deck = ppt_bytes([("T", [(4, text)], None)], styles={text: [(4, 0, None), (1, 0, 1), (2, 0, None)]})
+
+        assert convert(deck, "a.ppt").text == plain
+
+    def test_many_fonts_named_symbol_do_not_have_each_record_searched_for_each(self):
+        # the review: 2,000 fonts of that name and a record of 20 MB took 8 seconds
+        document, current_user = ppt_bytes([("T", [(4, "abc")], None)], fonts=["Symbol"] * 2000, styles={"abc": bytes(100)},
+                                           streams=True)
+        reader_fonts = []
+        original = _ppt_binary._Records._with_symbols
+
+        def spy(self, text, start, end):
+            result = original(self, text, start, end)
+            reader_fonts.append(len(self._symbol))
+            return result
+
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(_ppt_binary._Records, "_with_symbols", spy)
+            read_ppt(document, current_user)
+
+        assert reader_fonts and max(reader_fonts) <= 4
+
+    def test_runs_of_no_characters_are_not_kept(self):
+        empty = struct.pack("<II", 0, 0) * 1000
+        record = struct.pack("<IHI", 7, 0, 0) + empty + struct.pack("<IIH", 7, 0x10000, 1)
+
+        assert _ppt_binary._fonts_of_characters(record, 0, len(record), 6) == [(7, 1, 1)]
