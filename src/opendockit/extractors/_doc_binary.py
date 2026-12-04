@@ -264,42 +264,55 @@ _TYPED_MARK_MAX = 10
 
 def _with_typed_note_marks(characters: str, table: bytes, refs: tuple[int, int], texts: tuple[int, int], story_at: int,
                            story_length: int, text_end: int) -> str:
-    """The text with each note mark typed by the author (`*`, `**`, `a)`: a reference whose FRD is 0) made the mark
-    of an automatic number, in the main text and before its note: the first character U+0002, the others a mark that
-    is not written. Nothing else moves, so every position stays what the file says.
+    """The text with each note mark typed by the author (`*`: a reference whose FRD is 0) made the mark of an
+    automatic number, in the main text and before its note. Nothing moves, so every position stays what the file says.
 
     Only the automatic mark was known: a brief with seven notes marked `*` lost all of them, 527 words, and kept the
-    stars in its text. The mark is what the main text at the reference and the note have in common at their start.
+    stars in its text. The mark is the one character at the reference, when the note starts with it: what a mark of
+    several characters looks like in a file is known from one real note only (`**`, the reference at its second
+    star), so only a sign repeated before the reference and at the start of the note is taken with it; a mark of
+    letters could not be told from the words around it (`*See` before `also`), and its first character alone is taken.
     Pinned by: test_legacy_native.py::TestWhatTheReviewFound::test_notes_with_a_mark_typed_by_the_author"""
     at, length = refs
     count = min((length - 4) // 6, _PIECES_MAX) if length >= 10 and at + length <= len(table) else 0
     if not count:
         return characters
-    flags = struct.unpack_from(f"<{count}H", table, at + 4 * (count + 1))
+    flags = struct.unpack_from(f"<{count}H", table, at + 4 * ((length - 4) // 6 + 1))
     if all(flags):
         return characters
     cps = struct.unpack_from(f"<{count}I", table, at)
     at, length = texts
     known = min(length // 4, _PIECES_MAX) if length >= 8 and at + length <= len(table) else 0
     note_cps = struct.unpack_from(f"<{known}I", table, at) if known else ()
-    changed: list[str] | None = None
+    text_end = min(text_end, len(characters))
+    story_end = min(story_at + story_length, len(characters))
+    marks: dict[int, str] = {}  # place → the mark that stands there instead
     for index, (cp, flag) in enumerate(zip(cps, flags, strict=True)):
-        if flag or index >= len(note_cps) or not 0 <= cp < text_end or not 0 <= note_cps[index] < story_length:
+        if flag or index >= len(note_cps) or not 0 <= cp < text_end:
             continue
         note_at = story_at + note_cps[index]
-        size = 0
-        while (size < _TYPED_MARK_MAX and cp + size < text_end and note_at + size < story_at + story_length
-               and characters[cp + size] == characters[note_at + size] and characters[cp + size] > " "):
-            size += 1
-        if not size:
+        if not story_at <= note_at < story_end:
             continue
-        if changed is None:
-            changed = list(characters)
-        for start in (cp, note_at):
-            changed[start] = "\x02"
-            for place in range(start + 1, start + size):
-                changed[place] = "\x01"
-    return characters if changed is None else "".join(changed)
+        sign = characters[cp]
+        if sign <= " " or characters[note_at] != sign or cp in marks or note_at in marks:
+            continue
+        size = 1
+        if not sign.isalnum():
+            while (size < _TYPED_MARK_MAX and cp - size >= 0 and note_at + size < story_end
+                   and characters[cp - size] == sign and characters[note_at + size] == sign and cp - size not in marks):
+                size += 1
+        marks[cp] = marks[note_at] = "\x02"
+        for step in range(1, size):
+            marks[cp - step] = marks[note_at + step] = "\x01"
+    if not marks:
+        return characters
+    pieces, last = [], 0
+    for place in sorted(marks):
+        pieces.append(characters[last:place])
+        pieces.append(marks[place])
+        last = place + 1
+    pieces.append(characters[last:])
+    return "".join(pieces)
 
 
 def _note_texts(table: bytes, plc: tuple[int, int], story: str, links: bool = True, looks: "_Looks | None" = None,

@@ -110,15 +110,39 @@ class TestWhatTheReviewFound:
     def test_notes_with_a_mark_typed_by_the_author(self):
         # a brief with seven notes marked `*` lost all of them and kept the stars in its text
         paragraphs = [("The rule\x02 holds.\x02 A third\x02 point.", 0, "para"), ("After * a star.", 0, "para")]
-        document = doc_bytes(paragraphs, footnotes=("Typed star.", "Automatic.", "Two stars."), note_marks={0: "*", 2: "**"})
+        document = doc_bytes(paragraphs, footnotes=("Typed star.", "Automatic.", "A dagger."), note_marks={0: "*", 2: "\u2020"})
 
-        text = convert(document, "a.doc").text
+        text = convert(document, "a.doc", ConvertOptions(keep_emphasis=False)).text
 
         assert "The rule[^1] holds.[^2] A third[^3] point." in text
         assert "After * a star." in text
         assert "[^1]: Typed star." in text
         assert "[^2]: Automatic." in text
-        assert "[^3]: Two stars." in text
+        assert "[^3]: A dagger." in text
+
+    def test_a_sign_repeated_before_the_reference_is_the_mark_with_it(self):
+        # the one real note marked `**`: the reference is at its second star
+        document = bytearray(doc_bytes([("It matters.*\x02 Next.", 0, "para")], footnotes=("* Two stars.",), note_marks={0: "*"}))
+        at = bytes(document).index(b"* * Two stars.")
+        document[at:at + 14] = b"**  Two stars."
+
+        text = convert(bytes(document), "a.doc").text
+
+        assert "It matters.[^1] Next." in text
+        assert "[^1]: Two stars." in text
+
+    @pytest.mark.parametrize(("mark", "written", "note"), [
+        # only the first character of a mark of letters or of several signs is taken: the rest could be the next word
+        ("*See", "See above.[^1]See also Smith.", "[^1]: See also Jones."),
+        ("1.", "See above.[^1]. also Smith.", "[^1]: . also Jones."),
+    ])
+    def test_a_mark_of_several_characters_loses_only_its_first(self, mark, written, note):
+        document = doc_bytes([("See above.\x02 also Smith.", 0, "para")], footnotes=("also Jones.",), note_marks={0: mark})
+
+        text = convert(document, "a.doc").text
+
+        assert written in text
+        assert note in text
 
     def test_a_typed_mark_that_does_not_stand_before_its_note_is_left(self):
         document = bytearray(doc_bytes([("The rule\x02 holds.", 0, "para")], footnotes=("Typed star.",), note_marks={0: "*"}))
@@ -129,6 +153,14 @@ class TestWhatTheReviewFound:
 
         assert "The rule* holds." in text
         assert "[^" not in text
+
+    def test_a_typed_mark_in_a_file_that_says_it_is_longer_than_it_is(self):
+        # the count of characters the file states was trusted: a damaged file main read was refused
+        document = bytearray(doc_bytes([("The rule\x02 holds.", 0, "para")], footnotes=("Typed star.",), note_marks={0: "*"}))
+        fib = bytes(document).index(b"\xec\xa5\xc1\x00")  # the WordDocument stream in its container
+        struct.pack_into("<i", document, fib + 32 + 2 + 28 + 2 + 3 * 4, 1000)  # ccpText
+
+        assert "The rule" in convert(bytes(document), "a.doc").text
 
     def test_a_character_beyond_the_basic_plane_keeps_the_rows_and_notes_in_place(self):
         """A surrogate pair is two CPs: read as one character, every later place moved by one."""
