@@ -112,6 +112,17 @@ def main() -> None:
     draw("pdf-time.svg", "Seconds to convert those 200 PDFs (shorter is better)", "4 cores, no GPU.",
          taken, lambda tool: f"{taken[tool]:,.0f} s" + (" · with models" if tool in MODELS else ""), lowest=True)
 
+    fresh = ROOT / "results" / "fresh-scores.json"
+    if fresh.exists():
+        structure = json.loads(fresh.read_text())["structure"]
+        ran = [tool for tool in tools if tool in structure]
+        ran.sort(key=lambda tool: -structure[tool]["means"]["overall"]["mean"])
+        documents = structure["opendockit"]["means"]["overall"]["documents"]
+        grid_chart("The public PDF benchmark and a round nobody could prepare for",
+                   f"Fresh round: {documents} PDFs drawn by a public random number. {source}",
+                   ["PUBLIC 200", "FRESH ROUND"],
+                   [(tool, [score[tool], structure[tool]["means"]["overall"]["mean"]]) for tool in ran], charts / "fresh-round.svg")
+
     twins = {name: row for name, row in summary["twins"].items() if not name.startswith("pdf")}
     scores = {tool: [row[tool]["means"]["overall"]["mean"] if row.get(tool, {}).get("read") else None for row in twins.values()] for tool in tools}
     order = sorted(tools, key=lambda tool: -sum(value or 0.0 for value in scores[tool]))

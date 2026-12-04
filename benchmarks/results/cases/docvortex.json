@@ -1,0 +1,280 @@
+{
+ "tool": "docvortex",
+ "version": "0.8.0",
+ "import_seconds": 0.024109618000011324,
+ "wall_seconds": 4.696533659000011,
+ "results": {
+  "analysis.ipynb": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/analysis.ipynb",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: ipynb",
+   "seconds": 0.6850359169999365,
+   "peak_rss_mb": 104.34375,
+   "outcome": "error"
+  },
+  "article.html": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/article.html",
+   "ok": true,
+   "chars": 1009,
+   "seconds": 0.25211338000008254,
+   "peak_rss_mb": 123.12890625,
+   "outcome": "ok"
+  },
+  "branch-sales-cp949.csv": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/branch-sales-cp949.csv",
+   "ok": true,
+   "chars": 245,
+   "seconds": 0.12136608299999807,
+   "peak_rss_mb": 128.7890625,
+   "outcome": "ok"
+  },
+  "dashboard.mht": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/dashboard.mht",
+   "ok": true,
+   "chars": 133,
+   "seconds": 0.008922463999965657,
+   "peak_rss_mb": 128.7890625,
+   "outcome": "ok"
+  },
+  "deck.odp": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/deck.odp",
+   "ok": true,
+   "chars": 859,
+   "seconds": 0.2101927749999959,
+   "peak_rss_mb": 128.7890625,
+   "outcome": "ok"
+  },
+  "deck.pptx": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/deck.pptx",
+   "ok": true,
+   "chars": 750,
+   "seconds": 0.4180350729999418,
+   "peak_rss_mb": 138.12890625,
+   "outcome": "ok"
+  },
+  "fax.tiff": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/fax.tiff",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: tiff",
+   "seconds": 0.007223328999998557,
+   "peak_rss_mb": 141.62890625,
+   "outcome": "error"
+  },
+  "html-table-named.xls": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/html-table-named.xls",
+   "ok": true,
+   "chars": 187,
+   "seconds": 0.008445445999996082,
+   "peak_rss_mb": 141.62890625,
+   "outcome": "ok"
+  },
+  "inventory-2003.xml": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/inventory-2003.xml",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: xml",
+   "seconds": 0.0048213180000402645,
+   "peak_rss_mb": 141.62890625,
+   "outcome": "error"
+  },
+  "invoice.png": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/invoice.png",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: png",
+   "seconds": 0.004852704999962043,
+   "peak_rss_mb": 141.62890625,
+   "outcome": "error"
+  },
+  "legacy-deck.ppt": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-deck.ppt",
+   "ok": true,
+   "chars": 625,
+   "seconds": 0.19442649100005838,
+   "peak_rss_mb": 160.23046875,
+   "outcome": "ok"
+  },
+  "legacy-report.doc": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-report.doc",
+   "ok": true,
+   "chars": 1136,
+   "seconds": 0.050884536000012304,
+   "peak_rss_mb": 160.23046875,
+   "outcome": "ok"
+  },
+  "legacy-sales.xls": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-sales.xls",
+   "ok": true,
+   "chars": 1231,
+   "seconds": 0.01606354500006546,
+   "peak_rss_mb": 160.23046875,
+   "outcome": "ok"
+  },
+  "mailbox.mbox": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/mailbox.mbox",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: eml",
+   "seconds": 0.005056512999999541,
+   "peak_rss_mb": 160.23046875,
+   "outcome": "error"
+  },
+  "meeting.eml": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/meeting.eml",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: eml",
+   "seconds": 0.004801288999942699,
+   "peak_rss_mb": 160.23046875,
+   "outcome": "error"
+  },
+  "notes.txt": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/notes.txt",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: txt",
+   "seconds": 0.004733267999995405,
+   "peak_rss_mb": 160.23046875,
+   "outcome": "error"
+  },
+  "notice-cp949.txt": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/notice-cp949.txt",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: unknown",
+   "seconds": 0.004698236999956862,
+   "peak_rss_mb": 160.23046875,
+   "outcome": "error"
+  },
+  "numbered-outline.hwpx": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/numbered-outline.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.001587202999985493,
+   "peak_rss_mb": 160.23046875,
+   "outcome": "error"
+  },
+  "orders.csv": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/orders.csv",
+   "ok": true,
+   "chars": 112,
+   "seconds": 0.00616855900000246,
+   "peak_rss_mb": 160.23046875,
+   "outcome": "ok"
+  },
+  "receipt.jpg": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/receipt.jpg",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: jpeg",
+   "seconds": 0.004880093999986457,
+   "peak_rss_mb": 160.23046875,
+   "outcome": "error"
+  },
+  "release-notes.epub": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/release-notes.epub",
+   "ok": true,
+   "chars": 477,
+   "seconds": 0.030784796999910213,
+   "peak_rss_mb": 160.23046875,
+   "outcome": "ok"
+  },
+  "release-notes.md": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/release-notes.md",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: markdown",
+   "seconds": 0.00487370500002271,
+   "peak_rss_mb": 160.23046875,
+   "outcome": "error"
+  },
+  "report.docx": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.docx",
+   "ok": true,
+   "chars": 1170,
+   "seconds": 0.38238591300000735,
+   "peak_rss_mb": 167.05859375,
+   "outcome": "ok"
+  },
+  "report.odt": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.odt",
+   "ok": true,
+   "chars": 1151,
+   "seconds": 0.015762794000011127,
+   "peak_rss_mb": 167.80859375,
+   "outcome": "ok"
+  },
+  "report.rtf": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.rtf",
+   "ok": true,
+   "chars": 1136,
+   "seconds": 0.4431012739999005,
+   "peak_rss_mb": 179.93359375,
+   "outcome": "ok"
+  },
+  "rich-text.docx": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/rich-text.docx",
+   "ok": true,
+   "chars": 247,
+   "seconds": 0.1559872309999264,
+   "peak_rss_mb": 179.93359375,
+   "outcome": "ok"
+  },
+  "rich-text.html": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/rich-text.html",
+   "ok": true,
+   "chars": 318,
+   "seconds": 0.009270077999985915,
+   "peak_rss_mb": 179.93359375,
+   "outcome": "ok"
+  },
+  "sales.ods": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/sales.ods",
+   "ok": true,
+   "chars": 1122,
+   "seconds": 0.014341423000018949,
+   "peak_rss_mb": 179.93359375,
+   "outcome": "ok"
+  },
+  "sales.xlsx": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/sales.xlsx",
+   "ok": true,
+   "chars": 1239,
+   "seconds": 0.03069563700000799,
+   "peak_rss_mb": 179.93359375,
+   "outcome": "ok"
+  },
+  "scanned-notice.pdf": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/scanned-notice.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.5080566259999841,
+   "peak_rss_mb": 214.625,
+   "outcome": "error"
+  },
+  "score-table.hwpx": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/score-table.hwpx",
+   "ok": false,
+   "error": "EpubParseError: Malformed EPUB package: invalid mimetype 'application/hwp+zip'",
+   "seconds": 0.0010344109999778084,
+   "peak_rss_mb": 214.625,
+   "outcome": "error"
+  },
+  "service-report.pdf": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/service-report.pdf",
+   "ok": true,
+   "chars": 7301,
+   "seconds": 1.0166749370000616,
+   "peak_rss_mb": 214.625,
+   "outcome": "ok"
+  },
+  "table.hwp": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/table.hwp",
+   "ok": false,
+   "error": "LegacyOfficeMissingPartError: missing required OLE stream: WordDocument",
+   "seconds": 0.006093318000012005,
+   "peak_rss_mb": 214.625,
+   "outcome": "error"
+  },
+  "ticket.heic": {
+   "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/ticket.heic",
+   "ok": false,
+   "error": "InvalidRequestError: Unsupported native input format: mp4",
+   "seconds": 0.004868356999963908,
+   "peak_rss_mb": 214.625,
+   "outcome": "error"
+  }
+ }
+}

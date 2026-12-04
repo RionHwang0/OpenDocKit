@@ -212,7 +212,7 @@ def main() -> None:
         benchmark = {tool: pdf[tool]["means"]["teds"]["mean"] for tool in tools}
         untagged = {tool: pdf_twins["pdf-untagged"][tool]["means"]["teds"]["mean"] for tool in tools if pdf_twins["pdf-untagged"].get(tool, {}).get("read")}
         pdf_twin_section = PDF_TWINS.format(
-            table=table(["New PDFs of the 200 documents", *head], rows),
+            table=table(["New PDFs of the 200 documents", *head], rows), tag_readers="@@TAG_READERS@@",
             same=(" " + join([NAMES[tool] for tool in tools if tool in untagged and pdf_twins["pdf"].get(tool, {}).get("read")
                                and pdf_twins["pdf"][tool]["means"]["overall"]["mean"] == pdf_twins["pdf-untagged"][tool]["means"]["overall"]["mean"]])
                   + " scored the same with tags and without." if any(
@@ -294,7 +294,13 @@ def main() -> None:
         hostile_parts.append(f"{join(timed_out)} ran into the 60-second limit on one")
     if crashed:
         hostile_parts.append(f"{join(crashed)} crashed")
-    us_pdf, docling_pdf, kordoc_pdf = pdf["opendockit"], pdf["docling"], pdf["kordoc"]
+    us_pdf, docling_pdf, kordoc_pdf, docvortex_pdf = pdf["opendockit"], pdf["docling"], pdf["kordoc"], pdf["docvortex"]
+    fresh = fresh_section(pdf, tools)
+    places = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"]
+    followers = [pdf[tool]["means"]["overall"]["mean"] for tool in pdf_order[1:4]]
+    tag_readers = [NAMES[tool] for tool in tools if pdf_twins.get("pdf", {}).get(tool, {}).get("read") and pdf_twins.get("pdf-untagged", {}).get(tool, {}).get("read")
+                   and pdf_twins["pdf"][tool]["means"]["teds"]["mean"] > pdf_twins["pdf-untagged"][tool]["means"]["teds"]["mean"] + 0.1]
+    pdf_twin_section = pdf_twin_section.replace("@@TAG_READERS@@", join(tag_readers))
     text = TEMPLATE.format(
         cpu=environment["cpu"], cores=environment["cores"], memory=round(environment["memory_mb"] / 1024), platform=environment["platform"],
         commit=environment["commit"][:7], versions=versions, coverage_table=coverage_table, area_table=area_table, probe_table=probe_table,
@@ -306,14 +312,21 @@ def main() -> None:
         twin_others=(f" Every other tool reads none of one format or falls under {TWIN_HIGH} in one."
                      if twin_all == ["OpenDocKit"] else ""),
         twin_us_low=f"{min(row['opendockit'] for row in twin_score.values()):.3f}", pairs_section=pairs_section,
-        pdf_twin_section=pdf_twin_section, fresh_section=fresh_section(pdf, tools),
+        pdf_twin_section=pdf_twin_section, fresh_section=fresh, fresh_summary=fresh_summary(tools),
+        fresh_note=(" Section 3 ends with a round of documents drawn by a public random number after every tool was released." if fresh else ""),
+        fresh_pointer=("; the round at the end of this section is that test" if fresh else ""),
+        tool_links=join([f"[{NAMES[tool]}]({LINKS[tool]})" for tool in tools[1:]]),
+        pdf_ranking=", ".join(f"{NAMES[tool]} {pdf[tool]['means']['overall']['mean']:.3f}" for tool in pdf_order),
+        pdf_us_place=places[pdf_order.index("opendockit")], pdf_second=NAMES[pdf_order[1]], pdf_third=NAMES[pdf_order[2]],
+        pdf_fourth=NAMES[pdf_order[3]], pdf_spread=f"{max(followers) - min(followers):.3f}",
+        pdf_docvortex_seconds=round(docvortex_pdf["total_seconds"]), pdf_docvortex_teds=f"{docvortex_pdf['means']['teds']['mean']:.3f}",
+        non_hangul=WORDS[len(tools) - len(hangul)],
+        other_seconds=join([f"{NAMES[tool]} {seconds[tool]:,.0f} s" for tool in speed_order if tool not in ("opendockit", speed_order[0])]),
         probes=len(PROBES), formats=len(COVERAGE), files=files, hostile_files=hostile_files,
         us_probes=probe_pass["opendockit"], second=NAMES[order[1]], second_probes=probe_pass[order[1]],
         us_coverage=coverage_pass["opendockit"], us_vision=vision_total, vision_version=vision["version"] if vision else "",
         fastest=NAMES[speed_order[0]], fastest_seconds=round(seconds[speed_order[0]]), us_seconds=round(seconds["opendockit"]),
         us_rank=speed_order.index("opendockit") + 1, tool_count=len(tools), others=WORDS[len(tools) - 1], all_tools=WORDS[len(tools)],
-        docling_seconds=f"{seconds['docling']:,.0f}", unstructured_seconds=round(seconds["unstructured"]),
-        markitdown_seconds=round(seconds["markitdown"]), kordoc_seconds=round(seconds["kordoc"]),
         hwp_ok=ordinary["opendockit"]["formats"]["HWP"]["ok"] + ordinary["opendockit"]["formats"]["HWPX"]["ok"],
         hwp_files=ordinary["opendockit"]["formats"]["HWP"]["files"] + ordinary["opendockit"]["formats"]["HWPX"]["files"],
         formats_note=formats_note, hangul_tools=join(hangul), legacy_ok=legacy_ok, legacy_files=legacy_files, legacy_seconds=round(legacy_seconds),
@@ -321,9 +334,7 @@ def main() -> None:
         us_hostile_memory=max(b["peak_rss_mb"] for b in hostile_us.values()),
         hostile_verdict="; ".join(hostile_parts) if hostile_parts else "no tool crashed, hung or ran out of memory",
         hostile_clean=join(clean), over_cap=join(over_cap) if over_cap else "no tool",
-        pdf_first=NAMES[pdf_order[0]], pdf_first_score=f"{pdf[pdf_order[0]]['means']['overall']['mean']:.3f}",
-        pdf_us=f"{us_pdf['means']['overall']['mean']:.3f}", pdf_us_rank=pdf_order.index("opendockit") + 1,
-        pdf_docling=f"{docling_pdf['means']['overall']['mean']:.3f}", pdf_us_seconds=round(us_pdf["total_seconds"]),
+        pdf_first=NAMES[pdf_order[0]], pdf_us_seconds=round(us_pdf["total_seconds"]),
         pdf_docling_seconds=f"{docling_pdf['total_seconds']:,.0f}", pdf_kordoc_seconds=round(kordoc_pdf["total_seconds"]),
         pdf_docling_times=round(docling_pdf["total_seconds"] / us_pdf["total_seconds"]),
         pdf_kordoc_times=round(kordoc_pdf["total_seconds"] / us_pdf["total_seconds"]),
@@ -331,7 +342,7 @@ def main() -> None:
         pdf_us_teds=f"{us_pdf['means']['teds']['mean']:.3f}", pdf_docling_teds=f"{docling_pdf['means']['teds']['mean']:.3f}",
         pdf_kordoc_teds=f"{kordoc_pdf['means']['teds']['mean']:.3f}",
         pdf_open_documents=us_pdf["halves"]["open"]["documents"], pdf_holdout_documents=us_pdf["halves"]["holdout"]["documents"],
-        **{f"pdf_{name}_{half}": f"{data['halves'][half]['mean']:.3f}" for name, data in (("us", us_pdf), ("docling", docling_pdf), ("kordoc", kordoc_pdf))
+        **{f"pdf_{name}_{half}": f"{data['halves'][half]['mean']:.3f}" for name, data in (("us", us_pdf), ("docling", docling_pdf), ("kordoc", kordoc_pdf), ("docvortex", docvortex_pdf))
            for half in ("holdout", "open")},
         pdf_failures=("Every tool returned text for all 200." if not pdf_failed else f"{join(pdf_failed)} did not return text for every file."),
         us_install=install["opendockit"]["megabytes"], us_packages=install["opendockit"]["packages"], cache_note=cache_note,
@@ -382,13 +393,43 @@ def fresh_section(pdf: dict, tools: list[str]) -> str:
         ["The 200 public PDFs (section 3)", *[f"{pdf[tool]['means']['overall']['mean']:.3f}" for tool in public_order]],
         ["Rank there", *[str(public_order.index(tool) + 1) for tool in public_order]],
         ["The fresh round", *[f"{structure[tool]['means']['overall']['mean']:.3f}" for tool in public_order]],
-        ["Rank here", *[str(order.index(tool) + 1) for tool in public_order]]])
+        ["Rank here", *[str(order.index(tool) + 1) for tool in public_order]],
+        ["Against OpenDocKit on the public PDFs", *["·" if tool == "opendockit" else
+                                                    f"{pdf[tool]['means']['overall']['mean'] - pdf['opendockit']['means']['overall']['mean']:+.3f}" for tool in public_order]],
+        ["Against OpenDocKit on the fresh round", *["·" if tool == "opendockit" else
+                                                    f"{structure[tool]['means']['overall']['mean'] - structure['opendockit']['means']['overall']['mean']:+.3f}"
+                                                    for tool in public_order]]])
     beacon = drawn.get("beacon") or {}
     seed = (f"round {beacon['round']:,} of the drand beacon, named in [`ROUNDS.md`](ROUNDS.md) before the beacon reached it"
             if beacon.get("named_before") else "a trial seed, not a round named beforehand")
     return FRESH.format(all_table=all_table, read_table=read_table, against_table=against_table, words_table=words_table,
                         gap_table=gap_table, seed=seed, pool=f"{drawn['pool_sizes']['files']:,}", tagged=f"{drawn['pool_sizes']['structure']:,}",
-                        tables=counts["teds"]["documents"], headings=counts["mhs"]["documents"], poppler=drawn.get("poppler", "Poppler"))
+                        tables=counts["teds"]["documents"], headings=counts["mhs"]["documents"],
+                        poppler="Poppler's `pdfinfo` (" + drawn.get("poppler", "").replace("pdfinfo ", "") + ")")
+
+
+def fresh_summary(tools: list[str]) -> str:
+    """The line of the summary on the fresh round: the means, and which differences to OpenDocKit the sample can show."""
+    path = ROOT / "results" / "fresh-scores.json"
+    if not path.exists():
+        return ""
+    scores = json.loads(path.read_text())
+    structure = scores["structure"]
+    ran = [tool for tool in tools if tool in structure]
+    order = sorted(ran, key=lambda tool: -structure[tool]["means_read_by_all"]["overall"]["mean"])
+    ahead, behind, level = [], [], []
+    for tool in order:
+        if tool != "opendockit":
+            value = structure[tool]["against_opendockit_read_by_all"]["overall"]
+            (ahead if value["low"] > 0 else behind if value["high"] < 0 else level).append(NAMES[tool])
+    parts = [f"behind OpenDocKit by more than chance: {join(behind)}" if behind else "",
+             f"ahead of it by more than chance: {join(ahead)}" if ahead else "",
+             f"not told apart from it by this sample: {join(level)}" if level else ""]
+    verdict = "; ".join(part for part in parts if part)
+    return (f"- **PDF, on documents nobody could prepare for.** {scores['structure_read_by_all']} PDFs of the public web, drawn by a public\n"
+            f"  random number after every tool was released, with answers from the documents' own tags and every tool given the\n"
+            f"  file without them: {', '.join(NAMES[tool] + ' ' + format(structure[tool]['means_read_by_all']['overall']['mean'], '.3f') for tool in order)}.\n"
+            f"  {verdict[:1].upper() + verdict[1:]}. Section 3 has the rules, the limits and the other tables.\n")
 
 
 def join(names: list[str]) -> str:
@@ -405,8 +446,8 @@ They are new PDFs of the same 200 documents, with the same answers, and none of 
 
 - Table scores, on the PDFs of section 3 and then on these PDFs without tags: {falls}. pandoc writes these tables
   without rules, and with no rule and no tag a table is found from the alignment of its text alone.
-- A reader that uses the tags gets the tables back from them: OpenDocKit reads the structure tree where the page
-  agrees with it.{same}
+- A reader that uses the tags gets the tables back from them: {tag_readers} did.
+  OpenDocKit reads the structure tree where the page agrees with it.{same}
 - OpenDocKit keeps both sets of PDFs as a regression gate too ([`evals/README.md`](../evals/README.md)), and has
   looked at the untagged ones while working on tables. No other tool here was made with them in view.
 
@@ -468,22 +509,26 @@ each tool's output:
 
 {gap_table}
 
-A tool that keeps its place did not learn the public set by heart. [`ROUNDS.md`](ROUNDS.md) has the rules of a round
-and says plainly what it cannot show: the references are the author's styles, not the look of the page; the documents
-are office documents, with no scans and few merged cells; and OpenDocKit's maintainers wrote it.
+![The public PDF benchmark and a round nobody could prepare for](charts/fresh-round.svg)
+
+The last two rows are what the round is for. A lead that comes from having had the public documents has no reason to
+hold on documents nobody had. The two sets are also different kinds of document: the public one has more ruled and
+hard tables, where a model helps, and the round is office documents. A lead that shrinks is therefore not proof that a
+tool was fitted, and a lead that holds is not proof that it was not; the round says who reads unseen office PDFs
+best, and only that. [`ROUNDS.md`](ROUNDS.md) has the rules and says plainly what a round cannot show: the references
+are the author's styles, not the look of the page; there are no scans and few merged cells; and OpenDocKit's
+maintainers wrote it.
 
 """
 
 TEMPLATE = """# Benchmark: OpenDocKit and {others} other document converters
 
-OpenDocKit, [MarkItDown](https://github.com/microsoft/markitdown), [Kreuzberg](https://kreuzberg.dev),
-[Unstructured](https://github.com/Unstructured-IO/unstructured), [Docling](https://github.com/docling-project/docling)
-and [kordoc](https://github.com/chrisryugj/kordoc) were given the same files on the same machine. This page reports
-what came out, including the places where OpenDocKit is not the best choice.
+OpenDocKit and {tool_links} were given the same files on the same machine. This page
+reports what came out, including the places where OpenDocKit is not the best choice.
 
 > **Read this first.** OpenDocKit's maintainers wrote this benchmark, so treat it as you would any vendor's. Sections 1
 > and 2 use documents and checks we made. Sections 3 and 4 use a PDF benchmark we did not make, and sections 5 and 6 use
-> other projects' test files. A program does the scoring and the results are saved in [`results/`](results/).
+> other projects' test files.{fresh_note} A program does the scoring and the results are saved in [`results/`](results/).
 > Everything needed to rerun it on a free GitHub runner is in this folder. If a check is unfair to a tool, or a tool
 > was set up badly, please open an issue and we will fix the benchmark.
 
@@ -495,16 +540,17 @@ what came out, including the places where OpenDocKit is not the best choice.
   {us_probes} and the next tool, {second}, passes {second_probes}. The checks are ours; section 2 says how to read that.
 - **The other formats, on the same documents.** The 200 documents of a PDF benchmark we did not write, written as
   DOCX, ODT, RTF, HTML and EPUB and scored against its references: {twin_all}.{twin_others}
-- **PDF, on a benchmark we did not write.** On the 200 PDFs of
-  [opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench), {pdf_first} scores highest
-  ({pdf_first_score}), Docling {pdf_docling} and OpenDocKit {pdf_us}. kordoc and Docling run models: kordoc needed
-  {pdf_kordoc_seconds} s and Docling {pdf_docling_seconds} s for the 200 files, OpenDocKit {pdf_us_seconds} s. Where
-  OpenDocKit loses is tables ({pdf_us_teds} against {pdf_kordoc_teds} and {pdf_docling_teds}).
-- **Korean documents.** {hangul_tools} read HWP and HWPX; the other four do not.
+- **PDF, on a public benchmark we did not write.** On the 200 PDFs of
+  [opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench): {pdf_ranking}.
+  OpenDocKit is {pdf_us_place} of the {all_tools}. kordoc and Docling run models: kordoc needed {pdf_kordoc_seconds} s and
+  Docling {pdf_docling_seconds} s for the 200 files, OpenDocKit {pdf_us_seconds} s and DocVortex {pdf_docvortex_seconds} s. Where
+  OpenDocKit loses is tables ({pdf_us_teds} against {pdf_kordoc_teds}, {pdf_docling_teds} and {pdf_docvortex_teds}). The documents
+  and their answers are public: kordoc and DocVortex were developed with them at hand, and OpenDocKit keeps them as a
+  regression gate (section 3).
+{fresh_summary}- **Korean documents.** {hangul_tools} read HWP and HWPX; the other {non_hangul} do not.
 - **Speed.** {fastest} is in a class of its own ({fastest_seconds} s for {files} real files). OpenDocKit takes
   {us_seconds} s, of which {legacy_seconds} s is LibreOffice converting {legacy_files} legacy `.doc` and `.ppt` files;
-  MarkItDown {markitdown_seconds} s, kordoc {kordoc_seconds} s, Unstructured {unstructured_seconds} s and Docling
-  {docling_seconds} s on a machine without a GPU.
+  {other_seconds} on a machine without a GPU.
 - **Hostile input.** On {hostile_files} fuzzer findings and attack files, {hostile_verdict}. {hostile_clean} got
   through all of them; OpenDocKit's largest process was {us_hostile_memory} MB.
 - **Footprint.** OpenDocKit installs {us_install} MB in {us_packages} packages and downloads no model.
@@ -593,20 +639,25 @@ scorer was checked against the per-document scores the benchmark itself publishe
 {pdf_table}
 
 - {pdf_failures}
-- **kordoc is the best of the six here, and by a clear margin.** Docling is second and OpenDocKit third. kordoc and
-  Docling read a page with models as well as with rules; OpenDocKit has only rules. That is most visible in the table
-  row.
-- **The price is time and memory.** kordoc took {pdf_kordoc_times} times as long as OpenDocKit and Docling
+- **{pdf_first} is the best of the {all_tools} here, and by a clear margin.** {pdf_second}, {pdf_third} and {pdf_fourth} follow
+  within {pdf_spread} of one another, OpenDocKit {pdf_us_place}. kordoc and Docling read a page with models as well as
+  with rules; DocVortex and OpenDocKit have only rules. OpenDocKit's weakest row is tables.
+- **The price of a model is time and memory.** kordoc took {pdf_kordoc_times} times as long as OpenDocKit and Docling
   {pdf_docling_times} times, on a machine without a GPU; OpenDocKit stayed under {pdf_us_memory} MB.
-- **Two of these scores are not blind tests.** kordoc's
+- **Three of these scores are not blind tests.** kordoc's
   [changelog](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md) tracks these 200 documents one by
-  one, and OpenDocKit keeps them as a regression gate (no change may lower a mean,
-  [`evals/README.md`](../evals/README.md)). Both are likely to score higher here than on PDFs neither has seen.
+  one. DocVortex's repository keeps pages of at least 85 of them as test files
+  ([`tests/unittest/pdfs/flash_review_20261003`](https://github.com/myhloli/DocVortex/tree/main/tests/unittest/pdfs/flash_review_20261003),
+  [`tests/fixtures/benchmark_native_manifest.json`](https://github.com/myhloli/DocVortex/blob/main/tests/fixtures/benchmark_native_manifest.json)).
+  OpenDocKit keeps the 200 as a regression gate (no change may lower a mean,
+  [`evals/README.md`](../evals/README.md)). All three are likely to score higher here than on PDFs none of them has
+  seen{fresh_pointer}.
 - **Half of them OpenDocKit only runs.** Since November 2026 its rules are written on {pdf_open_documents} of the
   documents and the other {pdf_holdout_documents} are scored but never read
   ([`evals/pdf_benchmark_holdout.txt`](../evals/pdf_benchmark_holdout.txt); before that, all 200 were open). On that
-  half OpenDocKit scores {pdf_us_holdout}, Docling {pdf_docling_holdout} and kordoc {pdf_kordoc_holdout}; on the open
-  half {pdf_us_open}, {pdf_docling_open} and {pdf_kordoc_open}.
+  half OpenDocKit scores {pdf_us_holdout}, Docling {pdf_docling_holdout}, DocVortex {pdf_docvortex_holdout} and kordoc {pdf_kordoc_holdout}; on the open
+  half {pdf_us_open}, {pdf_docling_open}, {pdf_docvortex_open} and {pdf_kordoc_open}. The half is held out from OpenDocKit only: the other
+  tools' authors had all 200.
 - The benchmark is English: it says little about Korean PDFs, which is what kordoc is built for.
 - The benchmark's own leaderboard lists engines we did not run (OpenDataLoader, Marker, MinerU and others). Their
   published figures are in its README; the scores here are from this run only, with each tool's current version.
@@ -737,7 +788,7 @@ docker run --rm -v "$PWD/benchmarks":/bench -v /tmp/corpus:/corpus:ro opendockit
 python benchmarks/make_report.py && python benchmarks/charts.py
 ```
 
-The container holds the five Python tools. kordoc needs Node.js 20 or newer and the PDF benchmark needs its documents
+The container holds the six Python tools. kordoc needs Node.js 20 or newer and the PDF benchmark needs its documents
 (`sh evals/fetch_corpus.sh <dir>`, then `PDFBENCH=<dir>/opendataloader-bench`); the workflow sets up both.
 
 | File | What it does |
@@ -749,6 +800,7 @@ The container holds the five Python tools. kordoc needs Node.js 20 or newer and 
 | [`corpus.py`](corpus.py), [`fetch_corpus.sh`](fetch_corpus.sh) | Select and download the public test files, at fixed revisions |
 | [`harness.py`](harness.py), [`worker.py`](worker.py) | Run each tool in worker processes with time and memory limits |
 | [`score_pdfbench.py`](score_pdfbench.py), [`score_twins.py`](score_twins.py), [`score_pairs.py`](score_pairs.py), [`recall_corpus.py`](recall_corpus.py) | Score the PDF benchmark, the format twins and the Korean pairs, and count the missing words |
+| [`fresh_draw.py`](fresh_draw.py), [`fresh_truth.py`](fresh_truth.py), [`fresh_strip.py`](fresh_strip.py), [`score_fresh.py`](score_fresh.py), [`ROUNDS.md`](ROUNDS.md) | Draw a fresh round by a public random number, write its references from the documents' tags, take the tags out, score it; the rules and every round |
 | [`report.py`](report.py), [`make_report.py`](make_report.py), [`charts.py`](charts.py) | Score the saved outputs, write this page and the charts |
 | [`results/`](results/) | Raw results: per-file outcomes, timings, scores, and each tool's output for every case |
 
@@ -764,7 +816,7 @@ The container holds the five Python tools. kordoc needs Node.js 20 or newer and 
   The suite of section 4 was run a second time on another runner and gave the same scores. With a GPU the model-based tools are faster.
 - **Little Korean.** The PDF benchmark is English, and the Hangul files of section 5 are small library samples, not
   the long official documents people actually convert.
-- **A snapshot.** The other tools are pinned to what was current on 2026-11-30. All {all_tools} projects move quickly.
+- **A snapshot.** The other tools are pinned to what was current on 2026-11-30 (DocVortex: 2026-12-03). All {all_tools} projects move quickly.
 """
 
 
