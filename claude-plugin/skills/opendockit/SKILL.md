@@ -29,7 +29,7 @@ offline and read-only. Nothing is uploaded and no file is written.
 - The server is `opendockit-mcp` from `opendockit[mcp]==0.4.1`, started with `uvx` when the session starts. The
   first start downloads the package from PyPI, and Python 3.12 or newer if this machine has none, so the first call
   can take a while on a slow connection.
-- Legacy `.doc` and `.ppt` need LibreOffice installed. `.docx` and `.pptx` do not.
+- Legacy `.doc` and `.ppt` are read without their pictures unless LibreOffice is installed (a warning says so). `.docx` and `.pptx` need nothing.
 
 ## How to read a document
 
