@@ -8,8 +8,12 @@ on:
       suite:
         description: "Which suites to run"
         type: choice
-        options: [all, cases, corpus, pdfbench, twins, pairs]
+        options: [all, cases, corpus, pdfbench, twins, pairs, fresh]
         default: all
+      seed:
+        description: "Fresh round: 'drand' draws it from the public randomness beacon now; hex digits draw a past round again"
+        type: string
+        default: drand
       opendockit:
         description: "OpenDocKit from the pinned PyPI release, or built from this checkout"
         type: choice
@@ -30,7 +34,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
           df -h / | tail -1
       - uses: astral-sh/setup-uv@v10.4.0
-      - name: Install the six tools
+      - name: Install the seven tools
         run: |
           if [ "${{ inputs.opendockit }}" = checkout ]; then
             uv build --wheel --out-dir "$RUNNER_TEMP/wheel"
@@ -78,17 +82,27 @@ jobs:
         run: |
           sudo env "PATH=$PATH" PYTHONPATH=. /venvs/scorer/bin/python evals/fetch_korean_pairs.py "$RUNNER_TEMP/korean"
           ls "$RUNNER_TEMP/korean/pdf" | wc -l
+      - name: Draw a fresh round (PDFs nobody chose, by a seed that did not exist when the tools were released)
+        # a run of its own: `all` is close to the time a runner gives a job
+        if: inputs.suite == 'fresh'
+        timeout-minutes: 90
+        env:
+          SEED: ${{ inputs.seed }}
+        run: |
+          cd benchmarks
+          sudo env "PATH=$PATH" /venvs/scorer/bin/python fresh_draw.py "$RUNNER_TEMP/fresh" --seed "$SEED"
+          sudo rm -rf "$RUNNER_TEMP/fresh/fetched" "$RUNNER_TEMP/fresh/pdfinfo.csv.gz"
       - name: Run
         run: |
           sudo env "PATH=$PATH" BENCH_VENVS=/venvs CORPUS="$RUNNER_TEMP/corpus" \
-            PDFBENCH="$RUNNER_TEMP/pdfbench/opendataloader-bench" TWINS="$RUNNER_TEMP/twins" PAIRS="$RUNNER_TEMP/korean" \
+            PDFBENCH="$RUNNER_TEMP/pdfbench/opendataloader-bench" TWINS="$RUNNER_TEMP/twins" PAIRS="$RUNNER_TEMP/korean" FRESH="$RUNNER_TEMP/fresh" \
             sh benchmarks/run_all.sh "${{ inputs.suite }}"
       - name: Pack the results
         if: always()
         run: |
           sudo chown -R "$USER" benchmarks/results
           # keep every JSON and the converted text of the case suite; the corpus outputs are large and not needed for scoring
-          # (the outputs of the PDF benchmark, twins and pairs suites stay in the artifact: they are what was scored)
+          # (the outputs of the PDF benchmark, twins, pairs and fresh suites stay in the artifact: they are what was scored)
           rm -rf benchmarks/results/ordinary/*/ benchmarks/results/hostile/*/
           du -sh benchmarks/results
       - uses: actions/upload-artifact@v7

@@ -14,7 +14,7 @@ import sys
 from probes import COVERAGE, PROBES, contains
 
 
-TOOLS = ["opendockit", "markitdown", "kreuzberg", "unstructured", "docling", "kordoc"]
+TOOLS = ["opendockit", "markitdown", "kreuzberg", "unstructured", "docling", "kordoc", "docvortex"]
 MARK = {"pass": "✅", "partial": "🟡", "fail": "❌", "missing": "·"}
 
 

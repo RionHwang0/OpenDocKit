@@ -1,8 +1,9 @@
 #!/bin/sh
 # Run the suites. Needs the tools from setup_tools.sh and, for the corpus suites, the files from fetch_corpus.sh;
 # the PDF benchmark suite needs the documents evals/fetch_corpus.sh downloads.
-#   sh run_all.sh [all|cases|corpus|pdfbench|twins|pairs]   (CORPUS=/path/to/corpus, default /corpus; PDFBENCH=/path/to/opendataloader-bench;
-#   TWINS=/path/to/the folder evals/make_twins.py wrote; PAIRS=/path/to/the folder evals/fetch_korean_pairs.py wrote)
+#   sh run_all.sh [all|cases|corpus|pdfbench|twins|pairs|fresh]   (CORPUS=/path/to/corpus, default /corpus; PDFBENCH=/path/to/opendataloader-bench;
+#   TWINS=/path/to/the folder evals/make_twins.py wrote; PAIRS=/path/to/the folder evals/fetch_korean_pairs.py wrote;
+#   FRESH=/path/to/the folder fresh_draw.py wrote)
 set -e
 cd "$(dirname "$0")"
 venvs="${BENCH_VENVS:-/venvs}"
@@ -12,6 +13,7 @@ corpus="${CORPUS:-/corpus}"
 pdfbench="${PDFBENCH:-/corpus/opendataloader-bench}"
 twins="${TWINS:-/corpus/twins}"
 pairs="${PAIRS:-/corpus/korean}"
+fresh="${FRESH:-/corpus/fresh}"
 suite="${1:-all}"
 listing() {  # folder, file to write: every file of the folder under the name it has without its ending
     $python -c "
@@ -62,6 +64,16 @@ if { [ "$suite" = all ] && [ -d "$pairs/pdf" ]; } || [ "$suite" = pairs ]; then
     $python harness.py pairs-pdf results/pairs-pdf.json results --workers 3 --timeout 300
     $python harness.py pairs-hwpx results/pairs-hwpx.json results --workers 3 --timeout 120 --tools opendockit,kordoc
     PYTHONPATH=.. $scorer score_pairs.py results "$pairs/hwpx"
+fi
+if { [ "$suite" = all ] && [ -f "$fresh/round.json" ]; } || [ "$suite" = fresh ]; then
+    # A round of documents drawn after every tool here was released (fresh_draw.py): tagged PDFs given without their
+    # tags and scored against what the tags say, and PDFs of any kind scored by the words pdftotext reads in them
+    listing "$fresh/structure/pdf" results/fresh-structure.json
+    listing "$fresh/words/pdf" results/fresh-words.json
+    $python harness.py fresh-structure results/fresh-structure.json results --workers 3 --timeout 300
+    $python harness.py fresh-words results/fresh-words.json results --workers 3 --timeout 300
+    cp "$fresh/round.json" results/fresh-round.json
+    PYTHONPATH=.. $scorer score_fresh.py results "$fresh"
 fi
 # What the tools downloaded into the home folder while they were set up and run (models, mostly), by folder
 $python -c "
