@@ -1337,6 +1337,126 @@ class TestMergedCells:
         assert "<tr><td colspan=\"2\">**Wi**de</td><td>- A point<br>- Another</td></tr>" in convert(document, "a.doc").text
 
 
+class TestTablesInCells:
+    """Pinned for docs/decisions/legacy-office.md: a table inside a cell of a table of the native .doc reader."""
+
+    _INNER = [("Yes", 0, "cell2"), ("No", 0, "cell2"), ("", 0, "row2"), ("1", 0, "cell2"), ("2", 0, "cell2"), ("", 0, "row2")]
+
+    def test_a_table_in_a_cell_is_a_table_in_it(self):
+        paragraphs = [("Question", 0, "cell"), ("Answer:", 0, "in"), *self._INNER, ("after", 0, "cell"), ("", 0, "row"),
+                      ("Next", 0, "cell"), ("x", 0, "cell"), ("", 0, "row")]
+
+        assert convert(doc_bytes(paragraphs), "a.doc").text == (
+            "<table>\n<tr><th>Question</th><th>Answer:<br><table><tr><th>Yes</th><th>No</th></tr><tr><td>1</td><td>2</td></tr>"
+            "</table><br>after</th></tr>\n<tr><td>Next</td><td>x</td></tr>\n</table>")
+
+    def test_a_table_in_the_one_cell_of_a_box_is_a_table_of_its_own(self):
+        paragraphs = [("Before it", 0, "in"), *self._INNER, ("", 0, "cell"), ("", 0, "row")]
+
+        assert convert(doc_bytes(paragraphs), "a.doc").text == "Before it\n\n| Yes | No |\n| --- | --- |\n| 1 | 2 |"
+
+    def test_a_table_of_one_column_in_a_cell_is_the_lines_of_the_cell(self):
+        paragraphs = [("A", 0, "cell"), ("first", 0, "cell2"), ("", 0, "row2"), ("second", 0, "cell2"), ("", 0, "row2"),
+                      ("", 0, "cell"), ("", 0, "row"), ("C", 0, "cell"), ("D", 0, "cell"), ("", 0, "row")]
+
+        assert convert(doc_bytes(paragraphs), "a.doc").text == "| A | first<br>second |\n| --- | --- |\n| C | D |"
+
+    def test_a_table_in_a_table_in_a_cell(self):
+        deepest = [("x", 0, "cell3"), ("y", 0, "cell3"), ("", 0, "row3")]
+        paragraphs = [("A", 0, "cell"), ("in", 0, "cell2"), *deepest, ("", 0, "cell2"), ("", 0, "row2"), ("", 0, "cell"),
+                      ("", 0, "row")]
+
+        text = convert(doc_bytes(paragraphs), "a.doc").text
+
+        assert "<table><tr><th>in</th><th><table><tr><th>x</th><th>y</th></tr></table></th></tr></table>" in text
+
+    def test_the_merged_cells_of_a_table_in_a_cell(self):
+        inner = [("Wide", 0, "cell2"), ("", 0, "row2"), ("a", 0, "cell2"), ("b", 0, "cell2"), ("", 0, "row2")]
+        paragraphs = [("A", 0, "cell"), *inner, ("", 0, "cell"), ("", 0, "row")]
+        document = doc_bytes(paragraphs, row_cells={2: ((0, 2000), (0,)), 5: ((0, 1000, 2000), (0, 0))})
+
+        assert "<table><tr><th colspan=\"2\">Wide</th></tr><tr><td>a</td><td>b</td></tr></table>" in convert(document, "a.doc").text
+
+    def test_the_items_and_the_emphasis_of_a_table_in_a_cell(self):
+        paragraphs = [("H", 0, "cell"), ("I", 0, "cell"), ("", 0, "row"), ("A", 0, "cell"), ("h", 0, "cell2"), ("i", 0, "cell2"),
+                      ("", 0, "row2"), ("One", 0, "cell2"), ("bold", 0, "cell2"), ("", 0, "row2"), ("", 0, "cell"), ("", 0, "row")]
+        document = doc_bytes(paragraphs, items={7: (2, 0)}, list_definitions=(_OUTLINE, _BULLETS), looks=((16, 18, _sprm(_BOLD, 1)),))
+
+        assert "<tr><td>- One</td><td>**bo**ld</td></tr></table></td>" in convert(document, "a.doc").text
+
+    def test_what_is_left_of_a_table_in_a_cell_without_its_marks_is_kept(self):
+        # (a cell without the mark of its row, a paragraph deeper than any table that was begun, a depth past the limit)
+        for paragraphs in ([("A", 0, "cell"), ("x", 0, "cell2"), ("y", 0, "in2"), ("B", 0, "cell"), ("", 0, "row")],
+                           [("A", 0, "cell"), ("x", 0, "in3"), ("y", 0, "cell3"), ("B", 0, "cell"), ("", 0, "row")],
+                           [("A", 0, "cell"), ("x", 0, "cell9"), ("y", 0, "cell9"), ("", 0, "row9"), ("B", 0, "cell"), ("", 0, "row")]):
+            text = convert(doc_bytes(paragraphs), "a.doc").text
+
+            assert all(word in text for word in "AxyB"), text
+
+    def test_the_mark_of_a_row_in_the_data_stream(self):
+        paragraphs = [("Question", 0, "cell"), *self._INNER, ("", 0, "cell"), ("", 0, "row")]
+
+        assert "<table><tr><th>Yes</th><th>No</th></tr><tr><td>1</td><td>2</td></tr></table>" in convert(
+            doc_bytes(paragraphs, huge_rows=True), "a.doc").text
+
+    def test_what_the_mark_of_a_row_holds_is_kept(self):
+        paragraphs = [("A", 0, "cell"), ("x", 0, "cell2"), ("y", 0, "cell2"), ("on the mark", 0, "row2"), ("", 0, "cell"),
+                      ("", 0, "row")]
+
+        assert "<th>x</th><th>y</th><th>on the mark</th>" in convert(doc_bytes(paragraphs), "a.doc").text
+
+    def test_a_table_deeper_than_the_limit_is_the_paragraphs_of_the_cell_around_it(self, monkeypatch):
+        from opendockit.extractors import _doc_binary
+
+        paragraphs = [("A", 0, "cell"), ("p", 0, "in2"), ("deep1", 0, "cell9"), ("deep2", 0, "cell9"), ("", 0, "row9"),
+                      ("q", 0, "cell2"), ("r", 0, "cell2"), ("", 0, "row2"), ("", 0, "cell"), ("", 0, "row")]
+
+        assert "<table><tr><th>p<br>deep1<br>deep2<br>q</th><th>r</th></tr></table>" in convert(doc_bytes(paragraphs), "a.doc").text
+        monkeypatch.setattr(_doc_binary, "_TABLE_DEPTH_MAX", 1)
+        assert convert(doc_bytes(paragraphs), "a.doc").text == "| A | p<br>deep1<br>deep2<br>q<br>r |\n| --- | --- |"
+
+    def test_no_more_tables_in_cells_than_a_document_may_have(self, monkeypatch):
+        from opendockit.extractors import _doc_binary
+
+        monkeypatch.setattr(_doc_binary, "_INNER_TABLE_PARTS_MAX", 4)
+        paragraphs = [("A", 0, "cell"), *self._INNER, ("", 0, "cell"), ("", 0, "row"), ("B", 0, "cell"), *self._INNER,
+                      ("", 0, "cell"), ("", 0, "row")]
+
+        text = convert(doc_bytes(paragraphs), "a.doc").text
+
+        # (the first table as far as it was read, what follows as the lines it was before)
+        assert text == ("<table>\n<tr><th>A</th><th><table><tr><th>Yes</th><th>No</th></tr></table><br>1<br>2</th></tr>\n"
+                        "<tr><td>B</td><td>Yes<br>No<br>1<br>2</td></tr>\n</table>")
+
+    def test_a_table_of_one_column_in_a_table_in_a_box_is_lines(self):
+        paragraphs = [("l1", 0, "cell2"), ("x", 0, "cell3"), ("", 0, "row3"), ("y", 0, "cell3"), ("", 0, "row3"), ("l2", 0, "cell2"),
+                      ("", 0, "row2"), ("m", 0, "cell2"), ("n", 0, "cell2"), ("", 0, "row2"), ("", 0, "cell"), ("", 0, "row")]
+
+        assert convert(doc_bytes(paragraphs), "a.doc").text == "| l1 | x<br>y<br>l2 |\n| --- | --- |\n| m | n |"
+
+    def test_a_table_no_grid_holds_keeps_the_text_of_the_tables_in_its_cells(self, monkeypatch):
+        monkeypatch.setattr("opendockit.markdown._MAX_GRID_CELLS", 4)
+        paragraphs = []
+        for row in range(6):
+            paragraphs += [(f"a{row}", 0, "cell"), (f"x{row}", 0, "cell2"), (f"y{row}", 0, "cell2"), ("", 0, "row2"),
+                           ("", 0, "cell"), ("", 0, "row")]
+
+        text = convert(doc_bytes(paragraphs), "a.doc").text
+
+        assert all(f"{name}{row}" in text for name in "axy" for row in range(6))
+
+    def test_many_tables_each_inside_a_cell_of_the_one_before(self):
+        paragraphs = [("A", 0, "cell")]
+        for _ in range(40):
+            paragraphs += [("x", 0, "cell2"), ("y", 0, "cell2"), ("", 0, "row2"), ("deep", 0, "cell3"), ("z", 0, "cell3"),
+                           ("", 0, "row3")]
+        paragraphs += [("", 0, "cell"), ("", 0, "row")]
+
+        text = convert(doc_bytes(paragraphs), "a.doc").text
+
+        assert text.count("deep") == 40 and text.count("x") == 40
+
+
 class TestHostileRowDefinitions:
     @staticmethod
     def _defined(operand: bytes) -> str:
