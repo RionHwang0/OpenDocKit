@@ -212,6 +212,7 @@ Forms and check states:
 What is removed or kept:
 
 - Scripts, `<noframes>`, hidden elements, and side menus (`aside`) outside the main content (`main`, `article`) are removed. Warning and note boxes (`aside`) inside the main content are kept.
+- An element is hidden by its own attributes (`hidden`, `style="display:none"`) or by a rule of a `<style>` element of the page that names it by its class or id and sets `display: none`, unless another rule could show it again. Style sheets a page links to are not read.
 - The body of a page saved with a modal open, where the application root (`#root`, `#__next`) carries `aria-hidden`, is kept.
 - A lazy-loading placeholder image (`src` is a 1×1 data: GIF, the real address is in `data-src`) is treated like an external image: only its alt text is kept.
 - A `data:image/svg+xml` icon is not extracted as an image; only its alt text is kept.
