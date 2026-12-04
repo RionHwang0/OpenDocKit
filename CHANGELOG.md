@@ -41,6 +41,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **`.doc` without LibreOffice: notes marked by hand.** A footnote or endnote whose mark the author typed (`*`, `**`)
+  instead of the automatic number was dropped, and its mark stayed in the text: a brief lost its seven notes, 527
+  words. Such a note is now written like any other. 2 of 254 real documents have them.
 - **`.doc` without LibreOffice: a symbol was a `(`.** A character inserted as a symbol (Symbol, Wingdings, the symbol
   fonts of WordPerfect) was read as the bracket that stands for it in the text — `the question(s intent`, `120 (F`,
   `28 U.S.C. ( 158`: it is now the character of its number in its font, as a DOCX `w:sym` is. In DOCX the known
