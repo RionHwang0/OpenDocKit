@@ -348,6 +348,10 @@ def _shows_its_address(text: str, url: str) -> bool:
     return bool(_ADDRESS_LIKE.fullmatch(text)) and _within_address(text, url)
 
 
+# The hyphens a line may end in (`_pdf_paragraphs._HYPHENS`)
+_LINE_HYPHENS = ("-", "\u2010")
+
+
 def _mark_links(text: str, lines: list[_Line]) -> str:
     """`text` (a paragraph written from `lines`) with the text of each link of the lines between the marks of a link
     (`LINK_OPEN` … `link_close`). Each line's text is found after the one before it and its links at their places in it;
@@ -358,14 +362,21 @@ def _mark_links(text: str, lines: list[_Line]) -> str:
     for line in lines:
         if not line.links:
             continue
-        at = text.find(_MARK_CHARACTERS.sub("", line.text), position)
+        own = _MARK_CHARACTERS.sub("", line.text)
+        at = text.find(own, position)
+        # The hyphen a line ended in went with the line break when it divided a word (`_pdf_paragraphs._hyphenated_word`)
+        divided = at < 0 and own[-1:] in _LINE_HYPHENS
+        if divided:
+            at = text.find(own[:-1], position)
         if at < 0:
             continue
         cursor = at
         for linked, url, start in line.links:
             linked = _MARK_CHARACTERS.sub("", linked)
             where = at + start - len(_MARK_CHARACTERS.findall(line.text[:start]))
-            if where < cursor or text[where:where + len(linked)] != linked:
+            if divided and where + len(linked) == at + len(own):
+                linked = linked[:-1]  # the link ran to the end of the line, hyphen and all
+            if where < cursor or not linked or text[where:where + len(linked)] != linked:
                 continue
             pieces.append(text[position:where] if position <= where else "")
             pieces.append(f"{LINK_OPEN}{linked}{link_close(url)}")

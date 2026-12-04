@@ -640,7 +640,7 @@ def _linked(text: str, paragraph: _Paragraph, *, escape: bool = False) -> str:
 
 def _paragraph_text(paragraph: _Paragraph, joint: str = "\n") -> str:
     """The lines of a paragraph joined with `joint`; a bullet on a line of its own is joined to the next line, and a line
-    broken inside a word to the rest of the word (`_breaks_inside_a_word`)."""
+    broken inside a word to the rest of the word (`_breaks_inside_a_word`, `_hyphenated_word`)."""
     parts: list[str] = []
     right = max(line.x1 for line in paragraph.lines)
     previous = None
@@ -649,6 +649,8 @@ def _paragraph_text(paragraph: _Paragraph, joint: str = "\n") -> str:
             parts[-1] = f"{parts[-1]} {line.text}"
         elif previous is not None and _breaks_inside_a_word(previous, line, right):
             parts[-1] += line.text
+        elif previous is not None and (whole := _hyphenated_word(parts[-1], line.text)) is not None:
+            parts[-1] = whole
         else:
             parts.append(line.text)
         previous = line
@@ -705,6 +707,75 @@ def _breaks_inside_a_word(previous: _Line, line: _Line, right: float) -> bool:
     """
     return (previous.space_at_end is False and previous.x1 >= right - max(previous.size, 1.0) * _LINE_END_REACH
             and _HANGUL_AT_END.search(previous.text) is not None and _HANGUL_AT_START.match(line.text) is not None)
+
+
+# The hyphens a line may end in, where a word was divided or a compound broken at its own hyphen: '-' and U+2010
+_HYPHENS = "-\u2010"
+# The word a line ends in before its hyphen, with the hyphens inside it ('state-of-the' before '-'), and the letters the
+# next line starts with
+_DIVIDED_HEAD = re.compile(rf"(?:[^\W\d_]+[{_HYPHENS}])*([^\W\d_]{{2,}})[{_HYPHENS}]$")
+_DIVIDED_TAIL = re.compile(r"[^\W\d_]{2,}")
+_HYPHENED_WORD = re.compile(rf"[^\W\d_]+(?:[{_HYPHENS}][^\W\d_]+)*([{_HYPHENS}]$)?")
+_HYPHEN = re.compile(rf"[{_HYPHENS}]")
+
+
+class _Words:
+    """The words of a document as it is written, read when the first line that ends in a hyphen asks: every run of letters
+    (`solid`), and every two runs with a hyphen between them (`pairs`), without case. The run a line ends in before its
+    hyphen is left out: it is the half of a word."""
+
+    __slots__ = ("_pages", "pairs", "solid")
+
+    def __init__(self, pages: list[_Page]) -> None:
+        self._pages: list[_Page] | None = pages
+        self.solid: set[str] = set()
+        self.pairs: set[tuple[str, str]] = set()
+
+    def read(self) -> "_Words":
+        if self._pages is None:
+            return self
+        pages, self._pages = self._pages, None
+        for page in pages:
+            for text in [*(line.text for line in page.lines), *(table.text for table in page.tables)]:
+                for match in _HYPHENED_WORD.finditer(text):
+                    runs = _HYPHEN.split(match.group().casefold())
+                    if match.group(1):
+                        runs = runs[:-2]  # the hyphen the line ends in leaves an empty run after the half word
+                    self.solid.update(runs)
+                    self.pairs.update(zip(runs, runs[1:], strict=False))
+        return self
+
+
+# The words of the document being written (`_hyphenated_word`); None outside the writing of one
+_WORDS: ContextVar["_Words | None"] = ContextVar("_WORDS", default=None)
+
+
+def _hyphenated_word(above: str, below: str) -> str | None:
+    """The two lines of a paragraph as one line when `above` ends in a hyphen inside a word that the document itself
+    writes elsewhere; None when it does not, or says nothing of it.
+
+    A program that sets justified text divides a word at the end of a line ('implemen-' / 'tation'), and the page does
+    not tell that hyphen from the one of a compound broken at its own ('long-' / 'term'). The document does, where it
+    writes the word a second time: the two halves as one run of letters ('implementation') say the hyphen is the line's,
+    and it goes with the line break; the two halves with a hyphen between them ('long-term') say it is the word's, and
+    only the line break goes. A word the document writes both ways, or nowhere else, stays as the page has it: taken
+    out by guess, the hyphen of 'long-term' was lost as often as that of 'inter-nal' was rightly removed
+    (Pinned by: test_pdf_hyphenated_words.py).
+
+    The line below starts in a small letter: a capital starts a name or the second word of a compound ('Anglo-' /
+    'Saxon'), and a script without cases divides no word with a hyphen."""
+    words = _WORDS.get()
+    if words is None or not above or above[-1] not in _HYPHENS or not below[:1].islower():
+        return None
+    head, tail = _DIVIDED_HEAD.search(above), _DIVIDED_TAIL.match(below)
+    if head is None or tail is None:
+        return None
+    words.read()
+    first, second = head.group(1).casefold(), tail.group().casefold()
+    one_word, two_words = first + second in words.solid, (first, second) in words.pairs
+    if one_word == two_words:
+        return None
+    return (above[:-1] if one_word else above) + below
 
 
 def _heading_size(paragraph: _Paragraph) -> float:
