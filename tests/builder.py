@@ -1143,7 +1143,8 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
     one), `table_first_text` gives that shape a text box, and `notes_table` puts a table on each notes page. `fonts` are
     the names of the document's fonts, by index; `styles` gives a text (by what it reads) the record of how it is written
     (StyleTextPropAtom): one paragraph, then a run of characters for each (count, index of the font, index of the font
-    of its symbols), the mark of the end of the text counted in the last; bytes are the record as it is."""
+    of its symbols[, look: 1 bold, 2 italic, 4 raised, 8 lowered]), the mark of the end of the text counted in the last;
+    bytes are the record as it is."""
     import struct
 
     def style(text: str) -> bytes:
@@ -1153,10 +1154,13 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
         if isinstance(runs, bytes):
             return record(0x0FA1, runs)
         body = struct.pack("<IHI", len(text) + 1, 0, 0)
-        for count, font, symbol in runs:
-            body += struct.pack("<II", count, 0x10000 * (font is not None) | 0x800000 * (symbol is not None) | 0x20002)
-            body += struct.pack("<H", 2) + b"".join(struct.pack("<H", ref) for ref in (font, symbol) if ref is not None)
-            body += struct.pack("<H", 18)  # italic, and the size
+        for count, font, symbol, *look in runs:
+            look = look[0] if look else 0  # 1 bold, 2 italic, 4 raised, 8 lowered
+            body += struct.pack("<II", count, 0x10000 * (font is not None) | 0x800000 * (symbol is not None) | 0x20003
+                                | 0x80000 * bool(look & 12))
+            body += struct.pack("<H", look & 3) + b"".join(struct.pack("<H", ref) for ref in (font, symbol) if ref is not None)
+            body += struct.pack("<H", 18)  # the size
+            body += struct.pack("<h", 30 if look & 4 else -25) if look & 12 else b""
         return record(0x0FA1, body)
 
     def record(record_type: int, body: bytes, *, instance: int = 0, container: bool = False) -> bytes:

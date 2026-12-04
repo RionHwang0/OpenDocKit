@@ -365,7 +365,8 @@ Section unit: document (`.doc`), slide (`.ppt`). These binary formats are read *
   public government documents it keeps 99.6% of the words the LibreOffice route writes, about a hundred times faster.
   Without LibreOffice a `.ppt` (PowerPoint 97-2003) is read in Python too: each slide's title, its texts (a body
   placeholder's paragraphs as a bulleted list), its tables, its equations (Equation Editor 3.0 and MathType, as LaTeX)
-  and its speaker notes, as from a PPTX. Pictures, charts and formatting are not read, and one warning says so. On 207 public government presentations it keeps 99.0% of the words
+  and its speaker notes, as from a PPTX, with bold, italic, raised and lowered characters and the characters of
+  symbol fonts. Pictures and charts are not read, and one warning says so. On 207 public government presentations it keeps 99.0% of the words
   the LibreOffice route writes, in 0.7 s against
   369 s. A file either reader cannot read is rejected with `UnsupportedFormatError` and advice to install LibreOffice
   or save the file as DOCX / PPTX. Set `OPENDOCKIT_SOFFICE=` (empty) to switch the bridge off so that no subprocess is
