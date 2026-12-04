@@ -12,22 +12,25 @@ from probes import COVERAGE, PROBES
 
 
 ROOT = Path(__file__).parent
-TOOLS = ["opendockit", "markitdown", "kreuzberg", "unstructured", "docling", "kordoc"]
+TOOLS = ["opendockit", "markitdown", "kreuzberg", "unstructured", "docling", "kordoc", "docvortex"]
 NAMES = {"opendockit": "OpenDocKit", "markitdown": "MarkItDown", "kreuzberg": "Kreuzberg", "unstructured": "Unstructured",
-         "docling": "Docling", "kordoc": "kordoc"}
+         "docling": "Docling", "kordoc": "kordoc", "docvortex": "DocVortex"}
 LINKS = {"opendockit": "https://github.com/hyeonsang010716/OpenDocKit", "markitdown": "https://github.com/microsoft/markitdown",
          "kreuzberg": "https://kreuzberg.dev", "unstructured": "https://github.com/Unstructured-IO/unstructured",
-         "docling": "https://github.com/docling-project/docling", "kordoc": "https://github.com/chrisryugj/kordoc"}
+         "docling": "https://github.com/docling-project/docling", "kordoc": "https://github.com/chrisryugj/kordoc",
+         "docvortex": "https://github.com/myhloli/DocVortex"}
 INSTALL = {"opendockit": "`opendockit[heic]`", "markitdown": "`markitdown[all]`", "kreuzberg": "`kreuzberg[all]`",
            "unstructured": "`unstructured[all-docs]`", "docling": "`docling` + `docling-slim[format-opendocument,format-office,format-email]`",
-           "kordoc": "`npm install kordoc`"}
-LICENSES = {"opendockit": "MIT", "markitdown": "MIT", "kreuzberg": "MIT", "unstructured": "Apache-2.0", "docling": "MIT", "kordoc": "MIT"}
+           "kordoc": "`npm install kordoc`", "docvortex": "`docvortex`"}
+LICENSES = {"opendockit": "MIT", "markitdown": "MIT", "kreuzberg": "MIT", "unstructured": "Apache-2.0", "docling": "MIT", "kordoc": "MIT",
+            "docvortex": "MIT"}
 MODELS = {"opendockit": "no", "markitdown": "no", "kreuzberg": "OCR (Tesseract)", "unstructured": "layout and OCR", "docling": "layout, tables and OCR",
-          "kordoc": "OCR (ONNX)"}
+          "kordoc": "OCR (ONNX)", "docvortex": "no"}
 SYSTEM = {"opendockit": "LibreOffice, only for `.doc` / `.ppt`", "markitdown": "none", "kreuzberg": "Tesseract",
-          "unstructured": "libmagic, Poppler, Tesseract, LibreOffice, pandoc", "docling": "LibreOffice for legacy Office files", "kordoc": "none"}
+          "unstructured": "libmagic, Poppler, Tesseract, LibreOffice, pandoc", "docling": "LibreOffice for legacy Office files", "kordoc": "none",
+          "docvortex": "none"}
 RUNTIME = {"opendockit": "Python", "markitdown": "Python", "kreuzberg": "Rust core, Python package", "unstructured": "Python", "docling": "Python",
-           "kordoc": "Node.js"}
+           "kordoc": "Node.js", "docvortex": "Rust core, Python package"}
 # Docling runs its layout model on every page, and kordoc's default switches OCR on where a page needs it (its own
 # figures: 0.965 by default, 0.939 with OCR off). Unstructured's default takes its fast, model-free path for a PDF with
 # a text layer, and Kreuzberg calls Tesseract only for a page without text.
@@ -35,7 +38,7 @@ PDF_MODELS = {"docling", "kordoc"}
 PAIRS_MIN = 30  # the publisher's site may close the connection to a runner abroad after a few files: too few say nothing
 METRIC_NAMES = {"overall": "overall", "nid": "reading order", "teds": "tables", "mhs": "headings"}
 TWIN_HIGH = 0.95  # a format twin read without loss scores near 1; under this, something the format states was lost
-WORDS = {4: "four", 5: "five", 6: "six", 7: "seven"}
+WORDS = {4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
 MARK = {"pass": "✅", "partial": "🟡", "fail": "❌", "missing": "·"}
 AREAS = [("Word", ("docx-",)), ("PowerPoint", ("pptx-",)), ("Excel", ("xlsx-",)), ("PDF", ("pdf-",)), ("HTML", ("html-",)),
          ("Email", ("eml-", "mbox-")), ("Korean documents", ("hwp-", "hwpx-", "cp949-")), ("Mislabeled file", ("mislabeled-",))]

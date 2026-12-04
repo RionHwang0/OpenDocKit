@@ -15,7 +15,7 @@ from probes import PROBES
 
 ROOT = Path(__file__).parent
 NAMES = {"opendockit": "OpenDocKit", "markitdown": "MarkItDown", "kreuzberg": "Kreuzberg", "unstructured": "Unstructured",
-         "docling": "Docling", "kordoc": "kordoc"}
+         "docling": "Docling", "kordoc": "kordoc", "docvortex": "DocVortex"}
 MODELS = {"docling", "kordoc"}  # ran a layout or OCR model on the PDFs of the benchmark (make_report.py says why these two)
 STYLE = """
   .surface { fill: #fcfcfb; } .title { fill: #0b0b0b; font-weight: 600; } .label { fill: #0b0b0b; }
