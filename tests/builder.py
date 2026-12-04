@@ -1123,7 +1123,8 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
               hidden: frozenset[int] = frozenset(), edits: int = 1, references: int = 1,
               objects: dict[int, tuple[bytes, str, bool]] | None = None,
               tables: dict[int, list[tuple]] | None = None, table_flag: int = 1,
-              table_properties: bytes | None = None, table_first_text: str | None = None, notes_table: list[tuple] | None = None):
+              table_properties: bytes | None = None, table_first_text: str | None = None, notes_table: list[tuple] | None = None,
+              fonts: list[str] | None = None, styles: dict[str, list[tuple[int, int | None, int | None]] | bytes] | None = None):
     """A PowerPoint 97-2003 presentation ([MS-PPT]) built in memory: each (title, [(text type, text)], notes) is a slide
     whose text boxes hold its title (text type 0) and its texts, with a notes page holding `notes`. With `outline` the
     slide texts are kept in the document's list of slides and the text boxes refer to them (OutlineTextRefAtom). `listed`
@@ -1139,8 +1140,24 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
     place in the group and its text box; a text None is a shape without a text box (a border line), a place None a shape
     without one, an int text a reference to that entry of the list of slides, and a bytes entry is put in the group as
     it is (a group inside it). `table_properties` replaces the record of the properties of the first shape (a damaged
-    one), `table_first_text` gives that shape a text box, and `notes_table` puts a table on each notes page."""
+    one), `table_first_text` gives that shape a text box, and `notes_table` puts a table on each notes page. `fonts` are
+    the names of the document's fonts, by index; `styles` gives a text (by what it reads) the record of how it is written
+    (StyleTextPropAtom): one paragraph, then a run of characters for each (count, index of the font, index of the font
+    of its symbols), the mark of the end of the text counted in the last; bytes are the record as it is."""
     import struct
+
+    def style(text: str) -> bytes:
+        runs = (styles or {}).get(text)
+        if runs is None:
+            return b""
+        if isinstance(runs, bytes):
+            return record(0x0FA1, runs)
+        body = struct.pack("<IHI", len(text) + 1, 0, 0)
+        for count, font, symbol in runs:
+            body += struct.pack("<II", count, 0x10000 * (font is not None) | 0x800000 * (symbol is not None) | 0x20002)
+            body += struct.pack("<H", 2) + b"".join(struct.pack("<H", ref) for ref in (font, symbol) if ref is not None)
+            body += struct.pack("<H", 18)  # italic, and the size
+        return record(0x0FA1, body)
 
     def record(record_type: int, body: bytes, *, instance: int = 0, container: bool = False) -> bytes:
         return struct.pack("<HHI", (0xF if container else 0) | instance << 4, record_type, len(body)) + body
@@ -1150,7 +1167,7 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
         if reference is not None:
             inner += record(0x0F9E, struct.pack("<I", reference)) * references
         elif text is not None:
-            inner += record(0x0FA0, text.encode("utf-16-le"))
+            inner += record(0x0FA0, text.encode("utf-16-le")) + style(text)
         return record(0xF00D, inner, container=True)
 
     number_box = record(0xF00D, record(0x0F9F, struct.pack("<I", 4)) + record(0x0FA0, "*".encode("utf-16-le"))
@@ -1204,9 +1221,13 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
         if outline:
             for kind, text in all_texts:
                 slide_list += record(0x0F9F, struct.pack("<I", kind))
-                slide_list += record(0x0FA0, text.encode("utf-16-le")) if text is not None else b""
+                slide_list += record(0x0FA0, text.encode("utf-16-le")) + style(text) if text is not None else b""
     notes_list = b"".join(record(0x03F3, struct.pack("<IIIII", persist_id, 0, 0, slide_id, 0)) for persist_id, slide_id in notes_ids)
     document = record(0x0FF0, slide_list, instance=0, container=True)
+    if fonts:  # the environment of the document holds the collection of its fonts
+        entities = b"".join(record(0x0FB7, name.encode("utf-16-le").ljust(64, b"\x00") + bytes(4), instance=index)
+                            for index, name in enumerate(fonts))
+        document = record(0x03F2, record(0x07D5, entities, container=True), container=True) + document
     embeds = b""
     stored: dict[bytes, int] = {}  # objects of the same bytes share one storage
     for index, (container_bytes, prog_id, compressed) in sorted((objects or {}).items()):

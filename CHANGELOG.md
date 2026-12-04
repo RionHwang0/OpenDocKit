@@ -41,6 +41,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **`.ppt` without LibreOffice: Greek letters, arrows and signs.** A character written in a symbol font (Symbol,
+  Wingdings) was left out or came out as a box: `290 m` for 290 μm, `Ga■` for Gaμν. The font each character is written
+  in is now read, and the character it shows is written, as in PPTX. 37 of 207 public presentations change; all 1,236
+  such characters LibreOffice reads from them are now there (401 before).
+
 - **`.doc` without LibreOffice: notes marked by hand.** A footnote or endnote whose mark the author typed (`*`, `**`)
   instead of the automatic number was dropped, and its mark stayed in the text: a brief lost its seven notes, 527
   words. Such a note is now written like any other. 2 of 254 real documents have them.

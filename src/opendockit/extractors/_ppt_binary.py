@@ -9,10 +9,12 @@ checked against the stream, each edit and each record is visited once, and recor
 
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
+import re
 import struct
 import zlib
 
 from opendockit.extractors._mtef import is_equation, ole_equation_latex
+from opendockit.extractors._symbols import symbol_font_text
 
 
 # Record types
@@ -26,6 +28,13 @@ _TEXT_HEADER = 0x0F9F
 _TEXT_CHARS = 0x0FA0
 _TEXT_BYTES = 0x0FA8
 _OUTLINE_TEXT_REF = 0x0F9E
+# How a text is written (StyleTextPropAtom): runs of paragraphs, then runs of characters, each with a mask that says
+# which properties follow ([MS-PPT] 2.9.44, TextPFException and TextCFException)
+_STYLE_TEXT_PROP = 0x0FA1
+_FONT_ENTITY = 0x0FB7
+_FONTS_MAX = 2000
+# The numbers of a symbol font as PowerPoint keeps them in a text: moved into the private use area
+_SYMBOL_CODES = re.compile("[\uf020-\uf0ff]")
 _USER_EDIT = 0x0FF5
 _PERSIST_DIRECTORY = 0x1772
 _CLIENT_TEXTBOX = 0xF00D
@@ -190,6 +199,74 @@ def _persist_directory(document: bytes, edit: int) -> dict[int, int]:
     return entries
 
 
+_PARAGRAPH_RUN = struct.Struct("<IHI")  # count of characters, level, mask
+_CHARACTER_RUN = struct.Struct("<II")  # count of characters, mask
+_PARAGRAPH_SIZES: dict[int, int] = {}  # mask → bytes of the properties it says follow, the tab stops apart
+_CHARACTER_SIZES: dict[int, tuple[int, int, int]] = {}  # mask → bytes of its properties, where the font is, the symbols' font
+
+
+def _paragraph_size(mask: int) -> int:
+    # bullet flags; bullet character, font, size; alignment, line spacing, space before and after, left margin, indent,
+    # default tab; font alignment, wrapping flags, text direction; the bullet colour
+    twos = bool(mask & 0xF) + sum(1 for bit in (0x80, 0x10, 0x40, 0x800, 0x1000, 0x2000, 0x4000, 0x100, 0x400, 0x8000,
+                                                 0x10000, 0x200000) if mask & bit) + bool(mask & 0xE0000)
+    return 2 * twos + 4 * bool(mask & 0x20)
+
+
+def _character_size(mask: int) -> tuple[int, int, int]:
+    at = 2 * bool(mask & 0xFFFF)  # bold, italic and the other flags
+    font = at if mask & 0x10000 else -1
+    at += 2 * bool(mask & 0x10000) + 2 * bool(mask & 0x200000) + 2 * bool(mask & 0x400000)  # the font, East Asian, ANSI
+    symbol = at if mask & 0x800000 else -1
+    at += 2 * bool(mask & 0x800000)
+    return at + 2 * bool(mask & 0x20000) + 4 * bool(mask & 0x40000) + 2 * bool(mask & 0x80000), font, symbol  # size, colour, position
+
+
+def _fonts_of_characters(document: bytes, start: int, end: int, length: int) -> list[tuple[int, int, int]] | None:
+    """(count of characters, index of their font, index of the font of plain characters) of each run of characters of
+    a StyleTextPropAtom over a text of `length` characters: the font named for symbols when there is one, else the
+    font, -1 for none; None for a record whose runs do not count the text and the mark of its end, paragraphs and
+    characters both."""
+    at = start
+    runs: list[tuple[int, int, int]] = []
+    try:
+        left = length + 1
+        while left > 0:
+            count, _, mask = _PARAGRAPH_RUN.unpack_from(document, at)
+            left -= count
+            size = _PARAGRAPH_SIZES.get(mask)
+            if size is None:
+                size = _PARAGRAPH_SIZES.setdefault(mask, _paragraph_size(mask)) if len(_PARAGRAPH_SIZES) < 4096 else _paragraph_size(mask)
+            at += 10 + size
+            if mask & 0x100000:  # tab stops, after everything but the last three
+                tail = 2 * (bool(mask & 0x10000) + bool(mask & 0xE0000) + bool(mask & 0x200000))
+                if at - tail + 2 > end:
+                    return None
+                at += 2 + 4 * int.from_bytes(document[at - tail:at - tail + 2], "little")
+            if at > end:
+                return None
+        if left:
+            return None
+        left = length + 1
+        while left > 0:
+            count, mask = _CHARACTER_RUN.unpack_from(document, at)
+            left -= count
+            sizes = _CHARACTER_SIZES.get(mask)
+            if sizes is None:
+                sizes = _CHARACTER_SIZES.setdefault(mask, _character_size(mask)) if len(_CHARACTER_SIZES) < 4096 else _character_size(mask)
+            size, font_at, symbol_at = sizes
+            at += 8
+            if at + size > end:
+                return None
+            plain = document[at + font_at] | document[at + font_at + 1] << 8 if font_at >= 0 else -1
+            font = document[at + symbol_at] | document[at + symbol_at + 1] << 8 if symbol_at >= 0 else plain
+            at += size
+            runs.append((count, font, plain))
+    except struct.error:
+        return None
+    return runs if not left else None
+
+
 def _header(document: bytes, at: int) -> tuple[int, int, int, int] | None:
     """(version, instance, type, length) of the record header at `at`, or None when it does not fit."""
     if at < 0 or at + 8 > len(document):
@@ -218,6 +295,9 @@ class _Records:
         self._decoded = 0
         self.equations: dict[int, str] = {}  # object id → LaTeX of the equation objects (`equation_objects`)
         self._inflate_left = _INFLATED_MAX  # bytes the storages of the whole presentation may decompress to
+        # index → name of the document's fonts, found on the way to the list of slides (`slide_list`), which they precede
+        self._fonts: dict[int, str] = {}
+        self._symbol: list[bytes] | None = None
 
     def _children(self, start: int, end: int, depth: int = 0):
         """(version, instance, type, body start, body end) of every record under the body from `start` to `end`, depth
@@ -238,9 +318,13 @@ class _Records:
         """(persist id, texts kept in the list) of each slide of the document's list of slides (instance 0)."""
         slides: list[tuple[int, list[tuple[int, str]]]] = []
         for version, instance, record_type, body, end in self._children(root[1], root[2]):
-            if record_type == _SLIDE_LIST and instance == 0:
+            if record_type == _FONT_ENTITY and end - body >= 64 and len(self._fonts) < _FONTS_MAX:
+                name = self._document[body:body + 64].decode("utf-16-le", "replace").split("\x00")[0]
+                self._fonts.setdefault(instance, name)
+            elif record_type == _SLIDE_LIST and instance == 0:
                 # one entry per TextHeaderAtom, empty when no text follows it (an empty placeholder): an OutlineTextRefAtom
                 # counts the headers, so a placeholder without text moved every later reference by one
+                styled = 0  # the count of slides when the last text was read, while no record of how it is written was
                 for _, _, inner, start, stop in self._children(body, end):
                     if inner == _SLIDE_PERSIST and stop - start >= 4:
                         if len(slides) >= _SLIDES_MAX:
@@ -250,6 +334,10 @@ class _Records:
                         slides[-1][1].append((struct.unpack_from("<I", self._document, start)[0], ""))
                     elif inner in (_TEXT_CHARS, _TEXT_BYTES) and slides and slides[-1][1] and not slides[-1][1][-1][1]:
                         slides[-1][1][-1] = (slides[-1][1][-1][0], self._text(inner, start, stop))
+                        styled = len(slides)
+                    elif inner == _STYLE_TEXT_PROP and styled == len(slides):
+                        styled = 0  # the first after a text is its own
+                        slides[-1][1][-1] = (slides[-1][1][-1][0], self._with_symbols(slides[-1][1][-1][1], start, stop))
                 break
         return slides
 
@@ -304,17 +392,24 @@ class _Records:
         kind = 4
         box: list[tuple[int, str]] = []
         fields = False
+        styled = False  # whether the last entry is a text of the box still without the record of how it is written
         for _, _, inner, start, stop in self._children(body, end):
             if inner == _TEXT_HEADER and stop - start >= 4:
                 kind = struct.unpack_from("<I", self._document, start)[0]
+                styled = False
             elif inner in (_TEXT_CHARS, _TEXT_BYTES):
                 box.append((kind, self._text(inner, start, stop)))
+                styled = True
+            elif inner == _STYLE_TEXT_PROP and styled:
+                styled = False
+                box[-1] = (box[-1][0], self._with_symbols(box[-1][1], start, stop))
             elif inner == _OUTLINE_TEXT_REF and stop - start >= 4:
                 index = struct.unpack_from("<I", self._document, start)[0]
                 # each entry of the list once: a thousand boxes naming one long text wrote it a thousand times
                 if index < len(outline) and index not in used and self._emit(len(outline[index][1])):
                     used.add(index)
                     box.append(outline[index])
+                styled = False
             elif inner in _FIELDS:
                 fields = True
         # a box holding only fields (a slide number, a date: the character `*` beside the field's atom) is page
@@ -445,6 +540,31 @@ class _Records:
             return None
         self._inflate_left -= len(container)
         return container
+
+    def _with_symbols(self, text: str, start: int, end: int) -> str:
+        """The text with the characters of a symbol font (kept as U+F020 to U+F0FF) as the characters they show, by the
+        font the record of how the text is written (`start` to `end`) names for them (`_symbols.symbol_font_text`, as
+        in PPTX). They were left out: 42 of 207 presentations lost a Greek letter, an arrow or a sign that way.
+        Pinned by: test_legacy_native_ppt.py::TestSymbolFonts"""
+        if self._symbol is None:
+            # the indexes of Symbol as the two bytes a run names it by: its plain letters are symbols too
+            self._symbol = [index.to_bytes(2, "little") for index, name in self._fonts.items()
+                            if name.strip().lower() == "symbol" and index < 0x10000]
+        # most texts hold no symbol and name no Symbol: they are not read further
+        if _SYMBOL_CODES.search(text) is None and not any(self._document.find(index, start, end) >= 0 for index in self._symbol):
+            return text
+        runs = _fonts_of_characters(self._document, start, end, len(text))
+        if runs is None:
+            return text
+        pieces, at = [], 0
+        for count, font, plain in runs:
+            piece = text[at:at + count]
+            at += count
+            name = self._fonts.get(plain)
+            if (font in self._fonts and _SYMBOL_CODES.search(piece)) or (name and name.strip().lower() == "symbol"):
+                piece = symbol_font_text(self._fonts.get(font), piece, ascii_font=name, latin_font=name)
+            pieces.append(piece)
+        return "".join(pieces)
 
     def _text(self, record_type: int, start: int, end: int) -> str:
         raw = self._document[start:min(end, start + max(0, _CHARS_MAX - self._decoded))]
