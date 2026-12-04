@@ -13,6 +13,7 @@ import asyncio
 from pathlib import Path
 
 from opendockit import ConversionResult, OpenAIImageDescriber, UnsupportedFormatError, convert_file, describe_images
+from opendockit.extractors.legacy import find_soffice
 
 
 HERE = Path(__file__).parent
@@ -57,9 +58,13 @@ def main() -> None:
     for path in sorted(SAMPLES.iterdir()):
         if path.suffix == ".md" and path.name.isupper() or path.name.startswith("THIRD_PARTY"):
             continue
+        if path.suffix in (".doc", ".ppt") and find_soffice() is None:
+            # the committed output of these two samples is the reading through LibreOffice
+            print(f"{path.name:28} skipped: LibreOffice is not installed")
+            continue
         try:
             result = results[path.name] = convert_file(path)
-        except UnsupportedFormatError as error:   # the .doc / .ppt samples on a machine without LibreOffice
+        except UnsupportedFormatError as error:
             print(f"{path.name:28} skipped: {error}")
             continue
         write(f"{path.name}.md", result)

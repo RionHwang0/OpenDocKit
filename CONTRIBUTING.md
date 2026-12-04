@@ -25,7 +25,7 @@ the default of Korean Windows, whatever the code page of the machine, as the `co
 `-n auto` to run them in parallel.
 
 Optional: `uvx pre-commit install` runs the linter before each commit. LibreOffice is optional too: without it the tests
-that start a real LibreOffice are skipped, and `examples/run_examples.py` skips the `.doc` / `.ppt` samples.
+that start a real LibreOffice are skipped, and `examples/run_examples.py` skips the `.doc` / `.ppt` samples (their committed output is made with LibreOffice).
 
 On Windows the sample documents, the shell scripts and the Dockerfile are checked out with LF whatever `core.autocrlf`
 says (`.gitattributes`), so the readers are run on the bytes Git stores. A clone made before that keeps them with CR LF

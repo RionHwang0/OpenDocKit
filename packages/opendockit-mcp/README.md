@@ -45,7 +45,7 @@ the server may read. Without it the server can read any file your user can read.
 ## Limits
 
 - No OCR: a scanned PDF page comes back empty and a photo as a placeholder, each with a warning.
-- Legacy `.doc` / `.ppt` need LibreOffice installed.
+- Legacy `.doc` / `.ppt` are read without their pictures unless LibreOffice is installed.
 
 Everything else — the tools in detail, the design notes, the limits — is in the
 [integrations guide](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/integrations.md).

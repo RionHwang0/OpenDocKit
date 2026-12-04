@@ -8,11 +8,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **Word 97-2003 (.doc) files are read without LibreOffice.** A machine without LibreOffice refused every .doc. A reader
+  in Python now takes its text, paragraphs, tables, headings, footnotes and endnotes, field results and text boxes, with
+  one warning that pictures and headers and footers are left out (the entries below add links, emphasis, list numbers
+  and merged cells); Word 6.0 / 95 files give their text. On 254 public government documents it keeps 99.6% of the words the LibreOffice route writes, about a hundred
+  times faster. With LibreOffice installed the document still goes through it.
+
+- **PowerPoint 97-2003 (.ppt) files are read without LibreOffice.** They were refused too. Each slide's title, texts,
+  tables, equations and speaker notes are now read in Python and written as from a PPTX, with one warning that pictures
+  and charts are left out. On 207 public government presentations it keeps 99.1% of the words the LibreOffice route
+  writes, in 0.7 s against 369 s.
+
+- **Equation Editor 3.0 and MathType equations are written as LaTeX.** In DOCX, PPTX and .ppt such an equation was a
+  picture, or `[OLE object]` with pictures off. It is now read from its own data and written like a Word equation
+  (`$\frac{a^2}{b}$`). On the 508 equations of 21 public government presentations, 506 are read (the other 2 are
+  empty), and every one that the LibreOffice route also writes is read the same or more completely. A `.doc` read without
+  LibreOffice does not have its equations.
+
+- **WMF and EMF pictures keep their words.** A chart, a diagram or an object's icon kept as a Windows metafile
+  cannot be drawn here and was left as `[Image]`. Without alt text it is now `[Image: …]` with the text the picture
+  draws — chart labels, the boxes of a diagram, the caption of an icon — in the code page of each font. 38 of the 58
+  metafiles of the office test corpora draw text. The picture itself is still not drawn, and the warning that counts
+  such pictures stays.
+
 - **`.ppt` without LibreOffice: bold, italic, raised and lowered characters.** A presentation read in Python wrote
   `x2` for x squared and `H2O` without its lowered 2, and nothing of what was bold or italic. The look of each run is
   now read and written as from a PPTX (`**bold**`, `*italic*`, `x^2`, `H_2O`; titles and notes stay plain). 136 of 207
   public presentations change, by marks only; 1,857 of the 1,892 lines that change are now the line the LibreOffice
   route writes.
+
 - **PowerPoint 95 without LibreOffice.** A presentation saved for PowerPoint 95 was refused on a machine without
   LibreOffice. One saved for both versions is now read from the PowerPoint 97 copy it holds, slide by slide; one that
   is not gives its text, in the order of its slides, with a warning that the slides are not told apart. Two of 207
@@ -36,20 +60,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   with its bullet or its number, counted as in DOCX (levels, start numbers, lists that count on together), and a heading
   with the number its style gives it; a paragraph that is hidden or deleted with the changes tracked is not counted.
   Of 254 public documents 101 gain their bullets and 88 their numbers; of the numbered lines LibreOffice writes,
-  9,755 now carry the same number (6,949 before). The warning of the reader no
-  longer lists numbering among what is left out.
-
-- **`.doc` without LibreOffice: hidden and deleted text is left out.** Text that is hidden, or deleted with the
-  changes tracked, is no longer written, as in DOCX, and a paragraph whose mark is deleted runs on into the next. In
-  11 of 254 public documents 3,431 words leave, 3,422 of which the LibreOffice route does not write either.
+  9,755 now carry the same number (6,949 before). The warning of the reader no longer lists numbering among what is
+  left out.
 
 - **`.doc` without LibreOffice: a table inside a cell.** A table in a cell of another table is written as a table
   in that cell, as in DOCX; its cells were lines of the outer cell.
+
 - **`.doc` without LibreOffice: merged cells.** A table is drawn with the cells that cover several columns or rows,
   from the edges and the merge marks of each row, as the merged tables of every other format are. The tables of 51 of
   254 public documents change; no word leaves a table.
 
 ### Fixed
+
+- **`.doc` without LibreOffice: hidden and deleted text is left out.** Text that is hidden, or deleted with the
+  changes tracked, is no longer written, as in DOCX, and a paragraph whose mark is deleted runs on into the next. In
+  11 of 254 public documents 3,431 words leave, 3,422 of which the LibreOffice route does not write either.
 
 - **`.ppt` without LibreOffice: Greek letters, arrows and signs.** A character written in a symbol font (Symbol,
   Wingdings) was left out or came out as a box: `290 m` for 290 μm, `Ga■` for Gaμν. The font each character is written
@@ -59,6 +84,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **`.doc` without LibreOffice: notes marked by hand.** A footnote or endnote whose mark the author typed (`*`, `**`)
   instead of the automatic number was dropped, and its mark stayed in the text: a brief lost its seven notes, 527
   words. Such a note is now written like any other. 2 of 254 real documents have them.
+
 - **`.doc` without LibreOffice: a symbol was a `(`.** A character inserted as a symbol (Symbol, Wingdings, the symbol
   fonts of WordPerfect) was read as the bracket that stands for it in the text — `the question(s intent`, `120 (F`,
   `28 U.S.C. ( 158`: it is now the character of its number in its font, as a DOCX `w:sym` is. In DOCX the known
@@ -69,12 +95,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   (`/Artifact`) and repeats on two pages or more, wherever it stands on them, keeps its first copy where it is and
   loses the later ones: a title four lines deep over each page, the footer of a two-page letter. Page numbers marked so
   go from every page. On 4,157 tagged real PDFs 1,483 repeated lines go from 246 documents; nothing is added or moved,
-  and no word besides page counts is lost. No scorecard moves.
+  and no word besides page counts is lost. No scorecard moves. `remove_repeated_page_lines=False` keeps every copy.
 
 - **PDF: a word divided at the end of a line is written whole where the document writes it a second time.** 'implemen-' /
   'tation' is 'implementation' when the document has that word elsewhere, and 'long-' / 'term' keeps its hyphen when the
   document writes 'long-term'; a word found neither way stays as the page has it. Of 2,139 such line ends in 388 real
-  PDFs, 1,279 are put right.
+  PDFs, 1,279 are put right. The benchmark's references keep such a word as the page prints it, so its overall score
+  falls from 0.8915 to 0.8913 and its word score from 0.953 to 0.951.
 
 - **PDF: an outline title over several lines is one heading, also beside other text.** A title in a box beside the
   text, or over two lines of one column of a paper, has the other column's lines between its own down the page and was
@@ -103,8 +130,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **PDF: a date alone is no heading.** The date on the cover of a report or over a letter ('June 2023', 'Le 19 janvier
   2021', '29. März 2019') was set large and written as a heading of the text. A line that is only a date with its month,
   in seven languages, is now body text; a year alone (a timeline) and a date led by its weekday (the day of a programme)
-  are left as they were, and so are the dates of a document that heads its sections with them (a monthly report). On the
-  benchmark heading structure rises from 0.835 to 0.838.
+  are left as they were, and so are the dates of a document that heads its sections with them (a monthly report). One
+  benchmark document's cover date stops being a heading; with the entry on section titles below, heading structure on
+  the benchmark stands at 0.837, from 0.835.
 
 - **PDF: the outline names the headings.** A PDF's bookmarks are its author's own list of headings, yet of the outline
   titles of 2,604 real PDFs only 38% were written as headings. A line whose text is the title of an outline entry
@@ -134,7 +162,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   heading. It is now one table, with each wrapped cell joined. It takes a header of one line of short cells, three
   rows under it starting together, cells that are no bulleted items or sentences, and no running text cut by the
   row borders: of 3,258 real PDFs none changes, and on the benchmark table structure rises from 0.803 to 0.822
-  (overall 0.889 to 0.892).
+  (overall 0.889 to 0.892 with this change; 0.891 with every change of this release).
 
 - **PDF: items keep their amounts in two-column lists and statements.** A list of names and numbers whose number column
   has a header or a unit line over it ('CEC of pure colloid', 'cmolc/kg'), and a statement whose items are indented by
@@ -150,6 +178,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **PDF: a page with pictures is read once.** The clip of each picture was found by interpreting the page a second
   time; it is now noted in the one reading. The output is the same (653 real PDFs compared: every text, clip and
   picture), in 3% less time.
+
 - **HTML: what a `<style>` rule hides is hidden.** An element hidden by a class or an id (`.hidden { display: none }`)
   was read as body text, because only the `style` attribute of an element was looked at: the hidden link farm of a
   hacked page, the trap field of a form, cookie notices, privacy dialogs, 'scroll to top'. A rule that names one
@@ -159,39 +188,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   inside `<noscript>` hide nothing. A folded answer hidden this way is kept as before. Of 2,300 pages of the web 135
   change, 76 of them by losing a hidden link farm, and none is left empty. The pass takes 2.8% of the conversion time
   of a page.
-- **WMF and EMF pictures keep their words.** A chart, a diagram or an object's icon kept as a Windows metafile
-  cannot be drawn here and was left as `[Image]`. Without alt text it is now `[Image: …]` with the text the picture
-  draws — chart labels, the boxes of a diagram, the caption of an icon — in the code page of each font. 38 of the 58
-  metafiles of the office test corpora draw text.
-
-- **Word 97-2003 (.doc) files are read without LibreOffice.** A machine without LibreOffice refused every .doc. A reader
-  in Python now takes its text, paragraphs, tables, headings, footnotes and endnotes, field results and text boxes, with
-  one warning that pictures, headers and footers, numbering and formatting are left out; Word 6.0 / 95 files give their
-  text. On 254 public government documents it keeps 99.6% of the words the LibreOffice route writes, about a hundred
-  times faster. With LibreOffice installed the document still goes through it.
-
-- **PowerPoint 97-2003 (.ppt) files are read without LibreOffice.** They were refused too. Each slide's title, texts,
-  equations and speaker notes are now read in Python and written as from a PPTX, with one warning that pictures, charts
-  and formatting are left out. On 207 public government presentations it keeps 99.0% of the words the LibreOffice route
-  writes, in 0.7 s against 369 s.
-
-- **Equation Editor 3.0 and MathType equations are written as LaTeX.** In DOCX, PPTX and .ppt such an equation was a
-  picture, or `[OLE object]` with pictures off. It is now read from its own data and written like a Word equation
-  (`$\frac{a^2}{b}$`). On the 508 equations of 21 public government presentations, 506 are read (the other 2 are
-  empty), and every one that the LibreOffice route also writes is read the same or more completely.
 
 - **PDF: web links are written as `[text](url)`, as in every other format.** The address of a link annotation is written
   over the text it covers (`keep_links`, on by default; `http`, `https` and `mailto` only). A link whose text shows its
-  own address keeps only the text, and links in table cells are not written yet. Of the distinct web addresses of 3,258
-  real PDFs, 61% were in no output and 25% are now. The public benchmark's references hold no links and its evaluator
+  own address keeps only the text. Of the distinct web addresses of 3,258 real PDFs, 61% were in no output and 25%
+  were after this change (the entry on links in tables, under Fixed, takes it further, counted on the 2,604 of those
+  PDFs that have web addresses). The public benchmark's references hold no links and its evaluator
   compares link syntax as characters, so its overall score falls from 0.8931 to 0.8908;
   `ConvertOptions(keep_links=False)` gives the text as before.
-
-- **The benchmark reads the 200 documents as new PDFs too.** LibreOffice saves each DOCX twin as a PDF with its tags
-  and without them, and every tool is scored on both against the same references. On the tagged PDFs OpenDocKit scores
-  0.976 (kordoc 0.931, Docling 0.916); without tags 0.929 (kordoc 0.931, Docling 0.916), with the highest table score
-  of the six (0.474; kordoc 0.455, Docling 0.437). The report gives each tool's table score on the benchmark PDFs
-  beside these.
 
 ## [0.4.0] - 2026-11-30
 

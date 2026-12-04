@@ -25,15 +25,17 @@ Text flow:
 - Paragraphs, and headings inferred from font size and weight (a short bold line at about the body size, such as
   `5. The dynamics`, is a heading too).
 - A Korean word that a PDF made by Hangul broke across two lines is written as one word again.
+- A word divided with a hyphen at the end of a line is written whole where the document writes it a second time.
 - Repeated page headers and page numbers are removed. A header or footer that holds a word found nowhere else in the document (the title of a long list, the name of a journal) is written once, with the first page that has it.
+- A header or footer the PDF itself marks as an artifact and repeats on two pages or more is written once, where it first stands, wherever on the page; page numbers marked so are removed.
 - Printer's marks outside the trim area (outside the CropBox) are removed, except on rotated pages.
 - Text set at an angle (the slanted heads of a table, the names on a map) is read along its own direction and placed at the end of its page; large or pale slanted text is taken for a watermark and left out.
 - Text drawn outside the clipping path in force is removed: the end of a cell cut off in a spreadsheet, the text of a frame cropped away in a layout program. Invisible text (the text layer of a scan) is kept.
 - Diagonal watermarks, fake bold and shadow duplicates are removed.
 - Word spacing is restored for text that was placed word by word without space characters.
 - Web links (link annotations with an `http`, `https` or `mailto` address) are written as `[text](url)` over the text they
-  cover (`keep_links`). A link whose text is its address, or part of it, keeps only the text. Links in table cells are
-  not written yet.
+  cover (`keep_links`). A link whose text is its address, or part of it, keeps only the text. In a table a link is
+  written only when its text and order are certain.
 - Page numbers in a dotted table of contents are kept; the dot leader is reduced to a single ` … `.
 - Footnotes are linked as `[^1]` and `[^1]: …` where the page proves it: a short footnote rule (drawn, or typed as a line of em dashes `——————` as in US Supreme
   Court opinions) with smaller notes under it,
@@ -361,12 +363,12 @@ Section unit: document (`.doc`), slide (`.ppt`). These binary formats are read *
 - Without LibreOffice a `.doc` (Word 97-2003, and the text of Word 6.0 / 95) is read in Python: its text, paragraphs,
   tables, headings by the built-in heading styles, footnotes and endnotes as `[^n]`, field results, hyperlinks, bold, italic, strike-through, superscript and subscript
   (read as in DOCX: what a run sets itself, and the character styles Strong and Emphasis) the numbers and bullets of lists (counted as in DOCX, also before a heading its style numbers) and text boxes (after
-  the body). Tables keep their merged cells and the tables inside their cells. Hidden text and text deleted with the changes tracked are left out. A character inserted as a symbol is the character of its font (Symbol, Wingdings, the symbol fonts of WordPerfect). Pictures and headers and footers are not read, and one warning says so. On 254
+  the body). Tables keep their merged cells and the tables inside their cells. Hidden text and text deleted with the changes tracked are left out. A character inserted as a symbol is the character of its font (Symbol, Wingdings, the symbol fonts of WordPerfect). Pictures, headers and footers, comments and equations are not read; one warning names the pictures and the headers and footers. On 254
   public government documents it keeps 99.6% of the words the LibreOffice route writes, about a hundred times faster.
   Without LibreOffice a `.ppt` (PowerPoint 97-2003) is read in Python too: each slide's title, its texts (a body
   placeholder's paragraphs as a bulleted list), its tables, its equations (Equation Editor 3.0 and MathType, as LaTeX)
   and its speaker notes, as from a PPTX, with bold, italic, raised and lowered characters and the characters of
-  symbol fonts. Pictures and charts are not read, and one warning says so. On 207 public government presentations it keeps 99.0% of the words
+  symbol fonts. Pictures and charts are not read, and one warning says so; links are not written. A PowerPoint 95 presentation is read from the PowerPoint 97 copy it holds, or else gives its text in slide order as one section, with a warning. On 207 public government presentations it keeps 99.1% of the words
   the LibreOffice route writes, in 0.7 s against
   369 s. A file either reader cannot read is rejected with `UnsupportedFormatError` and advice to install LibreOffice
   or save the file as DOCX / PPTX. Set `OPENDOCKIT_SOFFICE=` (empty) to switch the bridge off so that no subprocess is
@@ -378,8 +380,8 @@ Section unit: document (`.doc`), slide (`.ppt`). These binary formats are read *
 
 ## Links and emphasis
 
-In DOCX, PPTX, HTML, email, ODT, ODP, RTF, EPUB, HWP and HWPX, and in `.doc` / `.ppt` (read as DOCX / PPTX). PDF and
-spreadsheet cells carry neither:
+In DOCX, PPTX, HTML, email, ODT, ODP, RTF, EPUB, HWP and HWPX, and in `.doc` / `.ppt` (without LibreOffice a `.ppt` keeps its
+emphasis but not its links). PDF carries links but no emphasis; spreadsheet cells carry neither:
 
 - Hyperlinks are kept as `[text](url)`. Only `http`, `https` and `mailto` targets become links; a link whose text is its
   own address stays the bare address. Nothing is resolved or fetched.

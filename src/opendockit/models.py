@@ -35,8 +35,8 @@ class DocumentFormat(StrEnum):
     ODP = "odp"    # OpenDocument Presentation
     EPUB = "epub"
     RTF = "rtf"
-    DOC = "doc"    # Word 97-2003 binary; converted through LibreOffice when it is installed
-    PPT = "ppt"    # PowerPoint 97-2003 binary; converted through LibreOffice when it is installed
+    DOC = "doc"    # Word 97-2003 binary; converted through LibreOffice when it is installed, read in Python otherwise
+    PPT = "ppt"    # PowerPoint 97-2003 binary; converted through LibreOffice when it is installed, read in Python otherwise
 
 
 class SectionKind(StrEnum):

@@ -1,8 +1,9 @@
 """Word and PowerPoint 97-2003 (.doc, .ppt), read through an installed LibreOffice.
 
-These binary formats are not parsed in Python. When LibreOffice is installed, it is run headless to convert the file to
-DOCX / PPTX inside a private temporary directory, and the result goes through the ordinary DOCX / PPTX extractors. When
-it is not installed, the file is rejected with advice. Nothing else in the library depends on LibreOffice.
+When LibreOffice is installed, it is run headless to convert the file to DOCX / PPTX inside a private temporary
+directory, and the result goes through the ordinary DOCX / PPTX extractors. When it is not installed, the file is read
+by the readers in Python (`_doc_binary`, `_ppt_binary`), and rejected with advice only when they cannot read it.
+Nothing else in the library depends on LibreOffice.
 The decisions are in docs/decisions/legacy-office.md.
 """
 

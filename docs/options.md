@@ -76,7 +76,7 @@ To use a different vision model, implement the `ImageDescriber` protocol; see [i
 | `OPENAI_API_KEY`, `OPENAI_BASE_URL` | Read by `OpenAIImageDescriber()` when no model is passed in |
 | `ANTHROPIC_API_KEY` | Read by `AnthropicImageDescriber()` when no client is passed in |
 | `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) | Read by `GeminiImageDescriber()` when no client is passed in |
-| `OPENDOCKIT_SOFFICE` | Path of the LibreOffice program used for `.doc` / `.ppt`. Empty: never start LibreOffice. A path that is not a file also switches the bridge off — there is no fallback to an installed LibreOffice |
+| `OPENDOCKIT_SOFFICE` | Path of the LibreOffice program used for `.doc` / `.ppt`. Empty: never start LibreOffice (the file is then read in Python). A path that is not a file also switches the bridge off — there is no fallback to an installed LibreOffice |
 
 ## Option validation
 
@@ -101,7 +101,7 @@ Every failure to convert a document is a subclass of `ConversionError`; branch o
 
 | Exception | `code` | When |
 | --- | --- | --- |
-| `UnsupportedFormatError` | `unsupported_format` | Legacy .doc and .ppt when LibreOffice is not installed, switched off or cannot be started; HWP 3.x, Hangul XML (.hml), single-file ODF XML, other OpenDocument kinds (drawing, formula, database), .xlsb, SVG, Word XML, PPTX saved as Strict Open XML, Outlook messages (.msg), HEIC / HEIF without the `heic` extra, and a Strict DOCX or XLSX whose content still cannot be read (the message advises saving again in the normal format), unknown binary |
+| `UnsupportedFormatError` | `unsupported_format` | A legacy .doc or .ppt that the reader in Python cannot read when LibreOffice is not installed or switched off, or any when LibreOffice is found but cannot be started; HWP 3.x, Hangul XML (.hml), single-file ODF XML, other OpenDocument kinds (drawing, formula, database), .xlsb, SVG, Word XML, PPTX saved as Strict Open XML, Outlook messages (.msg), HEIC / HEIF without the `heic` extra, and a Strict DOCX or XLSX whose content still cannot be read (the message advises saving again in the normal format), unknown binary |
 | `EncryptedDocumentError` | `encrypted_document` | Password-protected PDF, Office (`.doc` / `.ppt` included), OpenDocument and HWP documents, an EPUB with DRM, a ZIP-based document (DOCX, PPTX, XLSX, HWPX, OpenDocument, EPUB) protected with a ZIP password (a protected XLS that Excel saved with its default password VelvetSweatshop is read normally), encrypted mail (S/MIME, PGP), an HWP distribution document whose body is encrypted when it has no preview either |
 | `DocumentTooLargeError` | `document_too_large` | File size or decompressed size over the limit; the conversion ran out of memory, or the time or memory limit of `IsolatedConverter` was exceeded or its worker died ("too large or too complex"); a `.doc` / `.ppt` LibreOffice did not finish within 60 seconds |
 | `CorruptedDocumentError` | `corrupted_document` | Empty file, broken structure, internal parser error, an image file that cannot be decoded (uploaded on its own), a `.doc` / `.ppt` LibreOffice could not convert |

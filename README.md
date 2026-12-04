@@ -97,9 +97,9 @@ for these, and pip would build it from source, which needs Rust and a C toolchai
 ([details](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/limitations.md#platforms)).
 
 Optional: install [LibreOffice](https://www.libreoffice.org/) (`brew install --cask libreoffice`, `apt install libreoffice`,
-`winget install TheDocumentFoundation.LibreOffice`) to read legacy `.doc` and `.ppt` files with their pictures and
-formatting. Every other format, the text, tables, headings and notes of a `.doc`, and the text, titles, tables and speaker
-notes of a `.ppt` are read by OpenDocKit itself.
+`winget install TheDocumentFoundation.LibreOffice`) to read legacy `.doc` and `.ppt` files with their pictures,
+headers and footers and charts. Every other format, and the text, tables, headings, lists, notes and emphasis of a `.doc`
+or `.ppt`, are read by OpenDocKit itself.
 
 ## Quick start
 
@@ -276,13 +276,13 @@ key. Each file is converted offline in a worker process with memory and time lim
 | ODT · ODS · ODP | document / sheet / slide | read directly from the package: headings, lists, merged cells, charts, formulas → LaTeX, speaker notes |
 | RTF | document | built-in parser: legacy code pages (CP949), tables with merged cells, lists, footnotes, pictures |
 | EPUB | document | chapters in reading order, pictures stored in the book, metadata |
-| DOC · PPT | document / slide | converted through LibreOffice when it is installed, then read like DOCX / PPTX; without it, a `.doc` is read in Python (text, tables, headings, notes) |
+| DOC · PPT | document / slide | converted through LibreOffice when it is installed, then read like DOCX / PPTX; without it, both are read in Python (text, tables, headings, lists, notes, emphasis; no pictures) |
 | HTML · MHTML | document | tables with rowspan/colspan, layout tables unwrapped, MathML → LaTeX, hidden elements removed |
 | Email (`.eml`, mbox) | document | headers, HTML or plain body, forwarded messages, calendar invites |
 | TXT · Markdown | document | encoding detection (UTF-8, CP949, UTF-16, Windows-1252) |
 | Images | document / page | JPEG, PNG, WebP, GIF, BMP, TIFF, AVIF, and HEIC with the `heic` extra — described by a vision model |
 
-The pictures and formatting of legacy `.doc` and `.ppt` files need LibreOffice installed; everything else is read by
+The pictures of legacy `.doc` and `.ppt` files need LibreOffice installed; everything else is read by
 OpenDocKit itself. The full list of
 what each format restores is in [docs/formats.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/formats.md); the honest list of what it cannot do is in
 [docs/limitations.md](https://github.com/hyeonsang010716/OpenDocKit/blob/main/docs/limitations.md).

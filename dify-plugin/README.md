@@ -8,7 +8,7 @@ written in. This plugin does, with no API key and no outside service.
 
 ## Features
 
-- **HWP 5.x and HWPX**, plus PDF, DOCX, PPTX, XLSX, XLS, CSV, ODT, ODS, ODP, RTF, EPUB, HTML and EML.
+- **HWP 5.x and HWPX**, plus PDF, DOCX, PPTX, DOC, PPT, XLSX, XLS, CSV, ODT, ODS, ODP, RTF, EPUB, HTML and EML.
 - **Tables stay tables.** A merged cell is repeated in every row it covers, so each row still makes sense on its own.
 - **Headings, lists, footnotes and equations** are kept as Markdown (`#`, `-`, `[^1]`, `$…$`).
 - **One document per page, slide or sheet** in `documents`, with its number in the metadata, for chunking and
@@ -38,7 +38,7 @@ No setup or credentials are needed.
   this file". A picture inside a document keeps the alt text its author gave it, as `[Image: …]`.
 - **Size.** A file of up to 50 MB is read. A document longer than 500,000 characters is cut there: `text` ends at
   the cut, and `warnings` says so.
-- **Legacy `.doc` and `.ppt`** are not read: they need LibreOffice, which the plugin runtime does not have.
+- **Legacy `.doc` and `.ppt`** are read without their pictures, headers and footers and charts: the plugin runtime has no LibreOffice.
 - **Knowledge base uploads:** Dify does not accept `.hwp` or `.hwpx` files there yet, so use the tool in Workflows and
   Chatflows.
 - **Self-hosted Dify:** if the tool fails with "Invalid file URL" or a connection error, the plugin runtime cannot
