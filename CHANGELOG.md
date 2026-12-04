@@ -124,6 +124,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **PDF: a page with pictures is read once.** The clip of each picture was found by interpreting the page a second
+  time; it is now noted in the one reading. The output is the same (653 real PDFs compared: every text, clip and
+  picture), in 3% less time.
 - **WMF and EMF pictures keep their words.** A chart, a diagram or an object's icon kept as a Windows metafile
   cannot be drawn here and was left as `[Image]`. Without alt text it is now `[Image: …]` with the text the picture
   draws — chart labels, the boxes of a diagram, the caption of an icon — in the code page of each font. 38 of the 58
