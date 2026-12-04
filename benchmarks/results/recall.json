@@ -58,6 +58,63 @@
    }
   }
  },
+ "docvortex": {
+  "DOCX": {
+   "documents": 97,
+   "read": 86,
+   "words": 83665,
+   "missing": 161,
+   "joined": 3,
+   "where": {
+    "footnotes footnote/p/r/t": 58,
+    "footer ftr/p/r/t": 37,
+    "header hdr/p/r/t": 32,
+    "header tc/p/r/t": 10,
+    "header sdt/sdtContent/r/t": 5,
+    "comments comment/p/r/t": 5,
+    "document p/hyperlink/r/t": 4,
+    "footer tc/p/r/t": 2
+   }
+  },
+  "HWP": {
+   "documents": 43,
+   "read": 0,
+   "words": 0,
+   "missing": 0,
+   "joined": 0,
+   "where": {}
+  },
+  "HWPX": {
+   "documents": 49,
+   "read": 0,
+   "words": 0,
+   "missing": 0,
+   "joined": 0,
+   "where": {}
+  },
+  "PPTX": {
+   "documents": 83,
+   "read": 71,
+   "words": 23462,
+   "missing": 162,
+   "joined": 0,
+   "where": {
+    "notesSlide txBody/p/r/t": 82,
+    "notesSlide txBody/p/fld/t": 80
+   }
+  },
+  "XLSX": {
+   "documents": 99,
+   "read": 89,
+   "words": 28339,
+   "missing": 46,
+   "joined": 0,
+   "where": {
+    "Sheet c[t=s]": 45,
+    "sheet c[t=s]": 1
+   }
+  }
+ },
  "kordoc": {
   "DOCX": {
    "documents": 97,

@@ -1,10 +1,10 @@
 {
- "cpu": "AMD EPYC 9V45 96-Core Processor",
+ "cpu": "AMD EPYC 9V74 80-Core Processor",
  "cores": 4,
  "memory_mb": 15983,
  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
  "python": "3.14.4",
  "runner": "ubuntu26",
- "commit": "93fd89c4408009b6af64b963cb836fb2c2343f44",
+ "commit": "d148ff8cc0d532453d936fdb351288acaf3bba9a",
  "opendockit": "checkout"
 }

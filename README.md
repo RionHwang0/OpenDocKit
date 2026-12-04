@@ -289,59 +289,89 @@ what each format restores is in [docs/formats.md](https://github.com/hyeonsang01
 
 ## How it compares
 
-Six converters, the same files, one standard GitHub runner: 4 cores, no GPU, no API key. The
-[full report](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/README.md) has the method, every raw result and the way to rerun it.
+Seven converters, the same files, standard GitHub runners: 4 cores, no GPU, no API key. In short:
+
+- **Every format, read well.** OpenDocKit is the only tool that scores 0.95 or above in all five formats tested.
+- **Level with the best on PDFs nobody could prepare for**, and the only one of the top three that ships no model.
+- **Small and hard to break.** 105 MB installed, and no crash or hang on 113 attack files.
+
+Where it loses is listed below too, with the numbers. The [full report](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/README.md) has the
+method, every raw result and the way to rerun it.
+
+|  | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc | DocVortex |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Reach** | | | | | | | |
+| Formats read, of 31 | **26** | 19 | 22 | 24 | 22 | 11 | 16 |
+| HWP and HWPX | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **Quality** | | | | | | | |
+| Office and web formats at 0.95 or above, of 5 | **5** | 2 | 3 | 4 | 4 | 1 | 4 |
+| Structure checks passed, of 49 (ours) | **49** | 31 | 29 | 12 | 37 | 22 | 35 |
+| Words lost from 49 real HWPX files | **40** | reads none | reads none | reads none | reads none | 915 | reads none |
+| PDFs nobody could prepare for, 303 files | 0.804 | 0.646 | 0.689 | 0.664 | 0.804 | **0.806** | 0.787 |
+| Public PDF benchmark, 200 files | 0.891 | 0.589 | 0.689 | 0.697 | 0.892 | **0.965** | 0.907 |
+| **Cost** | | | | | | | |
+| Seconds for the 200 public PDFs | 35 | 50 | **4** | 56 | 1,402 | 850 | 30 |
+| Seconds for the 321 PDFs of the new round | 406 | 364 | **37** | 349 | 14,729 | 96 | 359 |
+| Peak memory on the public PDFs, MB | 220 | 309 | **79** | 2,129 | 3,029 | 1,242 | 167 |
+| Installed size, MB | **105** | 337 | 5,792 | 6,763 | 6,000 | 670 | 259 |
+
+### Every format, read well
 
 <p align="center">
   <img alt="The same 200 documents as DOCX, ODT, RTF, HTML and EPUB, scored against their references: OpenDocKit 0.99 in all five; every other tool reads none of one format or falls under 0.95 in one"
        src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/formats-scored.svg" width="720">
 </p>
 
-**The only one that reads every format well.** The 200 documents of a public benchmark were written as DOCX, ODT, RTF,
-HTML and EPUB and scored against that benchmark's own answers. OpenDocKit scores 0.99 in all five. Every other tool
-reads none of one format or falls under 0.95 in one.
-
-|  | OpenDocKit | MarkItDown | Kreuzberg | Unstructured | Docling | kordoc |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Reach** | | | | | | |
-| Formats read, of 31 | **26** | 19 | 22 | 24 | 22 | 11 |
-| HWP and HWPX | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| **Quality** | | | | | | |
-| Formats at 0.95 or above, of those 5 | **5** | 2 | 3 | 4 | 4 | 1 |
-| Structure checks passed, of 49 (ours) | **49** | 31 | 29 | 12 | 37 | 22 |
-| Words lost from 49 real HWPX files | **40** | reads none | reads none | reads none | reads none | 915 |
-| PDF benchmark score, 200 files (not ours) | 0.889 | 0.589 | 0.689 | 0.697 | 0.892 | **0.965** |
-| **Cost** | | | | | | |
-| Ran a model for those PDFs | no | no | no | no | yes | yes |
-| Seconds for those 200 PDFs | 36 | 33 | **4** | 52 | 1,063 | 387 |
-| Peak memory on them, MB | 221 | 310 | **80** | 2,129 | 3,184 | 1,235 |
-| Installed size, MB | **104** | 337 | 5,792 | 6,752 | 5,989 | 670 |
+The 200 documents of a public benchmark were written as DOCX, ODT, RTF, HTML and EPUB and scored against that
+benchmark's own answers. OpenDocKit scores 0.99 in all five. Every other tool reads none of one format or falls under
+0.95 in one.
 
 - **Structure survives.** OpenDocKit passes all 49 checks such as "is the merged cell still attached to its row". The
   next tool passes 37. We wrote those checks, and the report says what that means.
-- **PDF without a model, level with a tool that runs one.** On the 200 PDFs of opendataloader-bench, a benchmark we
-  did not write, OpenDocKit scores 0.889 and Docling 0.892. OpenDocKit takes 36 seconds and 221 MB; Docling takes
-  1,063 seconds and 3,184 MB. The best of the other tools that ran no model scores 0.697.
-- **Ahead on PDFs from Word and LibreOffice.** Both write the headings and tables of a PDF into its tags by default,
-  and OpenDocKit reads them. The same 200 documents saved as tagged PDFs score 0.976 with OpenDocKit, 0.931 with
-  kordoc and 0.916 with Docling. Without the tags the three are level: 0.929, 0.931 and 0.916.
-- **Korean office documents, with the rest.** Only OpenDocKit and kordoc read HWP and HWPX. Of the 32,166 words in 49
-  real HWPX files OpenDocKit loses 40 and kordoc 915, and OpenDocKit reads 26 formats where kordoc reads 11.
-- **Made for uploads from strangers.** On 113 fuzzer findings and attack files it neither crashed nor hung, and its
-  largest process was 97 MB. One of those files pushed 2 of the other tools past 6 GB.
-- **104 MB, no model, no GPU.** The others install between 337 MB and 6,752 MB.
-- **Where it is behind.** kordoc leads the PDF benchmark (0.965). It runs OCR models, and those 200 files are part of
-  its [own regression set](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md); OpenDocKit writes its rules on 100 of them and only runs the other 100. Tables
-  are OpenDocKit's weakest PDF score (0.803, against 0.981). It has no OCR: scans and images need a vision model you
-  plug in (OpenAI, Claude or Gemini). Kreuzberg is much faster, Unstructured scores 0.996 on DOCX and ODT where OpenDocKit scores 0.992, and
-  the pictures of legacy `.doc` and `.ppt` files need LibreOffice.
+- **PDFs from Word and LibreOffice.** Both write the headings and tables of a PDF into its tags by default, and
+  OpenDocKit reads them. The same 200 documents saved as tagged PDFs score 0.979 with OpenDocKit, 0.969 with DocVortex,
+  0.931 with kordoc and 0.916 with Docling.
+- **Korean office documents.** Only OpenDocKit and kordoc read HWP and HWPX. Of the 32,166 words in 49 real HWPX files
+  OpenDocKit loses 40 and kordoc 915, and OpenDocKit reads 26 formats where kordoc reads 11.
+
+### A test nobody could study for
+
+A public benchmark publishes its documents and its answers, so a converter can be tuned to it. This round cannot be
+tuned to. Its PDFs were drawn from 8,410,703 of the public web by a random number that did not exist yet when the round
+was announced. The answers come from the documents' own tags, which no tool was shown. Scores are on the 303 documents
+every tool returned text for; the [rules and every round](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/ROUNDS.md) are public.
 
 <p align="center">
-  <img alt="Structure checks passed: OpenDocKit 49 of 49, Docling 37, MarkItDown 31, Kreuzberg 29, kordoc 22, Unstructured 12"
-       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/structure-checks.svg" width="720">
-  <img alt="Seconds to convert the 200 PDFs: Kreuzberg 4, MarkItDown 33, OpenDocKit 36, Unstructured 52, kordoc 387, Docling 1,063"
-       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/pdf-time.svg" width="720">
+  <img alt="Overall score on the public PDF benchmark and on the new round: kordoc 0.965 and 0.806, OpenDocKit 0.891 and 0.804, Docling 0.892 and 0.804, DocVortex 0.907 and 0.787"
+       src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/fresh-round.svg" width="720">
 </p>
+
+- **Level with the best.** kordoc 0.806, OpenDocKit 0.804, Docling 0.804: the sample cannot tell the three apart.
+  OpenDocKit is the only one of the three that ships no model.
+- **A public lead that does not carry over.** On the public benchmark kordoc is 0.074 ahead of OpenDocKit and DocVortex
+  0.016 ahead. Here kordoc is level and DocVortex is 0.017 behind. Both were developed with the public documents at
+  hand ([kordoc](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md),
+  [DocVortex](https://github.com/myhloli/DocVortex/tree/main/tests/unittest/pdfs/flash_review_20261003)).
+- **An answer every time.** The round drew 621 documents in all. OpenDocKit, MarkItDown and Kreuzberg returned text for
+  every one; DocVortex returned none for 47 and Docling none for 27.
+
+The round is office documents exported with tags: no scans, few merged cells. The report says what it cannot show.
+
+### Small and hard to break
+
+- **105 MB, no model, no GPU.** The others install between 259 MB and 6,763 MB.
+- **Made for uploads from strangers.** On 113 fuzzer findings and attack files it neither crashed nor hung, and its
+  largest process was 97 MB. One of those files pushed 2 of the other tools past 6 GB.
+
+### Where it is behind
+
+- **The public PDF benchmark.** kordoc scores 0.965 and DocVortex 0.907; OpenDocKit scores 0.891. Tables are its
+  weakest score there: 0.831, against 0.981.
+- **Tables, headings and speed on the new round.** kordoc's tables score higher (0.636 against 0.580) and so do
+  Docling's headings (0.487 against 0.439). kordoc read the round's 321 PDFs in 96 seconds; OpenDocKit took 406.
+- **No OCR.** Scans and images need a vision model you plug in (OpenAI, Claude or Gemini).
+- **Elsewhere.** Kreuzberg is much faster, Unstructured scores 0.996 on DOCX and ODT where OpenDocKit scores 0.992,
+  and the pictures of legacy `.doc` and `.ppt` files need LibreOffice.
 
 ## Examples
 

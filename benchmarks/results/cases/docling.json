@@ -1,279 +1,279 @@
 {
  "tool": "docling",
  "version": "2.154.0",
- "import_seconds": 0.019310877999998866,
- "wall_seconds": 43.78186055100002,
+ "import_seconds": 0.024675157000046966,
+ "wall_seconds": 48.54631443400001,
  "results": {
   "analysis.ipynb": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/analysis.ipynb",
    "ok": false,
    "error": "ConversionError: Conversion failed for: analysis.ipynb with status: skipped. Errors: File format not allowed: analysis.ipynb",
-   "seconds": 3.4995688949999817,
-   "peak_rss_mb": 683.9140625,
+   "seconds": 4.057023228000048,
+   "peak_rss_mb": 679.03515625,
    "outcome": "error"
   },
   "article.html": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/article.html",
    "ok": true,
    "chars": 898,
-   "seconds": 0.027885658999991847,
-   "peak_rss_mb": 685.5390625,
+   "seconds": 0.031813886000009006,
+   "peak_rss_mb": 680.91015625,
    "outcome": "ok"
   },
   "branch-sales-cp949.csv": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/branch-sales-cp949.csv",
    "ok": true,
    "chars": 496,
-   "seconds": 0.002707886999985476,
-   "peak_rss_mb": 685.5390625,
+   "seconds": 0.0025962360000448825,
+   "peak_rss_mb": 680.91015625,
    "outcome": "ok"
   },
   "dashboard.mht": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/dashboard.mht",
    "ok": true,
    "chars": 120,
-   "seconds": 0.003545819000009942,
-   "peak_rss_mb": 685.5390625,
+   "seconds": 0.0038215319999608255,
+   "peak_rss_mb": 680.91015625,
    "outcome": "ok"
   },
   "deck.odp": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/deck.odp",
    "ok": true,
    "chars": 808,
-   "seconds": 0.015517786000032174,
-   "peak_rss_mb": 686.2890625,
+   "seconds": 0.019330707999984043,
+   "peak_rss_mb": 681.41015625,
    "outcome": "ok"
   },
   "deck.pptx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/deck.pptx",
    "ok": true,
    "chars": 808,
-   "seconds": 0.014433354000004783,
-   "peak_rss_mb": 687.4140625,
+   "seconds": 0.019455793000020094,
+   "peak_rss_mb": 682.53515625,
    "outcome": "ok"
   },
   "fax.tiff": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/fax.tiff",
    "ok": true,
    "chars": 54,
-   "seconds": 25.46321670399999,
-   "peak_rss_mb": 2001.578125,
+   "seconds": 24.367449398999952,
+   "peak_rss_mb": 1807.7265625,
    "outcome": "ok"
   },
   "html-table-named.xls": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/html-table-named.xls",
    "ok": true,
    "chars": 229,
-   "seconds": 0.37465068199998086,
-   "peak_rss_mb": 2001.578125,
+   "seconds": 0.37629964200004906,
+   "peak_rss_mb": 1807.7265625,
    "outcome": "ok"
   },
   "inventory-2003.xml": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/inventory-2003.xml",
    "ok": false,
    "error": "ConversionError: Conversion failed for: inventory-2003.xml with status: skipped. Errors: File format not allowed: inventory-2003.xml",
-   "seconds": 0.0011384239999756574,
-   "peak_rss_mb": 2001.578125,
+   "seconds": 0.0012383289999888802,
+   "peak_rss_mb": 1807.7265625,
    "outcome": "error"
   },
   "invoice.png": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/invoice.png",
    "ok": true,
    "chars": 44,
-   "seconds": 1.6105843440000172,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 2.2418328840000186,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "legacy-deck.ppt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-deck.ppt",
    "ok": true,
    "chars": 808,
-   "seconds": 0.8297548150000011,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 1.1341451579999102,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "legacy-report.doc": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-report.doc",
    "ok": true,
    "chars": 935,
-   "seconds": 0.3571869779999588,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.42043083200007914,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "legacy-sales.xls": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/legacy-sales.xls",
    "ok": true,
    "chars": 916,
-   "seconds": 0.39019875999997566,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.5165112290000025,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "mailbox.mbox": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/mailbox.mbox",
    "ok": false,
    "error": "ConversionError: Conversion failed for: mailbox.mbox with status: skipped. Errors: File format not allowed: mailbox.mbox",
-   "seconds": 0.0017259680000165645,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.0018681810000771293,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "error"
   },
   "meeting.eml": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/meeting.eml",
    "ok": true,
    "chars": 566,
-   "seconds": 0.0037638069999843538,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.004601030999992872,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "notes.txt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/notes.txt",
    "ok": true,
    "chars": 82,
-   "seconds": 0.0027449329999740257,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.0031414489999406214,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "notice-cp949.txt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/notice-cp949.txt",
    "ok": true,
    "chars": 65,
-   "seconds": 0.0015482210000072882,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.0016065870000829818,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "numbered-outline.hwpx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/numbered-outline.hwpx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: numbered-outline.hwpx/mimetype with status: failure. Errors: The document backend could not parse the input.",
-   "seconds": 0.00113002199998391,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.0011380800000324598,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "error"
   },
   "orders.csv": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/orders.csv",
    "ok": true,
    "chars": 151,
-   "seconds": 0.0012935279999624072,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.0013840999999956694,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "receipt.jpg": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/receipt.jpg",
    "ok": true,
    "chars": 34,
-   "seconds": 1.1781273459999966,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 1.7248866769999722,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "release-notes.epub": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/release-notes.epub",
    "ok": true,
-   "chars": 391,
-   "seconds": 0.006921180999995613,
-   "peak_rss_mb": 2136.1484375,
+   "chars": 397,
+   "seconds": 0.007810669999912534,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "release-notes.md": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/release-notes.md",
    "ok": true,
-   "chars": 370,
-   "seconds": 0.0035384180000050947,
-   "peak_rss_mb": 2136.1484375,
+   "chars": 376,
+   "seconds": 0.004143047999946248,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "report.docx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.docx",
    "ok": true,
    "chars": 970,
-   "seconds": 0.04227275099998451,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.05578327500006708,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "report.odt": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.odt",
    "ok": true,
    "chars": 936,
-   "seconds": 0.023033592000047065,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.03057262599998012,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "report.rtf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/report.rtf",
    "ok": true,
    "chars": 936,
-   "seconds": 0.46253153599997177,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.5683178890000136,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "rich-text.docx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/rich-text.docx",
    "ok": true,
    "chars": 284,
-   "seconds": 0.009489339000026575,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.012493680000034146,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "rich-text.html": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/rich-text.html",
    "ok": true,
    "chars": 256,
-   "seconds": 0.004159572999981265,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.004966195999941192,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "sales.ods": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/sales.ods",
    "ok": true,
    "chars": 3104,
-   "seconds": 0.019713243000012426,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.026904964999971526,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "sales.xlsx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/sales.xlsx",
    "ok": true,
    "chars": 916,
-   "seconds": 0.007887486000015542,
-   "peak_rss_mb": 2136.1484375,
+   "seconds": 0.009654063999960272,
+   "peak_rss_mb": 2027.41796875,
    "outcome": "ok"
   },
   "scanned-notice.pdf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/scanned-notice.pdf",
    "ok": true,
    "chars": 349,
-   "seconds": 5.6330066560000205,
-   "peak_rss_mb": 2633.8984375,
+   "seconds": 7.401482182999985,
+   "peak_rss_mb": 2553.83984375,
    "outcome": "ok"
   },
   "score-table.hwpx": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/score-table.hwpx",
    "ok": false,
    "error": "ConversionError: Conversion failed for: score-table.hwpx/mimetype with status: failure. Errors: The document backend could not parse the input.",
-   "seconds": 0.0013272890000166626,
-   "peak_rss_mb": 2633.8984375,
+   "seconds": 0.001421715999981643,
+   "peak_rss_mb": 2553.83984375,
    "outcome": "error"
   },
   "service-report.pdf": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/service-report.pdf",
    "ok": true,
    "chars": 7521,
-   "seconds": 3.63174027499997,
-   "peak_rss_mb": 2633.8984375,
+   "seconds": 5.322318884999959,
+   "peak_rss_mb": 2553.83984375,
    "outcome": "ok"
   },
   "table.hwp": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/table.hwp",
    "ok": false,
    "error": "ConversionError: Conversion failed for: table.hwp with status: skipped. Errors: File format not allowed: table.hwp",
-   "seconds": 0.001800761000026796,
-   "peak_rss_mb": 2633.8984375,
+   "seconds": 0.0021548669999447156,
+   "peak_rss_mb": 2553.83984375,
    "outcome": "error"
   },
   "ticket.heic": {
    "path": "/home/runner/work/OpenDocKit/OpenDocKit/benchmarks/cases/ticket.heic",
    "ok": false,
    "error": "ConversionError: Conversion failed for: ticket.heic with status: skipped. Errors: File format not allowed: ticket.heic",
-   "seconds": 0.001448910999954478,
-   "peak_rss_mb": 2633.8984375,
+   "seconds": 0.001533123999934105,
+   "peak_rss_mb": 2553.83984375,
    "outcome": "error"
   }
  }

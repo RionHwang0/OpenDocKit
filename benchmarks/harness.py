@@ -17,7 +17,7 @@ import threading
 import time
 
 
-TOOLS = ["opendockit", "markitdown", "kreuzberg", "unstructured", "docling", "kordoc"]
+TOOLS = ["opendockit", "markitdown", "kreuzberg", "unstructured", "docling", "kordoc", "docvortex"]
 VENVS = Path(os.environ.get("BENCH_VENVS", "/venvs"))
 # A worker that grows past this is stopped and the file is recorded as "memory": it keeps one hostile file from taking the
 # whole machine down, and no ordinary document comes near it.

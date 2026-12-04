@@ -1,534 +1,526 @@
 {
  "tool": "markitdown",
  "version": "0.1.9",
- "import_seconds": 0.0340710670000135,
- "wall_seconds": 2.397428026000057,
+ "import_seconds": 0.03271977500025969,
+ "wall_seconds": 2.1248197459999574,
  "results": {
-  "01030000000003": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000003.odt",
+  "01030000000002": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000002.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.7145489270000098,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.6092126890002874,
+   "peak_rss_mb": 165.828125,
    "outcome": "error"
   },
   "01030000000004": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000004.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.008103766999965956,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.007310235999739234,
+   "peak_rss_mb": 165.984375,
    "outcome": "error"
   },
   "01030000000005": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000005.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.008064589000014166,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.005551885999921069,
+   "peak_rss_mb": 165.984375,
    "outcome": "error"
   },
   "01030000000006": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000006.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.0077356230000305,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.008603750000020227,
+   "peak_rss_mb": 165.984375,
    "outcome": "error"
   },
   "01030000000007": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000007.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.010451046999946811,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.006892519999837532,
+   "peak_rss_mb": 165.984375,
    "outcome": "error"
   },
   "01030000000008": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000008.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01930854800002635,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.008225834000313625,
+   "peak_rss_mb": 165.984375,
    "outcome": "error"
   },
   "01030000000009": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000009.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019862998000007792,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000002": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000002.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.8336336550000851,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.009729368000080285,
+   "peak_rss_mb": 165.984375,
    "outcome": "error"
   },
   "01030000000010": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000010.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.017991252000001623,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.008107108999865886,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000011": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000011.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.013169205000053807,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.008639933999802452,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000012": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000012.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019116854999992938,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.006787976999930834,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000013": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000013.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.014571445999990829,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.008216420000280777,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000014": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000014.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.011406878999991932,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.006249033000131021,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000015": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000015.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.007711567999990621,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.0058545019996927294,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000016": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000016.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01126834499996221,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.005851707000147144,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000017": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000017.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.013271263999968141,
-   "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000019": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000019.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01306889600004979,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.005911827000090852,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000018": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000018.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.016123700999969515,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.005851608000284614,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
-  "01030000000021": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000021.odt",
+  "01030000000019": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000019.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.009063495999953375,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.005844766999871354,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000020": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000020.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.012250827000002573,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.005891636999876937,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
-  "01030000000023": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000023.odt",
+  "01030000000021": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000021.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.011284267999940312,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.005853180000030989,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000022": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000022.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.021666874000061398,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.00584095200019874,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
-  "01030000000025": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000025.odt",
+  "01030000000023": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000023.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.009786434000034205,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.007330564999847411,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000024": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000024.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.013385663999997632,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.00976391899985174,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
-  "01030000000027": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000027.odt",
+  "01030000000025": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000025.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.0124750679999579,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.008159677000094234,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000026": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000026.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.012944611999955669,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.00974434999989171,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000027": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000027.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.006711272999837092,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000028": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000028.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.016914019000068947,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.006725324999933946,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000029": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000029.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.010691102000009778,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000031": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000031.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.012745978999987528,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.010012124999775551,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000030": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000030.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.018387897000025077,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.008182739999938349,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000031": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000031.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.00867820000030406,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000032": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000032.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.018554032999986703,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.0068683049998981005,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000033": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000033.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.016636368000035873,
-   "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000035": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000035.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.016397105000010015,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.00813897599982738,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000034": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000034.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.016600676000052772,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.008649458000036248,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000035": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000035.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.006797269999879063,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000036": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000036.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.017899616000022434,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.0081550499999139,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000037": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000037.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.020694176000006337,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.008664909999879455,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000038": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000038.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.023699798000052397,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.006793664999804605,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000039": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000039.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.023079411000026084,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.008148199999595818,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000040": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000040.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019346153000014965,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.009735777000059898,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000041": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000041.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.014488945000039166,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.008331290000114677,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000042": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000042.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.013539791000084733,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.007374319999598811,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000043": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000043.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.018416098999978203,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.006742039000073419,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000044": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000044.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.010915704000012738,
-   "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000001": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000001.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 1.1147158109999964,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.011325578999731079,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000045": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000045.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.0227599199999986,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.008341454999936104,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000046": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000046.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.018027054000071985,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.006734678000157146,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000047": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000047.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.025052798999922743,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.011378868000065268,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000048": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000048.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.018786666999972113,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.016223832999912702,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000049": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000049.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.013903410000011718,
-   "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000052": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000052.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.014708449000067958,
-   "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000051": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000051.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.0154489139999896,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.015479346000120131,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000050": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000050.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.031453297999973984,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.008298339999782911,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000051": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000051.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.0092410390002442,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000052": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000052.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.007713729999977659,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000053": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000053.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.014575603000025694,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.009208340999975917,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000054": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000054.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019356809999976576,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.015270919999693433,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000055": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000055.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02021402599996236,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.01033484999970824,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
-  "01030000000057": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000057.odt",
+  "01030000000001": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000001.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01738458499994522,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 1.0473237440000958,
+   "peak_rss_mb": 165.92578125,
    "outcome": "error"
   },
   "01030000000056": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000056.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.025493148999998994,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.016781734000232973,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000003": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000003.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 1.0575890610002716,
+   "peak_rss_mb": 165.84375,
    "outcome": "error"
   },
   "01030000000058": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000058.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01546175199996469,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.017682320999938383,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000057": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000057.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.02434514400010812,
+   "peak_rss_mb": 165.92578125,
    "outcome": "error"
   },
   "01030000000059": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000059.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.017076038000027438,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.024902704999931302,
+   "peak_rss_mb": 165.84375,
    "outcome": "error"
   },
   "01030000000060": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000060.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01726768200001061,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.025754959000096278,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000061": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000061.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.014759874999981548,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000062": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000062.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.017027347000066584,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000064": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000064.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.016064692999975705,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.025403361999906338,
+   "peak_rss_mb": 165.92578125,
    "outcome": "error"
   },
   "01030000000063": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000063.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.025085235999995348,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.01542567800015604,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000062": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000062.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.02515233200028888,
+   "peak_rss_mb": 165.84375,
    "outcome": "error"
   },
   "01030000000065": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000065.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.011494979000076455,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.013879489999908401,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
-  "01030000000067": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000067.odt",
+  "01030000000064": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000064.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.011677398999950128,
+   "seconds": 0.02409693800018431,
    "peak_rss_mb": 165.92578125,
    "outcome": "error"
   },
@@ -536,47 +528,63 @@
    "path": "/home/runner/work/_temp/twins/odt/01030000000066.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.021402202999979636,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.024293027000112488,
+   "peak_rss_mb": 165.84375,
    "outcome": "error"
   },
-  "01030000000068": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000068.odt",
+  "01030000000067": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000067.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01865686500002539,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000069": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000069.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.014157135000004928,
-   "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000071": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000071.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019965279000075498,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.02145219299973178,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000070": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000070.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.0226976479999621,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.012698812000053294,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000068": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000068.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.03490578499986441,
+   "peak_rss_mb": 165.92578125,
+   "outcome": "error"
+  },
+  "01030000000069": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000069.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.021265957999730745,
+   "peak_rss_mb": 165.84375,
+   "outcome": "error"
+  },
+  "01030000000071": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000071.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.010230876999685279,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000074": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000074.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.018746448000001692,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000072": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000072.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01925853399995958,
+   "seconds": 0.02810238699976253,
    "peak_rss_mb": 165.92578125,
    "outcome": "error"
   },
@@ -584,87 +592,87 @@
    "path": "/home/runner/work/_temp/twins/odt/01030000000073.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.017356282000037027,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.02402576200029216,
+   "peak_rss_mb": 165.84375,
    "outcome": "error"
   },
   "01030000000075": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000075.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.0137438840000641,
-   "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000076": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000076.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.013376040000025569,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000074": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000074.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.03113945400002649,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000077": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000077.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.020636340999999447,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.010267570999985765,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000078": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000078.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.022255162999954337,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.011227235000205837,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000077": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000077.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.02392634600028032,
+   "peak_rss_mb": 165.84375,
    "outcome": "error"
   },
   "01030000000079": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000079.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.017439815999978237,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.01349225000012666,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
-  "01030000000080": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000080.odt",
+  "01030000000076": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000076.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.015911346999928355,
+   "seconds": 0.03217326100002538,
    "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000082": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000082.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.014924007999979949,
-   "peak_rss_mb": 165.53125,
    "outcome": "error"
   },
   "01030000000081": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000081.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019658504999938486,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.009378792000006797,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000080": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000080.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.02423573199985185,
+   "peak_rss_mb": 165.84375,
    "outcome": "error"
   },
   "01030000000083": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000083.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.028050759000052494,
+   "seconds": 0.009088203999908728,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000085": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000085.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.017129066000052262,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000082": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000082.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.026606563000314054,
    "peak_rss_mb": 165.92578125,
    "outcome": "error"
   },
@@ -672,47 +680,39 @@
    "path": "/home/runner/work/_temp/twins/odt/01030000000084.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02506988300001467,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000085": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000085.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.025726423000037357,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.021704744000089704,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000086": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000086.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.017355321000081858,
-   "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000087": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000087.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.027072814000007384,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.00985092699966117,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000088": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000088.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.026750586999924053,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.020053913000083412,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000089": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000089.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019089385000029324,
+   "seconds": 0.01879054300025018,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000087": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000087.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.026434230000177195,
    "peak_rss_mb": 165.92578125,
    "outcome": "error"
   },
@@ -720,888 +720,888 @@
    "path": "/home/runner/work/_temp/twins/odt/01030000000090.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02038986599995951,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.01413517699984368,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000091": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000091.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01944480999998177,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000092": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000092.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.023692647999951078,
-   "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000094": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000094.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.016466097000034097,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.02386947200011491,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000093": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000093.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02261728899998161,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.012887298999885388,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000092": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000092.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.01427698599991345,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000095": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000095.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01979726000001847,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.012899986999855173,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
-  "01030000000097": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000097.odt",
+  "01030000000094": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000094.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019391921000078582,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.019468837000204076,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000096": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000096.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019936657000016567,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.01363678199959395,
+   "peak_rss_mb": 166.05078125,
+   "outcome": "error"
+  },
+  "01030000000097": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000097.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.023710028000095917,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000098": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000098.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01801124099995377,
-   "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000099": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000099.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.017502829000022757,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.026385007000044425,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000100": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000100.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01947007700005088,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.012206998000237945,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
-  "01030000000101": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000101.odt",
+  "01030000000099": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000099.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.016128879000007146,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.025356021999868972,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000102": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000102.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01744158899998638,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.009791459999632934,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000104": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000104.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02081619699993098,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.01303225299989208,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000101": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000101.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.025379886999871815,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000103": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000103.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019691173000069284,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.025225849999969796,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000105": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000105.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.016284959000017807,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.030680462999953306,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000107": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000107.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01976208900009624,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000108": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000108.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.023279547000015555,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.025364634999732516,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000106": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000106.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.03765926000005493,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.029102374000103737,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000108": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000108.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.01336636499991073,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000110": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000110.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.018732856999918113,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000109": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000109.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02486487099997703,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000112": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000112.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.013002787999994325,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000113": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000113.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019200549000061073,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.015339961999870866,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000111": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000111.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02565142299999934,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.015688554999996995,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000109": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000109.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.02622685400001501,
+   "peak_rss_mb": 166.05078125,
+   "outcome": "error"
+  },
+  "01030000000112": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000112.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.01951119400018797,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000114": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000114.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.023072039999988192,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.014054879000013898,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
-  "01030000000115": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000115.odt",
+  "01030000000113": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000113.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.022831244000030892,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.018383994000032544,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000117": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000117.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02368376500010072,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.013962752999759687,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000115": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000115.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.01765209599989248,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000116": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000116.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.03566587399996024,
-   "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000118": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000118.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.017132220999997116,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000121": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000121.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.014602512000010393,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.01448989900018205,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000119": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000119.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02722559899996213,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.01415497600009985,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
-  "01030000000120": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000120.odt",
+  "01030000000118": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000118.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.028843981000022723,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.0190635049998491,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000121": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000121.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.01790425800027151,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000122": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000122.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02087866900001245,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.013203875999806769,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000120": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000120.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.025376321999829088,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000123": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000123.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.023653018999993947,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.016627097000309732,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000124": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000124.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.026888860999974895,
-   "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000125": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000125.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.018537268000045515,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.01595798200014542,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000126": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000126.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01475264500004414,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.016391781000038463,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
-  "01030000000128": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000128.odt",
+  "01030000000125": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000125.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.017156929000066157,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000129": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000129.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01316298500000812,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.025834025999756705,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000127": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000127.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.03578288800008522,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.01947199599999294,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000128": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000128.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.018693390000407817,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000130": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000130.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.015773483000089072,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.01782851599955393,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000129": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000129.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.0211459920001289,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000131": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000131.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.018179570000029344,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000133": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000133.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.015974970999991456,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000134": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000134.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019113048999997773,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.013270153000121354,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000132": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000132.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.032636757000091166,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.016861382000115555,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000134": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000134.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.013413344000127836,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000133": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000133.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.024679986000137433,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000135": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000135.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01639165699998557,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.016524745999959123,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000136": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000136.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02274151200003871,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.021089527999720303,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000138": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000138.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.022327811000081965,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000140": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000140.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.012937540999928387,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.0172734389998368,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000137": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000137.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.032983830000034686,
-   "peak_rss_mb": 165.92578125,
-   "outcome": "error"
-  },
-  "01030000000139": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000139.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02369465100002799,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.014255082999625301,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000141": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000141.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.022593292999999903,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.013969733000067208,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
-  "01030000000143": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000143.odt",
+  "01030000000140": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000140.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.023206208000033257,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.018361631000061607,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000139": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000139.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.02589426500026093,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000142": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000142.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.025645664999956352,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.013931266999861691,
+   "peak_rss_mb": 166.05078125,
+   "outcome": "error"
+  },
+  "01030000000143": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000143.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.017980579999857582,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000144": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000144.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.026470092999943517,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000145": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000145.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.03300717500007977,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.018001741000261973,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000146": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000146.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.035774724999896534,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.01734275999979218,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000147": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000147.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02052859200000512,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.01690655800030072,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000145": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000145.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.020130666000113706,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000148": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000148.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.023934084999950755,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000150": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000150.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.018797642999970776,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000151": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000151.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.013297493999971266,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.017340888000035193,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000149": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000149.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02609602999996241,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.026515458999710972,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000150": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000150.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.02133667299995068,
+   "peak_rss_mb": 166.05078125,
+   "outcome": "error"
+  },
+  "01030000000151": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000151.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.01860452900018572,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000152": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000152.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.018735119999973904,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.01788740299980418,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000153": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000153.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.014843218000009983,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000155": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000155.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.0175781510000661,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000156": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000156.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.015649219000010817,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.01378497099995002,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000154": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000154.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.037487998000074185,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.020590374000221345,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000155": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000155.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.02487159799966321,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000156": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000156.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.021548034000261396,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000157": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000157.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02315839799996411,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000158": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000158.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019386133000011796,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000160": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000160.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.016750657999978102,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000161": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000161.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.013467484999978296,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.023012240000298334,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000159": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000159.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.03251489800004492,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.01361363900014112,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
-  "01030000000162": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000162.odt",
+  "01030000000160": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000160.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019505548999973144,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.01855074000013701,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000158": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000158.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.030249399000240373,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000163": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000163.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01774549799995384,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.014247892999719625,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000162": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000162.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.019286768999791093,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000161": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000161.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.021130378000179917,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000165": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000165.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.0224579939999785,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.015314503999888984,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000164": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000164.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.03444394799998918,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.025942665999991732,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000166": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000166.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.024051288000009663,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.024456977000227198,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000167": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000167.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.018821908999939296,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.018923308000012184,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000168": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000168.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.024336199000003944,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.014398003999758657,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000169": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000169.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.023240329000032034,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000170": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000170.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.013689282999962415,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000172": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000172.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.013426133999928425,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000173": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000173.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.017820969000013065,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.013589001999662287,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000171": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000171.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.025821785000061936,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.018880524999985937,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000170": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000170.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.028662776999681228,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000172": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000172.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.025267901999995956,
+   "peak_rss_mb": 166.05078125,
+   "outcome": "error"
+  },
+  "01030000000173": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000173.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.01293251600009171,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000174": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000174.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.014291211999989173,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000175": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000175.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.018308430000047338,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.008661365000079968,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000177": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000177.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.023407386000030783,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000178": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000178.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019210222999959115,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.013245937999727175,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000176": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000176.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.03206730600004448,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.01846475399997871,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000175": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000175.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.021354838999741332,
+   "peak_rss_mb": 166.05078125,
+   "outcome": "error"
+  },
+  "01030000000178": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000178.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.017881904999740073,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000179": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000179.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.020870126999966487,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000180": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000180.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02453134699999282,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000181": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000181.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.02724913499991999,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.018186063000030117,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000182": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000182.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01965208599995094,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.01333540899986474,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
-  "01030000000183": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000183.odt",
+  "01030000000180": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000180.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.023053452999988622,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.019546306000393088,
+   "peak_rss_mb": 166.05078125,
+   "outcome": "error"
+  },
+  "01030000000181": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000181.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.02087832300003356,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000185": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000185.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01704357100004472,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.01774734599985095,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000183": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000183.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.02137563999986014,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000184": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000184.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.0255828819999806,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.021711454000069352,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000186": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000186.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.016224158999989413,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.01549757300017518,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000187": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000187.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.019460973000036574,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.0181373209998128,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000189": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000189.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.017872715999942557,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.014506984000036027,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000190": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000190.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.014389488000006168,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.019111465999685606,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000188": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000188.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.032012505000011515,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.0223496650000925,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
   "01030000000191": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000191.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01767217899998741,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.022994985000423185,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000192": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000192.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01823457000000417,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000194": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000194.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01396658299995579,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000195": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000195.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.014001705000055154,
-   "peak_rss_mb": 165.53125,
+   "seconds": 0.015961126000092918,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000193": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000193.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.035475844000075085,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.026474058000076184,
+   "peak_rss_mb": 166.05078125,
    "outcome": "error"
   },
-  "01030000000196": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000196.odt",
+  "01030000000194": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000194.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01865382000005411,
-   "peak_rss_mb": 165.70703125,
+   "seconds": 0.014507094999771653,
+   "peak_rss_mb": 165.96875,
+   "outcome": "error"
+  },
+  "01030000000195": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000195.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.014013378000072407,
+   "peak_rss_mb": 166.109375,
    "outcome": "error"
   },
   "01030000000197": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000197.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.01582244600001559,
-   "peak_rss_mb": 165.53125,
-   "outcome": "error"
-  },
-  "01030000000199": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000199.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.014222020000033808,
-   "peak_rss_mb": 165.70703125,
-   "outcome": "error"
-  },
-  "01030000000200": {
-   "path": "/home/runner/work/_temp/twins/odt/01030000000200.odt",
-   "ok": false,
-   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.015054801000019324,
-   "peak_rss_mb": 165.65625,
+   "seconds": 0.017467985000166664,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   },
   "01030000000198": {
    "path": "/home/runner/work/_temp/twins/odt/01030000000198.odt",
    "ok": false,
    "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
-   "seconds": 0.030344889999923907,
-   "peak_rss_mb": 165.92578125,
+   "seconds": 0.015096903000085149,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000196": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000196.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.019705449999946723,
+   "peak_rss_mb": 166.05078125,
+   "outcome": "error"
+  },
+  "01030000000200": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000200.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.013450167999963014,
+   "peak_rss_mb": 166.109375,
+   "outcome": "error"
+  },
+  "01030000000199": {
+   "path": "/home/runner/work/_temp/twins/odt/01030000000199.odt",
+   "ok": false,
+   "error": "UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.",
+   "seconds": 0.017352996000226995,
+   "peak_rss_mb": 165.96875,
    "outcome": "error"
   }
  }

@@ -1,0 +1,2576 @@
+{
+ "tool": "docvortex",
+ "version": "0.8.0",
+ "import_seconds": 0.04621172700080933,
+ "wall_seconds": 119.96920858900012,
+ "results": {
+  "0014689": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0014689.pdf",
+   "ok": true,
+   "chars": 13894,
+   "seconds": 3.3720300610002596,
+   "peak_rss_mb": 132.60546875,
+   "outcome": "ok"
+  },
+  "0033333": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0033333.pdf",
+   "ok": true,
+   "chars": 2214,
+   "seconds": 0.47966246199939633,
+   "peak_rss_mb": 169.078125,
+   "outcome": "ok"
+  },
+  "0045612": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0045612.pdf",
+   "ok": true,
+   "chars": 642,
+   "seconds": 0.22138396900027146,
+   "peak_rss_mb": 169.078125,
+   "outcome": "ok"
+  },
+  "0010026": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0010026.pdf",
+   "ok": true,
+   "chars": 24080,
+   "seconds": 4.2936298730001,
+   "peak_rss_mb": 155.8671875,
+   "outcome": "ok"
+  },
+  "0124720": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0124720.pdf",
+   "ok": true,
+   "chars": 3055,
+   "seconds": 0.5827591839997694,
+   "peak_rss_mb": 155.8671875,
+   "outcome": "ok"
+  },
+  "0000321": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0000321.pdf",
+   "ok": true,
+   "chars": 10075,
+   "seconds": 4.888601100000415,
+   "peak_rss_mb": 168.6875,
+   "outcome": "ok"
+  },
+  "0085849": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0085849.pdf",
+   "ok": true,
+   "chars": 18377,
+   "seconds": 0.9674677889997838,
+   "peak_rss_mb": 169.078125,
+   "outcome": "ok"
+  },
+  "0150066": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0150066.pdf",
+   "ok": true,
+   "chars": 5845,
+   "seconds": 0.3972691159997339,
+   "peak_rss_mb": 168.6875,
+   "outcome": "ok"
+  },
+  "0165146": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0165146.pdf",
+   "ok": true,
+   "chars": 7924,
+   "seconds": 1.079087694000009,
+   "peak_rss_mb": 168.6875,
+   "outcome": "ok"
+  },
+  "0173946": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0173946.pdf",
+   "ok": true,
+   "chars": 4921,
+   "seconds": 0.5098965529996349,
+   "peak_rss_mb": 168.6875,
+   "outcome": "ok"
+  },
+  "0131216": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0131216.pdf",
+   "ok": true,
+   "chars": 46634,
+   "seconds": 2.6629842459997235,
+   "peak_rss_mb": 201.02734375,
+   "outcome": "ok"
+  },
+  "0238054": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0238054.pdf",
+   "ok": true,
+   "chars": 2652,
+   "seconds": 0.3199182190001011,
+   "peak_rss_mb": 201.02734375,
+   "outcome": "ok"
+  },
+  "0196588": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0196588.pdf",
+   "ok": true,
+   "chars": 23371,
+   "seconds": 1.7377594919998955,
+   "peak_rss_mb": 168.6875,
+   "outcome": "ok"
+  },
+  "0163578": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0163578.pdf",
+   "ok": true,
+   "chars": 17116,
+   "seconds": 4.3225217360004535,
+   "peak_rss_mb": 186.91015625,
+   "outcome": "ok"
+  },
+  "0320724": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0320724.pdf",
+   "ok": true,
+   "chars": 1314,
+   "seconds": 0.23143598200022097,
+   "peak_rss_mb": 186.91015625,
+   "outcome": "ok"
+  },
+  "0337356": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0337356.pdf",
+   "ok": true,
+   "chars": 4665,
+   "seconds": 0.2121813989997463,
+   "peak_rss_mb": 186.91015625,
+   "outcome": "ok"
+  },
+  "0270464": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0270464.pdf",
+   "ok": true,
+   "chars": 34277,
+   "seconds": 2.0123155139999653,
+   "peak_rss_mb": 201.02734375,
+   "outcome": "ok"
+  },
+  "0361975": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0361975.pdf",
+   "ok": true,
+   "chars": 2451,
+   "seconds": 0.1388881799994124,
+   "peak_rss_mb": 186.91015625,
+   "outcome": "ok"
+  },
+  "0393673": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0393673.pdf",
+   "ok": true,
+   "chars": 5193,
+   "seconds": 0.6662742460002846,
+   "peak_rss_mb": 186.91015625,
+   "outcome": "ok"
+  },
+  "0380247": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0380247.pdf",
+   "ok": true,
+   "chars": 11993,
+   "seconds": 0.9250648299994282,
+   "peak_rss_mb": 201.02734375,
+   "outcome": "ok"
+  },
+  "0286880": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0286880.pdf",
+   "ok": true,
+   "chars": 41922,
+   "seconds": 2.3739642459995594,
+   "peak_rss_mb": 199.17578125,
+   "outcome": "ok"
+  },
+  "0431095": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0431095.pdf",
+   "ok": true,
+   "chars": 6094,
+   "seconds": 1.1179924819998632,
+   "peak_rss_mb": 201.02734375,
+   "outcome": "ok"
+  },
+  "0439841": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0439841.pdf",
+   "ok": true,
+   "chars": 13111,
+   "seconds": 1.2543605549999484,
+   "peak_rss_mb": 220.3984375,
+   "outcome": "ok"
+  },
+  "0418274": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0418274.pdf",
+   "ok": true,
+   "chars": 67915,
+   "seconds": 2.224387340999783,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "0510820": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0510820.pdf",
+   "ok": true,
+   "chars": 3920,
+   "seconds": 0.45265304100030335,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "0589142": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0589142.pdf",
+   "ok": true,
+   "chars": 1159,
+   "seconds": 0.16877396700056124,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "0593635": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0593635.pdf",
+   "ok": true,
+   "chars": 7933,
+   "seconds": 0.46690392900018196,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "0444523": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0444523.pdf",
+   "ok": true,
+   "chars": 29598,
+   "seconds": 1.9539081929997337,
+   "peak_rss_mb": 220.3984375,
+   "outcome": "ok"
+  },
+  "0593886": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0593886.pdf",
+   "ok": true,
+   "chars": 4837,
+   "seconds": 0.3558911759992043,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "0644455": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0644455.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.09713262799959921,
+   "peak_rss_mb": 220.453125,
+   "outcome": "error"
+  },
+  "0652497": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0652497.pdf",
+   "ok": true,
+   "chars": 1411,
+   "seconds": 0.22913107899967144,
+   "peak_rss_mb": 220.453125,
+   "outcome": "ok"
+  },
+  "0443034": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0443034.pdf",
+   "ok": true,
+   "chars": 39204,
+   "seconds": 2.67959461800001,
+   "peak_rss_mb": 201.02734375,
+   "outcome": "ok"
+  },
+  "0693960": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0693960.pdf",
+   "ok": true,
+   "chars": 6146,
+   "seconds": 0.3212244970000029,
+   "peak_rss_mb": 220.453125,
+   "outcome": "ok"
+  },
+  "0700679": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0700679.pdf",
+   "ok": true,
+   "chars": 1095,
+   "seconds": 0.1108804860004966,
+   "peak_rss_mb": 220.453125,
+   "outcome": "ok"
+  },
+  "0697370": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0697370.pdf",
+   "ok": true,
+   "chars": 1959,
+   "seconds": 0.39656862300034845,
+   "peak_rss_mb": 208.92578125,
+   "outcome": "ok"
+  },
+  "0646453": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0646453.pdf",
+   "ok": true,
+   "chars": 15640,
+   "seconds": 0.7741962760001115,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "0707942": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0707942.pdf",
+   "ok": true,
+   "chars": 2425,
+   "seconds": 0.2144631119999758,
+   "peak_rss_mb": 220.453125,
+   "outcome": "ok"
+  },
+  "0767373": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0767373.pdf",
+   "ok": true,
+   "chars": 2859,
+   "seconds": 0.3121768900000461,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "0828536": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0828536.pdf",
+   "ok": true,
+   "chars": 1597,
+   "seconds": 0.3087678350002534,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "0773361": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0773361.pdf",
+   "ok": true,
+   "chars": 6381,
+   "seconds": 0.8626617109994186,
+   "peak_rss_mb": 220.453125,
+   "outcome": "ok"
+  },
+  "0877146": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0877146.pdf",
+   "ok": true,
+   "chars": 906,
+   "seconds": 0.5452022170002238,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "0881255": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0881255.pdf",
+   "ok": true,
+   "chars": 2913,
+   "seconds": 0.22328290200039191,
+   "peak_rss_mb": 220.453125,
+   "outcome": "ok"
+  },
+  "0910741": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0910741.pdf",
+   "ok": true,
+   "chars": 1477,
+   "seconds": 0.13115439500052162,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "0927130": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0927130.pdf",
+   "ok": true,
+   "chars": 5082,
+   "seconds": 0.23159970699998667,
+   "peak_rss_mb": 220.453125,
+   "outcome": "ok"
+  },
+  "0953187": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0953187.pdf",
+   "ok": true,
+   "chars": 6334,
+   "seconds": 0.2516706449996491,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "0988009": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0988009.pdf",
+   "ok": true,
+   "chars": 7702,
+   "seconds": 0.3779821220005033,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "0962353": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0962353.pdf",
+   "ok": true,
+   "chars": 9620,
+   "seconds": 0.7584618860000774,
+   "peak_rss_mb": 220.453125,
+   "outcome": "ok"
+  },
+  "1004514": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1004514.pdf",
+   "ok": true,
+   "chars": 2617,
+   "seconds": 0.15582096800062573,
+   "peak_rss_mb": 220.453125,
+   "outcome": "ok"
+  },
+  "1015857": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1015857.pdf",
+   "ok": true,
+   "chars": 1034,
+   "seconds": 0.09875340199960192,
+   "peak_rss_mb": 220.453125,
+   "outcome": "ok"
+  },
+  "1022816": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1022816.pdf",
+   "ok": true,
+   "chars": 2181,
+   "seconds": 0.2839972210003907,
+   "peak_rss_mb": 220.453125,
+   "outcome": "ok"
+  },
+  "1033672": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1033672.pdf",
+   "ok": true,
+   "chars": 1720,
+   "seconds": 0.1029079689997161,
+   "peak_rss_mb": 220.453125,
+   "outcome": "ok"
+  },
+  "1073246": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1073246.pdf",
+   "ok": true,
+   "chars": 11513,
+   "seconds": 0.7343828539997048,
+   "peak_rss_mb": 220.453125,
+   "outcome": "ok"
+  },
+  "0714628": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0714628.pdf",
+   "ok": true,
+   "chars": 50083,
+   "seconds": 5.4253719429998455,
+   "peak_rss_mb": 220.98828125,
+   "outcome": "ok"
+  },
+  "1134204": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1134204.pdf",
+   "ok": true,
+   "chars": 1393,
+   "seconds": 0.11573954100003903,
+   "peak_rss_mb": 220.98828125,
+   "outcome": "ok"
+  },
+  "1135426": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1135426.pdf",
+   "ok": true,
+   "chars": 2348,
+   "seconds": 0.2532917689995884,
+   "peak_rss_mb": 220.98828125,
+   "outcome": "ok"
+  },
+  "1142198": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1142198.pdf",
+   "ok": true,
+   "chars": 2180,
+   "seconds": 0.18662048200076242,
+   "peak_rss_mb": 220.98828125,
+   "outcome": "ok"
+  },
+  "1143622": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1143622.pdf",
+   "ok": true,
+   "chars": 625,
+   "seconds": 0.15285404399946856,
+   "peak_rss_mb": 220.98828125,
+   "outcome": "ok"
+  },
+  "1166991": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1166991.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.047922888999892166,
+   "peak_rss_mb": 220.98828125,
+   "outcome": "error"
+  },
+  "1171962": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1171962.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.11011550799958059,
+   "peak_rss_mb": 220.98828125,
+   "outcome": "error"
+  },
+  "1186014": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1186014.pdf",
+   "ok": true,
+   "chars": 3698,
+   "seconds": 0.2841811870002857,
+   "peak_rss_mb": 220.98828125,
+   "outcome": "ok"
+  },
+  "1232577": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1232577.pdf",
+   "ok": true,
+   "chars": 1139,
+   "seconds": 0.09240707899971312,
+   "peak_rss_mb": 220.98828125,
+   "outcome": "ok"
+  },
+  "1087537": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1087537.pdf",
+   "ok": true,
+   "chars": 12998,
+   "seconds": 3.1482060709995494,
+   "peak_rss_mb": 221.9296875,
+   "outcome": "ok"
+  },
+  "1341680": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1341680.pdf",
+   "ok": true,
+   "chars": 2711,
+   "seconds": 0.45141909399990254,
+   "peak_rss_mb": 222.0625,
+   "outcome": "ok"
+  },
+  "1342086": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1342086.pdf",
+   "ok": true,
+   "chars": 5735,
+   "seconds": 0.5997189559993785,
+   "peak_rss_mb": 222.0625,
+   "outcome": "ok"
+  },
+  "1378855": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1378855.pdf",
+   "ok": true,
+   "chars": 12074,
+   "seconds": 0.700509792000048,
+   "peak_rss_mb": 222.0625,
+   "outcome": "ok"
+  },
+  "1425264": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1425264.pdf",
+   "ok": true,
+   "chars": 948,
+   "seconds": 0.202409658999386,
+   "peak_rss_mb": 222.0625,
+   "outcome": "ok"
+  },
+  "1325306": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1325306.pdf",
+   "ok": true,
+   "chars": 11232,
+   "seconds": 2.3873314149996077,
+   "peak_rss_mb": 220.98828125,
+   "outcome": "ok"
+  },
+  "1489612": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1489612.pdf",
+   "ok": true,
+   "chars": 4481,
+   "seconds": 0.3366269819998706,
+   "peak_rss_mb": 222.0625,
+   "outcome": "ok"
+  },
+  "1494260": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1494260.pdf",
+   "ok": true,
+   "chars": 2219,
+   "seconds": 0.1725768659998721,
+   "peak_rss_mb": 220.98828125,
+   "outcome": "ok"
+  },
+  "1501739": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1501739.pdf",
+   "ok": true,
+   "chars": 3911,
+   "seconds": 0.2731682260000525,
+   "peak_rss_mb": 222.0625,
+   "outcome": "ok"
+  },
+  "1525649": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1525649.pdf",
+   "ok": true,
+   "chars": 14538,
+   "seconds": 1.2272127390006062,
+   "peak_rss_mb": 222.1875,
+   "outcome": "ok"
+  },
+  "1522300": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1522300.pdf",
+   "ok": true,
+   "chars": 53282,
+   "seconds": 2.1316150499997093,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1590353": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1590353.pdf",
+   "ok": true,
+   "chars": 1779,
+   "seconds": 0.06364664699958666,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1593767": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1593767.pdf",
+   "ok": true,
+   "chars": 1097,
+   "seconds": 0.11303454300013982,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1581168": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1581168.pdf",
+   "ok": true,
+   "chars": 25243,
+   "seconds": 2.1849621860001207,
+   "peak_rss_mb": 225.8125,
+   "outcome": "ok"
+  },
+  "1649002": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1649002.pdf",
+   "ok": true,
+   "chars": 48996,
+   "seconds": 2.2775298810001914,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1701274": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1701274.pdf",
+   "ok": true,
+   "chars": 14565,
+   "seconds": 0.5817008909998549,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1701363": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1701363.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.05226323599981697,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "error"
+  },
+  "1683736": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1683736.pdf",
+   "ok": true,
+   "chars": 12675,
+   "seconds": 1.9458124160000807,
+   "peak_rss_mb": 225.8125,
+   "outcome": "ok"
+  },
+  "1773818": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1773818.pdf",
+   "ok": true,
+   "chars": 3490,
+   "seconds": 0.4521139509997738,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1807201": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1807201.pdf",
+   "ok": true,
+   "chars": 3990,
+   "seconds": 0.28418246999990515,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1817297": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1817297.pdf",
+   "ok": true,
+   "chars": 9795,
+   "seconds": 0.4645647650004321,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1832390": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1832390.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.06671802700020635,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "error"
+  },
+  "1904737": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1904737.pdf",
+   "ok": true,
+   "chars": 12721,
+   "seconds": 0.7040912190004747,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1916535": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1916535.pdf",
+   "ok": true,
+   "chars": 2884,
+   "seconds": 0.19398536599965155,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1942509": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1942509.pdf",
+   "ok": true,
+   "chars": 489,
+   "seconds": 0.09656145200005994,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1959738": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1959738.pdf",
+   "ok": true,
+   "chars": 590,
+   "seconds": 0.14440253300017503,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1974820": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1974820.pdf",
+   "ok": true,
+   "chars": 8051,
+   "seconds": 0.4354163359994345,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1975871": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1975871.pdf",
+   "ok": true,
+   "chars": 2830,
+   "seconds": 0.1097736090005128,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "1802498": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/1802498.pdf",
+   "ok": true,
+   "chars": 43219,
+   "seconds": 2.849820948999877,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2009572": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2009572.pdf",
+   "ok": true,
+   "chars": 1510,
+   "seconds": 0.1556579549996968,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "2025085": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2025085.pdf",
+   "ok": true,
+   "chars": 2856,
+   "seconds": 0.37407183199957217,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2032068": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2032068.pdf",
+   "ok": true,
+   "chars": 1885,
+   "seconds": 0.1343295719998423,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2049075": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2049075.pdf",
+   "ok": true,
+   "chars": 2011,
+   "seconds": 0.213340098000117,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2049872": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2049872.pdf",
+   "ok": true,
+   "chars": 3636,
+   "seconds": 0.29185670700007904,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2052617": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2052617.pdf",
+   "ok": true,
+   "chars": 7617,
+   "seconds": 0.6612608380000893,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2071016": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2071016.pdf",
+   "ok": true,
+   "chars": 3450,
+   "seconds": 0.22652924100020755,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2084979": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2084979.pdf",
+   "ok": true,
+   "chars": 4750,
+   "seconds": 0.5806802150000294,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2111159": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2111159.pdf",
+   "ok": true,
+   "chars": 12954,
+   "seconds": 1.200399835999633,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2030585": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2030585.pdf",
+   "ok": true,
+   "chars": 42045,
+   "seconds": 4.168192848000217,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "2132655": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2132655.pdf",
+   "ok": true,
+   "chars": 12705,
+   "seconds": 0.8588993540006413,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "2142528": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2142528.pdf",
+   "ok": true,
+   "chars": 6420,
+   "seconds": 0.2895739320001667,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "2113202": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2113202.pdf",
+   "ok": true,
+   "chars": 18291,
+   "seconds": 1.659424591000061,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2183918": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2183918.pdf",
+   "ok": true,
+   "chars": 4919,
+   "seconds": 0.34199388999968505,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2164446": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2164446.pdf",
+   "ok": true,
+   "chars": 22054,
+   "seconds": 1.0523054509994836,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "2194701": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2194701.pdf",
+   "ok": true,
+   "chars": 4876,
+   "seconds": 0.7691177899996546,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2225722": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2225722.pdf",
+   "ok": true,
+   "chars": 12659,
+   "seconds": 0.7721182470004351,
+   "peak_rss_mb": 226.8046875,
+   "outcome": "ok"
+  },
+  "2253622": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2253622.pdf",
+   "ok": true,
+   "chars": 14043,
+   "seconds": 1.4922132499996223,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2339064": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2339064.pdf",
+   "ok": true,
+   "chars": 21312,
+   "seconds": 0.859736071000043,
+   "peak_rss_mb": 245.19921875,
+   "outcome": "ok"
+  },
+  "2357408": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2357408.pdf",
+   "ok": true,
+   "chars": 4346,
+   "seconds": 0.43224122600076953,
+   "peak_rss_mb": 245.19921875,
+   "outcome": "ok"
+  },
+  "2382593": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2382593.pdf",
+   "ok": true,
+   "chars": 4674,
+   "seconds": 0.28314193499954854,
+   "peak_rss_mb": 245.19921875,
+   "outcome": "ok"
+  },
+  "2383001": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2383001.pdf",
+   "ok": true,
+   "chars": 2762,
+   "seconds": 0.19681555999977718,
+   "peak_rss_mb": 245.19921875,
+   "outcome": "ok"
+  },
+  "2340543": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2340543.pdf",
+   "ok": true,
+   "chars": 11846,
+   "seconds": 1.1443534699992597,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2409157": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2409157.pdf",
+   "ok": true,
+   "chars": 3645,
+   "seconds": 0.29555092999999033,
+   "peak_rss_mb": 247.94921875,
+   "outcome": "ok"
+  },
+  "2422488": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2422488.pdf",
+   "ok": true,
+   "chars": 2258,
+   "seconds": 0.11620189899986144,
+   "peak_rss_mb": 247.94921875,
+   "outcome": "ok"
+  },
+  "2416706": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2416706.pdf",
+   "ok": true,
+   "chars": 19539,
+   "seconds": 1.227096579999852,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2429981": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2429981.pdf",
+   "ok": true,
+   "chars": 4786,
+   "seconds": 0.4453887620002206,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2535406": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2535406.pdf",
+   "ok": true,
+   "chars": 953,
+   "seconds": 0.06918196100014029,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2563875": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2563875.pdf",
+   "ok": true,
+   "chars": 4316,
+   "seconds": 0.364077436000116,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2619327": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2619327.pdf",
+   "ok": true,
+   "chars": 3306,
+   "seconds": 0.18673250200026814,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2424714": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2424714.pdf",
+   "ok": true,
+   "chars": 78533,
+   "seconds": 3.405150631999277,
+   "peak_rss_mb": 314.82421875,
+   "outcome": "ok"
+  },
+  "2699462": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2699462.pdf",
+   "ok": true,
+   "chars": 4489,
+   "seconds": 0.22134041899971635,
+   "peak_rss_mb": 314.82421875,
+   "outcome": "ok"
+  },
+  "2711161": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2711161.pdf",
+   "ok": true,
+   "chars": 5198,
+   "seconds": 0.3868162190001385,
+   "peak_rss_mb": 314.82421875,
+   "outcome": "ok"
+  },
+  "2653255": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2653255.pdf",
+   "ok": true,
+   "chars": 25282,
+   "seconds": 3.330538582999907,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2714025": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2714025.pdf",
+   "ok": true,
+   "chars": 34213,
+   "seconds": 1.4272312449993478,
+   "peak_rss_mb": 314.82421875,
+   "outcome": "ok"
+  },
+  "2785362": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2785362.pdf",
+   "ok": true,
+   "chars": 2334,
+   "seconds": 0.07742065399997955,
+   "peak_rss_mb": 314.82421875,
+   "outcome": "ok"
+  },
+  "2832628": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2832628.pdf",
+   "ok": true,
+   "chars": 6998,
+   "seconds": 0.3954832469999019,
+   "peak_rss_mb": 314.82421875,
+   "outcome": "ok"
+  },
+  "2844841": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2844841.pdf",
+   "ok": true,
+   "chars": 8900,
+   "seconds": 0.28535420400021394,
+   "peak_rss_mb": 314.82421875,
+   "outcome": "ok"
+  },
+  "2844880": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2844880.pdf",
+   "ok": true,
+   "chars": 2343,
+   "seconds": 0.2717433420002635,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "2854533": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2854533.pdf",
+   "ok": true,
+   "chars": 1223,
+   "seconds": 0.16703810400031216,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "2881701": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2881701.pdf",
+   "ok": true,
+   "chars": 4048,
+   "seconds": 0.22774788299921056,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "2913943": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2913943.pdf",
+   "ok": true,
+   "chars": 4193,
+   "seconds": 0.2646538570006669,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "2970494": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2970494.pdf",
+   "ok": true,
+   "chars": 647,
+   "seconds": 0.22124598200025503,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "2765802": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2765802.pdf",
+   "ok": true,
+   "chars": 27742,
+   "seconds": 2.1899575280003774,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "2973871": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2973871.pdf",
+   "ok": true,
+   "chars": 5401,
+   "seconds": 0.27786085800016735,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "2981623": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2981623.pdf",
+   "ok": true,
+   "chars": 7641,
+   "seconds": 0.28437412600032985,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3019488": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3019488.pdf",
+   "ok": true,
+   "chars": 5582,
+   "seconds": 0.38151423199997225,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3022946": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3022946.pdf",
+   "ok": true,
+   "chars": 2286,
+   "seconds": 1.267078588000004,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3050100": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3050100.pdf",
+   "ok": true,
+   "chars": 2188,
+   "seconds": 0.21959408600014285,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3124067": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3124067.pdf",
+   "ok": true,
+   "chars": 9122,
+   "seconds": 0.49165608400016936,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "2981244": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/2981244.pdf",
+   "ok": true,
+   "chars": 14161,
+   "seconds": 2.948623557999781,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "3138632": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3138632.pdf",
+   "ok": true,
+   "chars": 5816,
+   "seconds": 0.26555216499946255,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3141175": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3141175.pdf",
+   "ok": true,
+   "chars": 11849,
+   "seconds": 1.2884093450002183,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "3164963": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3164963.pdf",
+   "ok": true,
+   "chars": 5931,
+   "seconds": 0.6365863749997516,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "3221990": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3221990.pdf",
+   "ok": true,
+   "chars": 1049,
+   "seconds": 0.10056896199967014,
+   "peak_rss_mb": 242.5,
+   "outcome": "ok"
+  },
+  "3142040": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3142040.pdf",
+   "ok": true,
+   "chars": 49652,
+   "seconds": 2.169664393999483,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3234040": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3234040.pdf",
+   "ok": true,
+   "chars": 1107,
+   "seconds": 0.15652161300022271,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3335703": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3335703.pdf",
+   "ok": true,
+   "chars": 5022,
+   "seconds": 0.3498175489994537,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3229607": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3229607.pdf",
+   "ok": true,
+   "chars": 3952,
+   "seconds": 0.83414363600059,
+   "peak_rss_mb": 250.47265625,
+   "outcome": "ok"
+  },
+  "3412623": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3412623.pdf",
+   "ok": true,
+   "chars": 2790,
+   "seconds": 0.2670088819995726,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3461784": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3461784.pdf",
+   "ok": true,
+   "chars": 14786,
+   "seconds": 1.72412417599935,
+   "peak_rss_mb": 250.47265625,
+   "outcome": "ok"
+  },
+  "3477842": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3477842.pdf",
+   "ok": true,
+   "chars": 14757,
+   "seconds": 0.9283038459998352,
+   "peak_rss_mb": 250.47265625,
+   "outcome": "ok"
+  },
+  "3481224": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3481224.pdf",
+   "ok": true,
+   "chars": 8615,
+   "seconds": 0.3980013569998846,
+   "peak_rss_mb": 250.47265625,
+   "outcome": "ok"
+  },
+  "3465139": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3465139.pdf",
+   "ok": true,
+   "chars": 6708,
+   "seconds": 4.282097491000059,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3483447": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3483447.pdf",
+   "ok": true,
+   "chars": 8566,
+   "seconds": 0.6441635540004427,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3516945": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3516945.pdf",
+   "ok": true,
+   "chars": 2614,
+   "seconds": 0.1826151369996296,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3526392": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3526392.pdf",
+   "ok": true,
+   "chars": 7759,
+   "seconds": 0.6116195369995694,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3569765": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3569765.pdf",
+   "ok": true,
+   "chars": 1524,
+   "seconds": 0.157015548000345,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3571452": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3571452.pdf",
+   "ok": true,
+   "chars": 11224,
+   "seconds": 0.7144681590007167,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3586094": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3586094.pdf",
+   "ok": true,
+   "chars": 676,
+   "seconds": 0.10679477699977724,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3593811": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3593811.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.009242185999937647,
+   "peak_rss_mb": 331.9375,
+   "outcome": "error"
+  },
+  "3481551": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3481551.pdf",
+   "ok": true,
+   "chars": 58853,
+   "seconds": 4.832375474999935,
+   "peak_rss_mb": 285.72265625,
+   "outcome": "ok"
+  },
+  "3601813": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3601813.pdf",
+   "ok": true,
+   "chars": 2556,
+   "seconds": 0.392689696999696,
+   "peak_rss_mb": 285.72265625,
+   "outcome": "ok"
+  },
+  "3596126": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3596126.pdf",
+   "ok": true,
+   "chars": 12634,
+   "seconds": 2.0784456169994883,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3720107": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3720107.pdf",
+   "ok": true,
+   "chars": 4279,
+   "seconds": 0.4514753899993593,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3767910": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3767910.pdf",
+   "ok": true,
+   "chars": 9601,
+   "seconds": 0.6791423560007388,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3717424": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3717424.pdf",
+   "ok": true,
+   "chars": 43380,
+   "seconds": 1.84224933600035,
+   "peak_rss_mb": 285.72265625,
+   "outcome": "ok"
+  },
+  "3778045": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3778045.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.10629685200001404,
+   "peak_rss_mb": 331.9375,
+   "outcome": "error"
+  },
+  "3786540": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3786540.pdf",
+   "ok": true,
+   "chars": 5490,
+   "seconds": 0.34045121599956474,
+   "peak_rss_mb": 285.72265625,
+   "outcome": "ok"
+  },
+  "3796214": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3796214.pdf",
+   "ok": true,
+   "chars": 7197,
+   "seconds": 0.4714082589998725,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3837477": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3837477.pdf",
+   "ok": true,
+   "chars": 4113,
+   "seconds": 0.32437860099980753,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3849123": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3849123.pdf",
+   "ok": true,
+   "chars": 1373,
+   "seconds": 0.13071663999926386,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3898938": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3898938.pdf",
+   "ok": true,
+   "chars": 9072,
+   "seconds": 0.9924011829998562,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3899153": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3899153.pdf",
+   "ok": true,
+   "chars": 2787,
+   "seconds": 0.23543563100065512,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3958587": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3958587.pdf",
+   "ok": true,
+   "chars": 14812,
+   "seconds": 1.9718198849996043,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "3814295": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3814295.pdf",
+   "ok": true,
+   "chars": 59725,
+   "seconds": 3.9667924989998937,
+   "peak_rss_mb": 288.859375,
+   "outcome": "ok"
+  },
+  "4002470": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4002470.pdf",
+   "ok": true,
+   "chars": 8921,
+   "seconds": 0.39869267099948047,
+   "peak_rss_mb": 288.859375,
+   "outcome": "ok"
+  },
+  "4006897": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4006897.pdf",
+   "ok": true,
+   "chars": 11945,
+   "seconds": 0.9375689099997544,
+   "peak_rss_mb": 288.859375,
+   "outcome": "ok"
+  },
+  "4047038": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4047038.pdf",
+   "ok": true,
+   "chars": 5068,
+   "seconds": 0.3365072970000256,
+   "peak_rss_mb": 288.859375,
+   "outcome": "ok"
+  },
+  "4098482": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4098482.pdf",
+   "ok": true,
+   "chars": 466,
+   "seconds": 0.0343907329997819,
+   "peak_rss_mb": 288.859375,
+   "outcome": "ok"
+  },
+  "4127059": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4127059.pdf",
+   "ok": true,
+   "chars": 1526,
+   "seconds": 0.06526260999999067,
+   "peak_rss_mb": 288.859375,
+   "outcome": "ok"
+  },
+  "3988495": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/3988495.pdf",
+   "ok": true,
+   "chars": 16421,
+   "seconds": 1.998000810999656,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4133587": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4133587.pdf",
+   "ok": true,
+   "chars": 12631,
+   "seconds": 0.6183625490002669,
+   "peak_rss_mb": 288.859375,
+   "outcome": "ok"
+  },
+  "4187793": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4187793.pdf",
+   "ok": true,
+   "chars": 26061,
+   "seconds": 1.6029736830005277,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4227886": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4227886.pdf",
+   "ok": true,
+   "chars": 24091,
+   "seconds": 1.8659227099997224,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4239743": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4239743.pdf",
+   "ok": true,
+   "chars": 20934,
+   "seconds": 1.3790418209991913,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4224430": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4224430.pdf",
+   "ok": true,
+   "chars": 75869,
+   "seconds": 4.3241077090006,
+   "peak_rss_mb": 309.4921875,
+   "outcome": "ok"
+  },
+  "4261953": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4261953.pdf",
+   "ok": true,
+   "chars": 2316,
+   "seconds": 0.3619448850004119,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4312856": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4312856.pdf",
+   "ok": true,
+   "chars": 14655,
+   "seconds": 0.9695918359993811,
+   "peak_rss_mb": 309.4921875,
+   "outcome": "ok"
+  },
+  "4370473": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4370473.pdf",
+   "ok": true,
+   "chars": 13019,
+   "seconds": 0.8450732820001576,
+   "peak_rss_mb": 309.4921875,
+   "outcome": "ok"
+  },
+  "4338018": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4338018.pdf",
+   "ok": true,
+   "chars": 10466,
+   "seconds": 2.2158483490002254,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4382697": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4382697.pdf",
+   "ok": true,
+   "chars": 7537,
+   "seconds": 1.0100349430003916,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "4430292": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4430292.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.19644301300013467,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "error"
+  },
+  "4462915": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4462915.pdf",
+   "ok": true,
+   "chars": 5039,
+   "seconds": 0.3139031769997018,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "4467280": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4467280.pdf",
+   "ok": true,
+   "chars": 2387,
+   "seconds": 0.30949354200038215,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "4477385": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4477385.pdf",
+   "ok": true,
+   "chars": 8960,
+   "seconds": 0.5914466449994507,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "4418797": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4418797.pdf",
+   "ok": true,
+   "chars": 34022,
+   "seconds": 2.2740883289998237,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4513462": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4513462.pdf",
+   "ok": true,
+   "chars": 1634,
+   "seconds": 0.2596201579999615,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4509640": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4509640.pdf",
+   "ok": true,
+   "chars": 18913,
+   "seconds": 1.0029779369997414,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "4527403": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4527403.pdf",
+   "ok": true,
+   "chars": 3979,
+   "seconds": 0.2954940400004489,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4638193": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4638193.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.015063804000419623,
+   "peak_rss_mb": 331.9375,
+   "outcome": "error"
+  },
+  "4593467": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4593467.pdf",
+   "ok": true,
+   "chars": 4249,
+   "seconds": 0.6749746920004327,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "4640100": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4640100.pdf",
+   "ok": true,
+   "chars": 5831,
+   "seconds": 0.2967799300004117,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "4638358": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4638358.pdf",
+   "ok": true,
+   "chars": 5389,
+   "seconds": 1.1223439980003604,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4690268": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4690268.pdf",
+   "ok": true,
+   "chars": 5480,
+   "seconds": 0.4208714530004727,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4778592": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4778592.pdf",
+   "ok": true,
+   "chars": 561,
+   "seconds": 0.10211452800012921,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4799727": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4799727.pdf",
+   "ok": true,
+   "chars": 1597,
+   "seconds": 0.17732157699992968,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4662144": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4662144.pdf",
+   "ok": true,
+   "chars": 33783,
+   "seconds": 1.74835597099991,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "4881758": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4881758.pdf",
+   "ok": true,
+   "chars": 9634,
+   "seconds": 3.5915331939995667,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "4892212": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4892212.pdf",
+   "ok": true,
+   "chars": 3642,
+   "seconds": 0.23402308200002153,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "4894824": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4894824.pdf",
+   "ok": true,
+   "chars": 6032,
+   "seconds": 0.4411816069996348,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "4934836": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4934836.pdf",
+   "ok": true,
+   "chars": 21903,
+   "seconds": 1.3359501230006572,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "4942149": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4942149.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.019032289999813656,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "error"
+  },
+  "4850978": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4850978.pdf",
+   "ok": true,
+   "chars": 12393,
+   "seconds": 8.362613404000513,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "4949261": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/4949261.pdf",
+   "ok": true,
+   "chars": 24577,
+   "seconds": 2.1004795079998075,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "5001453": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5001453.pdf",
+   "ok": true,
+   "chars": 6474,
+   "seconds": 0.526866792999499,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "5020170": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5020170.pdf",
+   "ok": true,
+   "chars": 15570,
+   "seconds": 1.2442969889998494,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "0988103": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/0988103.pdf",
+   "ok": true,
+   "chars": 4159,
+   "seconds": 76.55469793599968,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5106530": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5106530.pdf",
+   "ok": true,
+   "chars": 2418,
+   "seconds": 0.23141299199960486,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "5119697": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5119697.pdf",
+   "ok": true,
+   "chars": 701,
+   "seconds": 0.07204862599974149,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5134541": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5134541.pdf",
+   "ok": true,
+   "chars": 3488,
+   "seconds": 0.190383961000407,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5265611": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5265611.pdf",
+   "ok": true,
+   "chars": 1625,
+   "seconds": 0.16736640700037242,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5078554": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5078554.pdf",
+   "ok": true,
+   "chars": 28274,
+   "seconds": 1.5113449390000824,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "5317956": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5317956.pdf",
+   "ok": true,
+   "chars": 4843,
+   "seconds": 0.3090224859997761,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5132396": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5132396.pdf",
+   "ok": true,
+   "chars": 11949,
+   "seconds": 0.7980899369995313,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "5356080": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5356080.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.03371307999987039,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "error"
+  },
+  "5345028": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5345028.pdf",
+   "ok": true,
+   "chars": 3377,
+   "seconds": 0.20257008399948973,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5470090": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5470090.pdf",
+   "ok": true,
+   "chars": 2497,
+   "seconds": 0.5474990869997782,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "5503992": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5503992.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.36611270399953355,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "error"
+  },
+  "5470673": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5470673.pdf",
+   "ok": true,
+   "chars": 60466,
+   "seconds": 1.813595642999644,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5512493": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5512493.pdf",
+   "ok": true,
+   "chars": 1842,
+   "seconds": 0.14027342400004272,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5616673": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5616673.pdf",
+   "ok": true,
+   "chars": 1037,
+   "seconds": 0.1366018520002399,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5622025": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5622025.pdf",
+   "ok": true,
+   "chars": 19533,
+   "seconds": 0.9640960110000378,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5325719": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5325719.pdf",
+   "ok": true,
+   "chars": 63481,
+   "seconds": 3.5493839130003835,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "5631223": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5631223.pdf",
+   "ok": true,
+   "chars": 1917,
+   "seconds": 0.07385631800025294,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5643053": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5643053.pdf",
+   "ok": false,
+   "error": "DocumentError: PDF OCR is not supported by DocVortex. Please download and install MinerU to process this document: https://github.com/opendatalab/MinerU",
+   "seconds": 0.031576189000588784,
+   "peak_rss_mb": 331.9375,
+   "outcome": "error"
+  },
+  "5509516": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5509516.pdf",
+   "ok": true,
+   "chars": 40911,
+   "seconds": 2.2994538910006668,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "5661506": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5661506.pdf",
+   "ok": true,
+   "chars": 2536,
+   "seconds": 0.25207365900041623,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "5695279": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5695279.pdf",
+   "ok": true,
+   "chars": 5778,
+   "seconds": 0.44912106300034793,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "5661343": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5661343.pdf",
+   "ok": true,
+   "chars": 4127,
+   "seconds": 1.0285290860001624,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5673665": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5673665.pdf",
+   "ok": true,
+   "chars": 14554,
+   "seconds": 1.0645468630000323,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "5716749": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5716749.pdf",
+   "ok": true,
+   "chars": 6604,
+   "seconds": 0.3835796299999856,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "5724738": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5724738.pdf",
+   "ok": true,
+   "chars": 15540,
+   "seconds": 0.5056384990002698,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5742567": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5742567.pdf",
+   "ok": true,
+   "chars": 6329,
+   "seconds": 0.47480122900014976,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "5744766": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5744766.pdf",
+   "ok": true,
+   "chars": 14363,
+   "seconds": 0.9429528350001419,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "5782557": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5782557.pdf",
+   "ok": true,
+   "chars": 12951,
+   "seconds": 0.7038086929997007,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5924479": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5924479.pdf",
+   "ok": true,
+   "chars": 3611,
+   "seconds": 0.18033824500071205,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5861757": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5861757.pdf",
+   "ok": true,
+   "chars": 2337,
+   "seconds": 0.42181518800043705,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "5945842": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5945842.pdf",
+   "ok": true,
+   "chars": 2362,
+   "seconds": 0.20241077299942845,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5982239": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5982239.pdf",
+   "ok": true,
+   "chars": 2122,
+   "seconds": 0.1996932170004584,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5999050": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5999050.pdf",
+   "ok": true,
+   "chars": 3906,
+   "seconds": 0.2659046090002448,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "5956061": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5956061.pdf",
+   "ok": true,
+   "chars": 12960,
+   "seconds": 0.7766939359999014,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "5832301": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/5832301.pdf",
+   "ok": true,
+   "chars": 49778,
+   "seconds": 2.255241441999715,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "6026430": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6026430.pdf",
+   "ok": true,
+   "chars": 4351,
+   "seconds": 0.650924964999831,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6049713": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6049713.pdf",
+   "ok": true,
+   "chars": 2400,
+   "seconds": 0.14311428600012732,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "6158134": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6158134.pdf",
+   "ok": true,
+   "chars": 2781,
+   "seconds": 0.3958337370004301,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "6076641": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6076641.pdf",
+   "ok": true,
+   "chars": 3613,
+   "seconds": 0.5621919800005344,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6007419": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6007419.pdf",
+   "ok": true,
+   "chars": 16124,
+   "seconds": 1.5716756539995913,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6194281": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6194281.pdf",
+   "ok": true,
+   "chars": 1455,
+   "seconds": 0.2828614350000862,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6238152": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6238152.pdf",
+   "ok": true,
+   "chars": 2008,
+   "seconds": 0.11734942900056922,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6306157": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6306157.pdf",
+   "ok": true,
+   "chars": 3073,
+   "seconds": 0.12160623799991299,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6194962": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6194962.pdf",
+   "ok": true,
+   "chars": 11302,
+   "seconds": 0.6104105080003137,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6317136": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6317136.pdf",
+   "ok": true,
+   "chars": 4968,
+   "seconds": 0.310462448999715,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6321023": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6321023.pdf",
+   "ok": true,
+   "chars": 1947,
+   "seconds": 0.20373276699956477,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6409878": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6409878.pdf",
+   "ok": true,
+   "chars": 4205,
+   "seconds": 0.2797981430003347,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6346312": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6346312.pdf",
+   "ok": true,
+   "chars": 8330,
+   "seconds": 0.6787525789995925,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6454329": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6454329.pdf",
+   "ok": true,
+   "chars": 3483,
+   "seconds": 0.32993393699962326,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6426152": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6426152.pdf",
+   "ok": true,
+   "chars": 4794,
+   "seconds": 0.5544450979996327,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6457191": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6457191.pdf",
+   "ok": true,
+   "chars": 1290,
+   "seconds": 0.25702677800018137,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6498095": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6498095.pdf",
+   "ok": true,
+   "chars": 1354,
+   "seconds": 0.11886462700022093,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6193640": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6193640.pdf",
+   "ok": true,
+   "chars": 47997,
+   "seconds": 2.6180337599998893,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "6497007": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6497007.pdf",
+   "ok": true,
+   "chars": 14692,
+   "seconds": 1.276438627999596,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6548484": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6548484.pdf",
+   "ok": true,
+   "chars": 865,
+   "seconds": 0.06282213699978456,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6550436": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6550436.pdf",
+   "ok": true,
+   "chars": 4529,
+   "seconds": 0.38521282199963025,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6573199": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6573199.pdf",
+   "ok": true,
+   "chars": 3056,
+   "seconds": 0.1663487730002089,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6618374": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6618374.pdf",
+   "ok": true,
+   "chars": 14075,
+   "seconds": 0.6182741829998122,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6544673": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6544673.pdf",
+   "ok": true,
+   "chars": 44084,
+   "seconds": 2.471072534999621,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "6499721": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6499721.pdf",
+   "ok": true,
+   "chars": 40990,
+   "seconds": 2.8196829759999673,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6643691": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6643691.pdf",
+   "ok": true,
+   "chars": 3620,
+   "seconds": 0.1496727829999145,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "6634364": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6634364.pdf",
+   "ok": true,
+   "chars": 29185,
+   "seconds": 1.5113043470000775,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6666745": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6666745.pdf",
+   "ok": true,
+   "chars": 2283,
+   "seconds": 0.22543314199992892,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6685005": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6685005.pdf",
+   "ok": true,
+   "chars": 758,
+   "seconds": 0.059011196999563253,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6655565": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6655565.pdf",
+   "ok": true,
+   "chars": 4476,
+   "seconds": 1.1954775149997658,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6655613": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6655613.pdf",
+   "ok": true,
+   "chars": 1564,
+   "seconds": 1.2217272449997836,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "6705973": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6705973.pdf",
+   "ok": true,
+   "chars": 14842,
+   "seconds": 0.8836615889995301,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "6717859": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6717859.pdf",
+   "ok": true,
+   "chars": 12944,
+   "seconds": 1.0348359930003426,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6744617": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6744617.pdf",
+   "ok": true,
+   "chars": 12042,
+   "seconds": 1.025385599999936,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "6921373": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6921373.pdf",
+   "ok": true,
+   "chars": 12394,
+   "seconds": 0.8039237780003532,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "6910685": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6910685.pdf",
+   "ok": true,
+   "chars": 14962,
+   "seconds": 0.9556494739999835,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "7036891": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7036891.pdf",
+   "ok": true,
+   "chars": 9173,
+   "seconds": 0.9092133309995916,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "6929109": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6929109.pdf",
+   "ok": true,
+   "chars": 6027,
+   "seconds": 0.9450144819993511,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "6876594": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/6876594.pdf",
+   "ok": true,
+   "chars": 47619,
+   "seconds": 2.127171642000576,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "7088787": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7088787.pdf",
+   "ok": true,
+   "chars": 11810,
+   "seconds": 0.7032807550003781,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "7104900": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7104900.pdf",
+   "ok": true,
+   "chars": 6957,
+   "seconds": 0.4299552490001588,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "7049783": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7049783.pdf",
+   "ok": true,
+   "chars": 11793,
+   "seconds": 1.257533064999734,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "7122133": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7122133.pdf",
+   "ok": true,
+   "chars": 3408,
+   "seconds": 0.19196761100010917,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "7177404": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7177404.pdf",
+   "ok": true,
+   "chars": 1272,
+   "seconds": 0.08661571200082108,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "7179838": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7179838.pdf",
+   "ok": true,
+   "chars": 523,
+   "seconds": 0.07201061799969466,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "7179846": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7179846.pdf",
+   "ok": true,
+   "chars": 5178,
+   "seconds": 0.25683972099977836,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "7044928": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7044928.pdf",
+   "ok": true,
+   "chars": 26912,
+   "seconds": 1.8276256389999617,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "7212486": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7212486.pdf",
+   "ok": true,
+   "chars": 634,
+   "seconds": 0.061657043999730377,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "7156857": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7156857.pdf",
+   "ok": true,
+   "chars": 24183,
+   "seconds": 1.5677817570003754,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "7239680": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7239680.pdf",
+   "ok": true,
+   "chars": 2738,
+   "seconds": 0.18067460999918694,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "7212738": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7212738.pdf",
+   "ok": true,
+   "chars": 10882,
+   "seconds": 1.3779429440000968,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "7225356": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7225356.pdf",
+   "ok": true,
+   "chars": 22969,
+   "seconds": 1.724676595999881,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "7345503": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7345503.pdf",
+   "ok": true,
+   "chars": 5224,
+   "seconds": 0.6983733860006396,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "7255979": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7255979.pdf",
+   "ok": true,
+   "chars": 26266,
+   "seconds": 1.5773564399996758,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "7275579": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7275579.pdf",
+   "ok": true,
+   "chars": 7509,
+   "seconds": 1.505160053000509,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "7443508": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7443508.pdf",
+   "ok": true,
+   "chars": 5017,
+   "seconds": 0.4166021519995411,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "7389787": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7389787.pdf",
+   "ok": true,
+   "chars": 5208,
+   "seconds": 0.763153986999896,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "7445132": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7445132.pdf",
+   "ok": true,
+   "chars": 3568,
+   "seconds": 0.39031090600019525,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "7544032": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7544032.pdf",
+   "ok": true,
+   "chars": 619,
+   "seconds": 0.036078821000046446,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "7382985": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7382985.pdf",
+   "ok": true,
+   "chars": 26350,
+   "seconds": 2.1221121290000156,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "7643289": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7643289.pdf",
+   "ok": true,
+   "chars": 14547,
+   "seconds": 0.9402411829996709,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "7671022": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7671022.pdf",
+   "ok": true,
+   "chars": 2292,
+   "seconds": 0.1696821830000772,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  },
+  "7506948": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7506948.pdf",
+   "ok": true,
+   "chars": 19955,
+   "seconds": 1.9512417239993738,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "7754651": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7754651.pdf",
+   "ok": true,
+   "chars": 19079,
+   "seconds": 1.3865590440000233,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "7856862": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7856862.pdf",
+   "ok": true,
+   "chars": 11067,
+   "seconds": 0.7360867919996963,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "7885426": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7885426.pdf",
+   "ok": true,
+   "chars": 3722,
+   "seconds": 0.2866864580000765,
+   "peak_rss_mb": 331.9375,
+   "outcome": "ok"
+  },
+  "7889208": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7889208.pdf",
+   "ok": true,
+   "chars": 14190,
+   "seconds": 0.5603300110005875,
+   "peak_rss_mb": 322.06640625,
+   "outcome": "ok"
+  },
+  "7827849": {
+   "path": "/home/runner/work/_temp/fresh/structure/pdf/7827849.pdf",
+   "ok": true,
+   "chars": 36178,
+   "seconds": 2.124981829999342,
+   "peak_rss_mb": 252.3984375,
+   "outcome": "ok"
+  }
+ }
+}
