@@ -90,7 +90,7 @@ jobs:
           SEED: ${{ inputs.seed }}
         run: |
           cd benchmarks
-          sudo env "PATH=$PATH" /venvs/scorer/bin/python fresh_draw.py "$RUNNER_TEMP/fresh" --seed "$SEED"
+          sudo env "PATH=$PATH" "GITHUB_SHA=$GITHUB_SHA" /venvs/scorer/bin/python fresh_draw.py "$RUNNER_TEMP/fresh" --seed "$SEED"
           sudo rm -rf "$RUNNER_TEMP/fresh/fetched" "$RUNNER_TEMP/fresh/pdfinfo.csv.gz"
       - name: Run
         run: |
