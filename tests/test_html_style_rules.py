@@ -174,6 +174,16 @@ class TestStyleSheetsThatDoNotHold:
     def test_its_rule_does_not_hide(self, style):
         assert _text("", '<p class="n">kept text</p>', head=style) == f"{_SEEN}\n\nkept text"
 
+    def test_style_of_a_formula_is_no_sheet_and_one_of_a_drawing_is_read_as_xml(self):
+        assert _text("", '<math><style>.n{display:none}</style></math><p class="n">kept text</p>') == f"{_SEEN}\n\nkept text"
+        head = "<style>.n{display:none}</style>"
+        drawing = "<svg><style>.n.on{display&#58;block}</style></svg>"
+        assert _text("", f'{drawing}<p class="n on">kept text</p>', head=head) == f"{_SEEN}\n\nkept text"
+        assert _text("", '<svg><style>.n{display:none}</style></svg><p class="n">kept text</p>') == f"{_SEEN}\n\nkept text"
+
+    def test_escape_that_gives_a_character_kept_apart(self):
+        assert _text(r".n\e82e x{display:none}", '<p class="n.x">kept text</p>') == f"{_SEEN}\n\nkept text"
+
     def test_two_ids_name_no_element(self):
         assert _text("#t#c{display:none}", '<p id="t">kept text</p>') == f"{_SEEN}\n\nkept text"
         assert _text("#t{display:none}", '<p id="t">link farm</p>') == _SEEN
@@ -231,6 +241,9 @@ class TestRulesABrowserDropsOrReadsOtherwise:
         "@namespace h url(http://www.w3.org/1999/xhtml); .n{display:none} h|p.n{display:block}",
         # a comment between two names is taken as the space it is not: the rule shows more, never less
         ".n{display:none} .w/**/.n.on{display:block}",
+        # the fifth review
+        ".q{x:#url(a(b)} .n{display:none} .z{y:)}", r"@\6e amespace url(http://www.w3.org/2000/svg); .n{display:none}",
+        r".n{display:none!important} .n.on{display:block!\69mportant}",
         ".n{display:none;display:none var(--x)}", ".n{display:none} .n.on{display:var(--shown)}",
         ".n{display:none} .q{x:a-url(y \")\" )} .n.on{display:block} .k{content:\"z\"}",
         ".n{display:none} .q{background:url(a\\)\"b)} .n.on{display:block} .k{content:\"z\"}",
@@ -436,7 +449,7 @@ class TestElementsInsideOneAnother:
 
     @pytest.mark.parametrize("outside", [
         "<select><option>one option</option><option>another option of the list</option></select>",
-        "<option>words of an option that stands alone</option>", "<p>\u200b\u200b\ufeff\u00ad\u200b\u200b\u200b\u200b</p>",
+        "<option>words of an option that stands alone</option>", "<i>\uf015\uf015\uf015\uf015\uf015\uf015</i>", "<p>\u200b\u200b\ufeff\u00ad\u200b\u200b\u200b\u200b</p>",
     ])
     def test_text_that_is_not_written_is_no_text_outside(self, outside):
         html = f'<html><head><style>.h{{display:none}}</style></head><body>{outside}<div class="h">Body</div></body></html>'

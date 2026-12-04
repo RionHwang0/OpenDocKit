@@ -13,6 +13,7 @@ as shown. Every step is linear in the page and the sheets, and past the limits b
 (docs/decisions/html.md, the row on the rules of a `<style>` element).
 """
 
+import html
 import re
 from typing import Any
 
@@ -50,11 +51,11 @@ _DISPLAY = re.compile("display", re.IGNORECASE)
 # costs no memory.
 _COMMENT_OR_STRING = re.compile(
     r"""/\*[\s\S]*?(?:\*/|\Z)|"(?:[^"\\\n\r\f]++|\\[\s\S])*+"?|'(?:[^'\\\n\r\f]++|\\[\s\S])*+'?"""
-    r"""|[uU][rR][lL]\((?<![-\w]....)(?![ \t\n\r\f]*+["'])(?:[^)\\]++|\\[\s\S])*+\)?|\\[\s\S]""")
+    r"""|[uU][rR][lL]\((?<![^ \t\n\r\f:,(;{}]....)(?![ \t\n\r\f]*+["'])(?:[^)\\]++|\\[\s\S])*+\)?|\\[\s\S]""")
 # Where a comment stood: it parts two names as white space does not (`.a/**/b` is no selector), so it is kept apart
 _COMMENT = "\ue880"
 _EDGE = " \t\n\r\f\ue880"
-_NAMESPACE = re.compile("@namespace", re.IGNORECASE)
+_NAMESPACE = re.compile(r"@namespace|@[-\w]*\\", re.IGNORECASE)  # or an at-rule with an escaped name
 # A whole block with no block, escape or open bracket in it — nearly every rule of a real sheet — is one of them: read
 # mark by mark, the sheets of a page took twice as long. Its repeats give nothing back.
 _SHAPE = re.compile(r"\\[\s\S]|\{(?:[^{}()\[\]\\]++|\([^{}()\[\]\\]*+\))*+\}|[{};()\[\]]")
@@ -96,7 +97,7 @@ _CONTENT_NAMES = {"h1", "main", "article"}
 _UNWRITTEN = frozenset(_DROP_TAGS) | {"aside", "select", "option", "optgroup"}
 _UNKNOWN: Any = object()
 # Characters that are not seen: a page of them has no text
-_NO_TEXT = re.compile("["
+_NO_TEXT = re.compile("[\u0000-\u001f\u007f-\u009f\ue000-\uf8ff\ufff9-\ufffb\U000e0000-\U000e007f"
                       "\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f"
                       "\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]+")
 # How deep blocks are read inside one another, and how many times an element is held against a rule or a class on one
@@ -225,12 +226,16 @@ def _sheet(style: Tag) -> tuple[str, bool] | None:
         return None
     # a style element with a title may be an alternate sheet that is not in force
     hides = str(style.get("media") or "").strip(_WS).lower() in _MEDIA_OF_A_SCREEN and not style.get("title")
+    foreign = False
     for parent in style.parents:
-        if parent.name == "template":
+        if parent.name == "template" or parent.name == "math":
             return None
+        if parent.name == "svg":
+            # a sheet of the page all the same, read as XML: its character references stand for their characters
+            hides, foreign = False, True
         if parent.name == "noscript":
             hides = False
-    return style.get_text(), hides
+    return html.unescape(style.get_text()) if foreign else style.get_text(), hides
 
 
 def _inside(tag: Tag, hidden: set[int], inside: dict[int, bool]) -> bool:
@@ -356,7 +361,10 @@ def _display_of(body: str) -> tuple[str, bool] | None:
             name, colon, value = declaration.partition(":")
             # `none \\9` is no `none`; any other escaped value may be one that shows
             if "\\" in value:
-                value = "none \\" if value.lstrip(_WS).lower().startswith("none") else "block"
+                if value.lstrip(_WS).lower().startswith("none"):
+                    value = "none \\"
+                else:
+                    value = "block !important" if "!" in value else "block"  # `!\\69mportant` is `!important`
             declaration = _ESCAPE.sub(_escaped_name_character, name) + colon + value
         match = _DECLARATION.match(declaration)
         if match is None:
@@ -459,6 +467,8 @@ def _unescaped(selector: str) -> str:
         if match.group(2) and match.group(2) in "\n\r\f":
             return "\\"  # no escape: the selector is not one
         escaped = _escaped_character(match)
+        if _KEPT_APART.match(escaped):
+            return "\\"  # it would be taken for a character kept apart here
         return chr(_ESCAPED_BASE + ord(escaped)) if ord(escaped) < 0x80 else escaped
 
     return _ESCAPE.sub(character, selector)
