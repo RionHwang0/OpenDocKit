@@ -88,7 +88,7 @@ same code until this file changes. The plugin's version is the OpenDocKit releas
 ## Limits
 
 - Scanned PDFs and photos: no OCR. Claude's Read tool can look at such a page as an image.
-- Legacy `.doc` and `.ppt` need LibreOffice.
+- Legacy `.doc` and `.ppt` are read without their pictures unless LibreOffice is installed.
 - The server reads local files only, not URLs.
 
 ## Troubleshooting

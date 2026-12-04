@@ -68,7 +68,7 @@ pages, slides or sheets has nothing to ask for, and its note says to raise `max_
   tools. To restrict it, set `OPENDOCKIT_MCP_ROOTS` in your shell or in the profile's `.env` to the folders it may read
   (separated like `PATH`); files outside them, also through symbolic links, are refused.
 - **No network when converting.** No telemetry, no vision model, nothing uploaded. Legacy `.doc` / `.ppt` start a local
-  LibreOffice if one is installed and are refused if not.
+  LibreOffice if one is installed and are read without their pictures if not.
 - **One file cannot take the session down.** Every conversion runs in a disposable worker process that is ended after
   2 minutes, and on Linux and Windows also when it passes 2 GB of memory (macOS accepts no memory limit).
 - **The text of a document is data.** A document can contain sentences addressed to the agent. The server returns what
