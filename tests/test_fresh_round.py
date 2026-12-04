@@ -142,3 +142,73 @@ class TestProblems:
         bullets = self.long() + "".join(f'H2\n  "\u2022 item {number}"\n' for number in range(3))
         assert "list items tagged as headings" in fresh_truth.problems(reference(bullets), self.page())
         assert "pages not read" in fresh_truth.problems(reference(self.long()), None)
+
+
+class TestScores:
+    """`benchmarks/score_fresh.py`: the same cleaning for every tool, refusals counted, intervals that repeat."""
+
+    @pytest.fixture
+    def score(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        import score_fresh
+
+        return score_fresh
+
+    def test_marks_a_tool_adds_are_taken_out_and_no_text_is_counted(self, score, tmp_path):
+        (tmp_path / "a.md").write_text("Text ![](images/page_0.jpg) more <!-- image -->\n<!-- Page 2 -->\n", encoding="utf-8")
+        (tmp_path / "b.md").write_text("<!-- image -->\n", encoding="utf-8")
+        none = score.cleaned(tmp_path, ["a", "b", "c"], tmp_path / "clean")
+        assert none == {"b", "c"}
+        assert (tmp_path / "clean" / "a.md").read_text(encoding="utf-8") == "Text  more \n\n"
+        assert (tmp_path / "clean" / "c.md").read_text(encoding="utf-8") == ""
+
+    def test_an_interval_holds_its_mean_and_repeats(self, score):
+        values = [0.2, 0.4, 0.6, 0.8, 1.0] * 8
+        first = score.interval(values, "seed")
+        assert first == score.interval(values, "seed")
+        assert first["mean"] == pytest.approx(0.6)
+        assert first["low"] < 0.6 < first["high"]
+        assert score.interval([], "seed")["mean"] is None
+
+    def test_both_means_and_the_difference_on_the_same_documents(self, score):
+        per_tool = {"opendockit": {"a": {"nid": 1.0}, "b": {"nid": 0.5}, "c": {"nid": None}},
+                    "other": {"a": {"nid": 0.8}, "b": {"nid": 0.0}, "c": {"nid": None}}}
+        card = score.summary(per_tool, {"opendockit": set(), "other": {"b"}}, ("nid",), "seed")
+        assert card["other"]["means"]["nid"]["mean"] == pytest.approx(0.4)
+        assert card["other"]["means_read_by_all"]["nid"]["mean"] == pytest.approx(0.8)
+        assert card["opendockit"]["means_read_by_all"]["nid"]["documents"] == 1
+        assert card["other"]["against_opendockit"]["nid"]["mean"] == pytest.approx(-0.35)
+        assert card["other"]["against_opendockit_read_by_all"]["nid"]["mean"] == pytest.approx(-0.2)
+        assert card["other"]["no_text"] == ["b"]
+
+
+class TestStrip:
+    """`benchmarks/fresh_strip.py` needs pikepdf, which only the benchmark installs."""
+
+    def test_tree_outline_and_marked_content_go_and_the_text_stays(self, tmp_path):
+        pikepdf = pytest.importorskip("pikepdf")
+        import fresh_strip
+
+        pdf = pikepdf.new()
+        pdf.add_blank_page(page_size=(200, 200))
+        page = pdf.pages[0]
+        page.obj["/Resources"] = pikepdf.Dictionary(Font=pikepdf.Dictionary(F1=pdf.make_indirect(pikepdf.Dictionary(
+            Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1, BaseFont=pikepdf.Name.Helvetica))))
+        page.obj["/Contents"] = pdf.make_stream(
+            b"/H1 <</MCID 0>> BDC BT /F1 12 Tf 20 150 Td (Title) Tj ET EMC "
+            b"/Span <</ActualText (kept)>> BDC BT /F1 12 Tf 20 120 Td (x) Tj ET EMC "
+            b"/Artifact BMC BT /F1 12 Tf 20 90 Td (footer) Tj ET EMC")
+        page.obj["/StructParents"] = 0
+        element = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.StructElem, S=pikepdf.Name.H1))
+        pdf.Root["/StructTreeRoot"] = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.StructTreeRoot, K=element))
+        pdf.Root["/MarkInfo"] = pikepdf.Dictionary(Marked=True)
+        pdf.Root["/Outlines"] = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.Outlines, Count=0))
+        pdf.save(tmp_path / "tagged.pdf")
+        fresh_strip.strip(tmp_path / "tagged.pdf", tmp_path / "plain.pdf")
+        with pikepdf.open(tmp_path / "plain.pdf") as plain:
+            assert not any(key in plain.Root for key in ("/StructTreeRoot", "/MarkInfo", "/Outlines"))
+            assert "/StructParents" not in plain.pages[0].obj
+            content = plain.pages[0].Contents.read_bytes()
+        assert b"MCID" not in content and b"/H1" not in content and b"Artifact" not in content
+        assert content.count(b"BDC") == 1 and content.count(b"EMC") == 1 and b"ActualText" in content
+        assert all(text in content for text in (b"(Title)", b"(x)", b"(footer)"))
