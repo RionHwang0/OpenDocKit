@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-04
+
+This release reads Word 97-2003 and PowerPoint 97-2003 files on a machine without LibreOffice. A reader in Python
+takes the text, tables with their merged cells, headings, notes, links, list numbers and bold and italic of a `.doc`,
+and the titles, texts, tables, equations and speaker notes of a `.ppt`, PowerPoint 95 included; both were refused
+before. On 254 public documents the `.doc` reader keeps 99.6% of the words the LibreOffice route writes, and with
+LibreOffice installed both formats still go through it. Equation Editor 3.0 and MathType equations are written as
+LaTeX, and a WMF or EMF picture keeps the words drawn in it. In PDF, web links are written as `[text](url)`, the
+document's outline names its headings (57% of outline titles are headings, from 38%), a header or footer marked as an
+artifact is written once, a word divided at a line end is put together where the document writes it whole, and tables
+without rules, price lists and lists of amounts keep their rows. On the public PDF benchmark OpenDocKit scores 0.891,
+from 0.889 in 0.4.0. An HTML element hidden by a `<style>` rule is left out.
+The benchmark has a seventh tool, DocVortex, and a round of PDFs drawn by a public random number after every tool was
+released, scored against the documents' own tags: OpenDocKit, kordoc and Docling are level there (0.804, 0.806, 0.804).
+Converting the same documents gives different text in the places named above: a PDF now carries its links
+(`keep_links=False` gives the text as before), and a `.doc` or `.ppt` without LibreOffice gives a result with a
+warning instead of an error. No option, default or dependency of a plain install changed.
+
 ### Added
 
 - **Word 97-2003 (.doc) files are read without LibreOffice.** A machine without LibreOffice refused every .doc. A reader
@@ -1784,7 +1802,8 @@ First public release.
 - `examples/`: sample documents for every format with their converted output.
 - Optional `heic` extra for HEIC/HEIF images (kept out of the default install because its wheels bundle GPL/LGPL codecs).
 
-[Unreleased]: https://github.com/hyeonsang010716/OpenDocKit/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/hyeonsang010716/OpenDocKit/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/hyeonsang010716/OpenDocKit/releases/tag/v0.4.1
 [0.4.0]: https://github.com/hyeonsang010716/OpenDocKit/releases/tag/v0.4.0
 [0.3.16]: https://github.com/hyeonsang010716/OpenDocKit/releases/tag/v0.3.16
 [0.3.15]: https://github.com/hyeonsang010716/OpenDocKit/releases/tag/v0.3.15
