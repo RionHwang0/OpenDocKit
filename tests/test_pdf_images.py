@@ -2,6 +2,7 @@
 
 from io import BytesIO
 
+from PIL import Image as PILImage
 import pytest
 
 from opendockit import ImageKind, convert
@@ -54,6 +55,42 @@ class TestClippedImages:
 
         assert [image.kind for image in result.images] == [ImageKind.FIGURE]
         assert result.text.index("3. 현장 사진") < result.text.index("[Image]") < result.text.index("사진 1. 정문 전경")
+
+    def test_inline_picture_is_cut_to_its_clipping_rectangle(self):
+        def draw(pdf, index):
+            pdf.setFont("HYSMyeongJo-Medium", 14)
+            pdf.drawString(60, 782, "3. 현장 사진")
+            pdf.saveState()
+            path = pdf.beginPath()
+            path.rect(60, 582, 200, 180)
+            pdf.clipPath(path, stroke=0, fill=0)
+            pdf.drawInlineImage(PILImage.open(BytesIO(builder.png_bytes(96, 124))), 60, 142, 480, 620)
+            pdf.restoreState()
+            pdf.setFont("HYSMyeongJo-Medium", 10)
+            for row in range(15):
+                pdf.drawString(60, 532 - row * 16, f"본문 {row + 1}행: 현장 점검 결과 특이 사항 없음.")
+
+        result = convert(_korean_pdf(draw), "a.pdf")
+
+        assert [image.kind for image in result.images] == [ImageKind.FIGURE]
+        assert abs(result.images[0].width / result.images[0].height - 200 / 180) < 0.02
+
+    def test_page_with_a_picture_is_interpreted_once(self, monkeypatch):
+        # the clip of each picture was found by interpreting the page a second time: 15% of the time of real documents
+        from pdfminer.pdfinterp import PDFPageInterpreter
+
+        pages = []
+        process_page = PDFPageInterpreter.process_page
+
+        def counted(self, page):
+            pages.append(page)
+            return process_page(self, page)
+
+        monkeypatch.setattr(PDFPageInterpreter, "process_page", counted)
+        result = convert(_korean_pdf(self._draw((60, 142, 480, 620))), "a.pdf")
+
+        assert len(pages) == 1
+        assert abs(result.images[0].width / result.images[0].height - 200 / 180) < 0.02
 
 
 class TestPicturesInTableCells:

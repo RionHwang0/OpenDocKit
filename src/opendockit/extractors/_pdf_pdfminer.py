@@ -2164,6 +2164,48 @@ for _operator in ("do_n", "do_S", "do_f", "do_F", "do_f_a", "do_B", "do_B_a"):  
     setattr(PDFPageInterpreter, _operator, _clipping(getattr(PDFPageInterpreter, _operator)))
 PDFPageInterpreter.init_state = _state_inside_the_clip
 PDFPageInterpreter.do_Do = _form_inside_its_clip
+
+
+_IMAGE_CLIPS = "_opendockit_image_clips"  # on the layout of a page (`image_clips`)
+_inline_image = PDFPageInterpreter.do_EI
+_render_image = PDFPageAggregatorWithMarkedContent.render_image
+
+
+def _inline_image_inside_its_clip(self: PDFPageInterpreter, obj: object) -> None:
+    """`EI`: an inline image is drawn inside the clip in force, as one drawn by `Do` is (`_form_inside_its_clip`)."""
+    device = self.device
+    before = getattr(device, _FORM_CLIP, None)
+    setattr(device, _FORM_CLIP, getattr(self.graphicstate, _CLIP, None))
+    try:
+        _inline_image(self, obj)
+    finally:
+        setattr(device, _FORM_CLIP, before)
+
+
+def _render_image_with_its_clip(self: PDFPageAggregatorWithMarkedContent, *args: object, **kwargs: object) -> None:
+    """Notes on the layout of the page, for every picture drawn, its box and the clip it was drawn under (`image_clips`)."""
+    _render_image(self, *args, **kwargs)
+    try:
+        figure = self.cur_item  # pdfminer opens a figure of the unit square around a picture
+        page = self._stack[0] if self._stack else figure
+        noted = page.__dict__.get(_IMAGE_CLIPS)
+        if noted is None:
+            noted = page.__dict__[_IMAGE_CLIPS] = []
+        noted.append(((figure.x0, figure.y0, figure.x1, figure.y1), self.__dict__.get(_FORM_CLIP)))
+    except Exception:  # noqa: BLE001 — a picture whose clip cannot be noted is one that is not clipped
+        pass
+
+
+def image_clips(layout: object) -> list[tuple[_Clip, _Clip | None]]:
+    """(the box of a picture, the clip it was drawn under or None) for every picture of a page, in the order they were
+    drawn, in pdfminer's coordinates: noted while the page was read, by the clip that is followed for its text (the
+    box of the path of `W`, cut to the /BBox of each form; never smaller than the real clip). The page used to be
+    interpreted a second time for it: 15% of the time of 60 real documents (docs/decisions/pdf.md)."""
+    return list(layout.__dict__.get(_IMAGE_CLIPS, ()))
+
+
+PDFPageInterpreter.do_EI = _inline_image_inside_its_clip
+PDFPageAggregatorWithMarkedContent.render_image = _render_image_with_its_clip
 PDFTextDevice.render_string = _render_string_with_its_mode
 
 

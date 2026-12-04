@@ -124,6 +124,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **PDF: a page with pictures is read once.** The clip of each picture was found by interpreting the page a second
+  time; it is now noted in the one reading. The output is the same (653 real PDFs compared: every text, clip and
+  picture), in 3% less time.
 - **HTML: what a `<style>` rule hides is hidden.** An element hidden by a class or an id (`.hidden { display: none }`)
   was read as body text, because only the `style` attribute of an element was looked at: the hidden link farm of a
   hacked page, the trap field of a form, cookie notices, privacy dialogs, 'scroll to top'. A rule that names one
