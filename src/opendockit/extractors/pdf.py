@@ -106,6 +106,7 @@ from opendockit.extractors._pdf_margins import (
     _edge_rows,
     _marked_lines,
     _remove_counted_page_numbers,
+    _remove_repeated_margin_tables,
     _remove_repeated_margins,
     _typical_line_gap,
 )
@@ -661,6 +662,7 @@ def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBud
         extraction.warnings.append(f"Of the PDF's {total} page(s), only the first {limit} were converted.")
     if options.remove_repeated_page_lines:
         _remove_repeated_margins(pages)
+        _remove_repeated_margin_tables(pages)
         _remove_counted_page_numbers(pages)
         _tilted_once(pages)
     # Checked before borderless tables are taken out of the body lines. Afterwards the lines of a fragmented text layer move into

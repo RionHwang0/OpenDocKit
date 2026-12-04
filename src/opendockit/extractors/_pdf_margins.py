@@ -17,6 +17,7 @@ from opendockit.extractors._pdf_model import (
     _DIGITS,
     _HEADING_MIN_RATIO,
     _HEADING_SIZE_RATIO,
+    _MARGIN_RATIO,
     _REPEAT_RATIO,
     _SIDE_REPEAT_RATIO,
     _TABLE_ROW_TOLERANCE,
@@ -24,6 +25,7 @@ from opendockit.extractors._pdf_model import (
     _Line,
     _original_lines_of,
     _Page,
+    _Table,
     _visual_rows,
 )
 from opendockit.markdown import solid_length
@@ -526,6 +528,66 @@ def _remove_counted_page_numbers(pages: list[_Page]) -> None:
         gone = {id(line) for _, line in level}
         for page in {id(page): page for page, _ in level}.values():
             page.lines = [line for line in page.lines if id(line) not in gone]
+
+
+# The rows a table in the margin may have to be the running head or foot of its page: a title beside a page number, at most
+# over a second line.
+_MARGIN_TABLE_ROWS = 2
+
+
+def _remove_repeated_margin_tables(pages: list[_Page]) -> None:
+    """Remove the small tables in the top and bottom margin of pages that repeat on half or more of the pages.
+
+    Deliberate: a running head set as a table — the title of the report in one cell and the page number in the other,
+    with a fill or a rule around them, as Word and Publisher set it — is a table of one row to every table reader, and
+    its text is in no line of the page. So the rule for repeated lines never saw it, and it was written on every page
+    as a table of its own ('| 4 | PUBLIC HOUSING PROGRAMS … |' sixteen times in a report of seventeen pages, eighteen
+    times in a journal article).
+
+    A table goes when it lies wholly in the margin area (`_MARGIN_RATIO`), has no more than `_MARGIN_TABLE_ROWS` rows,
+    and its cells — in any order, since the number changes sides with the page, and blind to the numbers that can be a
+    page number (`_page_number_blind`) — stand in the margin of `_REPEAT_RATIO` of the pages (at least 3). Like a
+    repeated line, the first copy is noted on its page (`head_lines`, `foot_lines`) when it holds a word that stands
+    nowhere in the text left (Pinned by: test_pdf.py::TestRepeatedMarginTables)."""
+    if len(pages) < 3:
+        return
+
+    def in_margin(table: _Table, page: _Page) -> bool:
+        _, top, _, bottom = page.text_view or (0.0, 0.0, page.width, page.height)
+        band = (bottom - top) * _MARGIN_RATIO
+        return table.bottom <= top + band or table.top >= bottom - band
+
+    def number(cell: str) -> bool:
+        # A page number of two digits can come out of its cell with a space between them ('1 0')
+        return bool(_PAGE_NUMBER.match("".join(cell.split())))
+
+    def key(table: _Table) -> str:
+        return "\x1f".join(sorted("#" if number(cell) else blind for row in table.rows for cell in row
+                                  if (blind := _page_number_blind(cell.strip()))))
+
+    per_page = [{id(table): key(table) for table in page.tables
+                 if 0 < len(table.rows) <= _MARGIN_TABLE_ROWS and in_margin(table, page)} if not page.simple else {}
+                for page in pages]
+    counts = Counter(found for keys in per_page for found in set(keys.values()) if found)
+    repeated = {found for found, count in counts.items() if count >= max(3, len(pages) * _REPEAT_RATIO)}
+    if not repeated:
+        return
+    first: dict[str, tuple[_Page, _Table]] = {}
+    for page, keys in zip(pages, per_page, strict=True):
+        gone = {identity for identity, found in keys.items() if found in repeated}
+        for table in page.tables:
+            if id(table) in gone:
+                first.setdefault(keys[id(table)], (page, table))
+        page.tables = [table for table in page.tables if id(table) not in gone]
+    held = {word for page in pages for text in _left(page, set()) for word in _words(text)}
+    for page, table in first.values():
+        said = " ".join(text for row in table.rows for cell in row
+                        if (text := cell.strip()) and not number(text))
+        new = _words(said) - held
+        if new:
+            held |= new
+            _, top, _, bottom = page.text_view or (0.0, 0.0, page.width, page.height)
+            (page.head_lines if (table.top + table.bottom) / 2 < (top + bottom) / 2 else page.foot_lines).append(said)
 
 
 def _dropped(keys: dict[str, list[_Line]], gone: set[str]) -> set[int]:

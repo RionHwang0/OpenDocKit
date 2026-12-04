@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- PDF: a running head or foot set as a small table (a title beside the page number, as Word and Publisher set it) is no
+  longer written as a table of one row on every page. It goes like a repeated line, and its first copy stays as a line
+  when nothing else in the text says it.
+
 ## [0.4.1] - 2026-12-04
 
 This release reads Word 97-2003 and PowerPoint 97-2003 files on a machine without LibreOffice. A reader in Python
