@@ -131,11 +131,13 @@ from opendockit.extractors._pdf_model import (
 from opendockit.extractors._pdf_outline import _mark_outline_headings, _outline_titles
 from opendockit.extractors._pdf_paragraphs import (
     _DATES_HEAD_SECTIONS,
+    _WORDS,
     _dates_head_sections,
     _heading_levels,
     _keep_proven_line_ends,
     _read_tables_from_the_right,
     _render_page,
+    _Words,
 )
 from opendockit.extractors._pdf_pdfium_pages import _PAGES_FOLLOWED, _pdfium_slots, _PdfiumPages, _resolved
 from opendockit.extractors._pdf_pdfminer import (
@@ -692,6 +694,7 @@ def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBud
     line_gap = _typical_line_gap(pages)
     # set for this document's headings and pages only, and put back whatever happens (`_dates_head_sections`)
     dates = _DATES_HEAD_SECTIONS.set(_dates_head_sections(pages, body_size, line_gap))
+    words = _WORDS.set(_Words(pages))
 
     scanned = []
     unrendered: list[int] = []  # pages with an untrusted text layer whose whole-page picture was not rendered (picture budget)
@@ -716,6 +719,7 @@ def _extract_pdf_pages(data: bytes, options: ConvertOptions, budget: _InflateBud
             extraction.sections.append(Section(SectionKind.PAGE, page.number, text))
     finally:
         _DATES_HEAD_SECTIONS.reset(dates)
+        _WORDS.reset(words)
         if renderer:
             renderer.close()
 
