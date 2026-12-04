@@ -204,6 +204,8 @@ def read_doc(word: bytes, table: bytes, data: bytes = b"", *, links: bool = True
     notes: list[tuple[str, str]] = []
     markers: dict[int, str] = {}
     for story, (ref, txt) in ((1, (_FC_FND_REF, _FC_FND_TXT)), (4, (_FC_END_REF, _FC_END_TXT))):
+        characters = _with_typed_note_marks(characters, table, fib.fc_lcb(ref), fib.fc_lcb(txt), starts[story], counts[story],
+                                            text_end)
         story_text = characters[starts[story]:starts[story] + counts[story]]
         for cp, text in zip(_plc_cps(table, fib.fc_lcb(ref), 2), _note_texts(table, fib.fc_lcb(txt), story_text, links, looks,
                                                                                  offsets[starts[story]:starts[story] + counts[story]]),
@@ -254,6 +256,50 @@ def _plc_cps(table: bytes, plc: tuple[int, int], data_size: int) -> list[int]:
         return []
     count = min((length - 4) // (4 + data_size), _PIECES_MAX)
     return list(struct.unpack_from(f"<{count}I", table, at)) if count else []
+
+
+# A note mark typed by the author is ten characters at most in Word
+_TYPED_MARK_MAX = 10
+
+
+def _with_typed_note_marks(characters: str, table: bytes, refs: tuple[int, int], texts: tuple[int, int], story_at: int,
+                           story_length: int, text_end: int) -> str:
+    """The text with each note mark typed by the author (`*`, `**`, `a)`: a reference whose FRD is 0) made the mark
+    of an automatic number, in the main text and before its note: the first character U+0002, the others a mark that
+    is not written. Nothing else moves, so every position stays what the file says.
+
+    Only the automatic mark was known: a brief with seven notes marked `*` lost all of them, 527 words, and kept the
+    stars in its text. The mark is what the main text at the reference and the note have in common at their start.
+    Pinned by: test_legacy_native.py::TestWhatTheReviewFound::test_notes_with_a_mark_typed_by_the_author"""
+    at, length = refs
+    count = min((length - 4) // 6, _PIECES_MAX) if length >= 10 and at + length <= len(table) else 0
+    if not count:
+        return characters
+    flags = struct.unpack_from(f"<{count}H", table, at + 4 * (count + 1))
+    if all(flags):
+        return characters
+    cps = struct.unpack_from(f"<{count}I", table, at)
+    at, length = texts
+    known = min(length // 4, _PIECES_MAX) if length >= 8 and at + length <= len(table) else 0
+    note_cps = struct.unpack_from(f"<{known}I", table, at) if known else ()
+    changed: list[str] | None = None
+    for index, (cp, flag) in enumerate(zip(cps, flags, strict=True)):
+        if flag or index >= len(note_cps) or not 0 <= cp < text_end or not 0 <= note_cps[index] < story_length:
+            continue
+        note_at = story_at + note_cps[index]
+        size = 0
+        while (size < _TYPED_MARK_MAX and cp + size < text_end and note_at + size < story_at + story_length
+               and characters[cp + size] == characters[note_at + size] and characters[cp + size] > " "):
+            size += 1
+        if not size:
+            continue
+        if changed is None:
+            changed = list(characters)
+        for start in (cp, note_at):
+            changed[start] = "\x02"
+            for place in range(start + 1, start + size):
+                changed[place] = "\x01"
+    return characters if changed is None else "".join(changed)
 
 
 def _note_texts(table: bytes, plc: tuple[int, int], story: str, links: bool = True, looks: "_Looks | None" = None,

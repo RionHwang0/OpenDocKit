@@ -107,6 +107,29 @@ class TestWhatTheReviewFound:
 
         assert text == "| A | B |\n| --- | --- |\n| C | D |"
 
+    def test_notes_with_a_mark_typed_by_the_author(self):
+        # a brief with seven notes marked `*` lost all of them and kept the stars in its text
+        paragraphs = [("The rule\x02 holds.\x02 A third\x02 point.", 0, "para"), ("After * a star.", 0, "para")]
+        document = doc_bytes(paragraphs, footnotes=("Typed star.", "Automatic.", "Two stars."), note_marks={0: "*", 2: "**"})
+
+        text = convert(document, "a.doc").text
+
+        assert "The rule[^1] holds.[^2] A third[^3] point." in text
+        assert "After * a star." in text
+        assert "[^1]: Typed star." in text
+        assert "[^2]: Automatic." in text
+        assert "[^3]: Two stars." in text
+
+    def test_a_typed_mark_that_does_not_stand_before_its_note_is_left(self):
+        document = bytearray(doc_bytes([("The rule\x02 holds.", 0, "para")], footnotes=("Typed star.",), note_marks={0: "*"}))
+        at = bytes(document).index(b"* Typed star.")
+        document[at:at + 1] = b"+"
+
+        text = convert(bytes(document), "a.doc").text
+
+        assert "The rule* holds." in text
+        assert "[^" not in text
+
     def test_a_character_beyond_the_basic_plane_keeps_the_rows_and_notes_in_place(self):
         """A surrogate pair is two CPs: read as one character, every later place moved by one."""
         paragraphs = [("Name \U00020000 here\x02 too", 0, "para"), ("A", 0, "cell"), ("B", 0, "cell"), ("", 0, "row"),

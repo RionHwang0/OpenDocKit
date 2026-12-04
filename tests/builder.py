@@ -876,7 +876,8 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
               boxes: tuple[tuple[str, int], ...] = (), items: dict[int, tuple[int | None, int | None]] | None = None,
               list_definitions: tuple[tuple[tuple, ...], ...] = (), lists: tuple[tuple, ...] | None = None,
               style_items: dict[int, tuple[int | None, int | None]] | None = None,
-              row_cells: dict[int, tuple] | None = None, fonts: tuple[str, ...] = ()) -> bytes:
+              row_cells: dict[int, tuple] | None = None, fonts: tuple[str, ...] = (),
+              note_marks: dict[int, str] | None = None) -> bytes:
     """A Word 97-2003 document ([MS-DOC]) built in memory: each (text, istd, kind) is one paragraph of the main text in
     the style `istd` (the style of built-in identifier `styles[istd]`: 1 to 9 are the headings), ended by a paragraph
     mark, or for `kind` "cell" by a cell mark, or for "row" by the mark of a row (an empty paragraph with the TTP sprm).
@@ -897,13 +898,24 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     `row_cells` gives the row mark at a paragraph index its sprmTDefTable: (the edges of its cells, one more than the
     cells[, how each cell is merged — the first two bytes of its TC80, fewer than the cells for a row that holds fewer
     [, sprms written after it[, sprms of the page when the row is written in the Data stream (`huge_rows`)]]]).
-    `fonts` are the names of the font table (SttbfFfn), which a sprmCSymbol of `looks` names by its place."""
+    `fonts` are the names of the font table (SttbfFfn), which a sprmCSymbol of `looks` names by its place.
+    `note_marks` gives the footnote at an index a mark of its own (`*`), typed in the text and before the note in
+    place of the automatic number."""
     import struct
 
     main = ""
     for text, _, kind in paragraphs:
         main += text + ("\x07" if kind in ("cell", "row") else "\r")
-    notes = "".join("\x02 " + note + "\r" for note in footnotes)
+    note_marks = note_marks or {}
+    if note_marks:
+        first, *rest = main.split("\x02")
+        main, mark_at = first, []
+        for index, piece in enumerate(rest):
+            mark_at.append(len(main))
+            main += note_marks.get(index, "\x02") + piece
+    else:
+        mark_at = [index for index, char in enumerate(main) if char == "\x02"]
+    notes = "".join(note_marks.get(index, "\x02") + " " + note + "\r" for index, note in enumerate(footnotes))
     boxed = "".join(box + "\r" for box, _ in boxes)
     text = main + notes + boxed
     raw = text.encode("utf-16-le" if utf16 else encoding)
@@ -956,8 +968,8 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
         runs.append((at, at + size, struct.pack("<H", istd) + grpprl))
         at += size
     if footnote_istd is not None:
-        for note in footnotes:
-            size = (len(note) + 3) * (2 if utf16 else 1)
+        for index, note in enumerate(footnotes):
+            size = (len(note) + 2 + len(note_marks.get(index, "\x02"))) * (2 if utf16 else 1)
             runs.append((at, at + size, struct.pack("<H", footnote_istd)))
             at += size
     elif boxes:
@@ -1076,12 +1088,13 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
         return len(value.encode("utf-16-le")) // 2 if utf16 else len(value)
 
     if footnotes:
-        refs = [units(main[:index]) for index, char in enumerate(main) if char == "\x02"]
-        add(2, struct.pack(f"<{len(refs) + 1}I", *refs, units(main)) + struct.pack(f"<{len(refs)}H", *range(1, len(refs) + 1)))
+        refs = [units(main[:index]) for index in mark_at]
+        add(2, struct.pack(f"<{len(refs) + 1}I", *refs, units(main))
+            + struct.pack(f"<{len(refs)}H", *(0 if index in note_marks else index + 1 for index in range(len(refs)))))
         starts, at = [], 0
-        for note in footnotes:
+        for index, note in enumerate(footnotes):
             starts.append(at)
-            at += len(note) + 3
+            at += len(note) + 2 + len(note_marks.get(index, "\x02"))
         add(3, struct.pack(f"<{len(starts) + 2}I", *starts, at, at + 1))
     fib = bytearray(text_at)
     struct.pack_into("<HHHHHH", fib, 0, 0xA5EC, 0xC1, 0, 0x0409, 0, 0x0200)
