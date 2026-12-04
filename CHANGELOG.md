@@ -8,6 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **PowerPoint 95 without LibreOffice.** A presentation saved for PowerPoint 95 was refused on a machine without
+  LibreOffice. One saved for both versions is now read from the PowerPoint 97 copy it holds, slide by slide; one that
+  is not gives its text, in the order of its slides, with a warning that the slides are not told apart. Two of 207
+  public presentations are such files, and they held three quarters of the words the reader lost.
+
 - **`.ppt` without LibreOffice: tables.** A table of a PowerPoint 97-2003 presentation read in Python is written as a
   table: it was a list of its cells from the last to the first. The rows, columns and merged cells come from the places
   of the cells. All 36 presentations with a table among 207 public ones now have theirs, 584 of 607 rows the same text as

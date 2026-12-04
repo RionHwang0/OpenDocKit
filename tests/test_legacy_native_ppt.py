@@ -8,7 +8,7 @@ from opendockit import ConvertOptions, convert
 from opendockit.exceptions import UnsupportedFormatError
 from opendockit.extractors import legacy
 from opendockit.extractors._ppt_binary import read_ppt
-from tests.builder import ole_container, ppt_bytes
+from tests.builder import ole_container, ole_file, ppt_bytes
 
 
 @pytest.fixture(autouse=True)
@@ -270,3 +270,43 @@ class TestHowATableIsRecognised:
         text = convert(ppt_bytes([("T", [], None)], tables={0: [cells[2], cells[0], cells[3], cells[1]]}), "a.ppt").text
 
         assert "| Tier | Steps |\n| --- | --- |\n| One | Survey |" in text
+
+
+class TestPowerPoint95:
+    """A PowerPoint 95 presentation keeps another format under the name of the stream: of 207 public presentations two
+    were refused for it, 7,056 words, three quarters of all the words the reader lost."""
+
+    _OLD = {"PowerPoint Document": b"\x03\x00\x00\x00\xff\xff\x00\x00" + bytes(200), "Current User": bytes(40)}
+
+    def test_the_copy_saved_for_powerpoint_97_is_read(self):
+        document, current_user = ppt_bytes(_DECK, streams=True)
+        both = ole_file({**self._OLD, "PP97_DUALSTORAGE/PowerPoint Document": document,
+                         "PP97_DUALSTORAGE/Current User": current_user})
+
+        result = convert(both, "deck.ppt")
+
+        assert result.text == convert(ppt_bytes(_DECK), "deck.ppt").text
+        assert result.warnings == [legacy.NATIVE_PPT_WARNING]
+
+    def test_the_text_stream_is_read_when_there_is_no_such_copy(self):
+        text = "Goals\x0bfor the year\rShip by April\r\r# not a heading\rCaf\xe9\tnow\r\r\r".encode("cp1252")
+
+        result = convert(ole_container({**self._OLD, "Text_Content": text}), "deck.ppt")
+
+        assert result.text == "Goals\n\nfor the year\n\nShip by April\n\n\\# not a heading\n\nCaf\u00e9 now"
+        assert result.warnings == [legacy.NATIVE_PPT95_WARNING]
+
+    def test_a_presentation_that_reads_is_not_read_from_its_text_stream(self):
+        document, current_user = ppt_bytes(_DECK, streams=True)
+        deck = ole_file({"PowerPoint Document": document, "Current User": current_user, "Text_Content": b"Other words\r"})
+
+        result = convert(deck, "deck.ppt")
+
+        assert "Other words" not in result.text
+        assert "## Slide 1: Goals" in result.text
+
+    @pytest.mark.parametrize("more", [{}, {"Text_Content": b"\r\r \x0b\r"}, {"PP97_DUALSTORAGE/PowerPoint Document": bytes(300),
+                                                                           "PP97_DUALSTORAGE/Current User": bytes(40)}])
+    def test_nothing_to_read_is_refused_with_the_advice(self, more):
+        with pytest.raises(UnsupportedFormatError, match="need LibreOffice"):
+            convert(ole_file({**self._OLD, **more}), "deck.ppt")

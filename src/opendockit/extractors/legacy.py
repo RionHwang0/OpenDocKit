@@ -44,6 +44,7 @@ from opendockit.extractors._doc_binary import (
     read_word6,
     table_stream_name,
 )
+from opendockit.extractors._encoding import decode_text
 from opendockit.extractors._inline import (
     merge_emphasis_marks,
     plain_inline,
@@ -155,6 +156,18 @@ NATIVE_WARNING = ("The Word 97-2003 document was read without LibreOffice: its t
 NATIVE_PPT_WARNING = ("The PowerPoint 97-2003 presentation was read without LibreOffice: the text, titles, tables and "
                       "speaker notes of its slides are kept; pictures, charts and formatting are not. Install LibreOffice to "
                       "read the rest.")
+
+
+# A PowerPoint 95 presentation read without LibreOffice from its `Text_Content` stream (`extract_ppt_natively`)
+NATIVE_PPT95_WARNING = ("The PowerPoint 95 presentation was read without LibreOffice: its text is kept in the order "
+                        "of its slides; where one slide ends and the next begins is not, nor are pictures, tables and "
+                        "formatting. Install LibreOffice to read the rest.")
+
+# The copy of itself as PowerPoint 97 that a presentation saved as "PowerPoint 97-2003 & 95" holds
+_PPT_DUAL_STORAGE = "PP97_DUALSTORAGE/"
+# The text of a PowerPoint 95 presentation as PowerPoint wrote it for other programs to read
+_PPT95_TEXT = "Text_Content"
+_PPT95_NOT_TEXT = re.compile(r"[\x00-\x08\x0c\x0e-\x1f]")
 
 
 class ConversionTimeout(Exception):
@@ -940,10 +953,31 @@ def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
     try:
         with OleFile(BytesIO(data)) as ole:
             streams = OleStreams(ole, len(data))
-            slides = read_ppt(streams.read("PowerPoint Document"), streams.read("Current User"))
+            text = None
+            try:
+                slides = read_ppt(streams.read("PowerPoint Document"), streams.read("Current User"))
+            except (OSError, PptFormatError, struct.error, ValueError):
+                # A PowerPoint 95 presentation is another format under the same stream name. One saved for both
+                # holds itself again as PowerPoint 97; one that is not holds its text in a stream of its own
+                # (Pinned by: test_legacy_native_ppt.py::TestPowerPoint95)
+                if streams.exists(_PPT_DUAL_STORAGE + "PowerPoint Document"):
+                    slides = read_ppt(streams.read(_PPT_DUAL_STORAGE + "PowerPoint Document"),
+                                      streams.read(_PPT_DUAL_STORAGE + "Current User"))
+                elif streams.exists(_PPT95_TEXT):
+                    slides, text = [], decode_text(streams.read(_PPT95_TEXT))[0]
+                else:
+                    raise
     except (OSError, PptFormatError, struct.error, ValueError) as exc:
         raise UnsupportedFormatError(_NOT_INSTALLED.format(name="PowerPoint", extension="ppt", modern="PPTX")) from exc
     extraction = Extraction()
+    if text is not None:
+        # a paragraph ends at U+000D and a line within it at U+000B: each is a line of the slide, as in the other reader
+        lines = [" ".join(line.split()) for line in _PPT95_NOT_TEXT.sub("", text).replace("\x0b", "\r").split("\r")]
+        if not any(lines):
+            raise UnsupportedFormatError(_NOT_INSTALLED.format(name="PowerPoint", extension="ppt", modern="PPTX"))
+        extraction.sections.append(Section(SectionKind.DOCUMENT, 1, "\n\n".join(escape_block_marks(line) for line in lines if line)))
+        extraction.warnings.append(NATIVE_PPT95_WARNING)
+        return extraction
     for index, slide in enumerate(slides, start=1):
         blocks = []
         for role, text in slide.texts:
