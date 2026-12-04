@@ -174,6 +174,24 @@ class TestStyleSheetsThatDoNotHold:
     def test_its_rule_does_not_hide(self, style):
         assert _text("", '<p class="n">kept text</p>', head=style) == f"{_SEEN}\n\nkept text"
 
+    def test_two_ids_name_no_element(self):
+        assert _text("#t#c{display:none}", '<p id="t">kept text</p>') == f"{_SEEN}\n\nkept text"
+        assert _text("#t{display:none}", '<p id="t">link farm</p>') == _SEEN
+
+    def test_all_set_behind_a_comment_in_another_sheet_shows(self):
+        head = "<style>.n{display:none}</style><style>.n.on{all/**/:unset}</style>"
+
+        assert _text("", '<p class="n on">kept text</p>', head=head) == f"{_SEEN}\n\nkept text"
+
+    def test_a_sheet_with_a_title_may_be_an_alternate_one(self):
+        head = '<style title="one">b{}</style><style title="two">.n{display:none}</style>'
+
+        assert _text("", '<p class="n">kept text</p>', head=head) == f"{_SEEN}\n\nkept text"
+
+    @pytest.mark.parametrize("style", ["all:unset", r"d\69splay:block", "ALL: revert"])
+    def test_inline_style_that_sets_display_some_other_way(self, style):
+        assert _text(".n{display:none}", f'<p class="n" style="{style}">kept text</p>') == f"{_SEEN}\n\nkept text"
+
     def test_its_rule_does_not_hide_beside_a_sheet_that_does(self):
         head = '<style>.zz{display:none}</style><style media="print">.n{display:none}</style>'
 
@@ -204,6 +222,18 @@ class TestStyleSheetsThatDoNotHold:
 class TestRulesABrowserDropsOrReadsOtherwise:
     @pytest.mark.parametrize("css", [
         ".n, {display:none}", ",.n{display:none}",
+        # the fourth review: selectors a browser drops
+        ".n, .z::hover{display:none}", ".n, .z:selection{display:none}", ".n, ::root{display:none}",
+        ".n, .z::before.q{display:none}", ".n, .z::before p{display:none}", ".n, [x=1]{display:none}",
+        ".n, .z/**/b{display:none}", ".n, .z\\\nb{display:none}", "p#t#c.n{display:none}",
+        r".n{display\3a none}", r".n{display\20:none}",
+        "@namespace url(http://www.w3.org/2000/svg); .n{display:none}",
+        "@namespace h url(http://www.w3.org/1999/xhtml); .n{display:none} h|p.n{display:block}",
+        # a comment between two names is taken as the space it is not: the rule shows more, never less
+        ".n{display:none} .w/**/.n.on{display:block}",
+        ".n{display:none;display:none var(--x)}", ".n{display:none} .n.on{display:var(--shown)}",
+        ".n{display:none} .q{x:a-url(y \")\" )} .n.on{display:block} .k{content:\"z\"}",
+        ".n{display:none} .q{background:url(a\\)\"b)} .n.on{display:block} .k{content:\"z\"}",
         ".y{color:red};.n{display:none}",
         ".n, input::-moz-focus-inner{display:none}", ".n, x:-ms-input-placeholder{display:none}",
         ".n{display:none} .q:before{content:\"{\"} .n.on{display:block}",
@@ -266,6 +296,10 @@ class TestRulesABrowserDropsOrReadsOtherwise:
         ".n{display:none} .on-sale{display:block}", ".n{display:none !important} .w .n{all:unset}",
         ".n{display:bogus !important;display:none}",
         ".n{display:none", ".n{display:none;", "@media print{p{display:block}} .n{display:none}",
+        # an unquoted address runs to its bracket, whatever stands in it
+        ".n{display:none} .q{background:url(a} .n.on{display:block} .k{background:url(b)}",
+        "/* c */ .x{background:url(a.png)} .n{display:none}", ".x{background:URL( 'a{.png' )} .n /* farm */ {display:none}",
+        "/* a */.n/* b */,/* c */.zz/* d */{/* e */display/* f */:/* g */none/* h */}", ".n, [x=a]{display:none}",
         r'.q{content:"a\"b{"} .n{display:none}', r".q{content:'\\'} .n{display:none}", ".n{display:none/* why */}",
         ".q{width:calc(1px + (2px * 3))} .n{display:none}", ".q[data-x=\"a]b\"]{color:red} .n{display:none}",
         r".n{d\69splay:none}", ".n{display:none ! important}", ".x{&:hover{color:red}} .n{display:none}",
@@ -399,6 +433,32 @@ class TestElementsInsideOneAnother:
         html = '<html><head><style>.h{display:none}</style></head><body><p class="h">one</p><p class="h">two</p></body></html>'
 
         assert convert(html.encode(), "a.html").text == "one\n\ntwo"
+
+    @pytest.mark.parametrize("outside", [
+        "<select><option>one option</option><option>another option of the list</option></select>",
+        "<option>words of an option that stands alone</option>", "<p>\u200b\u200b\ufeff\u00ad\u200b\u200b\u200b\u200b</p>",
+    ])
+    def test_text_that_is_not_written_is_no_text_outside(self, outside):
+        html = f'<html><head><style>.h{{display:none}}</style></head><body>{outside}<div class="h">Body</div></body></html>'
+
+        assert "Body" in convert(html.encode(), "a.html").text
+
+    def test_what_is_known_not_to_be_written_is_not_asked_again(self, monkeypatch):
+        # the answer "not written" was read as no answer: each string under a hidden element climbed to the root again (17 s)
+        html = ('<html><head><style>.h{display:none}</style></head><body><p>' + "The page says this. " * 5
+                + '</p><p class="h">link farm</p><div hidden>' + "<i>x" * 900 + "</div></body></html>")
+        asked = 0
+        hidden_by_style = _html_css._hidden_by_style
+
+        def counted(tag):
+            nonlocal asked
+            asked += 1
+            return hidden_by_style(tag)
+
+        monkeypatch.setattr(_html_css, "_hidden_by_style", counted)
+
+        assert convert(html.encode(), "a.html").text == ("The page says this. " * 5).strip()
+        assert asked < 100
 
     def test_elements_a_thousand_deep_are_read(self):
         # the climb from an element to the one that holds it called itself once for each: 1,000 deep was refused

@@ -14,6 +14,7 @@ as shown. Every step is linear in the page and the sheets, and past the limits b
 """
 
 import re
+from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 from bs4.element import CData, NavigableString
@@ -40,7 +41,7 @@ _RULES_MAX = 50_000
 _DISPLAY_SELECTORS_MAX = 10_000
 _DISPLAY_SELECTOR_CHARS_MAX = 400_000
 # Names and values of a style sheet are read whatever their case
-_ALL = re.compile(r"\ball\s*:", re.IGNORECASE)
+_ALL = re.compile(r"\ball\s*(?::|/\*)", re.IGNORECASE)
 _NONE = re.compile("none", re.IGNORECASE)
 _DISPLAY = re.compile("display", re.IGNORECASE)
 # A comment, a string or an escape of a style sheet, each read whole and from the left, so that what stands in one is not
@@ -49,7 +50,11 @@ _DISPLAY = re.compile("display", re.IGNORECASE)
 # costs no memory.
 _COMMENT_OR_STRING = re.compile(
     r"""/\*[\s\S]*?(?:\*/|\Z)|"(?:[^"\\\n\r\f]++|\\[\s\S])*+"?|'(?:[^'\\\n\r\f]++|\\[\s\S])*+'?"""
-    r"""|[uU][rR][lL]\((?![ \t\n\r\f]*+["'])[^)]*+\)?|\\[\s\S]""")
+    r"""|[uU][rR][lL]\((?<![-\w]....)(?![ \t\n\r\f]*+["'])(?:[^)\\]++|\\[\s\S])*+\)?|\\[\s\S]""")
+# Where a comment stood: it parts two names as white space does not (`.a/**/b` is no selector), so it is kept apart
+_COMMENT = "\ue880"
+_EDGE = " \t\n\r\f\ue880"
+_NAMESPACE = re.compile("@namespace", re.IGNORECASE)
 # A whole block with no block, escape or open bracket in it — nearly every rule of a real sheet — is one of them: read
 # mark by mark, the sheets of a page took twice as long. Its repeats give nothing back.
 _SHAPE = re.compile(r"\\[\s\S]|\{(?:[^{}()\[\]\\]++|\([^{}()\[\]\\]*+\))*+\}|[{};()\[\]]")
@@ -62,10 +67,9 @@ _NAME = re.compile(rf"([.#])({_IDENT})")
 # all of them know, joined by combinators. A rule with any other selector in its list hides nothing: a browser that
 # cannot read one selector drops the whole rule, and what it can read is not told apart here (`:nonsense`, `.1b`, `.b >`).
 _WS = " \t\n\r\f"
-_SIMPLE = (rf"(?:\*|[a-zA-Z][a-zA-Z0-9-]*+)?(?:[.#]{_IDENT}|\[[a-zA-Z_][\w-]*+(?:[~|^$*]?=(?:\"\"|[\w-]++))?\]"
-           r"|::?(?:hover|focus|active|visited|link|first-child|last-child|only-child|first-of-type|last-of-type|before|after"
-           r"|checked|disabled|enabled|empty|target|root|focus-within|focus-visible|placeholder|selection|first-letter"
-           r"|first-line)(?![-\w(]))*+")
+_SIMPLE = (rf"(?:\*|[a-zA-Z][a-zA-Z0-9-]*+)?(?:[.#]{_IDENT}|\[[a-zA-Z_][\w-]*+(?:[~|^$*]?=(?:\"\"|{_IDENT}))?\]"
+           r"|:(?:hover|focus|active|visited|link|first-child|last-child|only-child|first-of-type|last-of-type"
+           r"|checked|disabled|enabled|empty|target|root)(?![-\w(]))*+")
 _READ_BY_ALL = re.compile(rf"(?=[^{_WS}>+~]){_SIMPLE}(?:(?:[{_WS}]*+[>+~][{_WS}]*+|[{_WS}]++)(?=[^{_WS}>+~]){_SIMPLE})*+\Z")
 _ELEMENT_NAME = re.compile(r"[a-zA-Z][a-zA-Z0-9]*")
 _COMBINATORS = frozenset(" \t\n\r\f>+~")
@@ -77,7 +81,7 @@ _ESCAPE = re.compile(r"\\(?:([0-9a-fA-F]{1,6})[ \t\n\r\f]?|(.))", re.DOTALL)
 # of the selector: the private-use characters from this one on
 _ESCAPED_BASE = 0xE800
 # A page that writes one of those characters itself is not read for its rules
-_KEPT_APART = re.compile("[\ue800-\ue87f]")
+_KEPT_APART = re.compile("[\ue800-\ue880]")
 # The name and the value of a declaration; only the white space of a style sheet is white space (U+3000 is a name)
 _DECLARATION = re.compile(r"[ \t\n\r\f]*([-a-zA-Z0-9_]+)[ \t\n\r\f]*:(.*)", re.DOTALL)
 _CSS_WORDS = re.compile(r"[^ \t\n\r\f]+")
@@ -89,7 +93,12 @@ _PAGE_ROOTS = {"html", "body", "head"}
 # The elements that hold the main content of a page, with those of a `role` that says so (`_is_main_content`)
 _CONTENT_NAMES = {"h1", "main", "article"}
 # Elements whose text is not written (`_DROP_TAGS`) or may not be (a side menu), for measuring how much text a page has
-_UNWRITTEN = frozenset(_DROP_TAGS) | {"aside"}
+_UNWRITTEN = frozenset(_DROP_TAGS) | {"aside", "select", "option", "optgroup"}
+_UNKNOWN: Any = object()
+# Characters that are not seen: a page of them has no text
+_NO_TEXT = re.compile("["
+                      "\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f"
+                      "\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]+")
 # How deep blocks are read inside one another, and how many times an element is held against a rule or a class on one
 # page. Past either nothing is hidden by a rule: the page is read as it was before rules were
 # (Pinned by: test_html_style_rules.py::TestLimits).
@@ -143,7 +152,8 @@ def hide_by_style_rules(soup: BeautifulSoup) -> None:
     if not styles or len(styles) > _STYLES_MAX:
         return
     sheets = [sheet for sheet in map(_sheet, styles) if sheet is not None]
-    if any(_KEPT_APART.search(css) for css, _ in sheets):
+    # `@namespace` changes which elements a selector means: not read
+    if any(_KEPT_APART.search(css) or _NAMESPACE.search(css) for css, _ in sheets):
         return
     if sum(len(css) for css, _ in sheets) > _CSS_CHARS_MAX or not any(_NONE.search(css) for css, hides in sheets if hides):
         return
@@ -193,8 +203,10 @@ def hide_by_style_rules(soup: BeautifulSoup) -> None:
         if _inside(tag, hidden, inside):
             continue
         style = str(tag.get("style", ""))
-        if style and "display" in _style_properties(style):
-            continue
+        if style:
+            properties = _style_properties(style)
+            if "display" in properties or _ALL.search(style) is not None or "\\" in style:
+                continue
         if any(len(name) <= _CLASS_NAME_MAX and (_CLOAK.search(name) or (_SHOWN_BY_CLASS.search(name) and name not in hiding_names))
                for name in names):
             continue
@@ -211,7 +223,8 @@ def _sheet(style: Tag) -> tuple[str, bool] | None:
     they hide nothing, and what they show counts as shown, as a rule inside `@media` does."""
     if str(style.get("type") or "").lower() not in _STYLE_TYPES:
         return None
-    hides = str(style.get("media") or "").strip(_WS).lower() in _MEDIA_OF_A_SCREEN
+    # a style element with a title may be an alternate sheet that is not in force
+    hides = str(style.get("media") or "").strip(_WS).lower() in _MEDIA_OF_A_SCREEN and not style.get("title")
     for parent in style.parents:
         if parent.name == "template":
             return None
@@ -258,8 +271,8 @@ def _measured(soup: BeautifulSoup, found: set[int], content: list[Tag]) -> tuple
         path: list[Tag] = []
         answer: Tag | None | bool = None
         while node is not None:
-            known = nearest.get(id(node), 0)
-            if known != 0:
+            known = nearest.get(id(node), _UNKNOWN)
+            if known is not _UNKNOWN:
                 answer = known
                 break
             path.append(node)
@@ -280,7 +293,8 @@ def _measured(soup: BeautifulSoup, found: set[int], content: list[Tag]) -> tuple
         for string in body.descendants:
             if type(string) is not NavigableString and type(string) is not CData:
                 continue
-            length = len("".join(string.split()))
+            joined = "".join(string.split())
+            length = len(_NO_TEXT.sub("", joined)) if _NO_TEXT.search(joined) else len(joined)
             if not length:
                 continue
             above = holder(string.parent)
@@ -343,7 +357,7 @@ def _display_of(body: str) -> tuple[str, bool] | None:
             # `none \\9` is no `none`; any other escaped value may be one that shows
             if "\\" in value:
                 value = "none \\" if value.lstrip(_WS).lower().startswith("none") else "block"
-            declaration = _ESCAPE.sub(_escaped_character, name) + colon + value
+            declaration = _ESCAPE.sub(_escaped_name_character, name) + colon + value
         match = _DECLARATION.match(declaration)
         if match is None:
             continue
@@ -358,8 +372,8 @@ def _display_of(body: str) -> tuple[str, bool] | None:
             continue
         words = _CSS_WORDS.findall(value)
         word = words[0].lower() if words else ""
-        if name == "all":
-            word = "revert"
+        if name == "all" or "(" in value:
+            word = "revert"  # `var(…)` may be anything, and beside `none` it is nothing: the value falls back to one that shows
         elif word == "none":
             if len(words) != 1:
                 continue
@@ -367,6 +381,11 @@ def _display_of(body: str) -> tuple[str, bool] | None:
             continue
         found = (word, marked is not None)
     return found
+
+
+def _escaped_name_character(match: re.Match[str]) -> str:
+    character = _escaped_character(match)
+    return character if character.isalnum() or character in "-_" else "\ufffd"
 
 
 def _escaped_character(match: re.Match[str]) -> str:
@@ -406,17 +425,18 @@ def _display_rules(sheets: list[tuple[str, bool]]) -> tuple[list[_Rule], list[_R
             chars_left -= len(prelude)
             if selectors_left < 0 or chars_left < 0:
                 return None
-            selectors = [_unescaped(selector.strip(_WS)) for selector in selectors]
+            selectors = [_unescaped(selector.strip(_EDGE)) for selector in selectors]
             if value == "none":
                 # A browser drops the whole rule for one selector it cannot read
-                if hides and sure and all(_READ_BY_ALL.match(selector) for selector in selectors):
+                if hides and sure and all(_READ_BY_ALL.match(selector) and _COMMENT not in selector for selector in selectors):
                     for selector in selectors:
                         match = _ONE_ELEMENT.match(selector)
-                        if match is not None:
+                        if match is not None and match.group(2).count("#") < 2:  # two ids are no element (`#a#b`)
                             asked = _asked(match.group(1) or "", match.group(2))
                             hiding[asked] = hiding.get(asked, False) or important
                 continue
             for selector in selectors:
+                selector = selector.replace(_COMMENT, " ")
                 if not selector:
                     continue
                 plain, others = _plain(selector)
@@ -436,6 +456,8 @@ def _unescaped(selector: str) -> str:
         return selector
 
     def character(match: re.Match[str]) -> str:
+        if match.group(2) and match.group(2) in "\n\r\f":
+            return "\\"  # no escape: the selector is not one
         escaped = _escaped_character(match)
         return chr(_ESCAPED_BASE + ord(escaped)) if ord(escaped) < 0x80 else escaped
 
@@ -531,14 +553,18 @@ def _rules(css: str, rules_left: int) -> tuple[list[tuple[int, str, str, bool, s
         text = match.group()
         first = text[0]
         if first == "/":
-            return " "
+            return _COMMENT
         if first == "\\":
             return text
+        if first in "uU":
+            if text[-1] != ")":
+                broken = True
+            return "url()"
         if len(text) < 2 or text[-1] != first or (len(text) > 2 and text[-2] == "\\" and not _closes(text)):
             broken = True
         return '""'
 
-    if "/*" in css or '"' in css or "'" in css:
+    if "/*" in css or '"' in css or "'" in css or "(" in css:
         css = _COMMENT_OR_STRING.sub(cleaned, css)
     hides = not broken
     # Open blocks: [selectors, declarations before the blocks inside it, sure, place in the order, where what is left of
@@ -558,14 +584,14 @@ def _rules(css: str, rules_left: int) -> tuple[list[tuple[int, str, str, bool, s
                 return None, opened
             if stack:
                 stack[-1][1].append(css[stack[-1][4]:start])
-            stack.append([css[start:mark.start()].strip(_WS), [css[mark.start() + 1:mark.end() - 1]], hides and not stack, opened, 0])
+            stack.append([css[start:mark.start()].strip(_EDGE), [css[mark.start() + 1:mark.end() - 1]], hides and not stack, opened, 0])
             start = mark.end()
             _close(stack, done, hides)
             if stack:
                 stack[-1][4] = start
         elif character == ";":
             if not depth:
-                if not stack and not css[start:mark.start()].lstrip(_WS).startswith("@"):
+                if not stack and not css[start:mark.start()].lstrip(_EDGE).startswith("@"):
                     hides = False
                 start = mark.end()
         elif character == "(" or character == "[":
@@ -583,7 +609,7 @@ def _rules(css: str, rules_left: int) -> tuple[list[tuple[int, str, str, bool, s
             if stack:
                 # what the block around it declared so far ends where the selectors of this one start
                 stack[-1][1].append(css[stack[-1][4]:start])
-            stack.append([css[start:mark.start()].strip(_WS), [], hides and not stack, opened, mark.end()])
+            stack.append([css[start:mark.start()].strip(_EDGE), [], hides and not stack, opened, mark.end()])
             start = mark.end()
         elif character == "}":
             if depth:
@@ -613,8 +639,9 @@ def _closes(text: str) -> bool:
 def _close(stack: list[list], done: list[tuple[int, str, str, bool, str]], hides: bool) -> None:
     prelude, pieces, sure, place, _ = stack.pop()
     body = ";".join(pieces)
+    if _COMMENT in body:
+        body = body.replace(_COMMENT, " ")
     if len(pieces) == 1:
-        body = pieces[0]
         if "isplay" not in body and "\\" not in body and _DISPLAY.search(body) is None and _ALL.search(body) is None:
             return  # nearly every rule: it neither hides nor shows
     around = next((outer[0] for outer in reversed(stack) if not outer[0].startswith("@")), "") if stack else ""
