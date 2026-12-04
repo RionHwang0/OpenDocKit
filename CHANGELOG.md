@@ -6,7 +6,65 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **PowerPoint 95 without LibreOffice.** A presentation saved for PowerPoint 95 was refused on a machine without
+  LibreOffice. One saved for both versions is now read from the PowerPoint 97 copy it holds, slide by slide; one that
+  is not gives its text, in the order of its slides, with a warning that the slides are not told apart. Two of 207
+  public presentations are such files, and they held three quarters of the words the reader lost.
+
+- **`.ppt` without LibreOffice: tables.** A table of a PowerPoint 97-2003 presentation read in Python is written as a
+  table: it was a list of its cells from the last to the first. The rows, columns and merged cells come from the places
+  of the cells. All 36 presentations with a table among 207 public ones now have theirs, 584 of 607 rows the same text as
+  through LibreOffice. A group that holds text outside its cells is read as before, so no text is lost.
+
+- **`.doc` without LibreOffice: hyperlinks.** The result of a HYPERLINK field is a link to its address, in paragraphs,
+  headings, table cells and notes: 239 addresses in 62 of 254 public documents, each of which was its text alone.
+
+- **`.doc` without LibreOffice: bold, italic, strike-through, superscript and subscript.** The characters of a Word
+  97-2003 document read in Python are written as DOCX writes them: what a run sets itself, and the character styles
+  Strong and Emphasis. Of 254 public documents 147 now have their bold, 133 their italic and 5 their strike-through,
+  with 97% of the bold characters and 98% of the italic ones where LibreOffice has them; the text is unchanged (the
+  marks count toward `max_chars`). The warning of the reader no longer lists formatting among what is left out.
+
+- **`.doc` without LibreOffice: the numbers and bullets of lists.** A paragraph that is an item of a list is written
+  with its bullet or its number, counted as in DOCX (levels, start numbers, lists that count on together), and a heading
+  with the number its style gives it; a paragraph that is hidden or deleted with the changes tracked is not counted.
+  Of 254 public documents 101 gain their bullets and 88 their numbers; of the numbered lines LibreOffice writes,
+  9,755 now carry the same number (6,949 before). The warning of the reader no
+  longer lists numbering among what is left out.
+
+- **`.doc` without LibreOffice: hidden and deleted text is left out.** Text that is hidden, or deleted with the
+  changes tracked, is no longer written, as in DOCX, and a paragraph whose mark is deleted runs on into the next. In
+  11 of 254 public documents 3,431 words leave, 3,422 of which the LibreOffice route does not write either.
+
+- **`.doc` without LibreOffice: a table inside a cell.** A table in a cell of another table is written as a table
+  in that cell, as in DOCX; its cells were lines of the outer cell.
+- **`.doc` without LibreOffice: merged cells.** A table is drawn with the cells that cover several columns or rows,
+  from the edges and the merge marks of each row, as the merged tables of every other format are. The tables of 51 of
+  254 public documents change; no word leaves a table.
+
 ### Fixed
+
+- **`.ppt` without LibreOffice: Greek letters, arrows and signs.** A character written in a symbol font (Symbol,
+  Wingdings) was left out or came out as a box: `290 m` for 290 μm, `Ga■` for Gaμν. The font each character is written
+  in is now read, and the character it shows is written, as in PPTX. 37 of 207 public presentations change; all 1,236
+  such characters LibreOffice reads from them are now there (401 before).
+
+- **`.doc` without LibreOffice: notes marked by hand.** A footnote or endnote whose mark the author typed (`*`, `**`)
+  instead of the automatic number was dropped, and its mark stayed in the text: a brief lost its seven notes, 527
+  words. Such a note is now written like any other. 2 of 254 real documents have them.
+- **`.doc` without LibreOffice: a symbol was a `(`.** A character inserted as a symbol (Symbol, Wingdings, the symbol
+  fonts of WordPerfect) was read as the bracket that stands for it in the text — `the question(s intent`, `120 (F`,
+  `28 U.S.C. ( 158`: it is now the character of its number in its font, as a DOCX `w:sym` is. In DOCX the known
+  numbers of the WordPerfect fonts are their characters too, and the others are left out (`question=s` before); the
+  faces of Wingdings and a dash made of the extender of Symbol are read in both.
+
+- **PDF: the header and footer a document marks as such are written once.** What a PDF marks as no part of its content
+  (`/Artifact`) and repeats on two pages or more, wherever it stands on them, keeps its first copy where it is and
+  loses the later ones: a title four lines deep over each page, the footer of a two-page letter. Page numbers marked so
+  go from every page. On 4,157 tagged real PDFs 1,483 repeated lines go from 246 documents; nothing is added or moved,
+  and no word besides page counts is lost. No scorecard moves.
 
 - **PDF: a word divided at the end of a line is written whole where the document writes it a second time.** 'implemen-' /
   'tation' is 'implementation' when the document has that word elsewhere, and 'long-' / 'term' keeps its hyphen when the
@@ -84,6 +142,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **PDF: a page with pictures is read once.** The clip of each picture was found by interpreting the page a second
+  time; it is now noted in the one reading. The output is the same (653 real PDFs compared: every text, clip and
+  picture), in 3% less time.
+- **HTML: what a `<style>` rule hides is hidden.** An element hidden by a class or an id (`.hidden { display: none }`)
+  was read as body text, because only the `style` attribute of an element was looked at: the hidden link farm of a
+  hacked page, the trap field of a form, cookie notices, privacy dialogs, 'scroll to top'. A rule that names one
+  element by its class or id and sets `display: none` at the top of a style sheet of the screen now hides it, unless
+  another rule of the page could show it again, one of its other classes says it is shown (`d-md-block`, `md:flex`),
+  or it holds the main content or as much text as the rest of the page. Rules inside `@media`, in a print sheet or
+  inside `<noscript>` hide nothing. A folded answer hidden this way is kept as before. Of 2,300 pages of the web 135
+  change, 76 of them by losing a hidden link farm, and none is left empty. The pass takes 2.8% of the conversion time
+  of a page.
 - **WMF and EMF pictures keep their words.** A chart, a diagram or an object's icon kept as a Windows metafile
   cannot be drawn here and was left as `[Image]`. Without alt text it is now `[Image: …]` with the text the picture
   draws — chart labels, the boxes of a diagram, the caption of an icon — in the code page of each font. 38 of the 58

@@ -95,8 +95,14 @@ def _render_page(page: _Page, heading_levels: dict[tuple[float, bool], int], lin
                 continue  # the title of a bar, written with its label
             text = f"{'#' * _ATTACHMENT_BAR_LEVEL} {bars[index]}"
         else:
-            text = (f"{'#' * level} {_linked(_paragraph_text(paragraph, ' '), paragraph)}" if level
-                    else _linked(_paragraph_text(paragraph), paragraph, escape=True))
+            # A line that goes as a header by its mark (`_Line.gone`) is not written; its paragraph keeps its place among
+            # the others, so nothing that is placed by them moves
+            written = paragraph
+            if any(line.gone for line in paragraph.lines):
+                written = _Paragraph([line for line in paragraph.lines if not line.gone])
+            text = ("" if not written.lines
+                    else f"{'#' * level} {_linked(_paragraph_text(written, ' '), written)}" if level
+                    else _linked(_paragraph_text(written), written, escape=True))
         items.append((paragraph.top, text, False))
         spans.append((min(line.x0 for line in paragraph.lines), max(line.x1 for line in paragraph.lines)))
         sizes.append((paragraph.lines[-1].bottom, len(paragraph.lines)))

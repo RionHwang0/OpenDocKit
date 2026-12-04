@@ -98,8 +98,8 @@ for these, and pip would build it from source, which needs Rust and a C toolchai
 
 Optional: install [LibreOffice](https://www.libreoffice.org/) (`brew install --cask libreoffice`, `apt install libreoffice`,
 `winget install TheDocumentFoundation.LibreOffice`) to read legacy `.doc` and `.ppt` files with their pictures and
-formatting. Every other format, the text, tables, headings and notes of a `.doc`, and the text, titles and speaker notes
-of a `.ppt` are read by OpenDocKit itself.
+formatting. Every other format, the text, tables, headings and notes of a `.doc`, and the text, titles, tables and speaker
+notes of a `.ppt` are read by OpenDocKit itself.
 
 ## Quick start
 

@@ -6,8 +6,10 @@ it is not installed, the file is rejected with advice. Nothing else in the libra
 The decisions are in docs/decisions/legacy-office.md.
 """
 
+from bisect import bisect_right
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from functools import lru_cache
 from io import BytesIO
 import os
@@ -29,13 +31,35 @@ from opendockit.exceptions import (
     EncryptedDocumentError,
     UnsupportedFormatError,
 )
-from opendockit.extractors._doc_binary import DocFormatError, doc_blocks, read_doc, read_word6, table_stream_name
+from opendockit.extractors._doc_binary import (
+    MERGED,
+    MERGED_ABOVE,
+    MERGED_DOWN_FIRST,
+    MERGED_FIRST,
+    DocFormatError,
+    DocList,
+    DocTable,
+    doc_blocks,
+    read_doc,
+    read_word6,
+    table_stream_name,
+)
+from opendockit.extractors._encoding import decode_text, decoding_warnings
+from opendockit.extractors._inline import (
+    merge_emphasis_marks,
+    plain_inline,
+    resolve_inline,
+    resolve_scripts,
+    resolve_strikes,
+)
+from opendockit.extractors._lists import DOCX_NUMBER_SHAPES, Numbering, NumberLevel, cell_level_mark, list_item_prefix
+from opendockit.extractors._notation import omitted_rows_warning
 from opendockit.extractors._ole import OleFile, OleStreams
 from opendockit.extractors._package import uncompressed_size
 from opendockit.extractors._ppt_binary import PptFormatError, read_ppt
 from opendockit.extractors.docx import _HEADING_MAX_CHARS, extract_docx
 from opendockit.extractors.pptx import extract_pptx
-from opendockit.markdown import escape_block_marks, join_blocks, render_table
+from opendockit.markdown import TableGrid, escape_block_marks, join_blocks, render_table
 from opendockit.models import ConvertOptions, Extraction, Section, SectionKind
 
 
@@ -124,14 +148,29 @@ _CURRENT_USER_ENCRYPTED_TOKEN = 0xF3D1C4DF
 
 # The document was read without LibreOffice, by the reader in Python (`extract_doc_natively`)
 NATIVE_WARNING = ("The Word 97-2003 document was read without LibreOffice: its text, tables, headings, notes and text boxes "
-                  "are kept; pictures, headers and footers, list numbering and formatting are not. Install LibreOffice to "
+                  "are kept; pictures and headers and footers are not. Install LibreOffice to "
                   "read the rest.")
 
 
 # The presentation was read without LibreOffice, by the reader in Python (`extract_ppt_natively`)
-NATIVE_PPT_WARNING = ("The PowerPoint 97-2003 presentation was read without LibreOffice: the text, titles and speaker notes "
-                      "of its slides are kept; pictures, tables, charts and formatting are not. Install LibreOffice to read "
-                      "the rest.")
+NATIVE_PPT_WARNING = ("The PowerPoint 97-2003 presentation was read without LibreOffice: the text, titles, tables and "
+                      "speaker notes of its slides are kept; pictures, charts and formatting are not. Install LibreOffice to "
+                      "read the rest.")
+
+
+# A PowerPoint 95 presentation read without LibreOffice from its `Text_Content` stream (`extract_ppt_natively`)
+NATIVE_PPT95_WARNING = ("The PowerPoint 95 presentation was read without LibreOffice: its text is kept in the order "
+                        "of its slides; where one slide ends and the next begins is not, nor are pictures, tables and "
+                        "formatting. Install LibreOffice to read the rest.")
+
+# The copy of itself as PowerPoint 97 that a presentation saved as "PowerPoint 97-2003 & 95" holds
+_PPT_DUAL_STORAGE = "PP97_DUALSTORAGE/"
+# The text of a PowerPoint 95 presentation as PowerPoint wrote it for other programs to read
+_PPT95_TEXT = "Text_Content"
+_PPT95_TEXT_MIN = 4096
+# The record type of the CurrentUserAtom of PowerPoint 97 and later ([MS-PPT] 2.3.2)
+_CURRENT_USER_RECORD = 0x0FF6
+_PPT95_NOT_TEXT = re.compile(r"[\x00-\x08\x0c\x0e-\x1f]")
 
 
 class ConversionTimeout(Exception):
@@ -604,10 +643,231 @@ def _is_encrypted_ppt(data: bytes) -> bool:
     return int.from_bytes(head[_CURRENT_USER_TOKEN_OFFSET:_CURRENT_USER_TOKEN_OFFSET + 4], "little") == _CURRENT_USER_ENCRYPTED_TOKEN
 
 
+class _DocNumbers:
+    """The numbers of the list items of a `.doc` in the order of its paragraphs, counted as DOCX counts them
+    (`docx._DocxRenderer._numbering`): the lists of one definition count on together, and a list that starts some of
+    its levels again does so when it first appears."""
+
+    def __init__(self, lists: list[DocList | None]) -> None:
+        self._lists = lists
+        self._numberings: dict[int, Numbering] = {}
+        self._base_starts: dict[int, list[int]] = {}
+        self._levels: dict[int, list[NumberLevel]] = {}  # of the lists that have appeared
+
+    def next(self, item: tuple[int, int]) -> tuple[str | None, int] | None:
+        """(the number of the next item of the list at its level, None for a bullet and '' for a level without a
+        number; the level) — or None when the list is not there."""
+        index, level = item
+        listed = self._lists[index] if index < len(self._lists) else None
+        if listed is None:
+            return None
+        level = min(level, len(listed.levels) - 1)  # (a list of one level: Word shows its items at any level alike)
+        numbering = self._numberings.get(listed.definition)
+        levels = self._levels.get(index)
+        if levels is None:
+            levels = [NumberLevel(one.text, DOCX_NUMBER_SHAPES.get(one.number_format, "DIGIT"), one.start, one.legal,
+                                  one.restart_after) for one in listed.levels]
+            if numbering is None:
+                numbering = self._numberings[listed.definition] = Numbering(levels, mark="\x00")
+                self._base_starts[listed.definition] = [one.start for one in levels]
+            # the look of each level is the list's own; its start the definition's, or the one the list sets
+            starts = dict(listed.starts)
+            base = self._base_starts[listed.definition]
+            levels = self._levels[index] = [replace(own, start=starts.get(place, base[place] if place < len(base) else own.start))
+                                            for place, own in enumerate(levels)]
+            for restarted in [key for key in numbering.counters if starts and key >= min(starts)]:
+                del numbering.counters[restarted]
+        numbering.levels = levels
+        number = numbering.advance(level)
+        return (None if listed.levels[level].number_format == "bullet" else number), level
+
+
+# A number Markdown reads as the mark of an item (`_lists.list_item_prefix`)
+_MARKDOWN_NUMBER = re.compile(r"[0-9]+\.")
+
+
+# Two edges of cells this near (in twentieths of a point: three points, a millimetre) are one edge of the table
+_DOC_EDGE_TOLERANCE = 60
+
+
+def _doc_table(table: DocTable, options: ConvertOptions, extraction: Extraction) -> str:
+    """A table of a `.doc` drawn: as its rows of cells when no cell is merged and no table stands in a cell, and else
+    on a grid, each cell over the columns and rows it covers (`_doc_cells`) and a table inside a cell handed to the
+    grid of the table around it, as DOCX hands it (`TableGrid.embed`): it was the lines of that cell, one cell of it a
+    line. A table a grid would not draw whole is drawn as its rows: no text of a cell is lost to the drawing."""
+    if table.nested:
+        table = _doc_table_without_boxes(table)
+    cells = _doc_cells(table)
+    if cells is None and not table.nested:
+        return render_table(table.rows)
+    grids: list[TableGrid] = []
+    drawn = _doc_grid(table, cells, grids).render(room=options.max_chars)
+    # (a table past what a grid may hold is cut at its foot: its rows are all written instead)
+    return render_table(_doc_rows_of_text(table)) if any(grid.omitted_rows() for grid in grids) else drawn
+
+
+_DocParts = tuple["str | DocTable", ...]
+
+
+def _doc_table_without_boxes(table: DocTable) -> DocTable:
+    """A table with each table of one column in a cell of a table of several columns — at any depth — as the paragraphs
+    of that cell: such a table is a box around them, the grid would write it as their lines too, and a cell of lines
+    alone leaves the table around it the Markdown table it was. A table in the one cell of a box stays a table: the
+    grid writes it as a block of its own."""
+    wide = any(len(row) > 1 for row in table.rows)
+
+    def lines(parts: _DocParts) -> _DocParts:
+        found: list[str | DocTable] = []
+        for part in parts:
+            if isinstance(part, str):
+                found.append(part)
+            elif not wide or any(len(row) > 1 for row in part.rows):
+                found.append(_doc_table_without_boxes(part) if part.nested else part)
+            else:
+                found += [line for row in part.rows for cell in row for line in lines(_doc_parts(cell))]
+        return tuple(found)
+
+    rows: list[list[str | _DocParts]] = []
+    nested = False
+    for row in table.rows:
+        cells: list[str | _DocParts] = []
+        for cell in row:
+            if not isinstance(cell, str):
+                cell = lines(cell)
+                if all(isinstance(part, str) for part in cell):
+                    cell = "\n".join(part for part in cell if part)
+                else:
+                    nested = True
+            cells.append(cell)
+        rows.append(cells)
+    return DocTable(rows, table.cells, nested)
+
+
+def _doc_grid(table: DocTable, cells: "list[tuple[int, int, _DocParts, int, int]] | None", grids: list[TableGrid]) -> TableGrid:
+    """The grid of a table, the tables in its cells on grids of their own that it holds; `grids` gets every one."""
+    grid = TableGrid()
+    grids.append(grid)
+    if cells is None:  # (no cell is merged: each cell under the one above it)
+        cells = [(number, column, (cell,) if isinstance(cell, str) else cell, 1, 1)
+                 for number, row in enumerate(table.rows) for column, cell in enumerate(row)]
+    for number, column, parts, rows, columns in cells:
+        text = "\n".join(filter(None, (part if isinstance(part, str) else grid.embed(_doc_grid(part, _doc_cells(part), grids))
+                                       for part in parts)))
+        grid.place(number, column, text, row_span=rows, col_span=columns)
+    return grid
+
+
+def _doc_rows_of_text(table: DocTable) -> list[list[str]]:
+    """The rows of a table with a table inside a cell as the lines of that cell, one cell of it a line."""
+    def text(cell: "str | _DocParts") -> str:
+        if isinstance(cell, str):
+            return cell
+        return "\n".join(filter(None, (part if isinstance(part, str)
+                                       else "\n".join(filter(None, (text(inner) for row in part.rows for inner in row)))
+                                       for part in cell)))
+    return [[text(cell) for cell in row] for row in table.rows]
+
+
+def _doc_cells(table: DocTable) -> "list[tuple[int, int, _DocParts, int, int]] | None":
+    """Where the cells of a table stand when some are merged — (row, column, the parts of the cell, rows covered,
+    columns covered) — and None when none is: the table is its rows of cells. The columns of the table are the edges
+    of the cells of all its rows (a cell that passes an edge of another row covers two columns: Word merges cells along
+    a row by making one wide cell), and a cell merged with the one above (`MERGED_ABOVE`) is part of the nearest cell
+    above that begins at its edge and is not one itself. A table with a row that does not say what its cells are is
+    its rows, and so is one with a cell of no width."""
+    if any(cells is None for cells in table.cells):
+        return None
+    widest = max(len(row) for row in table.rows)
+    same_columns = _rows_of_the_same_columns(table, widest)
+    if same_columns and all(len(row) == widest for row in table.rows):
+        return None
+    # Edges near each other are one edge of the table, drawn a little apart in two rows — unless they are the two edges
+    # of a cell, however narrow
+    narrow = {(left, right) for cells in table.cells for left, right in zip(cells.edges, cells.edges[1:], strict=False)
+              if right - left <= _DOC_EDGE_TOLERANCE}
+    firsts: list[int] = []  # the leftmost edge of each group of edges that are one
+    group: list[int] = []
+    for value in sorted({edge for cells in table.cells for edge in cells.edges}):
+        if not group or value - group[0] > _DOC_EDGE_TOLERANCE or any((member, value) in narrow for member in group):
+            firsts.append(value)
+            group = []
+        group.append(value)
+    placed: list[list[tuple[int, int, int, _DocParts]]] = []  # of each row: (column, columns covered, merges, parts)
+    merged = False
+    for row, cells in zip(table.rows, table.cells, strict=True):
+        line: list[tuple[int, int, int, _DocParts]] = []
+        if same_columns:  # each cell under the one above it, and the one cell of a row over them all
+            placed.append([(index, 1, 0, _doc_parts(cell)) for index, cell in enumerate(row)] if len(row) > 1
+                          else [(0, widest, 0, _doc_parts(row[0]))])
+            merged = True
+            continue
+        for index, cell in enumerate(row):
+            first = bisect_right(firsts, cells.edges[index]) - 1
+            last = bisect_right(firsts, cells.edges[index + 1]) - 1
+            if last <= first:
+                return None  # a cell of no width: it would stand on the column of the next one
+            merges = cells.merges[index]
+            if merges & MERGED and line and not merges & MERGED_FIRST:
+                # a cell merged into the one before it: that one reaches to its end, and holds what it holds
+                column, _, before, held_before = line[-1]
+                line[-1] = (column, last - column, before, held_before + _doc_parts(cell))
+                merged = True
+                continue
+            merged = merged or last - first > 1 or bool(merges & MERGED_ABOVE)
+            line.append((first, last - first, merges, _doc_parts(cell)))
+        placed.append(line)
+    if not merged:
+        return None
+    # column → the row and the width of the cell that cells below it are merged with. A cell is tied to the one above
+    # only when it is as wide: tied at another width, the span went down over the cell beside it (as in DOCX)
+    open_above: dict[int, tuple[int, int]] = {}
+    spans: dict[tuple[int, int], int] = {}
+    held: dict[tuple[int, int], _DocParts] = {}  # what a cell holds, with what the cells merged with it from below hold
+    for number, line in enumerate(placed):
+        starts = {column for column, *_ in line}
+        for column, columns, merges, parts in line:
+            above = open_above.get(column)
+            if merges & MERGED_ABOVE and not merges & MERGED_DOWN_FIRST and above is not None and above[1] == columns:
+                spans[above[0], column] += 1
+                held[above[0], column] += parts
+            else:
+                open_above[column] = (number, columns)
+                spans[number, column] = 1
+                held[number, column] = parts
+        for column in [column for column in open_above if column not in starts]:
+            del open_above[column]
+    return [(number, column, held[number, column], spans[number, column], columns)
+            for number, line in enumerate(placed) for column, columns, _, _ in line if (number, column) in spans]
+
+
+def _doc_parts(cell: "str | _DocParts") -> _DocParts:
+    """A cell as its parts: its text if it has any, or its paragraphs and tables."""
+    return ((cell,) if cell else ()) if isinstance(cell, str) else cell
+
+
+def _rows_of_the_same_columns(table: DocTable, widest: int) -> bool:
+    """Whether the rows of a table (each with its cells defined) are the same columns: no cell is merged, every row has
+    as many cells or one cell as wide as the table, and every edge of a row lies between the edges before and after it
+    of all the rows. Such rows are drawn a little apart — by 60 to 450 twentieths of a point in real tables, more than
+    any distance two edges of one row are sure to keep — and their cells stand under each other all the same."""
+    if widest < 2 or any(len(cells.merges) not in (1, widest) or any(cells.merges) for cells in table.cells):
+        return False
+    whole = [cells.edges for cells in table.cells if len(cells.merges) == widest]
+    least = [min(edges[index] for edges in whole) for index in range(widest + 1)]
+    most = [max(edges[index] for edges in whole) for index in range(widest + 1)]
+    if any(least[index + 1] <= most[index] for index in range(widest)):
+        return False
+    return all(cells.edges[0] < least[1] and cells.edges[1] > most[widest - 1] for cells in table.cells if len(cells.merges) == 1)
+
+
+# The temporary marks of strike-through and scripts (`_inline`), which the length of a heading does not count
+_STRIKE_AND_SCRIPT_MARKS = dict.fromkeys(range(0x02, 0x07))
+
+
 def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
     """A Word 97-2003 or Word 6.0 / 95 document read in Python (`_doc_binary`), for a machine without LibreOffice: its
     text, paragraphs, tables, headings by the built-in heading styles, notes and text boxes, and one warning that names
-    what is not read (pictures, headers and footers, numbering, formatting). A file it cannot read gets the advice given
+    what is not read (pictures, headers and footers). A file it cannot read gets the advice given
     before it existed: install LibreOffice, or save the file as DOCX (Pinned by: test_legacy_native.py)."""
     try:
         with OleFile(BytesIO(data)) as ole:
@@ -617,45 +877,141 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
                 content = read_word6(word)
             else:
                 data_stream = streams.read("Data") if streams.exists("Data") else b""
-                content = read_doc(word, streams.read(table_stream_name(word)), data_stream)
+                content = read_doc(word, streams.read(table_stream_name(word)), data_stream,
+                                   links=options.keep_links, emphasis=options.keep_emphasis)
     except (OSError, DocFormatError, struct.error, ValueError) as exc:
         # what the reader in Python cannot read, LibreOffice may: the advice is the one given before it existed
         raise UnsupportedFormatError(_NOT_INSTALLED.format(name="Word", extension="doc", modern="DOCX")) from exc
     # the document's own text may start a line with '#', '>' or '-': it is text, as in every other format (`escape_block_marks`)
+    # The text comes with the temporary marks of its links and of how its characters are written (`_doc_binary.
+    # _shown_text`), resolved here in the order DOCX resolves them (`_docx_runs`)
+    def inline(text: str, emphasis: bool = True) -> str:
+        if text.isprintable():  # no mark in it: most paragraphs
+            return text
+        return resolve_inline(resolve_scripts(resolve_strikes(merge_emphasis_marks(text))), emphasis=emphasis)
+
+    # Each paragraph by itself, before the paragraphs of a cell are joined: bold over the whole of one is how it is
+    # styled, not an emphasis inside its cell (`resolve_inline`)
+    numbers = _DocNumbers(content.lists)
+    # The marks of a document are no longer than its stream (a hundredth of it at most in 254 public documents): a
+    # number text of 255 levels, each a number of ten digits, on 100,000 paragraphs of two bytes was a text of 230 MB
+    # from streams of 2.7 MB
+    # (Pinned by: test_legacy_native.py::TestHostileLists::test_the_marks_are_no_more_than_the_stream_allows)
+    marks_left = len(word)
+    for paragraph in content.paragraphs:
+        # every item counts, also one of no text
+        number = numbers.next(paragraph.item) if paragraph.item is not None and marks_left >= 0 else None
+        heading = False
+        if paragraph.level and not paragraph.in_table:  # (a cell is no heading: `doc_blocks`)
+            # as in DOCX: a heading-styled paragraph that breaks its line or runs past a title's length is body text;
+            # a heading is not emphasized. Its length is that of its text, without its address and its marks
+            title = inline(paragraph.text, False).strip()
+            shown = plain_inline(paragraph.text).translate(_STRIKE_AND_SCRIPT_MARKS).strip()
+            if not title or "\n" in title or len(shown) > _HEADING_MAX_CHARS:
+                paragraph.level = 0
+            else:
+                paragraph.text = title
+                heading = True
+        if not heading:
+            # what the text of a paragraph opens with is text ('1. ', '- ', '#'), the mark of a list item before it is not
+            text = inline(paragraph.text)
+            paragraph.text = text if paragraph.in_table else escape_block_marks(text.strip())
+        if number is None or not paragraph.text.strip():
+            continue
+        bullet, depth = number
+        if bullet is None:
+            mark = "" if heading else (cell_level_mark(depth) if paragraph.in_table else "  " * depth) + "- "
+        elif not bullet:
+            continue
+        else:
+            # the number text is the document's too: one that opens with '#' or '>' is no heading and no quote
+            if not paragraph.in_table and not _MARKDOWN_NUMBER.fullmatch(bullet):
+                bullet = escape_block_marks(f"{bullet} .")[:-2]
+            # its number is written before a heading as before any paragraph (`# 1. Scope`, as DOCX writes it)
+            mark = (f"{bullet} " if heading else f"{cell_level_mark(depth)}{bullet} " if paragraph.in_table
+                    else list_item_prefix(bullet, depth))
+        marks_left -= len(mark)
+        if marks_left >= 0:  # (the first mark that does not fit is the end of the marks, and of the counting)
+            paragraph.mark = mark
     blocks = []
+    extraction = Extraction()
     for block in doc_blocks(content.paragraphs):
         if isinstance(block, tuple):
             level, text = block
-            # as in DOCX: a heading-styled paragraph that breaks its line or runs past a title's length is body text
-            heading = level and "\n" not in text and len(text) <= _HEADING_MAX_CHARS
-            blocks.append(f"{'#' * level} {text}" if heading else escape_block_marks(text))
+            blocks.append(f"{'#' * level} {text}" if level else text)
         else:
-            blocks.append(render_table(block))
-    blocks += [escape_block_marks(text) for text in content.boxes]
-    blocks += [f"[^{label}]: {escape_block_marks(text)}" for label, text in content.notes if text]
-    extraction = Extraction()
+            blocks.append(_doc_table(block, options, extraction))
+    blocks += [escape_block_marks(inline(text)) for text in content.boxes]
+    blocks += [f"[^{label}]: {escape_block_marks(inline(text))}" for label, text in content.notes if text]
     extraction.sections.append(Section(SectionKind.DOCUMENT, 1, join_blocks(blocks)))
     extraction.warnings.append(NATIVE_WARNING)
     return extraction
 
 
+def _ppt97_copy(streams: OleStreams) -> "list | None":
+    """The slides of the PowerPoint 97 copy a presentation saved for both versions holds, None when it holds none
+    that reads. A copy that says it is encrypted is reported as the presentation itself would be."""
+    try:
+        current_user = streams.read(_PPT_DUAL_STORAGE + "Current User")
+        token = current_user[_CURRENT_USER_TOKEN_OFFSET:_CURRENT_USER_TOKEN_OFFSET + 4]
+        if len(token) == 4 and int.from_bytes(token, "little") == _CURRENT_USER_ENCRYPTED_TOKEN:
+            raise EncryptedDocumentError(_ENCRYPTED)
+        return read_ppt(streams.read(_PPT_DUAL_STORAGE + "PowerPoint Document"), current_user)
+    except (OSError, PptFormatError, struct.error, ValueError):
+        return None
+
+
 def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
     """A PowerPoint 97-2003 presentation read in Python (`_ppt_binary`), for a machine without LibreOffice: each slide's
-    title, texts (a body placeholder's paragraphs as a bulleted list) and speaker notes, and one warning that names what
-    is not read (pictures, tables, charts, formatting). A file it cannot read gets the advice given before it existed:
+    title, texts (a body placeholder's paragraphs as a bulleted list), tables and speaker notes, and one warning that names
+    what is not read (pictures, charts, formatting). A file it cannot read gets the advice given before it existed:
     install LibreOffice, or save the file as PPTX (Pinned by: test_legacy_native.py)."""
     try:
         with OleFile(BytesIO(data)) as ole:
             streams = OleStreams(ole, len(data))
-            slides = read_ppt(streams.read("PowerPoint Document"), streams.read("Current User"))
+            text = None
+            current_user = streams.read("Current User")
+            try:
+                slides = read_ppt(streams.read("PowerPoint Document"), current_user)
+            except (OSError, PptFormatError, struct.error, ValueError):
+                # A PowerPoint 95 presentation is another format under the same stream names: its `Current User` is
+                # not the record of PowerPoint 97. One saved for both versions holds itself again as PowerPoint 97;
+                # any holds its text in a stream of its own. A damaged PowerPoint 97 file is refused as before
+                # (Pinned by: test_legacy_native_ppt.py::TestPowerPoint95)
+                if len(current_user) >= 4 and struct.unpack_from("<H", current_user, 2)[0] == _CURRENT_USER_RECORD:
+                    raise
+                slides = _ppt97_copy(streams)
+                if slides is None:
+                    if not streams.exists(_PPT95_TEXT):
+                        raise
+                    # no more than can be written: the bytes of a character are four at most
+                    text, encoding = decode_text(streams.read(_PPT95_TEXT)[:4 * options.max_chars + _PPT95_TEXT_MIN])
     except (OSError, PptFormatError, struct.error, ValueError) as exc:
         raise UnsupportedFormatError(_NOT_INSTALLED.format(name="PowerPoint", extension="ppt", modern="PPTX")) from exc
     extraction = Extraction()
+    if text is not None:
+        # a paragraph ends at U+000D and a line within it at U+000B: each is a line of the slide, as in the other reader
+        lines = [" ".join(line.split()) for line in _PPT95_NOT_TEXT.sub("", text).replace("\x0b", "\r").split("\r")]
+        if not any(lines):
+            raise UnsupportedFormatError(_NOT_INSTALLED.format(name="PowerPoint", extension="ppt", modern="PPTX"))
+        extraction.sections.append(Section(SectionKind.DOCUMENT, 1, "\n\n".join(escape_block_marks(line) for line in lines if line)))
+        extraction.warnings.append(NATIVE_PPT95_WARNING)
+        extraction.warnings.extend(decoding_warnings([encoding]))
+        return extraction
     for index, slide in enumerate(slides, start=1):
         blocks = []
         for role, text in slide.texts:
             if role == "equation":
                 blocks.append(text)  # LaTeX whose own syntax characters are escaped (`_mtef`)
+                continue
+            if role == "table":
+                grid = TableGrid()
+                for row, column, rows, columns, cell in text.cells:
+                    grid.place_or_next(row, column, "\n".join(line.strip() for line in cell.split("\n") if line.strip()),
+                                       row_span=rows, col_span=columns)
+                blocks.append(grid.render())
+                if grid.omitted_rows():
+                    extraction.warnings.append(omitted_rows_warning(grid.omitted_rows()))
                 continue
             lines = [line.strip() for line in text.split("\n") if line.strip()]
             blocks.append("\n".join(f"- {escape_block_marks(line)}" for line in lines) if role == "body"

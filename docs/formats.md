@@ -212,6 +212,7 @@ Forms and check states:
 What is removed or kept:
 
 - Scripts, `<noframes>`, hidden elements, and side menus (`aside`) outside the main content (`main`, `article`) are removed. Warning and note boxes (`aside`) inside the main content are kept.
+- An element is hidden by its own attributes (`hidden`, `style="display:none"`) or by a rule of a `<style>` element of the page that names it by its class or id and sets `display: none`, unless another rule could show it again. Style sheets a page links to are not read.
 - The body of a page saved with a modal open, where the application root (`#root`, `#__next`) carries `aria-hidden`, is kept.
 - A lazy-loading placeholder image (`src` is a 1×1 data: GIF, the real address is in `data-src`) is treated like an external image: only its alt text is kept.
 - A `data:image/svg+xml` icon is not extracted as an image; only its alt text is kept.
@@ -358,12 +359,13 @@ Section unit: document (`.doc`), slide (`.ppt`). These binary formats are read *
   The result carries one warning that it went through LibreOffice, and `format` is `doc` / `ppt`.
 - Each conversion starts LibreOffice, which takes from half a second to a few seconds, with a fixed 60-second limit.
 - Without LibreOffice a `.doc` (Word 97-2003, and the text of Word 6.0 / 95) is read in Python: its text, paragraphs,
-  tables, headings by the built-in heading styles, footnotes and endnotes as `[^n]`, field results and text boxes (after the
-  body). Pictures, headers and footers, list numbering and formatting are not read, and one warning says so. On 254
+  tables, headings by the built-in heading styles, footnotes and endnotes as `[^n]`, field results, hyperlinks, bold, italic, strike-through, superscript and subscript
+  (read as in DOCX: what a run sets itself, and the character styles Strong and Emphasis) the numbers and bullets of lists (counted as in DOCX, also before a heading its style numbers) and text boxes (after
+  the body). Tables keep their merged cells and the tables inside their cells. Hidden text and text deleted with the changes tracked are left out. A character inserted as a symbol is the character of its font (Symbol, Wingdings, the symbol fonts of WordPerfect). Pictures and headers and footers are not read, and one warning says so. On 254
   public government documents it keeps 99.6% of the words the LibreOffice route writes, about a hundred times faster.
   Without LibreOffice a `.ppt` (PowerPoint 97-2003) is read in Python too: each slide's title, its texts (a body
-  placeholder's paragraphs as a bulleted list), its equations (Equation Editor 3.0 and MathType, as LaTeX) and its
-  speaker notes, as from a PPTX. Pictures, charts and formatting are not read, and one warning says so. On 207 public government presentations it keeps 99.0% of the words
+  placeholder's paragraphs as a bulleted list), its tables, its equations (Equation Editor 3.0 and MathType, as LaTeX)
+  and its speaker notes, as from a PPTX. Pictures, charts and formatting are not read, and one warning says so. On 207 public government presentations it keeps 99.0% of the words
   the LibreOffice route writes, in 0.7 s against
   369 s. A file either reader cannot read is rejected with `UnsupportedFormatError` and advice to install LibreOffice
   or save the file as DOCX / PPTX. Set `OPENDOCKIT_SOFFICE=` (empty) to switch the bridge off so that no subprocess is

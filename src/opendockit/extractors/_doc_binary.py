@@ -1,7 +1,7 @@
 """Word 97-2003 (.doc) read in Python, for a machine without LibreOffice: the text of the main document from its piece
 table, its paragraphs, its tables from their cell and row marks, its headings from the built-in heading styles, its
-fields by their results, its footnotes and endnotes and its text boxes ([MS-DOC]); of a Word 6.0 / 95 file its text.
-Pictures, headers and footers, comments, numbering and character formatting are not read: with LibreOffice installed
+fields by their results, its hyperlinks, the numbers and bullets of its lists, its footnotes and endnotes and its text
+boxes ([MS-DOC]); of a Word 6.0 / 95 file its text. Pictures, headers and footers and comments are not read: with LibreOffice installed
 the document goes through it as before (`legacy.extract_doc`).
 
 Every length the file states is checked against the stream it points into, the pieces are read in CP order once each,
@@ -10,10 +10,26 @@ never with a hang or a text larger than its own stream.
 """
 
 from array import array
-from dataclasses import dataclass
+from bisect import bisect_right
+from collections.abc import Iterator
+from dataclasses import dataclass, field, replace
+from itertools import groupby
+import re
 import struct
+import unicodedata
 
 from opendockit.extractors._encoding import decode_text
+from opendockit.extractors._inline import (
+    LINK_OPEN,
+    SUBSCRIPT,
+    SUPERSCRIPT,
+    field_link,
+    link_close,
+    mark_emphasis,
+    mark_script,
+    mark_strike,
+)
+from opendockit.extractors._symbols import symbol_character
 
 
 # The FIB (File Information Block) at the start of the WordDocument stream
@@ -22,6 +38,10 @@ _FLAG_TABLE_STREAM = 0x0200  # fWhichTblStm: the table stream is 1Table, not 0Ta
 _FIB_BASE = 32
 # Places in FibRgFcLcb97 (pairs of fc, lcb) and in FibRgLw97
 _FC_STSHF, _FC_PLCF_BTE_PAPX, _FC_CLX = 1, 13, 33
+_FC_FONTS = 15  # SttbfFfn
+_SPRM_SYMBOL = 0x6A09
+_SYMBOL_PLACE = "("  # the character that stands in the text where a symbol is
+_FONTS_MAX = 4096
 _FC_FND_REF, _FC_FND_TXT, _FC_END_REF, _FC_END_TXT = 2, 3, 46, 47
 # Word 6.0 / 95: its identifier, and the flag of a file saved fast (its text in pieces)
 _WORD6_IDENT = 0xA5DC
@@ -37,8 +57,51 @@ _CHARS_MAX = 20_000_000
 # Paragraph properties: the operand sizes by the spra field of a sprm, and the sprms read
 _OPERAND = {0: 1, 1: 1, 2: 2, 3: 4, 4: 2, 5: 2, 7: 3}
 _SPRM_IN_TABLE, _SPRM_TTP, _SPRM_INNER_TTP = 0x2416, 0x2417, 0x244C
+_SPRM_INNER_CELL, _SPRM_DEPTH = 0x244B, 0x6649
+# How deep a table may stand in the cells of others and still be a table of its own: deeper, its paragraphs are those
+# of the cell around it
+_TABLE_DEPTH_MAX = 8
+# The tables inside cells of one document, and their cells, that are read as tables: past them the paragraphs of a
+# table inside a cell are the lines of the cell of the outer table, as all were before (four times what the document
+# with the most of them holds among 254). Each is a grid to build and draw: 200,000 paragraphs that each opened seven
+# tables took 17 s and 1.6 GB
+_INNER_TABLE_PARTS_MAX = 10_000
+INNER_CELL, INNER_ROW = 1, 2
 _SPRM_DEF_TABLE = 0xD608
+# sprms that change the cells a row was defined with: sprmTInsert, sprmTDelete, sprmTDxaCol, sprmTMerge, sprmTSplit,
+# sprmTVertMerge
+_SPRMS_OF_CELLS = frozenset({0x7621, 0x5622, 0x7623, 0x5624, 0x5625, 0xD62B})
+_ROW_CELLS_MAX = 63  # the cells of a row in Word
+# How a cell is merged (TC80): the first of cells merged along the row, a cell merged into the one before; a cell
+# merged with the one above, the first of cells merged down
+MERGED_FIRST, MERGED, MERGED_ABOVE, MERGED_DOWN_FIRST = 0x01, 0x02, 0x20, 0x40
+_CELL_MERGES = MERGED_FIRST | MERGED | MERGED_ABOVE | MERGED_DOWN_FIRST
 _SPRM_CHG_TABS, _SPRM_HUGE_PAPX = 0xC615, 0x6646
+_SPRM_ILVL, _SPRM_ILFO = 0x260A, 0x460B
+# Lists: the definitions (PlfLst) and the lists made of them (PlfLfo) in FibRgFcLcb97, their sizes, and the most read
+_FC_PLF_LST, _FC_PLF_LFO = 73, 74
+_LSTF_SIZE, _LVLF_SIZE, _LFO_SIZE = 28, 28, 16
+_LISTS_MAX = 2048
+_LIST_LEVELS = 9
+_NUMBER_TEXT_MAX = 64  # characters of a number text that are read (the longest of 254 public documents has 18)
+# The number formats (nfc) by the names DOCX gives them (`_lists.DOCX_NUMBER_SHAPES`); another is written in digits
+_NUMBER_FORMATS = {0: "decimal", 1: "upperRoman", 2: "lowerRoman", 3: "upperLetter", 4: "lowerLetter", 5: "decimal",
+                   14: "decimalFullWidth", 18: "decimalEnclosedCircle", 22: "decimalZero", 23: "bullet",
+                   24: "ganada", 25: "chosung", 26: "decimalEnclosedFullstop", 27: "decimalEnclosedParen", 255: "none"}
+# Character properties read: the sprms that turn bold, italic and strike-through on or off (a toggle: 0 off, 1 on, 0x80
+# as the style has it, 0x81 the opposite of the style), the one of superscript and subscript, and the one that names
+# the character style; and the bits of a look, how a character is written
+_FC_PLCF_BTE_CHPX = 12
+_SPRM_ISS, _SPRM_CHARACTER_STYLE = 0x2A48, 0x4A30
+_BOLD, _ITALIC, _STRUCK, _SUPER, _SUB = 1, 2, 4, 8, 16
+# hidden text (sprmCFVanish) and text deleted with the changes tracked (sprmCFRMarkDel): not written (`_written`), and
+# a paragraph of it is no item of a list
+_VANISHED, _DELETED = 32, 64
+_GONE = _VANISHED | _DELETED
+_TOGGLES = {0x0835: _BOLD, 0x0836: _ITALIC, 0x0837: _STRUCK, 0x2A53: _STRUCK, 0x083C: _VANISHED, 0x0800: _DELETED}
+_STI_STRESSED = (87, 88)  # the built-in character styles Strong and Emphasis
+_STYLE_NONE = 0x0FFF
+_STYLE_DEPTH = 32
 # Built-in style identifiers (sti) of the headings and the title
 _STI_HEADINGS = range(1, 10)
 _STI_TITLE = 62
@@ -58,6 +121,59 @@ class Paragraph:
     in_table: bool = False
     row_end: bool = False
     cell_end: bool = False
+    # the list the paragraph is an item of (its place in `DocContent.lists`) and its level in it (0 to 8), or None
+    item: tuple[int, int] | None = None
+    # what stands before its text once its number is known (`legacy.extract_doc_natively`)
+    mark: str = ""
+    # of the mark of a row: the cells the row is made of
+    cells: "RowCells | None" = None
+    # how deep in tables the paragraph is (1 in a table, 2 in a table inside a cell …), and in a table inside a cell
+    # whether it ends a cell (`INNER_CELL`) or is the mark of a row (`INNER_ROW`): those are paragraph marks there
+    depth: int = 1
+    inner: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class RowCells:
+    """The cells of a row as its mark defines them: the place of each edge from left to right, one more than the cells,
+    and how each cell is merged (`MERGED_FIRST` …)."""
+
+    edges: tuple[int, ...]
+    merges: tuple[int, ...]
+
+
+@dataclass(slots=True)
+class DocTable:
+    """A table of the main document: its rows of cells, and for each row the cells its mark defines (None for a row
+    that says nothing of them, or whose cells are not as many as it holds). A cell is its text, or, when a table
+    stands in it, its paragraphs and tables in order."""
+
+    rows: "list[list[str | tuple[str | DocTable, ...]]]"
+    cells: list[RowCells | None]
+    nested: bool = False  # whether a table stands in one of its cells
+
+
+@dataclass(frozen=True, slots=True)
+class ListLevel:
+    """A level of a list: its number format by the name DOCX gives it ('decimal', 'bullet', 'none' …), its number text
+    with U+0000 and a digit from 1 to 9 where the numbers of the levels go, the number it starts at, whether the numbers of the levels
+    above are written in digits, and the level after which it counts from its start again (`_lists.NumberLevel`)."""
+
+    number_format: str
+    text: str
+    start: int = 1
+    legal: bool = False
+    restart_after: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class DocList:
+    """A list of the document (an LFO): the definition it is made of (lsid: lists of one definition count on together),
+    its levels with what the list replaces of them, and the levels it starts again with their numbers."""
+
+    definition: int
+    levels: tuple[ListLevel, ...]
+    starts: tuple[tuple[int, int], ...] = ()
 
 
 @dataclass(slots=True)
@@ -68,10 +184,12 @@ class DocContent:
     paragraphs: list[Paragraph]
     notes: list[tuple[str, str]]
     boxes: list[str]
+    lists: list[DocList | None] = field(default_factory=list)
 
 
-def read_doc(word: bytes, table: bytes, data: bytes = b"") -> DocContent:
-    """The main document, notes and text boxes of a Word 97-2003 file, from its WordDocument, table and Data streams."""
+def read_doc(word: bytes, table: bytes, data: bytes = b"", *, links: bool = True, emphasis: bool = True) -> DocContent:
+    """The main document, notes and text boxes of a Word 97-2003 file, from its WordDocument, table and Data streams.
+    Without `links` the result of a HYPERLINK field is its text; without `emphasis` bold and italic are not marked."""
     fib = _Fib(word)
     pieces = _pieces(table, fib.fc_lcb(_FC_CLX))
     counts = fib.story_lengths()
@@ -80,19 +198,29 @@ def read_doc(word: bytes, table: bytes, data: bytes = b"") -> DocContent:
     properties = _paragraph_properties(word, table, fib.fc_lcb(_FC_PLCF_BTE_PAPX), data)
     text_end = counts[0]
     starts = [sum(counts[:index]) for index in range(len(counts))]
+    runs = _character_runs(word, table, fib.fc_lcb(_FC_PLCF_BTE_CHPX))
+    characters = _with_symbols(characters, offsets, runs, table, fib.fc_lcb(_FC_FONTS))
+    looks = _Looks(runs, *_style_looks(table, fib.fc_lcb(_FC_STSHF)), 0 if emphasis else _BOLD | _ITALIC, properties)
     notes: list[tuple[str, str]] = []
     markers: dict[int, str] = {}
     for story, (ref, txt) in ((1, (_FC_FND_REF, _FC_FND_TXT)), (4, (_FC_END_REF, _FC_END_TXT))):
+        characters = _with_typed_note_marks(characters, table, fib.fc_lcb(ref), fib.fc_lcb(txt), starts[story], counts[story],
+                                            text_end)
         story_text = characters[starts[story]:starts[story] + counts[story]]
-        for cp, text in zip(_plc_cps(table, fib.fc_lcb(ref), 2), _note_texts(table, fib.fc_lcb(txt), story_text), strict=False):
+        for cp, text in zip(_plc_cps(table, fib.fc_lcb(ref), 2), _note_texts(table, fib.fc_lcb(txt), story_text, links, looks,
+                                                                                 offsets[starts[story]:starts[story] + counts[story]]),
+                            strict=False):
             if 0 <= cp < text_end and characters[cp:cp + 1] == "\x02" and cp not in markers:
                 label = str(len(notes) + 1)
                 markers[cp] = f"[^{label}]"
                 notes.append((label, text))
     boxes_text = characters[starts[5]:starts[5] + counts[5]]
-    boxes = [text for text in _shown_paragraphs(boxes_text.replace("\x07", "\r").split("\r")) if text]
-    paragraphs = _paragraphs(characters[:text_end], offsets[:text_end], properties, styles, markers)
-    return DocContent(paragraphs, notes, boxes)
+    boxes = [text for text in _shown_paragraphs(boxes_text.replace("\x07", "\r").split("\r"), links, looks,
+                                                offsets[starts[5]:starts[5] + counts[5]]) if text]
+    lists = _lists(table, fib.fc_lcb(_FC_PLF_LST), fib.fc_lcb(_FC_PLF_LFO))
+    items = _Items(lists, _style_lists(table, fib.fc_lcb(_FC_STSHF))) if any(lists) else None
+    paragraphs = _paragraphs(characters[:text_end], offsets[:text_end], properties, styles, markers, looks, links, items)
+    return DocContent(paragraphs, notes, boxes, lists)
 
 
 def read_word6(word: bytes) -> DocContent:
@@ -130,7 +258,65 @@ def _plc_cps(table: bytes, plc: tuple[int, int], data_size: int) -> list[int]:
     return list(struct.unpack_from(f"<{count}I", table, at)) if count else []
 
 
-def _note_texts(table: bytes, plc: tuple[int, int], story: str) -> list[str]:
+# A note mark typed by the author is ten characters at most in Word
+_TYPED_MARK_MAX = 10
+
+
+def _with_typed_note_marks(characters: str, table: bytes, refs: tuple[int, int], texts: tuple[int, int], story_at: int,
+                           story_length: int, text_end: int) -> str:
+    """The text with each note mark typed by the author (`*`: a reference whose FRD is 0) made the mark of an
+    automatic number, in the main text and before its note. Nothing moves, so every position stays what the file says.
+
+    Only the automatic mark was known: a brief with seven notes marked `*` lost all of them, 527 words, and kept the
+    stars in its text. The mark is the one character at the reference, when the note starts with it: what a mark of
+    several characters looks like in a file is known from one real note only (`**`, the reference at its second
+    star), so only a sign repeated before the reference and at the start of the note is taken with it; a mark of
+    letters could not be told from the words around it (`*See` before `also`), and its first character alone is taken.
+    Pinned by: test_legacy_native.py::TestWhatTheReviewFound::test_notes_with_a_mark_typed_by_the_author"""
+    at, length = refs
+    count = min((length - 4) // 6, _PIECES_MAX) if length >= 10 and at + length <= len(table) else 0
+    if not count:
+        return characters
+    flags = struct.unpack_from(f"<{count}H", table, at + 4 * ((length - 4) // 6 + 1))
+    if all(flags):
+        return characters
+    cps = struct.unpack_from(f"<{count}I", table, at)
+    at, length = texts
+    known = min(length // 4, _PIECES_MAX) if length >= 8 and at + length <= len(table) else 0
+    note_cps = struct.unpack_from(f"<{known}I", table, at) if known else ()
+    text_end = min(text_end, len(characters))
+    story_end = min(story_at + story_length, len(characters))
+    marks: dict[int, str] = {}  # place → the mark that stands there instead
+    for index, (cp, flag) in enumerate(zip(cps, flags, strict=True)):
+        if flag or index >= len(note_cps) or not 0 <= cp < text_end:
+            continue
+        note_at = story_at + note_cps[index]
+        if not story_at <= note_at < story_end:
+            continue
+        sign = characters[cp]
+        if sign <= " " or characters[note_at] != sign or cp in marks or note_at in marks:
+            continue
+        size = 1
+        if not sign.isalnum():
+            while (size < _TYPED_MARK_MAX and cp - size >= 0 and note_at + size < story_end
+                   and characters[cp - size] == sign and characters[note_at + size] == sign and cp - size not in marks):
+                size += 1
+        marks[cp] = marks[note_at] = "\x02"
+        for step in range(1, size):
+            marks[cp - step] = marks[note_at + step] = "\x01"
+    if not marks:
+        return characters
+    pieces, last = [], 0
+    for place in sorted(marks):
+        pieces.append(characters[last:place])
+        pieces.append(marks[place])
+        last = place + 1
+    pieces.append(characters[last:])
+    return "".join(pieces)
+
+
+def _note_texts(table: bytes, plc: tuple[int, int], story: str, links: bool = True, looks: "_Looks | None" = None,
+                offsets: list[int] | None = None) -> list[str]:
     """The text of each note of a notes story, cut at the CPs of its PLC (no data), its own reference mark left out."""
     at, length = plc
     if length < 8 or at + length > len(table):
@@ -140,7 +326,8 @@ def _note_texts(table: bytes, plc: tuple[int, int], story: str) -> list[str]:
     texts = []
     for start, end in zip(cps, cps[1:], strict=False):
         part = story[start:end] if 0 <= start <= end else ""
-        texts.append(" ".join(text for text in _shown_paragraphs(part.split("\r")) if text))
+        written = offsets[start:end] if offsets is not None and 0 <= start <= end else None
+        texts.append(" ".join(text for text in _shown_paragraphs(part.split("\r"), links, looks, written) if text))
     return texts
 
 
@@ -281,6 +468,14 @@ class _Properties:
     istd: int
     in_table: bool
     row_end: bool
+    # the list the paragraph is an item of (the index of its LFO from 1; 0 for none) and its level in it, when the
+    # paragraph says so itself
+    ilfo: int | None = None
+    ilvl: int | None = None
+    # of the mark of a row: the cells the row is made of (`_row_cells`)
+    cells: "RowCells | None" = None
+    depth: int = 1
+    inner: int = 0
 
 
 def _paragraph_properties(word: bytes, table: bytes, plcf: tuple[int, int], data: bytes = b"") -> list[tuple[int, int, _Properties]]:
@@ -325,18 +520,51 @@ def _papx(fkp: bytes, offset: int, data: bytes = b"") -> _Properties:
     if end - start < 2:
         return _Properties(0, False, False)
     istd = struct.unpack_from("<H", fkp, start)[0]
-    in_table, row_end, huge = _table_sprms(fkp, start + 2, end)
+    in_table, row_end, huge, ilfo, ilvl, cells, inner, depth = _table_sprms(fkp, start + 2, end)
     if huge is not None and huge + 2 <= len(data):
         length = struct.unpack_from("<H", data, huge)[0]
-        more_in_table, more_row_end, _ = _table_sprms(data, huge + 2, min(huge + 2 + length, len(data)))
+        more_in_table, more_row_end, _, more_ilfo, more_ilvl, more_cells, more_inner, more_depth = _table_sprms(
+            data, huge + 2, min(huge + 2 + length, len(data)))
         in_table, row_end = in_table or more_in_table, row_end or more_row_end
-    return _Properties(istd, in_table, row_end)
+        inner, depth = max(inner, more_inner), (depth if more_depth is None else more_depth)
+        ilfo, ilvl = (more_ilfo if ilfo is None else ilfo), (more_ilvl if ilvl is None else ilvl)
+        # (what the Data stream says comes after what the page says: its cells are the row's, and what either does
+        # not read of the cells leaves the row without them)
+        cells = False if cells is False or more_cells is False else (more_cells or cells)
+    if not inner and depth is None:  # (nearly every paragraph)
+        return _Properties(istd, in_table, row_end, ilfo, ilvl, (cells or None) if row_end else None)
+    return _Properties(istd, in_table, row_end, ilfo, ilvl, (cells or None) if row_end else None,
+                       min(max(depth or 1, 1), _TABLE_DEPTH_MAX + 1), inner)
 
 
-def _table_sprms(buffer: bytes, at: int, end: int) -> tuple[bool, bool, int | None]:
-    """(in a table, ends a row, offset of a huge PAPX in the Data stream) from the sprms between `at` and `end`."""
-    in_table = row_end = False
-    huge = None
+def _row_cells(operand: bytes) -> "RowCells | None":
+    """The cells of a row from the operand of its sprmTDefTable: the number of cells, the place of each edge from left
+    to right (in twentieths of a point), then a TC80 of twenty bytes a cell — as many as the operand holds — whose
+    first two bytes say how the cell is merged. None when the edges are not all there or do not go from left to right."""
+    size = len(operand)
+    if size < 1:
+        return None
+    count = operand[0]
+    if not 1 <= count <= _ROW_CELLS_MAX or size < 1 + (count + 1) * 2:
+        return None
+    edges = struct.unpack_from(f"<{count + 1}h", operand, 1)
+    if any(right < left for left, right in zip(edges, edges[1:], strict=False)):
+        return None
+    first = 1 + (count + 1) * 2
+    held = min(count, (size - first) // 20)
+    merges = tuple(struct.unpack_from("<H", operand, first + cell * 20)[0] & _CELL_MERGES for cell in range(held))
+    return RowCells(edges, merges + (0,) * (count - held))
+
+
+def _table_sprms(buffer: bytes, at: int, end: int) -> (
+        "tuple[bool, bool, int | None, int | None, int | None, RowCells | None | bool, int, int | None]"):
+    """(in a table, ends a row, offset of a huge PAPX in the Data stream, list, level in the list, the cells of the
+    row, `INNER_CELL` or `INNER_ROW` for a paragraph that ends a cell or a row of a table inside a cell, how deep in
+    tables) from the paragraph sprms between `at` and `end`; None for what none of them sets. A row whose cells a sprm
+    changes and one whose definition cannot be read have False for their cells: they are said, and not read."""
+    in_table = row_end = changed = inner_cell = inner_row = False
+    huge = ilfo = ilvl = cells = depth = None
+    said = False
     while at + 2 <= end:
         sprm = struct.unpack_from("<H", buffer, at)[0]
         at += 2
@@ -358,46 +586,540 @@ def _table_sprms(buffer: bytes, at: int, end: int) -> tuple[bool, bool, int | No
             in_table = bool(buffer[at])
         elif sprm in (_SPRM_TTP, _SPRM_INNER_TTP):
             row_end = row_end or bool(buffer[at])
+            if sprm == _SPRM_INNER_TTP:
+                inner_row = bool(buffer[at])
+        elif sprm == _SPRM_INNER_CELL:
+            inner_cell = bool(buffer[at])
+        elif sprm == _SPRM_DEPTH:
+            depth = struct.unpack_from("<i", buffer, at)[0]
+        elif sprm & 0x1C00 == 0x1400:  # a sprm of a table
+            if sprm == _SPRM_DEF_TABLE:
+                cells = _row_cells(bytes(buffer[at + 2:at + operand]))
+                said = True
+            elif sprm in _SPRMS_OF_CELLS:
+                changed = True  # (the cells are not as the row defined them: the row is read without them)
         elif sprm == _SPRM_HUGE_PAPX:
             huge = struct.unpack_from("<I", buffer, at)[0]
+        elif sprm == _SPRM_ILFO:
+            ilfo = struct.unpack_from("<h", buffer, at)[0]
+        elif sprm == _SPRM_ILVL:
+            ilvl = buffer[at]
         at += operand
-    return in_table, row_end, huge
+    # (the mark of a row of a table inside a cell says it ends a cell too: it is the mark of the row)
+    inner = INNER_ROW if inner_row else INNER_CELL if inner_cell else 0
+    return in_table, row_end, huge, ilfo, ilvl, False if changed or (said and cells is None) else cells, inner, depth
 
 
 def _paragraphs(characters: str, offsets: list[int], runs: list[tuple[int, int, _Properties]],
-                levels: dict[int, int], markers: dict[int, str] | None = None) -> list[Paragraph]:
+                levels: dict[int, int], markers: dict[int, str] | None = None, looks: "_Looks | None" = None,
+                links: bool = True, items: "_Items | None" = None) -> list[Paragraph]:
     """The paragraphs of the text: each ends at a paragraph mark (CR) or a cell mark (BEL), and takes the properties of
-    the run that holds its mark; fields are shown by their results."""
+    the run that holds its mark; fields are shown by their results, and the characters as they are written (`_Looks`)."""
     starts = [run[0] for run in runs]
     paragraphs = []
-    current: list[str] = []
+    first = 0  # the place of the first character of the paragraph
     markers = markers or {}
     fields: list[bool] = []
     hidden = 0  # paragraphs an open instruction has run over
-    for index, char in enumerate(characters):
-        if char not in "\r\x07":
-            current.append(markers.get(index, char) if char == "\x02" else char)
-            continue
+    carried: list[str] = []  # the texts of the paragraphs before whose marks are deleted
+    own: tuple[int, tuple[int, int] | None] = (0, None)  # the heading level and the list of the last of them
+
+    def between(start: int, end: int) -> "str | list[str]":
+        """The characters of a paragraph, the marks of its notes written as their labels (one piece a character)."""
+        part = characters[start:end]
+        if not markers or "\x02" not in part:
+            return part
+        return [markers.get(start + place, char) if char == "\x02" else char for place, char in enumerate(part)]
+
+    for match in _PARAGRAPH_END.finditer(characters):
+        index, char = match.start(), match.group()
+        current = between(first, index)
         properties = _run_at(runs, starts, offsets[index]) if index < len(offsets) else None
-        text = _shown_text("".join(current), fields)
-        current = []
+        if properties is None:
+            properties = _Properties(0, char == "\x07", False)
+        written = looks.of(offsets, first, index, properties.istd) if looks is not None and current else None
+        text = _shown_text(current, fields, written, links)
+        first = index + 1
         hidden = hidden + 1 if fields and not all(fields) else 0
         if hidden > _INSTRUCTION_PARAGRAPHS:
             fields.clear()
             hidden = 0
-        if properties is None:
-            properties = _Properties(0, char == "\x07", False)
+        item = items.of(properties) if items is not None else None
+        if looks is not None and looks.some_gone and index < len(offsets):
+            gone = looks.gone_at(offsets[index], properties.istd)
+            # A paragraph whose mark is deleted runs on into the next, as Word shows the document once the change is
+            # taken: the 'B' left of a deleted line stood alone before 'iological threats', and a deleted chapter
+            # title was an empty heading that counted. Outside a table: the paragraphs of a cell stay its own
+            # (Pinned by: test_legacy_native.py::TestHiddenAndDeletedText)
+            in_table = properties.in_table or char == "\x07"
+            if gone & _DELETED and not in_table:
+                carried.append(text)
+                own = (levels.get(properties.istd, 0), item)
+                continue
+            if carried:
+                if in_table:
+                    # nothing to run on into before a table: the paragraph is what it was
+                    paragraphs.append(Paragraph(text="".join(carried), level=own[0], item=own[1]))
+                else:
+                    text = "".join(carried) + text
+                carried.clear()
+            # A hidden mark ends its paragraph all the same (one document hides the marks of a run of numbered
+            # paragraphs, and they are paragraphs in LibreOffice too); a paragraph hidden whole is no item of a list
+            if gone and item is not None and not text.strip():
+                item = None
         paragraphs.append(Paragraph(text=text, level=levels.get(properties.istd, 0),
                                     in_table=properties.in_table or char == "\x07", row_end=properties.row_end and char == "\x07",
-                                    cell_end=char == "\x07"))
-    if current:
-        paragraphs.append(Paragraph(text=_shown_text("".join(current), fields)))
+                                    cell_end=char == "\x07", item=item,
+                                    # (the cells of a row: of the mark of a row, or of the paragraph that is the
+                                    # mark of a row of a table inside a cell — not of a mark that says it is both)
+                                    cells=properties.cells if (char == "\x07") != (properties.inner == INNER_ROW) else None,
+                                    depth=properties.depth, inner=properties.inner if char != "\x07" else 0))
+    if first < len(characters):  # text after the last mark
+        last = min(len(characters), len(offsets))
+        written = looks.of(offsets, first, last, looks.style_at(offsets[last - 1])) if looks is not None and first < last else None
+        tail = between(first, len(characters))
+        carried.append(_shown_text(tail, fields, written if written and len(written) == len(tail) else None, links))
+        own = (0, None)
+    if carried:
+        paragraphs.append(Paragraph(text="".join(carried), level=own[0], item=own[1]))
     return paragraphs
 
 
-def _run_at(runs: list[tuple[int, int, _Properties]], starts: list[int], offset: int) -> _Properties | None:
-    from bisect import bisect_right
+class _Items:
+    """Which list a paragraph is an item of: the list and the level it names itself, or else those of its style."""
 
+    def __init__(self, lists: list[DocList | None], styles: dict[int, tuple[int | None, int | None]]) -> None:
+        self._lists = lists
+        self._styles = styles
+
+    def of(self, properties: _Properties) -> tuple[int, int] | None:
+        ilfo, ilvl = properties.ilfo, properties.ilvl
+        if ilfo is None or ilvl is None:
+            style = self._styles.get(properties.istd)
+            if style is None:
+                if ilfo is None:
+                    return None  # most paragraphs
+            else:
+                ilfo, ilvl = (style[0] if ilfo is None else ilfo), (style[1] if ilvl is None else ilvl)
+        # 0 is no list, 2047 the numbering of Word 6, a negative one a list the paragraph was taken out of
+        if ilfo is None or not 1 <= ilfo <= len(self._lists) or self._lists[ilfo - 1] is None:
+            return None
+        return ilfo - 1, min(ilvl or 0, _LIST_LEVELS - 1)
+
+
+def _character_sprms(buffer: bytes, at: int, end: int) -> list[tuple[int, int]]:
+    """(sprm, operand) of the character sprms read (`_TOGGLES`, superscript and subscript, the character style) among
+    those between `at` and `end`."""
+    found = []
+    while at + 2 <= end:
+        sprm = struct.unpack_from("<H", buffer, at)[0]
+        at += 2
+        spra = sprm >> 13
+        if spra == 6:
+            if at >= end:
+                break
+            operand = buffer[at] + 1
+        else:
+            operand = _OPERAND[spra]
+        if at + operand > end:
+            break
+        if sprm in _TOGGLES or sprm == _SPRM_ISS:
+            found.append((sprm, buffer[at]))
+        elif sprm == _SPRM_CHARACTER_STYLE:
+            found.append((sprm, struct.unpack_from("<H", buffer, at)[0]))
+        elif sprm == _SPRM_SYMBOL:
+            found.append((sprm, struct.unpack_from("<I", buffer, at)[0]))  # the font, then the number in it
+        at += operand
+    return found
+
+
+def _looked(sprms: list[tuple[int, int]], style: int) -> int:
+    """The look `sprms` give to a character whose style gives it the look `style`."""
+    look = style
+    for sprm, operand in sprms:
+        bit = _TOGGLES.get(sprm)
+        if bit is not None:
+            on = bool(style & bit) if operand == 0x80 else not style & bit if operand == 0x81 else bool(operand & 1)
+            look = look | bit if on else look & ~bit
+        elif sprm == _SPRM_ISS:
+            look = look & ~(_SUPER | _SUB) | (_SUPER if operand == 1 else _SUB if operand == 2 else 0)
+    return look
+
+
+def _style_records(table: bytes, stshf: tuple[int, int]) -> Iterator[tuple[int, int, int, int, list[tuple[int, int]]]]:
+    """(istd, built-in identifier, kind: 1 paragraph and 2 character, the style it is based on, the (start, end) of its
+    first two property lists in the table stream) of the paragraph and character styles of the STSH: each STD names its
+    base and holds, after its name, the paragraph sprms (after two bytes of its istd) and the character sprms of a
+    paragraph style, or the character sprms of a character style. A style that cannot be read is left out."""
+    at, length = stshf
+    end = at + length
+    if length < 6 or end > len(table):
+        return
+    header = struct.unpack_from("<H", table, at)[0]
+    if header < 4 or at + 2 + header > end:
+        return
+    count = min(struct.unpack_from("<H", table, at + 2)[0], _STYLES_MAX)
+    base_size = struct.unpack_from("<H", table, at + 4)[0]
+    at += 2 + header
+    for istd in range(count):
+        if at + 2 > end:
+            break
+        size = struct.unpack_from("<H", table, at)[0]
+        start, stop = at + 2, at + 2 + size
+        at = stop
+        if size < base_size + 2 or base_size < 6 or stop > end:
+            continue
+        sti, kind_and_base, counts = struct.unpack_from("<HHH", table, start)
+        kind, based_on, upxs = kind_and_base & 0xF, kind_and_base >> 4, counts & 0xF
+        if kind not in (1, 2):
+            continue
+        place = start + base_size
+        place += 2 + (struct.unpack_from("<H", table, place)[0] + 1) * 2  # the name, its length before and a null after
+        lists = []
+        for _ in range(min(upxs, 2)):
+            place += (place - start) & 1
+            if place + 2 > stop:
+                break
+            held = struct.unpack_from("<H", table, place)[0]
+            place += 2
+            if place + held > stop:
+                break
+            lists.append((place, place + held))
+            place += held
+        yield istd, sti & 0x0FFF, kind, based_on, lists
+
+
+def _style_looks(table: bytes, stshf: tuple[int, int]) -> tuple[dict[int, int], frozenset[int]]:
+    """istd → the look the style gives its characters, with what the styles it is based on give (`_style_records`), and
+    the character styles that are Strong and Emphasis. A style that cannot be read gives none."""
+    stressed = set()
+    own: dict[int, tuple[int, list[tuple[int, int]]]] = {}  # istd → (the style it is based on, its sprms)
+    for istd, sti, kind, based_on, lists in _style_records(table, stshf):
+        if kind == 2 and sti in _STI_STRESSED:
+            stressed.add(istd)
+        place = kind % 2  # the second list of a paragraph style, the first of a character style
+        own[istd] = (based_on, _character_sprms(table, *lists[place]) if place < len(lists) else [])
+    looks: dict[int, int] = {}
+
+    def look_of(istd: int, depth: int) -> int:
+        if istd in looks:
+            return looks[istd]
+        based_on, sprms = own.get(istd, (_STYLE_NONE, []))
+        base = look_of(based_on, depth + 1) if based_on != _STYLE_NONE and based_on != istd and depth < _STYLE_DEPTH else 0
+        looks[istd] = _looked(sprms, base)
+        return looks[istd]
+
+    for istd in own:
+        look_of(istd, 0)
+    return looks, frozenset(stressed)
+
+
+def _style_lists(table: bytes, stshf: tuple[int, int]) -> dict[int, tuple[int | None, int | None]]:
+    """istd → the (list, level) a paragraph style gives its paragraphs, each from the style itself or else from the
+    styles it is based on; None for what none of them sets."""
+    own: dict[int, tuple[int, int | None, int | None]] = {}
+    for istd, _, kind, based_on, lists in _style_records(table, stshf):
+        if kind == 1 and lists and lists[0][1] - lists[0][0] >= 2:
+            _, _, _, ilfo, ilvl, *_ = _table_sprms(table, lists[0][0] + 2, lists[0][1])
+            own[istd] = (based_on, ilfo, ilvl)
+    given: dict[int, tuple[int | None, int | None]] = {}
+
+    def of(istd: int, depth: int) -> tuple[int | None, int | None]:
+        if istd in given:
+            return given[istd]
+        based_on, ilfo, ilvl = own.get(istd, (_STYLE_NONE, None, None))
+        if (ilfo is None or ilvl is None) and based_on != _STYLE_NONE and based_on != istd and depth < _STYLE_DEPTH:
+            base = of(based_on, depth + 1)
+            ilfo, ilvl = (base[0] if ilfo is None else ilfo), (base[1] if ilvl is None else ilvl)
+        given[istd] = (ilfo, ilvl)
+        return given[istd]
+
+    for istd in own:
+        of(istd, 0)
+    return {istd: found for istd, found in given.items() if found != (None, None)}
+
+
+_NUMBER_TEXT = {code: f"\x00{code + 1}" if code < 9 else " " for code in (*range(0x20), 0x7F)}
+
+
+def _list_level(table: bytes, at: int, end: int) -> tuple[ListLevel, int] | None:
+    """The level (LVL) at `at` of the table stream and the place after it, or None when it runs past `end`: its LVLF,
+    the properties of its paragraph and of its number, and its number text, in which a character below 9 stands for
+    the number of that level."""
+    if at + _LVLF_SIZE > end:
+        return None
+    start, nfc, flags = struct.unpack_from("<iBB", table, at)
+    chpx, papx, restart = table[at + 24], table[at + 25], table[at + 26]
+    at += _LVLF_SIZE + papx + chpx
+    if at + 2 > end:
+        return None
+    size = struct.unpack_from("<H", table, at)[0]
+    at += 2
+    if at + size * 2 > end:
+        return None
+    written = table[at:at + min(size, _NUMBER_TEXT_MAX) * 2].decode("utf-16-le", "replace")
+    # a level is one character, so a digit typed after it is text ('%1' and '0' were level 10, and no number); another
+    # control character would break the line of the item or be read as a mark of its text
+    text = _whole(written).translate(_NUMBER_TEXT)
+    level = ListLevel(_NUMBER_FORMATS.get(nfc, "decimal"), text, start if 0 <= start <= 0x7FFFFFFF else 1, bool(flags & 0x04),
+                      restart if flags & 0x08 else None)
+    return level, at + size * 2
+
+
+def _lists(table: bytes, plf_lst: tuple[int, int], plf_lfo: tuple[int, int]) -> list[DocList | None]:
+    """The lists of the document in the order paragraphs name them (ilfo, from 1): each an LFO that names a definition
+    of PlfLst (an LSTF of one level or nine, the levels after all the LSTFs) and replaces the start or the whole of
+    some of its levels. None for one whose definition is not found."""
+    at, length = plf_lst
+    end = at + length
+    definitions: dict[int, tuple[ListLevel, ...]] = {}
+    if length >= 2 and end <= len(table):
+        count = struct.unpack_from("<H", table, at)[0]
+        if count > min(_LISTS_MAX, (length - 2) // _LSTF_SIZE):
+            return []  # (a part of them would be read with the levels of others)
+        place = at + 2 + count * _LSTF_SIZE
+        for index in range(count):
+            lsid, simple = struct.unpack_from("<i", table, at + 2 + index * _LSTF_SIZE)[0], table[at + 2 + index * _LSTF_SIZE + 26] & 1
+            levels = []
+            for _ in range(1 if simple else _LIST_LEVELS):
+                # the levels stand after the table, where its length does not reach: up to the end of the stream
+                read = _list_level(table, place, len(table))
+                if read is None:
+                    break
+                levels.append(read[0])
+                place = read[1]
+            else:
+                definitions.setdefault(lsid, tuple(levels))
+                continue
+            break
+    at, length = plf_lfo
+    end = at + length
+    if length < 4 or end > len(table) or not definitions:
+        return []
+    count = struct.unpack_from("<I", table, at)[0]
+    if count > min(_LISTS_MAX, (length - 4) // _LFO_SIZE):
+        return []
+    named = [(struct.unpack_from("<i", table, at + 4 + index * _LFO_SIZE)[0], table[at + 4 + index * _LFO_SIZE + 12])
+             for index in range(count)]
+    place = at + 4 + count * _LFO_SIZE
+    lists: list[DocList | None] = []
+    for lsid, replaced in named:
+        levels = list(definitions.get(lsid, ()))
+        starts: dict[int, int] = {}
+        place += 4  # the LFOData of the list: a CP, then what it replaces of its levels
+        if replaced > _LIST_LEVELS:
+            place = len(table)  # what comes after cannot be found: the lists from here on are their definitions
+        for _ in range(replaced):
+            if place + 8 > len(table):
+                place = len(table)
+                break
+            start, flags = struct.unpack_from("<iI", table, place)
+            place += 8
+            ilvl = flags & 0xF
+            if flags & 0x20:  # the whole level
+                read = _list_level(table, place, len(table))
+                if read is None:
+                    place = len(table)
+                    break
+                place = read[1]
+                if ilvl < len(levels):
+                    # the start of the level it writes counts only when the list says it starts again (fStartAt)
+                    if flags & 0x10:
+                        levels[ilvl] = read[0]
+                        starts[ilvl] = read[0].start
+                    else:
+                        levels[ilvl] = replace(read[0], start=levels[ilvl].start)
+            elif flags & 0x10 and 0 <= start <= 0x7FFFFFFF and ilvl < _LIST_LEVELS:
+                starts[ilvl] = start
+        lists.append(DocList(lsid, tuple(levels), tuple(sorted(starts.items()))) if levels else None)
+    return lists
+
+
+def _font_names(table: bytes, sttb: tuple[int, int]) -> list[str]:
+    """The names of the fonts of the document in the order runs name them (SttbfFfn: each an FFN, its name in UTF-16
+    after 39 bytes and up to a NUL)."""
+    at, length = sttb
+    end = at + length
+    if length < 4 or end > len(table) or table[at:at + 2] == b"\xff\xff":  # (0xFFFF: a table of another shape, never seen)
+        return []
+    names = []
+    place = at + 4
+    for _ in range(min(struct.unpack_from("<H", table, at)[0], _FONTS_MAX)):
+        if place >= end:
+            break
+        size = table[place]
+        name = table[place + 40:min(place + 1 + size, end)]
+        names.append(name[:len(name) // 2 * 2].decode("utf-16-le", "replace").partition("\x00")[0])
+        place += 1 + size
+    return names
+
+
+def _with_symbols(characters: str, offsets: list[int], runs: list[tuple[int, int, list[tuple[int, int]]]], table: bytes,
+                  sttb: tuple[int, int]) -> str:
+    """The text with its symbols: a character a run gives a font and a number in it (sprmCSymbol; Insert > Symbol) stands
+    in the text as `(`, and is the character of that number in that font (`_symbols.symbol_character`, as a DOCX
+    w:sym). One it names no character for is a mark that is not written. `question(s intent` was `question’s intent`,
+    `120(F` was `120°F`, and every box of a form a `(`
+    (Pinned by: test_legacy_native.py::TestSymbols)."""
+    place = characters.find(_SYMBOL_PLACE)
+    if place < 0 or not runs:
+        return characters
+    # Each `(` of the text is looked up in the runs, which are in the order of the stream: what is kept is no more than
+    # the text holds. Every byte of every run of symbols written down was 3.5 GB for streams of 2 MB
+    # (Pinned by: test_legacy_native.py::TestSymbols::test_runs_of_symbols_over_no_text_take_no_memory)
+    glyphs: dict[int, str] = {}  # the font and the number of a symbol → its character
+    names: list[str] | None = None
+    shown: list[str] = []
+    done = 0
+    while 0 <= place < len(offsets):
+        offset = offsets[place]
+        index = bisect_right(runs, offset, key=_run_start) - 1
+        if index >= 0 and offset < runs[index][1]:
+            for sprm, operand in runs[index][2]:
+                if sprm == _SPRM_SYMBOL:
+                    glyph = glyphs.get(operand)
+                    if glyph is None:
+                        if names is None:
+                            names = _font_names(table, sttb)
+                        font = operand & 0xFFFF
+                        glyph = symbol_character(names[font] if font < len(names) else "", operand >> 16)
+                        # (one character of the text for each: the places of the characters are those of the stream)
+                        glyph = glyphs[operand] = glyph if len(glyph) == 1 and glyph.isprintable() else "\x01"
+                    shown += (characters[done:place], glyph)
+                    done = place + 1
+                    break
+        place = characters.find(_SYMBOL_PLACE, place + 1)
+    return "".join(shown) + characters[done:] if shown else characters
+
+
+def _run_start(run: tuple) -> int:
+    return run[0]
+
+
+def _character_runs(word: bytes, table: bytes, plcf: tuple[int, int]) -> list[tuple[int, int, list[tuple[int, int]]]]:
+    """(stream offset start, end, sprms read) of the character runs of the CHPX FKP pages that hold one, in order."""
+    at, length = plcf
+    if length < 12 or at + length > len(table):
+        return []
+    count = min((length - 4) // 8, _PAGES_MAX)
+    runs = []
+    read: set[int] = set()
+    for page in struct.unpack_from(f"<{count}I", table, at + (count + 1) * 4):
+        base = (page & 0x3FFFFF) * 512
+        # A page is read once, whatever the bin table says: the runs are then no more than the stream holds. One page
+        # of a hundred runs named 100,000 times took 3 GB
+        # (Pinned by: test_legacy_native.py::TestHostileCharacterProperties::test_a_page_named_many_times_is_read_once)
+        if base + 512 > len(word) or base in read:
+            continue
+        read.add(base)
+        fkp = word[base:base + 512]
+        crun = fkp[511]
+        if crun == 0 or (crun + 1) * 4 + crun > 511:
+            continue
+        fcs = struct.unpack_from(f"<{crun + 1}I", fkp, 0)
+        for run in range(crun):
+            offset = fkp[(crun + 1) * 4 + run] * 2
+            if offset == 0:
+                continue
+            sprms = _character_sprms(fkp, offset + 1, min(offset + 1 + fkp[offset], 511))
+            if sprms:
+                runs.append((fcs[run], fcs[run + 1], sprms))
+    runs.sort(key=lambda run: run[0])
+    return runs
+
+
+class _Looks:
+    """How each character of the text is written, as DOCX reads it (docs/decisions/inline-formatting.md): by what its
+    own run sets — bold, italic, strike-through, a script — and by the character styles Strong and Emphasis. What the
+    style of its paragraph or another character style gives is how the text is styled, not a stress in it; the styles
+    are read all the same, a run saying of each property only whether it differs from them
+    (Pinned by: test_legacy_native.py::TestCharacterFormatting)."""
+
+    def __init__(self, runs: list[tuple[int, int, list[tuple[int, int]]]], styles: dict[int, int], stressed: frozenset[int],
+                 hidden: int, paragraphs: list[tuple[int, int, _Properties]]) -> None:
+        self._paragraphs = paragraphs
+        self._paragraph_starts = [run[0] for run in paragraphs]
+        self._runs = runs
+        self._starts = [run[0] for run in runs]
+        self._styles = styles
+        self._stressed = stressed
+        self._kept = ~hidden
+        self._seen: dict[tuple[int, int], int] = {}  # (run, paragraph style) → look
+        # whether any run says that its text is hidden or deleted: in few documents, and only they are asked of each mark
+        self.some_gone = any(_TOGGLES.get(sprm, 0) & _GONE for run in runs for sprm, _ in run[2])
+
+    def style_at(self, offset: int) -> int:
+        """The style of the paragraph that holds the character at `offset`; 0, the style of body text, when none does."""
+        properties = _run_at(self._paragraphs, self._paragraph_starts, offset)
+        return properties.istd if properties is not None else 0
+
+    def _look(self, index: int, istd: int) -> int:
+        sprms = self._runs[index][2]
+        style = self._styles.get(istd, 0)
+        named = next((operand for sprm, operand in sprms if sprm == _SPRM_CHARACTER_STYLE), None)
+        under = style | self._styles.get(named, 0) if named is not None else style
+        own = 0  # what the run itself sets: 0x80 leaves a property as the style has it
+        for sprm, operand in sprms:
+            if sprm == _SPRM_ISS:
+                own |= _SUPER | _SUB
+            elif operand != 0x80:
+                own |= _TOGGLES.get(sprm, 0)
+            else:
+                own &= ~_TOGGLES.get(sprm, 0)
+        look = _looked(sprms, under) & own
+        if named in self._stressed:
+            look |= self._styles.get(named, 0) & ~own & (_BOLD | _ITALIC)
+        return look & self._kept  # (with `_GONE`, which `own` holds only when the run itself says so)
+
+    def gone_at(self, offset: int, istd: int) -> int:
+        """Whether the character at `offset`, in a paragraph of the style `istd`, is hidden (`_VANISHED`) or deleted
+        (`_DELETED`) text; 0 when it is neither."""
+        index = bisect_right(self._starts, offset) - 1
+        if index < 0 or not self._runs[index][0] <= offset < self._runs[index][1]:
+            return 0
+        look = self._seen.get((index, istd), -1)
+        if look < 0:
+            look = self._seen[index, istd] = self._look(index, istd)
+        return look & _GONE
+
+    def of(self, offsets: list[int], first: int, end: int, istd: int) -> list[int] | None:
+        """The look of each character at `offsets[first:end]` in a paragraph of the style `istd`; None when every one
+        is plain."""
+        runs, starts, seen = self._runs, self._starts, self._seen
+        end = min(end, len(offsets))
+        if not runs or first >= end:
+            return None
+        # A paragraph of one piece, its offsets rising: plain when no run with properties reaches into it. Most
+        # paragraphs are, and are not walked a character at a time
+        # (one piece: its characters one or two bytes each, side by side. A paragraph with a piece of a file saved fast
+        # in its middle does not span what its characters need, and is walked)
+        low, high = offsets[first], offsets[end - 1]
+        if high - low in (end - first - 1, 2 * (end - first - 1)):
+            after = bisect_right(starts, low)
+            if (after == len(starts) or starts[after] > high) and (after == 0 or runs[after - 1][1] <= low):
+                return None
+        looks = []
+        start = stop = -1
+        look = 0
+        marked = False
+        for offset in offsets[first:end]:
+            if not start <= offset < stop:
+                index = bisect_right(starts, offset) - 1
+                if index >= 0 and runs[index][0] <= offset < runs[index][1]:
+                    start, stop = runs[index][0], runs[index][1]
+                    look = seen.get((index, istd), -1)
+                    if look < 0:
+                        look = seen[index, istd] = self._look(index, istd)
+                    marked = marked or look != 0
+                else:
+                    # up to the next run that holds properties
+                    start, stop = offset, (starts[index + 1] if index + 1 < len(starts) else 1 << 62)
+                    look = 0
+            looks.append(look)
+        return looks if marked else None
+
+
+def _run_at(runs: list[tuple[int, int, _Properties]], starts: list[int], offset: int) -> _Properties | None:
     index = bisect_right(starts, offset) - 1
     if index >= 0 and runs[index][0] <= offset < runs[index][1]:
         return runs[index][2]
@@ -408,51 +1130,166 @@ def _run_at(runs: list[tuple[int, int, _Properties]], starts: list[int], offset:
 _CP1252 = {byte: bytes([byte]).decode("cp1252") for byte in range(0x80, 0xA0) if byte not in (0x81, 0x8D, 0x8F, 0x90, 0x9D)}
 
 
+_PARAGRAPH_END = re.compile("[\r\x07]")
+_SURROGATE = re.compile("[\ud800-\udfff]")
+
+
 def _whole(text: str) -> str:
     """The text with the surrogate pairs of UTF-16 pieces joined into their characters; a lone half is replaced."""
-    if not any("\ud800" <= char <= "\udfff" for char in text):
+    if _SURROGATE.search(text) is None:
         return text
     return text.encode("utf-16-le", "surrogatepass").decode("utf-16-le", "replace")
 
 
-# Characters of the text that are marks, not text: a picture, a drawn object, a footnote or comment reference
-_MARKS = dict.fromkeys(map(ord, "\x01\x02\x05\x08\x1f"), None) | {0x0B: "\n", 0x0C: "\n", 0x0E: "\n", 0x1E: "-"}
+# Characters of the text that are marks, not text: a picture, a drawn object, a footnote or comment reference; and the
+# control characters that are the temporary marks of links, emphasis, strike-through and scripts (`_inline`), which the
+# text of a document must not forge
+_MARKS = (dict.fromkeys(map(ord, "\x01\x02\x03\x04\x05\x06\x08\x1f\x0f\x10\x11\x12\x13\x14\x15"), None)
+          | {0x0B: "\n", 0x0C: "\n", 0x0E: "\n", 0x1E: "-"})
+
+
+_ANY_MARK = re.compile("[" + "".join(f"\\x{code:02x}" for code in sorted(_MARKS)) + "]")
+
+
+def _without_marks(text: str) -> str:
+    """The text without the characters that are marks (`_MARKS`). Few paragraphs hold one, and looking for one first is
+    a tenth of the time of translating every character."""
+    return text.translate(_MARKS) if _ANY_MARK.search(text) else text
 
 
 # Paragraphs an open field's instruction may run over at most: past them the field is taken for one that never closes,
 # and what follows is shown (a damaged field would otherwise hide the rest of the document)
 _INSTRUCTION_PARAGRAPHS = 3
+# Characters of a field's instruction kept to look for the address of a link
+_INSTRUCTION_MAX = 4096
 
 
-def _shown_text(text: str, stack: list[bool] | None = None) -> str:
+def _shown_text(text: "str | list[str]", stack: list[bool] | None = None, looks: list[int] | None = None,
+                links: bool = True) -> str:
     """The text as shown: a field (0x13 instruction 0x14 result 0x15) by its result, nested fields alike; a field with no
     result shows nothing; marks of pictures and references dropped. `stack` (whether each open field's result has
-    begun) carries a field over a paragraph mark: an instruction that runs into the next paragraph hides it there too."""
+    begun) carries a field over a paragraph mark: an instruction that runs into the next paragraph hides it there too.
+
+    The result of a HYPERLINK field that opens and closes in this text, outside any other field, is set between the
+    temporary marks of a link with the address its instruction names (`_inline.field_link`, `resolve_inline`); the
+    result of one that runs over a paragraph mark is text, and so is one whose instruction is longer than
+    `_INSTRUCTION_MAX`, whose address has a space in its host, or that shows nothing to read."""
     if stack is None:
         stack = []
+    if "\x13" not in text and not stack and looks is None:
+        return _whole(_without_marks("".join(text)))
+    if _SURROGATE.search("".join(text)):
+        # the two halves of a character are written alike: a mark between them would leave neither a character
+        looks = list(looks)
+        for place, char in enumerate(text):
+            if place and "\udc00" <= char <= "\udfff":
+                looks[place] = looks[place - 1]
     if "\x13" not in text and not stack:
-        return _whole(text.translate(_MARKS))
-    shown: list[str] = []
-    for char in text:
+        # no field: the stretches of one look, found without walking the characters one at a time
+        pieces, at = [], 0
+        for look, same in groupby(looks):
+            size = len(tuple(same))
+            pieces.append(_written(_without_marks("".join(text[at:at + size])), look))
+            at += size
+        return _whole("".join(pieces))
+    shown: list[str] = []  # stretches of text between their marks (`_written`), and the marks of links between them
+    run: list[str] = []
+    written = 0  # the look of the characters of `run`
+    instruction: list[str] | None = None  # of the field opened in this text outside any other, while it is read
+    link: tuple[int, str] | None = None  # the place in `shown` where its result begins, and its address
+    whole = True  # the instruction is all there, not cut at `_INSTRUCTION_MAX`
+
+    def cut() -> None:
+        if run:
+            shown.append(_written(_without_marks("".join(run)), written))
+            run.clear()
+
+    for place, char in enumerate(text):
         if char == "\x13":
+            if not stack:
+                instruction, link, whole = [], None, True
+            else:
+                instruction = None  # a field inside the instruction: the address is not what is written there
             stack.append(False)
         elif char == "\x14":
             if stack:
                 stack[-1] = True
+                if len(stack) == 1 and instruction is not None:
+                    # an instruction that was cut names half an address, or none
+                    url = _address(field_link("".join(instruction))) if whole and links else None
+                    if url is not None:
+                        cut()
+                        link = (len(shown), url)
+                instruction = None
         elif char == "\x15":
             if stack:
                 stack.pop()
+                if not stack and link is not None:
+                    cut()
+                    # The link holds the result without the white space and line breaks at its ends, and a result
+                    # with nothing to read (a picture, a mark) is no link: the mark of the link kept a paragraph of
+                    # nothing from being empty, and a line break inside it from being the end of the paragraph
+                    result = "".join(shown[link[0]:])
+                    core = result.strip()
+                    del shown[link[0]:]
+                    if any(unicodedata.category(one)[0] not in "CZ" for one in core):
+                        start = result.index(core)
+                        shown += [result[:start], LINK_OPEN, core, link_close(link[1]), result[start + len(core):]]
+                    else:
+                        shown.append(result)
+                if not stack:
+                    link = None
         elif not stack or all(stack):
-            shown.append(char)
-    return _whole("".join(shown).translate(_MARKS))
+            if looks is not None and looks[place] != written:
+                cut()
+                written = looks[place]
+            run.append(char)
+        elif instruction is not None:
+            if len(instruction) < _INSTRUCTION_MAX:
+                instruction.append(char)
+            else:
+                whole = False
+    cut()
+    return _whole("".join(shown))
 
 
-def _shown_paragraphs(parts: list[str]) -> list[str]:
+def _written(text: str, look: int) -> str:
+    """`text` between the temporary marks of its look, as the other formats set them (`_docx_runs`): the script inside,
+    then the strike-through, then bold and italic. Text that is hidden or deleted is not written, as DOCX leaves
+    out a run with w:vanish and a w:del (Pinned by: test_legacy_native.py::TestHiddenAndDeletedText)."""
+    if not look:
+        return text
+    if look & _GONE:
+        return ""
+    if look & (_SUPER | _SUB):
+        text = mark_script(text, SUPERSCRIPT if look & _SUPER else SUBSCRIPT)
+    if look & _STRUCK:
+        text = mark_strike(text)
+    return mark_emphasis(text, bool(look & _BOLD), bool(look & _ITALIC))
+
+
+def _address(url: str | None) -> str | None:
+    """The address of a link, or None for one whose host holds a space ('http:// www.nps.gov/volunteer' typed into the
+    field: written with the space encoded it leads nowhere)."""
+    if url is None:
+        return None
+    host = url.partition("://")[2].partition("/")[0] if "://" in url else url
+    return None if "%20" in host else url
+
+
+def _shown_paragraphs(parts: list[str], links: bool = True, looks: "_Looks | None" = None,
+                      offsets: list[int] | None = None) -> list[str]:
     """The shown text of each paragraph of a story, a field carried over its paragraph marks as in the main document."""
     fields: list[bool] = []
     shown, hidden = [], 0
+    at = 0  # the place of the paragraph in `offsets`: its characters and the mark that ends it
     for part in parts:
-        shown.append(_shown_text(part, fields).strip())
+        written = None
+        if looks is not None and offsets is not None and part and at + len(part) <= len(offsets):
+            # the runs of a character say how it differs from its paragraph's style: the style is read first
+            written = looks.of(offsets, at, at + len(part), looks.style_at(offsets[at + len(part) - 1]))
+        at += len(part) + 1
+        shown.append(_shown_text(part, fields, written, links).strip())
         hidden = hidden + 1 if fields and not all(fields) else 0
         if hidden > _INSTRUCTION_PARAGRAPHS:
             fields.clear()
@@ -460,44 +1297,98 @@ def _shown_paragraphs(parts: list[str]) -> list[str]:
     return shown
 
 
-def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | list[list[str]]]:
-    """The blocks of the document in order: a paragraph as (heading level, 0 for none, text), or a table as rows of cells.
+class _OpenTable:
+    """A table being read: its rows so far, the cells of the row being read and the parts of the cell being read."""
+
+    __slots__ = ("rows", "defined", "row", "cell", "nested")
+
+    def __init__(self) -> None:
+        self.nested = False
+        self.rows: list[list[str | tuple[str | DocTable, ...]]] = []
+        self.defined: list[RowCells | None] = []
+        self.row: list[str | tuple[str | DocTable, ...]] = []
+        self.cell: list[str | DocTable] = []
+
+    def end_cell(self, *, whole: bool = False) -> None:
+        """The parts read are a cell of the row: its text, or its paragraphs and tables when a table stands in it."""
+        parts, self.cell = self.cell, []
+        if all(isinstance(part, str) for part in parts):
+            self.row.append("\n".join(part for part in parts if part or whole))
+        else:
+            self.row.append(tuple(part for part in parts if part))
+            self.nested = True
+
+    def end_row(self, cells: RowCells | None = None) -> None:
+        self.rows.append(self.row)
+        self.defined.append(cells if cells is not None and len(cells.merges) == len(self.row) else None)
+        self.row = []
+
+    def ended(self) -> "DocTable | None":
+        """The table, once nothing more of it comes: what was read of a row without its mark is a row."""
+        if self.cell:
+            self.end_cell()
+        if self.row:
+            self.end_row()
+        return DocTable(self.rows, self.defined, self.nested) if self.rows else None
+
+
+def doc_blocks(paragraphs: list[Paragraph]) -> list[tuple[int, str] | DocTable]:
+    """The blocks of the document in order: a paragraph as (heading level, 0 for none, text), or a table.
     A cell holds the paragraphs up to its cell mark; a row ends at the mark of the row (TTP), whose own paragraph is no
-    cell."""
-    blocks: list[tuple[int, str] | list[list[str]]] = []
-    rows: list[list[str]] = []
-    row: list[str] = []
-    cell: list[str] = []
+    cell. A table inside a cell is read the same way from the paragraphs that say they are deeper (sprmPItap) — its
+    cells end at the paragraphs marked so (sprmPFInnerTableCell), its rows at those marked as their marks
+    (sprmPFInnerTtp) — and is a part of the cell it stands in
+    (Pinned by: test_legacy_native.py::TestTablesInCells)."""
+    blocks: list[tuple[int, str] | DocTable] = []
+    open_tables: list[_OpenTable] = []  # the table being read, and those inside a cell of the one before
+    parts_left = _INNER_TABLE_PARTS_MAX  # (`_INNER_TABLE_PARTS_MAX`)
+
+    def written(paragraph: Paragraph) -> str:
+        # the mark of a list item stands before its text; a paragraph of nothing has none
+        text = paragraph.text.strip()
+        return paragraph.mark + text if text and paragraph.mark else text
+
+    def end_tables(depth: int) -> None:
+        """End the tables deeper than `depth`: each is a part of the cell it stands in, the outermost a block."""
+        while len(open_tables) > depth:
+            table = open_tables.pop().ended()
+            if table is not None:
+                (open_tables[-1].cell if open_tables else blocks).append(table)
+
     for paragraph in paragraphs:
         if paragraph.in_table:
-            if paragraph.row_end:
-                if cell:
-                    row.append("\n".join(cell))
-                    cell = []
-                if row:
-                    rows.append(row)
-                row = []
-            elif paragraph.cell_end:
-                cell.append(paragraph.text.strip())
-                row.append("\n".join(part for part in cell if part))
-                cell = []
+            depth, inner = paragraph.depth, paragraph.inner
+            if depth > 1 and parts_left <= 0:
+                depth, inner = 1, 0  # (no more tables inside cells: a line of the cell of the outer table)
+            elif depth > _TABLE_DEPTH_MAX:
+                depth, inner = max(len(open_tables), 1), 0  # (too deep: a paragraph of the cell around it)
+            end_tables(depth)
+            while len(open_tables) < depth:
+                parts_left -= bool(open_tables)
+                open_tables.append(_OpenTable())
+            table = open_tables[-1]
+            if depth > 1:
+                # (what the mark of a row holds, which is nothing in a real document, is a cell of its own)
+                table.cell.append(written(paragraph)) if inner != INNER_ROW or paragraph.text.strip() else None
+                if inner:
+                    parts_left -= 1
+                    if table.cell:
+                        table.end_cell()
+                    if inner == INNER_ROW and table.row:
+                        table.end_row(paragraph.cells)
+            elif paragraph.row_end:
+                if table.cell:
+                    table.end_cell(whole=True)
+                if table.row:
+                    table.end_row(paragraph.cells)
             else:
-                cell.append(paragraph.text.strip())
+                table.cell.append(written(paragraph))
+                if paragraph.cell_end:
+                    table.end_cell()
             continue
-        if row or cell:
-            row.append("\n".join(part for part in cell if part)) if cell else None
-            rows.append(row)
-            row, cell = [], []
-        if rows:
-            blocks.append(rows)
-            rows = []
-        text = paragraph.text.strip()
+        end_tables(0)
+        text = written(paragraph)
         if text:
             blocks.append((min(paragraph.level, 6), text))
-    if cell:
-        row.append("\n".join(part for part in cell if part))
-    if row:
-        rows.append(row)
-    if rows:
-        blocks.append(rows)
+    end_tables(0)
     return blocks

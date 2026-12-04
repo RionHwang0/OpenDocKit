@@ -9,13 +9,11 @@ import math
 import re
 import statistics
 
-from pdfminer.pdfdevice import PDFDevice
-from pdfminer.pdfinterp import PDFPageInterpreter
-from pdfminer.utils import MATRIX_IDENTITY, apply_matrix_pt, mult_matrix
 import pypdfium2 as pdfium
 
 from opendockit.extractors._pdf_jpx import stops_the_renderer
 from opendockit.extractors._pdf_model import _MIN_FIGURE_POINTS, _PDFIUM_LOCK, _box_area, _encloses, _Page
+from opendockit.extractors._pdf_pdfminer import image_clips
 from opendockit.models import ConvertOptions, Extraction, ImageKind
 
 
@@ -63,7 +61,7 @@ def _open_pdfium(data: bytes) -> pdfium.PdfDocument:
 def _figure_boxes(page: object, view: tuple[float, float, float, float]) -> list[tuple[float, float, float, float, float]]:
     """Display areas of the images on the page (pt, clipped to the visible area and the clip region) and their native resolution
     scale. Icon-sized ones are discarded, and images drawn on top of each other at the same position count as one."""
-    clips = _image_clips(page) if page.images else []
+    clips = image_clips(page.layout) if page.images else []
     # pdfplumber moves x by the MediaBox's left edge and leaves y0/y1 in pdfminer's page coordinates, so the recorded boxes and
     # clips are moved the same way. Left in pdfminer's x, no clip matched its picture on a page whose MediaBox does not start at
     # x = 0 and the clipping was silently lost (Pinned by: test_audit_pdf_text.py::TestClipWithOffsetMediaBox).
@@ -113,94 +111,6 @@ def _source_width(image: dict) -> float:
 
 def _shifted(box: tuple[float, float, float, float], dx: float) -> tuple[float, float, float, float]:
     return (box[0] + dx, box[1], box[2] + dx, box[3])
-
-
-class _ClipRecorder(PDFDevice):
-    """pdfminer device that collects (picture box, the clip region at that moment) every time a picture is drawn (coordinates are
-    pdfminer's page coordinates).
-
-    The clip region is the rectangle enclosing the path points (including the control points of curves), so it is never smaller than
-    the real clip region — conservatively, only as much as can safely be cut is cut. The BBox of a Form XObject is a clip too. A clip
-    region of None means no clipping.
-    """
-
-    def __init__(self, rsrcmgr: object) -> None:
-        super().__init__(rsrcmgr)
-        self.clips: list[tuple[float, float, float, float] | None] = [None]  # current clip of each content stream being drawn
-        self.images: list[tuple[tuple[float, float, float, float], tuple[float, float, float, float] | None]] = []
-
-    def begin_figure(self, name: str, bbox: object, matrix: object) -> None:
-        if tuple(bbox) == (0, 0, 1, 1) and tuple(matrix) == MATRIX_IDENTITY:
-            self.clips.append(self.clips[-1])  # an image (pdfminer opens an image as a figure with a unit box too)
-        else:
-            x0, y0, x1, y1 = bbox
-            corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-            self.clips.append(_clip_intersection(self.clips[-1], _points_box(corners, mult_matrix(matrix, self.ctm))))
-
-    def end_figure(self, name: str) -> None:
-        if len(self.clips) > 1:
-            self.clips.pop()
-
-    def render_image(self, name: str, stream: object) -> None:
-        self.images.append((_points_box([(0, 0), (1, 0), (1, 1), (0, 1)], self.ctm), self.clips[-1]))
-
-
-class _ClipInterpreter(PDFPageInterpreter):
-    """pdfminer interpreter that tracks `W` / `W*` clipping along with the graphics state (q, Q) and reports it to `_ClipRecorder`.
-    For text drawing the device does nothing."""
-
-    def init_state(self, ctm: object) -> None:
-        super().init_state(ctm)
-        self.clip = self.device.clips[-1]
-
-    def get_current_state(self) -> tuple:
-        return (*super().get_current_state(), self.clip)
-
-    def set_current_state(self, state: tuple) -> None:
-        super().set_current_state(state[:3])
-        if len(state) > 3:
-            self.clip = self.device.clips[-1] = state[3]
-
-    def do_W(self) -> None:
-        self._clip_to_path()
-
-    def do_W_a(self) -> None:
-        self._clip_to_path()
-
-    def _clip_to_path(self) -> None:
-        points = [(segment[index], segment[index + 1]) for segment in self.curpath
-                  for index in range(1, len(segment) - 1, 2)]
-        if points:
-            self.clip = self.device.clips[-1] = _clip_intersection(self.clip, _points_box(points, self.ctm))
-
-
-def _points_box(points: list[tuple[float, float]], matrix: object) -> tuple[float, float, float, float]:
-    moved = [apply_matrix_pt(matrix, point) for point in points]
-    return (min(x for x, _ in moved), min(y for _, y in moved), max(x for x, _ in moved), max(y for _, y in moved))
-
-
-def _clip_intersection(clip: tuple[float, float, float, float] | None,
-                       box: tuple[float, float, float, float]) -> tuple[float, float, float, float]:
-    if clip is None:
-        return box
-    return (max(clip[0], box[0]), max(clip[1], box[1]), min(clip[2], box[2]), min(clip[3], box[3]))
-
-
-def _image_clips(page: object) -> list[tuple[tuple[float, float, float, float], tuple[float, float, float, float] | None]]:
-    """(picture box, clip region) for every picture on the page (pdfminer coordinates, drawing order). The content stream is
-    interpreted once more (only on pages with pictures). An empty list if it cannot be read — the unclipped boxes are used as is.
-
-    pdfminer and pdfplumber discard clip paths (`W n`), so in a PDF that places a photo large and clips it with a rectangle to draw
-    only the visible part (browser `object-fit: cover`, `overflow: hidden`) the picture box became the original placement box. The
-    neighbouring body text was cropped into the picture, and when the original covered the page it was filtered out as background
-    and the photo disappeared (Pinned by: test_pdf_images.py::TestClippedImages).
-    """
-    try:
-        recorder = _ClipRecorder(page.pdf.rsrcmgr)
-        _ClipInterpreter(page.pdf.rsrcmgr, recorder).process_page(page.page_obj)
-    except Exception:  # noqa: BLE001 — clipping is additional information. If interpretation fails, nothing is clipped, as before
-        return []
-    return recorder.images
 
 
 def _clip_of(image: dict, clips: list) -> tuple[float, float, float, float] | None:

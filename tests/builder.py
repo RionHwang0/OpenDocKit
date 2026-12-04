@@ -859,22 +859,65 @@ def hwpx_with_picture(section_body: str, *, header_extra: str = "") -> bytes:
     return zip_with(hwpx_bytes(section_body), edit=edit, add={"BinData/image1.png": png_bytes(seed=11)})
 
 
+def _doc_item_sprms(item: tuple[int | None, int | None] | None) -> bytes:
+    """sprmPIlvl and sprmPIlfo of a paragraph or a paragraph style that is an item of a list (`doc_bytes`)."""
+    import struct
+
+    if item is None:
+        return b""
+    ilfo, ilvl = item
+    return (struct.pack("<HB", 0x260A, ilvl) if ilvl is not None else b"") + (struct.pack("<Hh", 0x460B, ilfo) if ilfo is not None else b"")
+
+
 def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...] = (0, 1, 2),
               footnotes: tuple[str, ...] = (), word6: bool = False, utf16: bool = False, huge_rows: bool = False,
-              lid: int = 0x0409, encoding: str = "cp1252") -> bytes:
+              lid: int = 0x0409, encoding: str = "cp1252", looks: tuple[tuple[int, int, bytes], ...] = (),
+              style_looks: dict[int, tuple[int, int, bytes, int]] | None = None, footnote_istd: int | None = None,
+              boxes: tuple[tuple[str, int], ...] = (), items: dict[int, tuple[int | None, int | None]] | None = None,
+              list_definitions: tuple[tuple[tuple, ...], ...] = (), lists: tuple[tuple, ...] | None = None,
+              style_items: dict[int, tuple[int | None, int | None]] | None = None,
+              row_cells: dict[int, tuple] | None = None, fonts: tuple[str, ...] = (),
+              note_marks: dict[int, str] | None = None) -> bytes:
     """A Word 97-2003 document ([MS-DOC]) built in memory: each (text, istd, kind) is one paragraph of the main text in
     the style `istd` (the style of built-in identifier `styles[istd]`: 1 to 9 are the headings), ended by a paragraph
     mark, or for `kind` "cell" by a cell mark, or for "row" by the mark of a row (an empty paragraph with the TTP sprm).
+    A kind that ends in a digit is of a table inside a cell, as deep as the digit says ("in2", "cell2", "row2"): its
+    marks are paragraph marks with the sprms that say what they are.
     `\\x02` in a text is the reference of the next of `footnotes`. With `word6` a Word 6.0 / 95 file of the text only (in
     `encoding`, with the language `lid`); with `utf16` the text is one UTF-16 piece; with `huge_rows` the TTP sprm of each
-    row mark is in the Data stream, where sprmPHugePapx points, as Word writes the marks of wide tables."""
+    row mark is in the Data stream, where sprmPHugePapx points, as Word writes the marks of wide tables.
+    Each of `looks` is (first character, the one after the last, character sprms) of a run of the text, the notes after
+    the main text; `style_looks` gives the style `istd` its (kind: 1 paragraph, 2 character; the style it is based on,
+    0x0FFF for none; character sprms; built-in identifier); with `footnote_istd` the paragraphs of the notes have that
+    style; each of `boxes` is the (text, istd) of a text box of one paragraph, after the notes.
+    Lists: each of `list_definitions` is the levels of a definition (one level or nine), a level (number format nfc,
+    number text with %1 to %9, start[, flags of the LVLF[, the level it restarts after[, the sprms of its paragraph[, of its number]]]]); its lsid is its place from
+    1. Each of `lists` is an LFO, (lsid, ((level, start or None[, a level that replaces it]), ...)) — one for each
+    definition when None. `items` gives the paragraph at an index its (ilfo from 1, ilvl), None for a sprm not written,
+    and `style_items` the same to the paragraph style `istd`.
+    `row_cells` gives the row mark at a paragraph index its sprmTDefTable: (the edges of its cells, one more than the
+    cells[, how each cell is merged — the first two bytes of its TC80, fewer than the cells for a row that holds fewer
+    [, sprms written after it[, sprms of the page when the row is written in the Data stream (`huge_rows`)]]]).
+    `fonts` are the names of the font table (SttbfFfn), which a sprmCSymbol of `looks` names by its place.
+    `note_marks` gives the footnote at an index a mark of its own (`*`), typed in the text and before the note in
+    place of the automatic number."""
     import struct
 
     main = ""
     for text, _, kind in paragraphs:
         main += text + ("\x07" if kind in ("cell", "row") else "\r")
-    notes = "".join("\x02 " + note + "\r" for note in footnotes)
-    text = main + notes
+    note_marks = note_marks or {}
+    if note_marks:
+        first, *rest = main.split("\x02")
+        main, mark_at = first, []
+        for index, piece in enumerate(rest):
+            mark_at.append(len(main))
+            main += note_marks.get(index, "\x02") + piece
+    else:
+        mark_at = [index for index, char in enumerate(main) if char == "\x02"]
+    notes = "".join(note_marks.get(index, "\x02") + " " + note + "\r" for index, note in enumerate(footnotes))
+    boxed = "".join(box + "\r" for box, _ in boxes)
+    text = main + notes + boxed
     raw = text.encode("utf-16-le" if utf16 else encoding)
     text_at = 0x400
     if word6:
@@ -890,20 +933,63 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     data = bytearray()
     for paragraph_text, istd, kind in paragraphs:
         size = (len(paragraph_text.encode("utf-16-le")) + 2) if utf16 else len(paragraph_text) + 1
-        grpprl = b""
+        grpprl = _doc_item_sprms((items or {}).get(len(runs)))
+        deep = int(kind[-1]) if kind[-1].isdigit() else 0  # ("cell2": the end of a cell of a table inside a cell)
+        kind = kind.rstrip("0123456789")
         if kind in ("cell", "row", "in"):
             grpprl += struct.pack("<HB", 0x2416, 1)
+        if deep:
+            grpprl += struct.pack("<Hi", 0x6649, deep)
+            grpprl += struct.pack("<HB", 0x244B, 1) if kind in ("cell", "row") else b""
+        defined = on_page = b""
+        if kind == "row" and deep:
+            grpprl += struct.pack("<HB", 0x244C, 1)
+            if row_cells and len(runs) in row_cells:
+                edges, *more = row_cells[len(runs)]
+                content = bytes([len(edges) - 1]) + struct.pack(f"<{len(edges)}h", *edges)
+                content += b"".join(struct.pack("<H", merge) + bytes(18) for merge in (more[0] if more else ()))
+                grpprl += struct.pack("<HH", 0xD608, len(content) + 1) + content
+            if huge_rows:  # (what the mark says of itself in the Data stream, as the mark of a row of the outer table)
+                grpprl, huge = struct.pack("<HI", 0x6646, len(data)), grpprl
+                data += struct.pack("<H", len(huge)) + huge
+            kind = "inner row"
+        if kind == "row" and row_cells and len(runs) in row_cells:
+            edges, *more = row_cells[len(runs)]
+            content = bytes([len(edges) - 1]) + struct.pack(f"<{len(edges)}h", *edges)
+            content += b"".join(struct.pack("<H", merge) + bytes(18) for merge in (more[0] if more else (0,) * (len(edges) - 1)))
+            defined = struct.pack("<HH", 0xD608, len(content) + 1) + content + (more[1] if len(more) > 1 else b"")
+            on_page = more[2] if len(more) > 2 else b""
         if kind == "row" and huge_rows:
-            huge = struct.pack("<HB", 0x2416, 1) + struct.pack("<HB", 0x2417, 1)
-            grpprl = struct.pack("<HI", 0x6646, len(data))
+            huge = struct.pack("<HB", 0x2416, 1) + struct.pack("<HB", 0x2417, 1) + defined
+            grpprl = on_page + struct.pack("<HI", 0x6646, len(data))
             data += struct.pack("<H", len(huge)) + huge
         elif kind == "row":
-            grpprl += struct.pack("<HB", 0x2417, 1)
+            grpprl += struct.pack("<HB", 0x2417, 1) + defined
         runs.append((at, at + size, struct.pack("<H", istd) + grpprl))
         at += size
+    if footnote_istd is not None:
+        for index, note in enumerate(footnotes):
+            size = (len(note) + 2 + len(note_marks.get(index, "\x02"))) * (2 if utf16 else 1)
+            runs.append((at, at + size, struct.pack("<H", footnote_istd)))
+            at += size
+    elif boxes:
+        at += len(notes) * (2 if utf16 else 1)
+    for box, istd in boxes:
+        size = (len(box) + 1) * (2 if utf16 else 1)
+        runs.append((at, at + size, struct.pack("<H", istd)))
+        at += size
     pages, plc_fcs = [], []
-    for start in range(0, len(runs), 20):
-        chunk = runs[start:start + 20]
+    chunks: list[list] = []
+    room = 0
+    for run in runs:
+        # a page holds twenty runs at most, and fewer when their properties are long (the rows that define their cells)
+        record = 2 + len(run[2]) + len(run[2]) % 2 + 1
+        if not chunks or len(chunks[-1]) == 20 or room < record + 17:
+            chunks.append([])
+            room = 511 - 4
+        chunks[-1].append(run)
+        room -= record + 17
+    for chunk in chunks:
         page = bytearray(512)
         crun = len(chunk)
         struct.pack_into(f"<{crun + 1}I", page, 0, *[run[0] for run in chunk], chunk[-1][1])
@@ -919,6 +1005,29 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
         plc_fcs.append((chunk[0][0], chunk[-1][1], len(word) // 512 + len(pages)))
         pages.append(bytes(page))
     word += b"".join(pages)
+    # one FKP page of the character runs: the stretches between the runs given hold no properties
+    character_page = None
+    if looks:
+        width = 2 if utf16 else 1
+        edges = sorted({text_at, *(text_at + cp * width for first, last, _ in looks for cp in (first, last))})
+        sprms_at = {text_at + first * width: grpprl for first, _, grpprl in looks}
+        page = bytearray(512)
+        crun = len(edges) - 1
+        struct.pack_into(f"<{crun + 1}I", page, 0, *edges)
+        end = 511
+        for index, edge in enumerate(edges[:-1]):
+            grpprl = sprms_at.get(edge)
+            if grpprl is None:
+                continue
+            record = bytes([len(grpprl)]) + grpprl
+            end -= len(record)
+            end -= end % 2
+            assert end > (crun + 1) * 4 + crun
+            page[end:end + len(record)] = record
+            page[(crun + 1) * 4 + index] = end // 2
+        page[511] = crun
+        character_page = (edges[0], edges[-1], len(word) // 512)
+        word += bytes(page)
     # the table stream: the piece table, the styles, the bin table of the paragraph runs, the footnote PLCs
     table = bytearray()
     places: dict[int, tuple[int, int]] = {}
@@ -930,22 +1039,62 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     add(33, b"\x02" + struct.pack("<I", 12 + 4) + struct.pack("<II", 0, len(raw) // 2 if utf16 else len(text))
         + struct.pack("<HIH", 0, text_at if utf16 else (text_at * 2) | 0x40000000, 0))
     stsh = struct.pack("<H", 18) + struct.pack("<HH", len(styles), 10) + bytes(14)
-    for sti in styles:
+    for istd, sti in enumerate(styles):
         std = struct.pack("<H", sti) + bytes(8) + struct.pack("<H", 0) + b"\x00\x00"
+        if (style_looks and istd in style_looks) or (style_items and istd in style_items):
+            kind, based_on, grpprl, sti = (style_looks or {}).get(istd, (1, 0x0FFF, b"", sti))
+            upxs = [struct.pack("<H", istd) + _doc_item_sprms((style_items or {}).get(istd)), grpprl] if kind == 1 else [grpprl]
+            std = struct.pack("<HHHHH", sti, kind | based_on << 4, len(upxs), 0, 0) + struct.pack("<H", 0) + b"\x00\x00"
+            for upx in upxs:
+                std += bytes(len(std) % 2) + struct.pack("<H", len(upx)) + upx
         stsh += struct.pack("<H", len(std)) + std
     add(1, stsh)
+    if character_page is not None:
+        add(12, struct.pack("<III", character_page[0], character_page[1], character_page[2]))
+    if fonts:
+        named = [bytes(39) + (name + "\x00").encode("utf-16-le") for name in fonts]
+        add(15, struct.pack("<HH", len(fonts), 0) + b"".join(bytes([len(ffn)]) + ffn for ffn in named))
+    if list_definitions:
+        def level(nfc: int, written: str, start: int = 1, flags: int = 0, restart: int = 0, papx: bytes = b"",
+                  chpx: bytes = b"") -> bytes:
+            for place in range(9, 0, -1):
+                written = written.replace(f"%{place}", chr(place - 1))
+            return (struct.pack("<iBB", start, nfc, flags) + bytes(18) + bytes([len(chpx), len(papx), restart, 0])
+                    + papx + chpx + struct.pack("<H", len(written)) + written.encode("utf-16-le"))
+
+        plf = struct.pack("<H", len(list_definitions))
+        for lsid, levels in enumerate(list_definitions, 1):
+            plf += struct.pack("<ii", lsid, 0) + bytes(18) + bytes([len(levels) == 1, 0])
+        plf_size = len(plf)
+        plf += b"".join(level(*one) for levels in list_definitions for one in levels)
+        add(73, plf)
+        places[73] = (places[73][0], plf_size)  # the levels stand after what the length of the table counts
+        if lists is None:
+            lists = tuple((lsid, ()) for lsid in range(1, len(list_definitions) + 1))
+        lfo = struct.pack("<I", len(lists))
+        for lsid, replaced in lists:
+            lfo += struct.pack("<iII", lsid, 0, 0) + bytes([len(replaced), 0, 0, 0])
+        lfo_size = len(lfo)
+        for _, replaced in lists:
+            lfo += struct.pack("<I", 0xFFFFFFFF)
+            for ilvl, start, *whole in replaced:
+                lfo += struct.pack("<iI", start or 0, ilvl | (0x10 if start is not None else 0) | (0x20 if whole else 0))
+                lfo += level(*whole[0]) if whole else b""
+        add(74, lfo)
+        places[74] = (places[74][0], lfo_size)
     add(13, struct.pack(f"<{len(plc_fcs) + 1}I", *[fc for fc, _, _ in plc_fcs], plc_fcs[-1][1])
         + struct.pack(f"<{len(plc_fcs)}I", *[pn for _, _, pn in plc_fcs]))
     def units(value: str) -> int:
         return len(value.encode("utf-16-le")) // 2 if utf16 else len(value)
 
     if footnotes:
-        refs = [units(main[:index]) for index, char in enumerate(main) if char == "\x02"]
-        add(2, struct.pack(f"<{len(refs) + 1}I", *refs, units(main)) + struct.pack(f"<{len(refs)}H", *range(1, len(refs) + 1)))
+        refs = [units(main[:index]) for index in mark_at]
+        add(2, struct.pack(f"<{len(refs) + 1}I", *refs, units(main))
+            + struct.pack(f"<{len(refs)}H", *(0 if index in note_marks else index + 1 for index in range(len(refs)))))
         starts, at = [], 0
-        for note in footnotes:
+        for index, note in enumerate(footnotes):
             starts.append(at)
-            at += len(note) + 3
+            at += len(note) + 2 + len(note_marks.get(index, "\x02"))
         add(3, struct.pack(f"<{len(starts) + 2}I", *starts, at, at + 1))
     fib = bytearray(text_at)
     struct.pack_into("<HHHHHH", fib, 0, 0xA5EC, 0xC1, 0, 0x0409, 0, 0x0200)
@@ -956,6 +1105,7 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
     lw = at + 2
     main_units = len(main.encode("utf-16-le")) // 2 if utf16 else len(main)
     struct.pack_into("<ii", fib, lw + 12, main_units, len(notes))
+    struct.pack_into("<i", fib, lw + 36, len(boxed))
     at = lw + 88
     struct.pack_into("<H", fib, at, 93)
     blob = at + 2
@@ -971,7 +1121,10 @@ def doc_bytes(paragraphs: list[tuple[str, int, str]], *, styles: tuple[int, ...]
 def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]], *, outline: bool = False,
               listed: list[int] | None = None, edit_loop: bool = False, streams: bool = False, numbered: bool = False,
               hidden: frozenset[int] = frozenset(), edits: int = 1, references: int = 1,
-              objects: dict[int, tuple[bytes, str, bool]] | None = None):
+              objects: dict[int, tuple[bytes, str, bool]] | None = None,
+              tables: dict[int, list[tuple]] | None = None, table_flag: int = 1,
+              table_properties: bytes | None = None, table_first_text: str | None = None, notes_table: list[tuple] | None = None,
+              fonts: list[str] | None = None, styles: dict[str, list[tuple[int, int | None, int | None]] | bytes] | None = None):
     """A PowerPoint 97-2003 presentation ([MS-PPT]) built in memory: each (title, [(text type, text)], notes) is a slide
     whose text boxes hold its title (text type 0) and its texts, with a notes page holding `notes`. With `outline` the
     slide texts are kept in the document's list of slides and the text boxes refer to them (OutlineTextRefAtom). `listed`
@@ -981,8 +1134,30 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
     it). `numbered` adds to each slide and notes page a slide-number box (`*` beside a SlideNumberMCAtom); `hidden` names
     the slides (by index) hidden in the show; `edits` chains that many edits that all name the one persist directory;
     `references` gives each text box that many OutlineTextRefAtoms to its entry. `objects` puts on a slide (by index) an
-    embedded OLE object: (its compound file, its ProgID, whether its storage is compressed)."""
+    embedded OLE object: (its compound file, its ProgID, whether its storage is compressed). `tables` puts on a slide (by
+    index) a table as PowerPoint keeps one: a group of shapes whose first says it is a table (`table_flag`, bit 0 of
+    property 0x039F), then a shape for each (left, top, right, bottom, text) from the last cell to the first, with its
+    place in the group and its text box; a text None is a shape without a text box (a border line), a place None a shape
+    without one, an int text a reference to that entry of the list of slides, and a bytes entry is put in the group as
+    it is (a group inside it). `table_properties` replaces the record of the properties of the first shape (a damaged
+    one), `table_first_text` gives that shape a text box, and `notes_table` puts a table on each notes page. `fonts` are
+    the names of the document's fonts, by index; `styles` gives a text (by what it reads) the record of how it is written
+    (StyleTextPropAtom): one paragraph, then a run of characters for each (count, index of the font, index of the font
+    of its symbols), the mark of the end of the text counted in the last; bytes are the record as it is."""
     import struct
+
+    def style(text: str) -> bytes:
+        runs = (styles or {}).get(text)
+        if runs is None:
+            return b""
+        if isinstance(runs, bytes):
+            return record(0x0FA1, runs)
+        body = struct.pack("<IHI", len(text) + 1, 0, 0)
+        for count, font, symbol in runs:
+            body += struct.pack("<II", count, 0x10000 * (font is not None) | 0x800000 * (symbol is not None) | 0x20002)
+            body += struct.pack("<H", 2) + b"".join(struct.pack("<H", ref) for ref in (font, symbol) if ref is not None)
+            body += struct.pack("<H", 18)  # italic, and the size
+        return record(0x0FA1, body)
 
     def record(record_type: int, body: bytes, *, instance: int = 0, container: bool = False) -> bytes:
         return struct.pack("<HHI", (0xF if container else 0) | instance << 4, record_type, len(body)) + body
@@ -992,7 +1167,7 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
         if reference is not None:
             inner += record(0x0F9E, struct.pack("<I", reference)) * references
         elif text is not None:
-            inner += record(0x0FA0, text.encode("utf-16-le"))
+            inner += record(0x0FA0, text.encode("utf-16-le")) + style(text)
         return record(0xF00D, inner, container=True)
 
     number_box = record(0xF00D, record(0x0F9F, struct.pack("<I", 4)) + record(0x0FA0, "*".encode("utf-16-le"))
@@ -1012,13 +1187,31 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
         if objects and index in objects:  # a shape whose client data names the object (ExObjRefAtom)
             shape = record(0xF004, record(0xF011, record(0x0BC1, struct.pack("<I", 100 + index)), container=True),
                            container=True)
+        def table_group(cells: list[tuple]) -> bytes:
+            properties = (record(0xF122, struct.pack("<HI", 0x039F, table_flag), instance=1)
+                          if table_properties is None else table_properties)
+            group = record(0xF004, record(0xF009, struct.pack("<iiii", 0, 0, 5000, 3000)) + properties
+                           + (text_box(4, table_first_text) if table_first_text is not None else b""), container=True)
+            for cell in reversed(cells):
+                if isinstance(cell, bytes):
+                    group += cell
+                    continue
+                *place, text = cell
+                box = b"" if text is None else text_box(4, None, text) if isinstance(text, int) else text_box(4, text)
+                anchor = record(0xF00F, struct.pack("<iiii", *place)) if place[0] is not None else b""
+                group += record(0xF004, anchor + box, container=True)
+            return record(0xF003, group, container=True)
+
+        if tables and index in tables:
+            shape += table_group(tables[index])
         offsets[persist] = len(stream)
         stream += record(0x03EE, atom + info + boxes + shape + number_box, container=True)
         slide_ids.append((persist, all_texts))
         persist += 1
         if notes:
             offsets[persist] = len(stream)
-            stream += record(0x03F0, text_box(2, notes) + number_box, container=True)
+            stream += record(0x03F0, text_box(2, notes) + (table_group(notes_table) if notes_table else b"") + number_box,
+                             container=True)
             notes_ids.append((persist, notes_slide_id))
             persist += 1
     slide_list = b""
@@ -1028,9 +1221,13 @@ def ppt_bytes(slides: list[tuple[str | None, list[tuple[int, str]], str | None]]
         if outline:
             for kind, text in all_texts:
                 slide_list += record(0x0F9F, struct.pack("<I", kind))
-                slide_list += record(0x0FA0, text.encode("utf-16-le")) if text is not None else b""
+                slide_list += record(0x0FA0, text.encode("utf-16-le")) + style(text) if text is not None else b""
     notes_list = b"".join(record(0x03F3, struct.pack("<IIIII", persist_id, 0, 0, slide_id, 0)) for persist_id, slide_id in notes_ids)
     document = record(0x0FF0, slide_list, instance=0, container=True)
+    if fonts:  # the environment of the document holds the collection of its fonts
+        entities = b"".join(record(0x0FB7, name.encode("utf-16-le").ljust(64, b"\x00") + bytes(4), instance=index)
+                            for index, name in enumerate(fonts))
+        document = record(0x03F2, record(0x07D5, entities, container=True), container=True) + document
     embeds = b""
     stored: dict[bytes, int] = {}  # objects of the same bytes share one storage
     for index, (container_bytes, prog_id, compressed) in sorted((objects or {}).items()):

@@ -98,7 +98,7 @@ pip install "opendockit[open-webui]"  # + Open WebUI 文档加载器
 
 可选：如需连同图片和格式读取旧版 `.doc` 和 `.ppt` 文件，请安装 [LibreOffice](https://www.libreoffice.org/)
 （`brew install --cask libreoffice`、`apt install libreoffice`、`winget install TheDocumentFoundation.LibreOffice`）。
-其他所有格式、`.doc` 的文本、表格、标题和脚注，以及 `.ppt` 的文本、标题和演讲者备注，都由 OpenDocKit 自己读取。
+其他所有格式、`.doc` 的文本、表格、标题和脚注，以及 `.ppt` 的文本、标题、表格和演讲者备注，都由 OpenDocKit 自己读取。
 
 ## 快速开始
 

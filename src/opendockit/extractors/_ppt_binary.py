@@ -1,17 +1,20 @@
 """PowerPoint 97-2003 (.ppt) read in Python, for a machine without LibreOffice: the text of each slide in order, its
-title, and its speaker notes ([MS-PPT]). Pictures, tables (groups of shapes in this format), charts and formatting are
-not read: with LibreOffice installed the presentation goes through it as before (`legacy.extract_ppt`).
+title, its tables (groups of shapes in this format, `_Records._table`) and its speaker notes ([MS-PPT]). Pictures, charts
+and formatting are not read: with LibreOffice installed the presentation goes through it as before (`legacy.extract_ppt`).
 
 The slides are found as PowerPoint finds them: the last edit named by the Current User stream, the chain of edits
 before it and their persist directories, the document's list of slides, and each slide's container. Every offset is
 checked against the stream, each edit and each record is visited once, and records, slides and characters are bounded.
 """
 
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
+import re
 import struct
 import zlib
 
 from opendockit.extractors._mtef import is_equation, ole_equation_latex
+from opendockit.extractors._symbols import symbol_font_text
 
 
 # Record types
@@ -25,10 +28,30 @@ _TEXT_HEADER = 0x0F9F
 _TEXT_CHARS = 0x0FA0
 _TEXT_BYTES = 0x0FA8
 _OUTLINE_TEXT_REF = 0x0F9E
+# How a text is written (StyleTextPropAtom): runs of paragraphs, then runs of characters, each with a mask that says
+# which properties follow ([MS-PPT] 2.9.44, TextPFException and TextCFException)
+_STYLE_TEXT_PROP = 0x0FA1
+_FONT_ENTITY = 0x0FB7
+_FONTS_MAX = 2000
+_SYMBOL_FONTS_MAX = 4
+# The numbers of a symbol font as PowerPoint keeps them in a text: moved into the private use area
+_SYMBOL_CODES = re.compile("[\uf020-\uf0ff]")
 _USER_EDIT = 0x0FF5
 _PERSIST_DIRECTORY = 0x1772
 _CLIENT_TEXTBOX = 0xF00D
 _SLIDE_INFO = 0x03F9
+# A table is a group of shapes ([MS-ODRAW] OfficeArtSpgrContainer) whose own shape, the first, says so: bit 0 of its
+# `tableProperties` (property 0x039F), among the properties of the shape (OfficeArtFOPT, OfficeArtTertiaryFOPT). Each cell
+# is a shape of the group with its place in it (OfficeArtChildAnchor: left, top, right, bottom) and its text box.
+_SHAPE_GROUP = 0xF003
+_SHAPE = 0xF004
+_SHAPE_PROPERTIES = (0xF00B, 0xF122)
+_CHILD_ANCHOR = 0xF00F
+_TABLE_PROPERTIES = 0x039F
+_TABLE = -2
+# Cells of one table at most, and how far apart (in the units of the anchors, 576 to the inch) two edges may be and be one
+_CELLS_MAX = 20_000
+_EDGE_TOLERANCE = 3
 # The atoms of fields in a text box: slide number, date and time, generic date, header, footer, RTF date
 _FIELDS = frozenset((0x0FD8, 0x0FF7, 0x0FF8, 0x0FF9, 0x0FFA, 0x1015))
 _EX_OBJ_LIST = 0x0409
@@ -60,13 +83,20 @@ class PptFormatError(Exception):
 
 
 @dataclass(slots=True)
+class Table:
+    """A table of a slide: each cell as (row, column, rows it spans, columns it spans, text), from the top left."""
+
+    cells: list[tuple[int, int, int, int, str]] = field(default_factory=list)
+
+
+@dataclass(slots=True)
 class Slide:
     """One slide: its title (None when it has none), its other texts in order as (role, text) — the role "body" for a body
-    placeholder's paragraphs, "equation" for the LaTeX of an equation object, "text" for any other — and its speaker
-    notes."""
+    placeholder's paragraphs, "equation" for the LaTeX of an equation object, "table" for a `Table`, "text" for any other
+    — and its speaker notes."""
 
     title: str | None = None
-    texts: list[tuple[str, str]] = field(default_factory=list)
+    texts: list[tuple[str, "str | Table"]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     hidden: bool = False
 
@@ -93,7 +123,9 @@ def read_ppt(document: bytes, current_user: bytes) -> list[Slide]:
         if not texts:
             texts = outline  # the text kept in the list of slides, for a slide whose shapes hold none of their own
         for kind, text in texts:
-            if kind in _TITLE_TYPES and slide.title is None:
+            if isinstance(text, Table):
+                slide.texts.append(("table", text))
+            elif kind in _TITLE_TYPES and slide.title is None:
                 slide.title = " ".join(text.split())
             elif text.strip():
                 slide.texts.append(("equation" if kind == _EQUATION else "body" if kind in _BODY_TYPES else "text", text))
@@ -102,9 +134,24 @@ def read_ppt(document: bytes, current_user: bytes) -> list[Slide]:
             if notes is not None:
                 # every text box of the notes page: its body, or a text box of another kind (a deck that keeps its notes
                 # in a box of its own)
-                slide.notes = [text for _, text in reader.slide_texts(notes, [])[0] if text.strip()]
+                slide.notes = [text for _, text in reader.slide_texts(notes, [], tables=False)[0]
+                               if isinstance(text, str) and text.strip()]
         slides.append(slide)
     return slides
+
+
+def _edges(values: list[int]) -> list[int]:
+    """The distinct edges among `values` in order, two within `_EDGE_TOLERANCE` of each other being one."""
+    edges: list[int] = []
+    for value in sorted(values):
+        if not edges or value - edges[-1] > _EDGE_TOLERANCE:
+            edges.append(value)
+    return edges
+
+
+def _edge_at(edges: list[int], value: int) -> int:
+    """The number of the edge (`_edges`) that `value`, one of the values it was made from, is."""
+    return max(bisect_right(edges, value) - 1, 0)
 
 
 def _current_edit(current_user: bytes) -> int:
@@ -153,6 +200,75 @@ def _persist_directory(document: bytes, edit: int) -> dict[int, int]:
     return entries
 
 
+_PARAGRAPH_RUN = struct.Struct("<IHI")  # count of characters, level, mask
+_CHARACTER_RUN = struct.Struct("<II")  # count of characters, mask
+_PARAGRAPH_SIZES: dict[int, int] = {}  # mask → bytes of the properties it says follow, the tab stops apart
+_CHARACTER_SIZES: dict[int, tuple[int, int, int]] = {}  # mask → bytes of its properties, where the font is, the symbols' font
+
+
+def _paragraph_size(mask: int) -> int:
+    # bullet flags; bullet character, font, size; alignment, line spacing, space before and after, left margin, indent,
+    # default tab; font alignment, wrapping flags, text direction; the bullet colour
+    twos = bool(mask & 0xF) + sum(1 for bit in (0x80, 0x10, 0x40, 0x800, 0x1000, 0x2000, 0x4000, 0x100, 0x400, 0x8000,
+                                                 0x10000, 0x200000) if mask & bit) + bool(mask & 0xE0000)
+    return 2 * twos + 4 * bool(mask & 0x20)
+
+
+def _character_size(mask: int) -> tuple[int, int, int]:
+    at = 2 * bool(mask & 0xFFFF)  # bold, italic and the other flags
+    font = at if mask & 0x10000 else -1
+    at += 2 * bool(mask & 0x10000) + 2 * bool(mask & 0x200000) + 2 * bool(mask & 0x400000)  # the font, East Asian, ANSI
+    symbol = at if mask & 0x800000 else -1
+    at += 2 * bool(mask & 0x800000)
+    return at + 2 * bool(mask & 0x20000) + 4 * bool(mask & 0x40000) + 2 * bool(mask & 0x80000), font, symbol  # size, colour, position
+
+
+def _fonts_of_characters(document: bytes, start: int, end: int, length: int) -> list[tuple[int, int, int]] | None:
+    """(count of characters, index of their font, index of the font of plain characters) of each run of characters of
+    a StyleTextPropAtom over a text of `length` characters: the font named for symbols when there is one, else the
+    font, -1 for none; None for a record whose runs do not count the text and the mark of its end, paragraphs and
+    characters both."""
+    at = start
+    runs: list[tuple[int, int, int]] = []
+    try:
+        left = length + 1
+        while left > 0:
+            count, _, mask = _PARAGRAPH_RUN.unpack_from(document, at)
+            left -= count
+            size = _PARAGRAPH_SIZES.get(mask)
+            if size is None:
+                size = _PARAGRAPH_SIZES.setdefault(mask, _paragraph_size(mask)) if len(_PARAGRAPH_SIZES) < 4096 else _paragraph_size(mask)
+            at += 10 + size
+            if mask & 0x100000:  # tab stops, after everything but the last three
+                tail = 2 * (bool(mask & 0x10000) + bool(mask & 0xE0000) + bool(mask & 0x200000))
+                if at - tail + 2 > end:
+                    return None
+                at += 2 + 4 * int.from_bytes(document[at - tail:at - tail + 2], "little")
+            if at > end:
+                return None
+        if left:
+            return None
+        left = length + 1
+        while left > 0:
+            count, mask = _CHARACTER_RUN.unpack_from(document, at)
+            left -= count
+            sizes = _CHARACTER_SIZES.get(mask)
+            if sizes is None:
+                sizes = _CHARACTER_SIZES.setdefault(mask, _character_size(mask)) if len(_CHARACTER_SIZES) < 4096 else _character_size(mask)
+            size, font_at, symbol_at = sizes
+            at += 8
+            if at + size > end:
+                return None
+            plain = document[at + font_at] | document[at + font_at + 1] << 8 if font_at >= 0 else -1
+            font = document[at + symbol_at] | document[at + symbol_at + 1] << 8 if symbol_at >= 0 else plain
+            at += size
+            if count:  # a run of no characters says nothing: three million of them took 230 MB
+                runs.append((count, font, plain))
+    except struct.error:
+        return None
+    return runs if not left else None
+
+
 def _header(document: bytes, at: int) -> tuple[int, int, int, int] | None:
     """(version, instance, type, length) of the record header at `at`, or None when it does not fit."""
     if at < 0 or at + 8 > len(document):
@@ -181,6 +297,9 @@ class _Records:
         self._decoded = 0
         self.equations: dict[int, str] = {}  # object id → LaTeX of the equation objects (`equation_objects`)
         self._inflate_left = _INFLATED_MAX  # bytes the storages of the whole presentation may decompress to
+        # index → name of the document's fonts, found on the way to the list of slides (`slide_list`), which they precede
+        self._fonts: dict[int, str] = {}
+        self._symbol: list[bytes] | None = None
 
     def _children(self, start: int, end: int, depth: int = 0):
         """(version, instance, type, body start, body end) of every record under the body from `start` to `end`, depth
@@ -201,9 +320,13 @@ class _Records:
         """(persist id, texts kept in the list) of each slide of the document's list of slides (instance 0)."""
         slides: list[tuple[int, list[tuple[int, str]]]] = []
         for version, instance, record_type, body, end in self._children(root[1], root[2]):
-            if record_type == _SLIDE_LIST and instance == 0:
+            if record_type == _FONT_ENTITY and end - body >= 64 and len(self._fonts) < _FONTS_MAX:
+                name = self._document[body:body + 64].decode("utf-16-le", "replace").split("\x00")[0]
+                self._fonts.setdefault(instance, name)
+            elif record_type == _SLIDE_LIST and instance == 0:
                 # one entry per TextHeaderAtom, empty when no text follows it (an empty placeholder): an OutlineTextRefAtom
                 # counts the headers, so a placeholder without text moved every later reference by one
+                styled = 0  # the count of slides when the last text was read, while no record of how it is written was
                 for _, _, inner, start, stop in self._children(body, end):
                     if inner == _SLIDE_PERSIST and stop - start >= 4:
                         if len(slides) >= _SLIDES_MAX:
@@ -213,6 +336,10 @@ class _Records:
                         slides[-1][1].append((struct.unpack_from("<I", self._document, start)[0], ""))
                     elif inner in (_TEXT_CHARS, _TEXT_BYTES) and slides and slides[-1][1] and not slides[-1][1][-1][1]:
                         slides[-1][1][-1] = (slides[-1][1][-1][0], self._text(inner, start, stop))
+                        styled = len(slides)
+                    elif inner == _STYLE_TEXT_PROP and styled == len(slides):
+                        styled = 0  # the first after a text is its own
+                        slides[-1][1][-1] = (slides[-1][1][-1][0], self._with_symbols(slides[-1][1][-1][1], start, stop))
                 break
         return slides
 
@@ -229,15 +356,26 @@ class _Records:
                 break
         return found
 
-    def slide_texts(self, container: tuple[int, int, int], outline: list[tuple[int, str]]) -> tuple[list[tuple[int, str]], int | None]:
+    def slide_texts(self, container: tuple[int, int, int], outline: list[tuple[int, str]], *,
+                    tables: bool = True) -> tuple[list[tuple[int, "str | Table"]], int | None]:
         """(text type, text) of the text boxes of a slide or notes container in their order, and the persist id of its
-        notes. A text box that refers to the list of slides (OutlineTextRefAtom) takes that text."""
-        texts: list[tuple[int, str]] = []
+        notes. A text box that refers to the list of slides (OutlineTextRefAtom) takes that text. A group of shapes that
+        is a table is one entry, (`_TABLE`, its `Table`), in place of the text boxes of its cells; without `tables` (a notes page,
+        whose text is written as lines) its cells are text boxes like any other."""
+        texts: list[tuple[int, str | Table]] = []
         notes_id = None
         used: set[int] = set()
         self.hidden = False
+        read_to = 0  # the end of the table read last: the records inside it are its cells
         for _, _, record_type, body, end in self._children(container[1], container[2]):
-            if record_type == _SLIDE_INFO and end - body >= 12:
+            if body < read_to:
+                continue
+            if record_type == _SHAPE_GROUP:
+                table = self._table(body, end, outline, used) if tables else None
+                if table is not None:
+                    texts.append((_TABLE, table))
+                    read_to = end
+            elif record_type == _SLIDE_INFO and end - body >= 12:
                 # SSSlideInfoAtom: bit 0x4 of its flags hides the slide in the show
                 self.hidden = bool(struct.unpack_from("<H", self._document, body + 10)[0] & 0x04)
             elif record_type == _SLIDE_ATOM and end - body >= 20:
@@ -248,27 +386,109 @@ class _Records:
                 if latex and self._emit(len(latex)):
                     texts.append((_EQUATION, f"${latex}$"))
             elif record_type == _CLIENT_TEXTBOX:
-                kind = 4
-                box: list[tuple[int, str]] = []
-                fields = False
-                for _, _, inner, start, stop in self._children(body, end):
-                    if inner == _TEXT_HEADER and stop - start >= 4:
-                        kind = struct.unpack_from("<I", self._document, start)[0]
-                    elif inner in (_TEXT_CHARS, _TEXT_BYTES):
-                        box.append((kind, self._text(inner, start, stop)))
-                    elif inner == _OUTLINE_TEXT_REF and stop - start >= 4:
-                        index = struct.unpack_from("<I", self._document, start)[0]
-                        # each entry of the list once: a thousand boxes naming one long text wrote it a thousand times
-                        if index < len(outline) and index not in used and self._emit(len(outline[index][1])):
-                            used.add(index)
-                            box.append(outline[index])
-                    elif inner in _FIELDS:
-                        fields = True
-                # a box holding only fields (a slide number, a date: the character `*` beside the field's atom) is page
-                # furniture, as in PPTX (`pptx._holds_only_fields`)
-                if not (fields and all(not text.replace("*", "").strip() for _, text in box)):
-                    texts.extend(box)
+                texts.extend(self._text_box(body, end, outline, used))
         return texts, notes_id
+
+    def _text_box(self, body: int, end: int, outline: list[tuple[int, str]], used: set[int]) -> list[tuple[int, str]]:
+        """(text type, text) of the texts of one text box; none for a box of page furniture."""
+        kind = 4
+        box: list[tuple[int, str]] = []
+        fields = False
+        styled = False  # whether the last entry is a text of the box still without the record of how it is written
+        for _, _, inner, start, stop in self._children(body, end):
+            if inner == _TEXT_HEADER and stop - start >= 4:
+                kind = struct.unpack_from("<I", self._document, start)[0]
+                styled = False
+            elif inner in (_TEXT_CHARS, _TEXT_BYTES):
+                box.append((kind, self._text(inner, start, stop)))
+                styled = True
+            elif inner == _STYLE_TEXT_PROP and styled:
+                styled = False
+                box[-1] = (box[-1][0], self._with_symbols(box[-1][1], start, stop))
+            elif inner == _OUTLINE_TEXT_REF and stop - start >= 4:
+                index = struct.unpack_from("<I", self._document, start)[0]
+                # each entry of the list once: a thousand boxes naming one long text wrote it a thousand times
+                if index < len(outline) and index not in used and self._emit(len(outline[index][1])):
+                    used.add(index)
+                    box.append(outline[index])
+                styled = False
+            elif inner in _FIELDS:
+                fields = True
+        # a box holding only fields (a slide number, a date: the character `*` beside the field's atom) is page
+        # furniture, as in PPTX (`pptx._holds_only_fields`)
+        if fields and all(not text.replace("*", "").strip() for _, text in box):
+            return []
+        return box
+
+    def _shapes(self, start: int, end: int):
+        """(type, body start, body end) of the records right under a container, within the budget of records."""
+        at = start
+        while at + 8 <= end and self._walked < _RECORDS_MAX:
+            self._walked += 1
+            _, _, record_type, length = _header(self._document, at)
+            body, after = at + 8, at + 8 + length
+            if after > end:
+                break
+            yield record_type, body, after
+            at = after
+
+    def _is_table(self, body: int, end: int) -> bool:
+        """Whether the shape from `body` to `end`, the first of a group, says the group is a table."""
+        at = body
+        while at + 8 <= end:
+            _, count, record_type, length = _header(self._document, at)
+            after = at + 8 + length
+            if after > end:
+                break
+            if record_type in _SHAPE_PROPERTIES:
+                for place in range(min(count, length // 6)):
+                    name, value = struct.unpack_from("<HI", self._document, at + 8 + 6 * place)
+                    if name & 0x3FFF == _TABLE_PROPERTIES:
+                        return bool(value & 1)
+            at = after
+        return False
+
+    def _table(self, body: int, end: int, outline: list[tuple[int, str]], used: set[int]) -> Table | None:
+        """The table a group of shapes is, or None when it is none: the shapes of the group with a place in it and a text
+        box are its cells, set on the rows and columns their edges make.
+
+        PowerPoint keeps the cells from the last to the first, and nothing but its place says which row and column a
+        cell is in or how many it spans; read as text boxes in their order, a table was a list of its cells backwards.
+
+        Deliberate: the group is a table only when every text box in it is the one text box of a cell with a place, and
+        the cells are `_CELLS_MAX` at most. Otherwise it is read as before, its text boxes in their order: a text box
+        in a group inside the group, in a shape without a place or with an empty one, or in the first shape would be in
+        no cell, and its text was lost. Nothing is taken from the list of slides before that is known."""
+        shapes = [(start, stop) for record_type, start, stop in self._shapes(body, end) if record_type == _SHAPE]
+        if len(shapes) < 2 or len(shapes) - 1 > _CELLS_MAX or not self._is_table(*shapes[0]):
+            return None
+        cells: list[tuple[int, int, int, int, int, int]] = []
+        for start, stop in shapes[1:]:
+            anchor, box, boxes = None, None, 0
+            for record_type, first, last in self._shapes(start, stop):
+                if record_type == _CHILD_ANCHOR and last - first >= 16:
+                    anchor = struct.unpack_from("<iiii", self._document, first)
+                elif record_type == _CLIENT_TEXTBOX:
+                    box, boxes = (first, last), boxes + 1
+            if box is None:
+                continue  # a border line
+            if boxes > 1 or anchor is None or anchor[0] >= anchor[2] or anchor[1] >= anchor[3]:
+                return None
+            cells.append((*anchor, *box))
+        inside = sum(record_type == _CLIENT_TEXTBOX for _, _, record_type, _, _ in self._children(body, end))
+        if not cells or inside != len(cells):
+            return None
+        placed = [(left, top, right, bottom, "\n".join(piece for _, piece in self._text_box(first, last, outline, used)))
+                  for left, top, right, bottom, first, last in cells]
+        columns = _edges([left for left, _, _, _, _ in placed])
+        rows = _edges([top for _, top, _, _, _ in placed])
+        table = Table()
+        for left, top, right, bottom, text in sorted(placed, key=lambda cell: (cell[1], cell[0])):
+            row, column = _edge_at(rows, top), _edge_at(columns, left)
+            # it spans the rows and the columns that start before it ends
+            table.cells.append((row, column, max(bisect_left(rows, bottom - _EDGE_TOLERANCE) - row, 1),
+                                max(bisect_left(columns, right - _EDGE_TOLERANCE) - column, 1), text))
+        return table
 
     def _emit(self, count: int) -> bool:
         """Charge `count` characters taken again from the list of slides against the bound on text."""
@@ -322,6 +542,32 @@ class _Records:
             return None
         self._inflate_left -= len(container)
         return container
+
+    def _with_symbols(self, text: str, start: int, end: int) -> str:
+        """The text with the characters of a symbol font (kept as U+F020 to U+F0FF) as the characters they show, by the
+        font the record of how the text is written (`start` to `end`) names for them (`_symbols.symbol_font_text`, as
+        in PPTX). They were left out: 42 of 207 presentations lost a Greek letter, an arrow or a sign that way.
+        Pinned by: test_legacy_native_ppt.py::TestSymbolFonts"""
+        if self._symbol is None:
+            # the indexes of Symbol as the two bytes a run names it by: its plain letters are symbols too
+            # (a few at most: two thousand fonts of that name made each record be searched two thousand times)
+            self._symbol = [index.to_bytes(2, "little") for index, name in self._fonts.items()
+                            if name.strip().lower() == "symbol" and index < 0x10000][:_SYMBOL_FONTS_MAX]
+        # most texts hold no symbol and name no Symbol: they are not read further
+        if _SYMBOL_CODES.search(text) is None and not any(self._document.find(index, start, end) >= 0 for index in self._symbol):
+            return text
+        runs = _fonts_of_characters(self._document, start, end, len(text))
+        if runs is None:
+            return text
+        pieces, at = [], 0
+        for count, font, plain in runs:
+            piece = text[at:at + count]
+            at += count
+            name = self._fonts.get(plain)
+            if (font in self._fonts and _SYMBOL_CODES.search(piece)) or (name and name.strip().lower() == "symbol"):
+                piece = symbol_font_text(self._fonts.get(font), piece, ascii_font=name, latin_font=name)
+            pieces.append(piece)
+        return "".join(pieces)
 
     def _text(self, record_type: int, start: int, end: int) -> str:
         raw = self._document[start:min(end, start + max(0, _CHARS_MAX - self._decoded))]
