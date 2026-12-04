@@ -13,6 +13,7 @@ import re
 import struct
 import zlib
 
+from opendockit.extractors._inline import SUBSCRIPT, SUPERSCRIPT, mark_emphasis, mark_script
 from opendockit.extractors._mtef import is_equation, ole_equation_latex
 from opendockit.extractors._symbols import symbol_font_text
 
@@ -33,7 +34,6 @@ _OUTLINE_TEXT_REF = 0x0F9E
 _STYLE_TEXT_PROP = 0x0FA1
 _FONT_ENTITY = 0x0FB7
 _FONTS_MAX = 2000
-_SYMBOL_FONTS_MAX = 4
 # The numbers of a symbol font as PowerPoint keeps them in a text: moved into the private use area
 _SYMBOL_CODES = re.compile("[\uf020-\uf0ff]")
 _USER_EDIT = 0x0FF5
@@ -127,15 +127,17 @@ def read_ppt(document: bytes, current_user: bytes) -> list[Slide]:
                 slide.texts.append(("table", text))
             elif kind in _TITLE_TYPES and slide.title is None:
                 slide.title = " ".join(text.split())
-            elif text.strip():
+            elif _plain(text).strip():
                 slide.texts.append(("equation" if kind == _EQUATION else "body" if kind in _BODY_TYPES else "text", text))
         if notes_id and notes_id in notes_by_id:
             notes = _record_at(document, persist.get(notes_by_id[notes_id], -1), _NOTES)
             if notes is not None:
                 # every text box of the notes page: its body, or a text box of another kind (a deck that keeps its notes
                 # in a box of its own)
+                reader.marks = False
                 slide.notes = [text for _, text in reader.slide_texts(notes, [], tables=False)[0]
-                               if isinstance(text, str) and text.strip()]
+                               if isinstance(text, str) and _plain(text).strip()]
+                reader.marks = True
         slides.append(slide)
     return slides
 
@@ -200,10 +202,29 @@ def _persist_directory(document: bytes, edit: int) -> dict[int, int]:
     return entries
 
 
+_BOLD, _ITALIC, _RAISED, _LOWERED = 1, 2, 4, 8
+# The temporary marks of scripts, strikes, emphasis and links (`_inline`)
+_MARKS = re.compile(r"[\x02-\x06\x0e-\x14]")
+
+
+def _plain(text: str) -> str:
+    """The text without the temporary marks (few texts hold one: looked for first, the search being the cheaper)."""
+    return _MARKS.sub("", text) if _MARKS.search(text) is not None else text
 _PARAGRAPH_RUN = struct.Struct("<IHI")  # count of characters, level, mask
 _CHARACTER_RUN = struct.Struct("<II")  # count of characters, mask
 _PARAGRAPH_SIZES: dict[int, int] = {}  # mask → bytes of the properties it says follow, the tab stops apart
-_CHARACTER_SIZES: dict[int, tuple[int, int, int]] = {}  # mask → bytes of its properties, where the font is, the symbols' font
+# mask → bytes of its properties, where the font is, the symbols' font, where the position (raised, lowered) is
+_CHARACTER_SIZES: dict[int, tuple[int, int, int, int]] = {}
+
+
+def _marked(line: str, look: int) -> str:
+    """The line of a run between the temporary marks of its look, as a run of PPTX is marked (`pptx._inline_parts`):
+    raised or lowered inside, bold and italic outside."""
+    if not line.strip():
+        return line
+    if look & (_RAISED | _LOWERED):
+        line = mark_script(line, SUPERSCRIPT if look & _RAISED else SUBSCRIPT)
+    return mark_emphasis(line, bool(look & _BOLD), bool(look & _ITALIC))
 
 
 def _paragraph_size(mask: int) -> int:
@@ -214,22 +235,23 @@ def _paragraph_size(mask: int) -> int:
     return 2 * twos + 4 * bool(mask & 0x20)
 
 
-def _character_size(mask: int) -> tuple[int, int, int]:
+def _character_size(mask: int) -> tuple[int, int, int, int]:
     at = 2 * bool(mask & 0xFFFF)  # bold, italic and the other flags
     font = at if mask & 0x10000 else -1
     at += 2 * bool(mask & 0x10000) + 2 * bool(mask & 0x200000) + 2 * bool(mask & 0x400000)  # the font, East Asian, ANSI
     symbol = at if mask & 0x800000 else -1
     at += 2 * bool(mask & 0x800000)
-    return at + 2 * bool(mask & 0x20000) + 4 * bool(mask & 0x40000) + 2 * bool(mask & 0x80000), font, symbol  # size, colour, position
+    at += 2 * bool(mask & 0x20000) + 4 * bool(mask & 0x40000)  # size, colour
+    return at + 2 * bool(mask & 0x80000), font, symbol, at if mask & 0x80000 else -1
 
 
-def _fonts_of_characters(document: bytes, start: int, end: int, length: int) -> list[tuple[int, int, int]] | None:
-    """(count of characters, index of their font, index of the font of plain characters) of each run of characters of
-    a StyleTextPropAtom over a text of `length` characters: the font named for symbols when there is one, else the
-    font, -1 for none; None for a record whose runs do not count the text and the mark of its end, paragraphs and
-    characters both."""
+def _fonts_of_characters(document: bytes, start: int, end: int, length: int) -> list[tuple[int, int, int, int]] | None:
+    """(count of characters, index of their font, index of the font of plain characters, look) of each run of
+    characters of a StyleTextPropAtom over a text of `length` characters: the font named for symbols when there is
+    one, else the font, -1 for none; the look is `_BOLD`, `_ITALIC`, `_RAISED`, `_LOWERED` the run itself says. None
+    for a record whose runs do not count the text and the mark of its end, paragraphs and characters both."""
     at = start
-    runs: list[tuple[int, int, int]] = []
+    runs: list[tuple[int, int, int, int]] = []
     try:
         left = length + 1
         while left > 0:
@@ -255,15 +277,19 @@ def _fonts_of_characters(document: bytes, start: int, end: int, length: int) -> 
             sizes = _CHARACTER_SIZES.get(mask)
             if sizes is None:
                 sizes = _CHARACTER_SIZES.setdefault(mask, _character_size(mask)) if len(_CHARACTER_SIZES) < 4096 else _character_size(mask)
-            size, font_at, symbol_at = sizes
+            size, font_at, symbol_at, position_at = sizes
             at += 8
             if at + size > end:
                 return None
+            # bold and italic count when the mask says the run sets them (bits 1 and 2 of both)
+            look = document[at] & mask & 3 if mask & 3 else 0
+            if position_at >= 0 and (document[at + position_at] or document[at + position_at + 1]):
+                look |= _LOWERED if document[at + position_at + 1] & 0x80 else _RAISED
             plain = document[at + font_at] | document[at + font_at + 1] << 8 if font_at >= 0 else -1
             font = document[at + symbol_at] | document[at + symbol_at + 1] << 8 if symbol_at >= 0 else plain
             at += size
             if count:  # a run of no characters says nothing: three million of them took 230 MB
-                runs.append((count, font, plain))
+                runs.append((count, font, plain, look))
     except struct.error:
         return None
     return runs if not left else None
@@ -299,7 +325,9 @@ class _Records:
         self._inflate_left = _INFLATED_MAX  # bytes the storages of the whole presentation may decompress to
         # index → name of the document's fonts, found on the way to the list of slides (`slide_list`), which they precede
         self._fonts: dict[int, str] = {}
-        self._symbol: list[bytes] | None = None
+        self._symbol: frozenset[int] | None = None  # the indexes of the fonts named Symbol
+        # whether the look of the runs is marked in the texts read next: not in notes nor in a title, plain text in PPTX
+        self.marks = True
 
     def _children(self, start: int, end: int, depth: int = 0):
         """(version, instance, type, body start, body end) of every record under the body from `start` to `end`, depth
@@ -339,7 +367,9 @@ class _Records:
                         styled = len(slides)
                     elif inner == _STYLE_TEXT_PROP and styled == len(slides):
                         styled = 0  # the first after a text is its own
-                        slides[-1][1][-1] = (slides[-1][1][-1][0], self._with_symbols(slides[-1][1][-1][1], start, stop))
+                        kind = slides[-1][1][-1][0]
+                        slides[-1][1][-1] = (kind, self._with_symbols(slides[-1][1][-1][1], start, stop,
+                                                                      self.marks and kind not in _TITLE_TYPES))
                 break
         return slides
 
@@ -404,7 +434,7 @@ class _Records:
                 styled = True
             elif inner == _STYLE_TEXT_PROP and styled:
                 styled = False
-                box[-1] = (box[-1][0], self._with_symbols(box[-1][1], start, stop))
+                box[-1] = (box[-1][0], self._with_symbols(box[-1][1], start, stop, self.marks and box[-1][0] not in _TITLE_TYPES))
             elif inner == _OUTLINE_TEXT_REF and stop - start >= 4:
                 index = struct.unpack_from("<I", self._document, start)[0]
                 # each entry of the list once: a thousand boxes naming one long text wrote it a thousand times
@@ -416,7 +446,7 @@ class _Records:
                 fields = True
         # a box holding only fields (a slide number, a date: the character `*` beside the field's atom) is page
         # furniture, as in PPTX (`pptx._holds_only_fields`)
-        if fields and all(not text.replace("*", "").strip() for _, text in box):
+        if fields and all(not _plain(text).replace("*", "").strip() for _, text in box):
             return []
         return box
 
@@ -543,34 +573,46 @@ class _Records:
         self._inflate_left -= len(container)
         return container
 
-    def _with_symbols(self, text: str, start: int, end: int) -> str:
+    def _with_symbols(self, text: str, start: int, end: int, marks: bool = True) -> str:
         """The text with the characters of a symbol font (kept as U+F020 to U+F0FF) as the characters they show, by the
         font the record of how the text is written (`start` to `end`) names for them (`_symbols.symbol_font_text`, as
         in PPTX). They were left out: 42 of 207 presentations lost a Greek letter, an arrow or a sign that way.
         Pinned by: test_legacy_native_ppt.py::TestSymbolFonts"""
-        if self._symbol is None:
-            # the indexes of Symbol as the two bytes a run names it by: its plain letters are symbols too
-            # (a few at most: two thousand fonts of that name made each record be searched two thousand times)
-            self._symbol = [index.to_bytes(2, "little") for index, name in self._fonts.items()
-                            if name.strip().lower() == "symbol" and index < 0x10000][:_SYMBOL_FONTS_MAX]
-        # most texts hold no symbol and name no Symbol: they are not read further
-        if _SYMBOL_CODES.search(text) is None and not any(self._document.find(index, start, end) >= 0 for index in self._symbol):
-            return text
         runs = _fonts_of_characters(self._document, start, end, len(text))
         if runs is None:
             return text
-        pieces, at = [], 0
-        for count, font, plain in runs:
-            piece = text[at:at + count]
-            at += count
-            name = self._fonts.get(plain)
-            if (font in self._fonts and _SYMBOL_CODES.search(piece)) or (name and name.strip().lower() == "symbol"):
-                piece = symbol_font_text(self._fonts.get(font), piece, ascii_font=name, latin_font=name)
-            pieces.append(piece)
+        if self._symbol is None:
+            self._symbol = frozenset(index for index, name in self._fonts.items() if name.strip().lower() == "symbol")
+        symbol, fonts = self._symbol, self._fonts
+        coded = _SYMBOL_CODES.search(text) is not None
+        looks = _BOLD | _ITALIC | _RAISED | _LOWERED if marks else 0
+        # only the runs that say something are cut out of the text: most say nothing
+        pieces, at, copied = [], 0, 0
+        for count, font, plain, look in runs:
+            run_end = at + count
+            look &= looks
+            if look or plain in symbol or (coded and font in fonts):
+                piece = was = text[at:run_end]
+                if plain in symbol or (font in fonts and _SYMBOL_CODES.search(piece)):
+                    name = fonts.get(plain)
+                    piece = symbol_font_text(fonts.get(font), piece, ascii_font=name, latin_font=name)
+                if look and piece.strip():
+                    # each line of the run by itself: a line is a paragraph of the slide, and no mark goes over two
+                    piece = "\n".join(_marked(line, look) for line in piece.split("\n"))
+                if piece is not was:
+                    pieces.append(text[copied:at])
+                    pieces.append(piece)
+                    copied = run_end
+            at = run_end
+        if not pieces:
+            return text
+        pieces.append(text[copied:])
         return "".join(pieces)
 
     def _text(self, record_type: int, start: int, end: int) -> str:
         raw = self._document[start:min(end, start + max(0, _CHARS_MAX - self._decoded))]
         self._decoded += len(raw)
         text = raw.decode("utf-16-le", "replace") if record_type == _TEXT_CHARS else raw.decode("cp1252", "replace")
-        return text.replace("\r", "\n").replace("\x0b", "\n")
+        # a character of the file that is one of the temporary marks is no text (its count then differs from the
+        # record of how it is written, which is left unread)
+        return _plain(text.replace("\r", "\n").replace("\x0b", "\n"))

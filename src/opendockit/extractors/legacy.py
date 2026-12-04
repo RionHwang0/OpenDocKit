@@ -153,8 +153,13 @@ NATIVE_WARNING = ("The Word 97-2003 document was read without LibreOffice: its t
 
 # The presentation was read without LibreOffice, by the reader in Python (`extract_ppt_natively`)
 NATIVE_PPT_WARNING = ("The PowerPoint 97-2003 presentation was read without LibreOffice: the text, titles, tables and "
-                      "speaker notes of its slides are kept; pictures, charts and formatting are not. Install LibreOffice to "
+                      "speaker notes of its slides are kept, with bold, italic, raised and lowered characters; pictures and charts "
+                      "are not. Install LibreOffice to "
                       "read the rest.")
+
+
+# A temporary mark of how characters are written, in a text of the reader in Python (`_inline`)
+_PPT_MARK = re.compile(r"[\x02-\x06\x0e-\x14]")
 
 
 class ConversionTimeout(Exception):
@@ -944,6 +949,15 @@ def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
     except (OSError, PptFormatError, struct.error, ValueError) as exc:
         raise UnsupportedFormatError(_NOT_INSTALLED.format(name="PowerPoint", extension="ppt", modern="PPTX")) from exc
     extraction = Extraction()
+
+    # The texts come with the temporary marks of their bold, italic, raised and lowered runs (`_ppt_binary._marked`),
+    # resolved as a paragraph of PPTX is (`pptx._paragraph_text`): a line bold throughout is left unmarked. A title
+    # and the notes come without marks, plain text as in PPTX
+    def written(line: str) -> str:
+        if _PPT_MARK.search(line) is None:  # most lines
+            return line.strip()
+        return resolve_inline(resolve_scripts(merge_emphasis_marks(line)), emphasis=options.keep_emphasis).strip()
+
     for index, slide in enumerate(slides, start=1):
         blocks = []
         for role, text in slide.texts:
@@ -953,13 +967,13 @@ def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
             if role == "table":
                 grid = TableGrid()
                 for row, column, rows, columns, cell in text.cells:
-                    grid.place_or_next(row, column, "\n".join(line.strip() for line in cell.split("\n") if line.strip()),
+                    grid.place_or_next(row, column, "\n".join(written(line) for line in cell.split("\n") if line.strip()),
                                        row_span=rows, col_span=columns)
                 blocks.append(grid.render())
                 if grid.omitted_rows():
                     extraction.warnings.append(omitted_rows_warning(grid.omitted_rows()))
                 continue
-            lines = [line.strip() for line in text.split("\n") if line.strip()]
+            lines = [written(line) for line in text.split("\n") if line.strip()]
             blocks.append("\n".join(f"- {escape_block_marks(line)}" for line in lines) if role == "body"
                           else "\n\n".join(escape_block_marks(line) for line in lines))
         notes = [line.strip() for text in slide.notes for line in text.split("\n") if line.strip()]

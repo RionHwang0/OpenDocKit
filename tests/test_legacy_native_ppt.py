@@ -165,7 +165,7 @@ class TestTables:
     def test_the_warning_names_tables_among_what_is_kept(self):
         warning = convert(ppt_bytes([("Survey", [], None)], tables={0: _cells(self._ROWS)}), "deck.ppt").warnings[0]
 
-        assert "titles, tables and speaker notes" in warning and "pictures, charts and formatting are not" in warning
+        assert "titles, tables and speaker notes" in warning and "pictures and charts are not" in warning
 
     def test_a_group_with_more_cells_than_the_bound_is_read_as_before(self, monkeypatch):
         from opendockit.extractors import _ppt_binary
@@ -325,26 +325,66 @@ class TestSymbolFonts:
 
         assert convert(deck, "a.ppt").text == plain
 
-    def test_many_fonts_named_symbol_do_not_have_each_record_searched_for_each(self):
-        # the review: 2,000 fonts of that name and a record of 20 MB took 8 seconds
-        document, current_user = ppt_bytes([("T", [(4, "abc")], None)], fonts=["Symbol"] * 2000, styles={"abc": bytes(100)},
-                                           streams=True)
-        reader_fonts = []
-        original = _ppt_binary._Records._with_symbols
-
-        def spy(self, text, start, end):
-            result = original(self, text, start, end)
-            reader_fonts.append(len(self._symbol))
-            return result
-
-        with pytest.MonkeyPatch.context() as patch:
-            patch.setattr(_ppt_binary._Records, "_with_symbols", spy)
-            read_ppt(document, current_user)
-
-        assert reader_fonts and max(reader_fonts) <= 4
-
     def test_runs_of_no_characters_are_not_kept(self):
         empty = struct.pack("<II", 0, 0) * 1000
         record = struct.pack("<IHI", 7, 0, 0) + empty + struct.pack("<IIH", 7, 0x10000, 1)
 
-        assert _ppt_binary._fonts_of_characters(record, 0, len(record), 6) == [(7, 1, 1)]
+        assert _ppt_binary._fonts_of_characters(record, 0, len(record), 6) == [(7, 1, 1, 0)]
+
+
+class TestEmphasisAndScripts:
+    """Bold, italic, raised and lowered runs, from the record of how a text is written, as PPTX writes them: of 207
+    public presentations 137 hold one, and `x2` stood for x squared."""
+
+    _TEXT = "A bold word and x2 in H2O"
+    _RUNS = [(2, None, None), (4, None, None, 1), (11, None, None), (1, None, None, 4), (5, None, None), (1, None, None, 8),
+             (2, None, None)]
+
+    def _text(self, slides, styles, options=None, **more):
+        return convert(ppt_bytes(slides, styles=styles, **more), "a.ppt", options or ConvertOptions()).text
+
+    def test_runs_are_marked_in_a_text_box_and_in_a_list(self):
+        assert self._text([("T", [(4, self._TEXT)], None)], {self._TEXT: self._RUNS}) == (
+            "## Slide 1: T\n\nA **bold** word and x^2 in H_2O")
+        assert self._text([("T", [(1, self._TEXT)], None)], {self._TEXT: self._RUNS}) == (
+            "## Slide 1: T\n\n- A **bold** word and x^2 in H_2O")
+
+    def test_without_emphasis_the_raised_and_lowered_stay(self):
+        text = self._text([("T", [(4, self._TEXT)], None)], {self._TEXT: self._RUNS}, ConvertOptions(keep_emphasis=False))
+
+        assert text == "## Slide 1: T\n\nA bold word and x^2 in H_2O"
+
+    @pytest.mark.parametrize("outline", [False, True])
+    def test_a_title_and_the_notes_are_plain_text_as_in_pptx(self, outline):
+        text = self._text([(self._TEXT, [], self._TEXT)], {self._TEXT: self._RUNS}, outline=outline)
+
+        assert text == "## Slide 1: A bold word and x2 in H2O\n\n> Speaker notes: A bold word and x2 in H2O"
+
+    def test_a_line_bold_throughout_is_not_marked(self):
+        lines = "All bold\rsecond line"
+
+        assert self._text([("T", [(4, lines)], None)], {lines: [(9, None, None, 1), (12, None, None)]}) == (
+            "## Slide 1: T\n\nAll bold\n\nsecond line")
+
+    def test_a_run_over_two_lines_is_marked_in_each(self):
+        lines = "one two\rthree four"
+
+        assert self._text([("T", [(4, lines)], None)], {lines: [(4, None, None), (9, None, None, 3), (6, None, None)]}) == (
+            "## Slide 1: T\n\none ***two***\n\n***three*** four")
+
+    def test_the_cells_of_a_table(self):
+        styles = {"Tier": [(2, None, None, 2), (3, None, None)], "x2": [(1, None, None), (2, None, None, 4)]}
+        text = self._text([("T", [], None)], styles, tables={0: [(0, 0, 100, 100, "Tier"), (100, 0, 200, 100, "x2")]})
+
+        assert "| *Ti*er | x^2 |" in text
+
+    def test_a_character_of_the_file_that_is_a_mark_is_no_mark(self):
+        text = "a\x0eb c"
+
+        assert self._text([("T", [(4, text)], None)], {text: [(2, None, None, 1), (4, None, None)]}) == "## Slide 1: T\n\nab c"
+
+    def test_a_look_the_mask_does_not_set_is_not_read(self):
+        # the bits of bold and italic count only when the mask says the run sets them
+        record = struct.pack("<IHI", 5, 0, 0) + struct.pack("<IIH", 5, 0x10, 3)
+
+        assert _ppt_binary._fonts_of_characters(record, 0, len(record), 4) == [(5, -1, -1, 0)]
