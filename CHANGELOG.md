@@ -8,6 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **`.ppt` without LibreOffice: bold, italic, raised and lowered characters.** A presentation read in Python wrote
+  `x2` for x squared and `H2O` without its lowered 2, and nothing of what was bold or italic. The look of each run is
+  now read and written as from a PPTX (`**bold**`, `*italic*`, `x^2`, `H_2O`; titles and notes stay plain). 136 of 207
+  public presentations change, by marks only; 1,857 of the 1,892 lines that change are now the line the LibreOffice
+  route writes.
 - **PowerPoint 95 without LibreOffice.** A presentation saved for PowerPoint 95 was refused on a machine without
   LibreOffice. One saved for both versions is now read from the PowerPoint 97 copy it holds, slide by slide; one that
   is not gives its text, in the order of its slides, with a warning that the slides are not told apart. Two of 207
