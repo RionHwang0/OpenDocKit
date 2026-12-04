@@ -373,6 +373,8 @@ def _real_tables(page: object) -> list[tuple[tuple[float, float, float, float], 
         is_grid = len(table.rows) > _FRAME_MAX_ROWS and len(table.columns) >= 2
         if (x1 - x0) * (bottom - top) >= page_area * _PAGE_FRAME_RATIO and not is_grid:
             continue
+        if _border_through_running_text(page, table):
+            continue
         cells = _cell_rows(table)
         merged = _merge_split_header(cells)
         filled_columns = {index for row in merged for index, cell in enumerate(row) if cell and cell.strip()}
@@ -397,6 +399,59 @@ def _real_tables(page: object) -> list[tuple[tuple[float, float, float, float], 
         else:
             kept.append((bbox, [(bbox, rows, boxes, header)]))
     return [piece for bbox, pieces in kept if id(bbox) not in absorbed for piece in pieces]
+
+
+# A letter lies across a column border when the border passes this far (pt) inside its box, and a border is no border of a
+# table when this many lines have a letter across it, and this share of the lines that have text on both of its sides.
+_ACROSS = 0.5
+_READS_ON_LINES_MIN = 5
+_READS_ON_SHARE_MIN = 0.5
+
+
+def _border_through_running_text(page: object, table: object) -> bool:
+    """Whether a column border of the found table runs through lines of running text: no table, but a frame.
+
+    Deliberate: a page made in a layout program is a stack of filled boxes — a coloured band down the side of the page,
+    then a white box for the text over most of it, with a frame of thin fills around. The side of the band that lies
+    under the white box is seen by nobody, but it is an edge like any other to the table search, and with the frame it
+    made the whole page a table of two columns: every line of the text was cut where the hidden edge crosses it ('it was
+    strongly' in one cell and 'suggested that fa-' in the next, twelve pages of a bulletin), and each column was written
+    as one cell of fifty lines. The cells of a table keep their text between their borders, however tightly it is set
+    (a list of addresses in Japanese has no more than a hair between a cell's last letter and the next cell's first):
+    what tells running text is a letter across the border (`_ACROSS`), which a line of prose has wherever the border
+    does not fall into a space. A border with `_READS_ON_LINES_MIN` such lines, `_READS_ON_SHARE_MIN` of the lines with
+    text on both of its sides, is no border, and the box is left to the body flow like a page frame. A cell too full,
+    whose text runs over its border on a few rows, stays the cell of a table
+    (Pinned by: test_pdf_table_frames.py::TestBorderThroughRunningText)."""
+    x0, top, x1, bottom = table.bbox
+    # A border stands where a cell begins, and only as high as that cell: a cell over several columns has none inside it
+    borders: dict[float, list[tuple[float, float]]] = {}
+    for cell in table.cells:
+        if cell is not None and x0 + 1 < cell[0] < x1 - 1:
+            borders.setdefault(round(cell[0], 1), []).append((cell[1], cell[3]))
+    if not borders:
+        return False
+    lines: dict[int, list[dict]] = {}
+    for char in page.chars:
+        if char["text"].strip() and x0 <= char["x0"] and char["x1"] <= x1 and top <= char["top"] and char["bottom"] <= bottom:
+            lines.setdefault(round((char["top"] + char["bottom"]) / 2), []).append(char)
+    if len(lines) < _READS_ON_LINES_MIN:
+        return False
+    for border, heights in borders.items():
+        on, both = 0, 0
+        for middle, chars in lines.items():
+            if not any(above <= middle <= below for above, below in heights):
+                continue
+            left = [char for char in chars if (char["x0"] + char["x1"]) / 2 < border]
+            right = [char for char in chars if (char["x0"] + char["x1"]) / 2 >= border]
+            if not left or not right:
+                continue
+            both += 1
+            if any(char["x0"] + _ACROSS < border < char["x1"] - _ACROSS for char in chars):
+                on += 1
+        if on >= _READS_ON_LINES_MIN and on >= both * _READS_ON_SHARE_MIN:
+            return True
+    return False
 
 
 def _overlapping(first: tuple[float, float, float, float], second: tuple[float, float, float, float]) -> bool:

@@ -11,6 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - PDF: a running head or foot set as a small table (a title beside the page number, as Word and Publisher set it) is no
   longer written as a table of one row on every page. It goes like a repeated line, and its first copy stays as a line
   when nothing else in the text says it.
+- PDF: a page whose text box lies over a coloured band is no longer written as a table of two columns with every line
+  cut in two. A column border that letters lie across on most lines is the hidden edge of a frame, not a border.
 
 ## [0.4.1] - 2026-12-04
 
