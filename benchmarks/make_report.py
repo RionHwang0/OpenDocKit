@@ -306,7 +306,7 @@ def main() -> None:
         twin_others=(f" Every other tool reads none of one format or falls under {TWIN_HIGH} in one."
                      if twin_all == ["OpenDocKit"] else ""),
         twin_us_low=f"{min(row['opendockit'] for row in twin_score.values()):.3f}", pairs_section=pairs_section,
-        pdf_twin_section=pdf_twin_section,
+        pdf_twin_section=pdf_twin_section, fresh_section=fresh_section(pdf, tools),
         probes=len(PROBES), formats=len(COVERAGE), files=files, hostile_files=hostile_files,
         us_probes=probe_pass["opendockit"], second=NAMES[order[1]], second_probes=probe_pass[order[1]],
         us_coverage=coverage_pass["opendockit"], us_vision=vision_total, vision_version=vision["version"] if vision else "",
@@ -340,6 +340,55 @@ def main() -> None:
     )
     (ROOT / "README.md").write_text(text.replace("@@FAILED@@", failed), encoding="utf-8")
     print("README.md written;", {tool: (coverage_pass[tool], probe_pass[tool], round(seconds[tool])) for tool in tools}, "vision", vision_total)
+
+
+def fresh_section(pdf: dict, tools: list[str]) -> str:
+    """The section on the fresh round, when one was run (`results/fresh-scores.json`)."""
+    path = ROOT / "results" / "fresh-scores.json"
+    if not path.exists():
+        return ""
+    scores = json.loads(path.read_text())
+    structure, kept, drawn = scores["structure"], scores["words"], scores["round"]
+    ran = [tool for tool in tools if tool in structure]
+    order = sorted(ran, key=lambda tool: -structure[tool]["means"]["overall"]["mean"])
+
+    def cell(value: dict, digits: int = 3) -> str:
+        return "·" if value["mean"] is None else f"{value['mean']:.{digits}f} ({value['low']:.{digits}f}–{value['high']:.{digits}f})"
+
+    def difference(value: dict) -> str:
+        if value["mean"] is None:
+            return "·"
+        sure = value["high"] < 0 or value["low"] > 0
+        text = f"{value['mean']:+.3f} ({value['low']:+.3f} to {value['high']:+.3f})"
+        return f"**{text}**" if sure else text
+
+    labels = (("overall", "Overall"), ("nid", "Reading order (NID)"), ("teds", "Tables (TEDS)"), ("mhs", "Headings (MHS)"))
+    counts = structure["opendockit"]["means"]
+    rows = [[label, *[cell(structure[tool]["means"][metric]) for tool in order]] for metric, label in labels]
+    rows.append(["Documents it gave no text for", *[str(len(structure[tool]["no_text"])) for tool in order]])
+    all_table = table([f"{counts['overall']['documents']} documents", *[NAMES[tool] for tool in order]], rows)
+    rows = [[label, *[cell(structure[tool]["means_read_by_all"][metric]) for tool in order]] for metric, label in labels]
+    read_table = table([f"{scores['structure_read_by_all']} documents every tool gave text for", *[NAMES[tool] for tool in order]], rows)
+    others = [tool for tool in order if tool != "opendockit"]
+    rows = [[label, *[difference(structure[tool]["against_opendockit_read_by_all"][metric]) for tool in others]] for metric, label in labels]
+    against_table = table(["Difference to OpenDocKit, same documents", *[NAMES[tool] for tool in others]], rows)
+    word_order = sorted(ran, key=lambda tool: -kept[tool]["means"]["words"]["mean"])
+    words_table = table([f"{kept['opendockit']['means']['words']['documents']} PDFs of any kind", *[NAMES[tool] for tool in word_order]], [
+        ["Words of the page in the output", *[cell(kept[tool]["means"]["words"]) for tool in word_order]],
+        [f"The same, on the {scores['words_read_by_all']} every tool gave text for", *[cell(kept[tool]["means_read_by_all"]["words"]) for tool in word_order]],
+        ["Documents it gave no text for", *[str(len(kept[tool]["no_text"])) for tool in word_order]]])
+    public_order = sorted(ran, key=lambda tool: -pdf[tool]["means"]["overall"]["mean"])
+    gap_table = table(["", *[NAMES[tool] for tool in public_order]], [
+        ["The 200 public PDFs (section 3)", *[f"{pdf[tool]['means']['overall']['mean']:.3f}" for tool in public_order]],
+        ["Rank there", *[str(public_order.index(tool) + 1) for tool in public_order]],
+        ["The fresh round", *[f"{structure[tool]['means']['overall']['mean']:.3f}" for tool in public_order]],
+        ["Rank here", *[str(order.index(tool) + 1) for tool in public_order]]])
+    beacon = drawn.get("beacon") or {}
+    seed = (f"round {beacon['round']:,} of the drand beacon, named in [`ROUNDS.md`](ROUNDS.md) before the beacon reached it"
+            if beacon.get("named_before") else "a trial seed, not a round named beforehand")
+    return FRESH.format(all_table=all_table, read_table=read_table, against_table=against_table, words_table=words_table,
+                        gap_table=gap_table, seed=seed, pool=f"{drawn['pool_sizes']['files']:,}", tagged=f"{drawn['pool_sizes']['structure']:,}",
+                        tables=counts["teds"]["documents"], headings=counts["mhs"]["documents"], poppler=drawn.get("poppler", "Poppler"))
 
 
 def join(names: list[str]) -> str:
@@ -384,6 +433,46 @@ tool's PDF reader is from its own reader of the format that states the structure
 
 """
 
+
+FRESH = """### A round nobody could prepare for
+
+The 200 PDFs of section 3 and their answers are public, and a converter can be developed against them until it scores
+well there. So we drew documents that did not exist as a test set when any of these tools was released:
+{seed}. The number orders {pool} PDFs of the public web (Common Crawl, 2021, as kept by
+Digital Corpora); nobody chose it and nobody chose the documents ([`fresh_draw.py`](fresh_draw.py)).
+
+The answers are not ours either. {tagged} of those PDFs were exported with tags by Word, Excel, PowerPoint, Publisher
+or LibreOffice: the file itself says which lines the author made headings and which cells form a table.
+{poppler} reads those tags into a reference ([`fresh_truth.py`](fresh_truth.py)), no converter takes part, and a
+reference is used only when checks that look at no converter's output pass. Every tool was then given the PDF with the
+tags and the outline taken out ([`fresh_strip.py`](fresh_strip.py)) and scored exactly as in section 3. {tables}
+documents have a table and {headings} have headings. In brackets: the range the mean stays in when the documents are
+drawn again from the same sample 2,000 times (95%).
+
+{all_table}
+
+A document a tool gave no text for counts as an empty text above. On the documents every tool gave text for:
+
+{read_table}
+
+{against_table}
+
+A difference in bold is one the sample is large enough to show; the others may be chance.
+
+**Words.** A second draw takes PDFs of any kind and asks how many of the words `pdftotext` reads on the pages are in
+each tool's output:
+
+{words_table}
+
+**The same tools on the public set and on the fresh round:**
+
+{gap_table}
+
+A tool that keeps its place did not learn the public set by heart. [`ROUNDS.md`](ROUNDS.md) has the rules of a round
+and says plainly what it cannot show: the references are the author's styles, not the look of the page; the documents
+are office documents, with no scans and few merged cells; and OpenDocKit's maintainers wrote it.
+
+"""
 
 TEMPLATE = """# Benchmark: OpenDocKit and {others} other document converters
 
@@ -524,7 +613,7 @@ scorer was checked against the per-document scores the benchmark itself publishe
 - OpenDocKit ran with page markers and image placeholders switched off, as in its own scorecard: they are marks it
   adds, not text of the document ([`adapters.py`](adapters.py)).
 
-## 4. The same documents in {twin_formats_word} more formats
+{fresh_section}## 4. The same documents in {twin_formats_word} more formats
 
 The references of that benchmark are Markdown, so the same 200 documents can be written in other formats and scored
 against the same right answer. pandoc wrote each reference as a DOCX, an HTML page and an EPUB, and LibreOffice saved
