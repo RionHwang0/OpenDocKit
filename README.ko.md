@@ -290,7 +290,7 @@ opendockit-open-webui --host 0.0.0.0     # then in Open WebUI: Documents → Ext
 
 ## 다른 도구와의 비교
 
-변환기 일곱 개에 같은 파일을 주고, 표준 GitHub 러너 한 대에서 돌렸습니다. 4코어, GPU 없음, API 키 없음.
+변환기 일곱 개에 같은 파일을 주고, 표준 GitHub 러너에서 돌렸습니다. 4코어, GPU 없음, API 키 없음.
 측정 방법과 모든 원본 결과, 다시 돌리는 방법은 [전체 보고서](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/README.md)에 있습니다.
 
 <p align="center">
@@ -314,31 +314,32 @@ opendockit-open-webui --host 0.0.0.0     # then in Open WebUI: Documents → Ext
 | 아무도 준비할 수 없었던 PDF, 303개 | 0.804 | 0.646 | 0.689 | 0.664 | 0.804 | **0.806** | 0.787 |
 | 공개 PDF 벤치마크, 200개 | 0.891 | 0.589 | 0.689 | 0.697 | 0.892 | **0.965** | 0.907 |
 | **비용** | | | | | | | |
-| 그 PDF에 모델을 돌렸는가 | 아니오 | 아니오 | 아니오 | 아니오 | 예 | 예 | 아니오 |
+| 공개 PDF에 모델을 돌렸는가 | 아니오 | 아니오 | 아니오 | 아니오 | 예 | 예 | 아니오 |
 | 공개 PDF 200개에 걸린 초 | 35 | 50 | **4** | 56 | 1,402 | 850 | 30 |
 | 그때의 최대 메모리, MB | 220 | 309 | **79** | 2,129 | 3,029 | 1,242 | 167 |
 | 설치 크기, MB | **105** | 337 | 5,792 | 6,763 | 6,000 | 670 | 259 |
 
 ### 미리 공부할 수 없는 시험
 
-공개 벤치마크는 문서와 정답이 모두 공개되어 있습니다. 거기에 맞춰 다듬은 변환기는 그 벤치마크에서만 점수가 높고,
-사용자가 실제로 넣는 파일에서는 그만큼 나오지 않습니다. 그래서 준비할 수 없는 라운드를 돌렸습니다. 공개 웹 수집본의 PDF
-8,410,703개 가운데 303개를, 생기기 전에 번호부터 등록해 둔 난수로 뽑았습니다. 정답은 문서 자체의 태그에서 가져왔고,
-모든 도구에는 태그를 뺀 파일을 주었습니다. [규칙과 모든 라운드](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/ROUNDS.md)는 공개되어 있습니다.
+공개 벤치마크는 문서와 정답이 모두 공개되어 있습니다. 거기에 맞춰 다듬은 변환기는 그 벤치마크에서 점수가 더 높게
+나오고, 사용자가 실제로 넣는 파일에서는 그만큼 나오지 않습니다. 그래서 준비할 수 없는 라운드를 돌렸습니다. PDF
+8,410,703개가 든 공개 웹 수집본에서, 생기기 전에 번호부터 등록해 둔 난수로 오피스 PDF를 뽑았습니다. 정답은 문서 자체의
+태그에서 가져왔고, 모든 도구에는 태그를 뺀 파일을 주었습니다. 점수는 모든 도구가 텍스트를 돌려준 문서 303개 기준이며,
+[규칙과 모든 라운드](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/ROUNDS.md)는 공개되어 있습니다.
 
 <p align="center">
-  <img alt="공개 PDF 벤치마크와 새 라운드의 종합 점수: kordoc 0.96과 0.80, OpenDocKit 0.89와 0.80, Docling 0.89와 0.79, DocVortex 0.91과 0.75"
+  <img alt="공개 PDF 벤치마크와 새 라운드의 종합 점수: kordoc 0.965와 0.806, OpenDocKit 0.891과 0.804, Docling 0.892와 0.804, DocVortex 0.907과 0.787"
        src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/fresh-round.svg" width="720">
 </p>
 
-- **모델 없이, 최상위와 같은 수준.** kordoc 0.806, OpenDocKit 0.804, Docling 0.804. 이 표본으로는 셋을 가를 수
-  없습니다. kordoc과 Docling은 모델을 돌립니다. 공개 PDF 200개에 둘은 850초와 1,402초, OpenDocKit은 35초가 걸렸습니다.
+- **최상위와 같은 수준.** kordoc 0.806, OpenDocKit 0.804, Docling 0.804. 이 표본으로는 셋을 가를 수 없습니다.
+  셋 중 모델을 싣지 않은 것은 OpenDocKit뿐입니다. 설치 크기는 105 MB이고, 나머지 둘은 670 MB와 6,000 MB입니다.
 - **공개 벤치마크의 우위는 여기서 이어지지 않습니다.** 공개 벤치마크에서는 kordoc이 OpenDocKit보다 0.074, DocVortex가
   0.016 높습니다. 새 라운드에서는 kordoc이 같은 수준이고 DocVortex는 0.017 낮습니다. 두 도구 모두 공개 문서를 곁에 두고
   개발되었습니다([kordoc](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md),
   [DocVortex](https://github.com/myhloli/DocVortex/tree/main/tests/unittest/pdfs/flash_review_20261003)).
-- **한 번도 빈손으로 돌아오지 않았습니다.** 라운드는 두 번의 추첨으로 뽑은 문서 621개입니다. OpenDocKit은 전부 텍스트를
-  돌려주었고, DocVortex는 47개, Docling은 27개에서 아무것도 돌려주지 못했습니다.
+- **한 번도 빈손으로 돌아오지 않았습니다.** 라운드에서 뽑은 문서는 모두 621개입니다. OpenDocKit, MarkItDown, Kreuzberg는
+  전부 텍스트를 돌려주었고, DocVortex는 47개, Docling은 27개에서 아무것도 돌려주지 못했습니다.
 
 이 라운드의 문서는 태그와 함께 저장된 오피스 문서입니다. 스캔은 없고 병합된 칸도 드뭅니다. 라운드가 보여 주지 못하는 것은 보고서에 적었습니다.
 
@@ -355,7 +356,9 @@ opendockit-open-webui --host 0.0.0.0     # then in Open WebUI: Documents → Ext
   않았고, 가장 큰 프로세스가 97 MB였습니다. 그 파일 중 하나는 다른 도구 2개를 6 GB 넘게 밀어 올렸습니다.
 - **105 MB, 모델 없음, GPU 없음.** 다른 도구의 설치 크기는 259 MB에서 6,763 MB입니다.
 - **뒤지는 곳.** 공개 PDF 벤치마크에서는 kordoc과 DocVortex가 앞섭니다(0.965와 0.907, OpenDocKit 0.891). 거기서
-  OpenDocKit의 가장 약한 점수는 표입니다(0.831, kordoc 0.981). OCR이 없어서 스캔과 이미지는 직접 연결하는 비전
+  OpenDocKit의 가장 약한 점수는 표입니다(0.831, kordoc 0.981). 새 라운드에서도 표는 kordoc이(0.636 대 0.580), 제목은
+  Docling이(0.487 대 0.439) 더 높고, 그 라운드에 뽑힌 문서 321개를 kordoc은 96초, OpenDocKit은 406초에 읽었습니다.
+  OCR이 없어서 스캔과 이미지는 직접 연결하는 비전
   모델(OpenAI, Claude, Gemini)이 필요합니다. Kreuzberg가 훨씬 빠르고, DOCX와 ODT는 Unstructured가 0.996으로 OpenDocKit의
   0.992보다 높으며, 옛 `.doc`와 `.ppt`의 그림은 LibreOffice가 있어야 읽습니다.
 

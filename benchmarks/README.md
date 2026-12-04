@@ -24,13 +24,13 @@ reports what came out, including the places where OpenDocKit is not the best cho
   OpenDocKit loses is tables (0.831 against 0.981, 0.925 and 0.921). The documents
   and their answers are public: kordoc and DocVortex were developed with them at hand, and OpenDocKit keeps them as a
   regression gate (section 3).
-- **PDF, on documents nobody could prepare for.** 303 PDFs of the public web, drawn by a public
-  random number after every tool was released, with answers from the documents' own tags and every tool given the
-  file without them: kordoc 0.806, Docling 0.804, OpenDocKit 0.804, DocVortex 0.787, Kreuzberg 0.689, Unstructured 0.664, MarkItDown 0.646.
+- **PDF, on documents nobody could prepare for.** 321 tagged office PDFs of the public web, drawn by a
+  public random number after every tool was released, with answers from the documents' own tags and every tool
+  given the file without them. On the 303 every tool gave text for: kordoc 0.806, Docling 0.804, OpenDocKit 0.804, DocVortex 0.787, Kreuzberg 0.689, Unstructured 0.664, MarkItDown 0.646.
   Behind OpenDocKit by more than chance: DocVortex, Kreuzberg, Unstructured and MarkItDown; not told apart from it by this sample: kordoc and Docling. Of the 621 documents of the round's two draws, OpenDocKit returned text for every one; no text came from DocVortex for 47, Docling for 27, Unstructured for 3 and kordoc for 1. Section 3 has the rules, the limits and the other tables.
 - **Korean documents.** OpenDocKit and kordoc read HWP and HWPX; the other five do not.
 - **Speed.** Kreuzberg is in a class of its own (7 s for 743 real files). OpenDocKit takes
-  212 s, of which 121 s is LibreOffice converting 200 legacy `.doc` and `.ppt` files;
+  212 s, of which 121 s goes to 200 legacy `.doc` and `.ppt` files, read through LibreOffice;
   MarkItDown 141 s, DocVortex 372 s, kordoc 384 s, Unstructured 478 s and Docling 2,604 s on a machine without a GPU.
 - **Hostile input.** On 113 fuzzer findings and attack files, MarkItDown and Unstructured went past the 6 GB cap on one file; kordoc ran into the 60-second limit on one. OpenDocKit, Kreuzberg, Docling and DocVortex got
   through all of them; OpenDocKit's largest process was 97 MB.
@@ -241,7 +241,7 @@ scorer was checked against the per-document scores the benchmark itself publishe
   within 0.016 of one another, OpenDocKit fourth. kordoc and Docling read a page with models as well as
   with rules; DocVortex and OpenDocKit have only rules. OpenDocKit's weakest row is tables.
 - **The price of a model is time and memory.** kordoc took 24 times as long as OpenDocKit and Docling
-  40 times, on a machine without a GPU; OpenDocKit stayed under 220 MB.
+  40 times, on a machine without a GPU; OpenDocKit's largest process was 220 MB.
 - **Three of these scores are not blind tests.** kordoc's
   [changelog](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md) tracks these 200 documents one by
   one. DocVortex's repository keeps at least 85 of them as test files, with the note that their expected results
@@ -268,14 +268,18 @@ scorer was checked against the per-document scores the benchmark itself publishe
 The 200 PDFs of section 3 and their answers are public, and a converter can be developed against them until it scores
 well there. So we drew documents that did not exist as a test set when any of these tools was released:
 round 6,698,100 of the drand beacon, named in [`ROUNDS.md`](ROUNDS.md) before the beacon reached it. The number orders 8,410,703 PDFs of the public web (Common Crawl, 2021, as kept by
-Digital Corpora); nobody chose it and nobody chose the documents ([`fresh_draw.py`](fresh_draw.py)).
+Digital Corpora); nobody chose it and nobody chose the documents ([`fresh_draw.py`](fresh_draw.py)). The round is a
+run of its own on a runner of the same kind, from commit `0eb1ec6`.
 
-The answers are not ours either. 2,049,985 of those PDFs were exported with tags by Word, Excel, PowerPoint, Publisher
-or LibreOffice: the file itself says which lines the author made headings and which cells form a table.
+The answers are not ours either. 2,049,985 of those PDFs were exported with tags by Word, Excel, PowerPoint, Publisher,
+Acrobat PDFMaker or LibreOffice, with 1 to 30 pages and at most 3 MB: the file itself says which lines the author made
+headings and which cells form a table. The draw takes them in the order the number gives, passes over a document
+whose reference fails a check, and goes on until it has 200 documents, 100 with a table and 100 with headings:
+321 documents.
 Poppler's `pdfinfo` (version 26.01.0) reads those tags into a reference ([`fresh_truth.py`](fresh_truth.py)), no converter takes part, and a
 reference is used only when checks that look at no converter's output pass. Every tool was then given the PDF with the
 tags and the outline taken out ([`fresh_strip.py`](fresh_strip.py)) and scored exactly as in section 3. 119
-documents have a table and 100 have headings. In brackets: the range the mean stays in when the documents are
+of them have a table and 100 have headings. In brackets: the range the mean stays in when the documents are
 drawn again from the same sample 2,000 times (95%).
 
 | 321 documents | kordoc | OpenDocKit | Docling | DocVortex | Kreuzberg | Unstructured | MarkItDown |
@@ -285,6 +289,9 @@ drawn again from the same sample 2,000 times (95%).
 | Tables (TEDS) | 0.632 (0.561–0.702) | 0.572 (0.497–0.646) | 0.567 (0.497–0.642) | 0.522 (0.439–0.604) | 0.011 (0.001–0.026) | 0.000 (0.000–0.000) | 0.126 (0.093–0.161) |
 | Headings (MHS) | 0.434 (0.374–0.496) | 0.439 (0.382–0.496) | 0.474 (0.416–0.532) | 0.415 (0.358–0.474) | 0.326 (0.275–0.383) | 0.233 (0.196–0.274) | 0.001 (0.000–0.004) |
 | Documents it gave no text for | 0 | 0 | 5 | 13 | 0 | 0 | 0 |
+| … stopped at the 300-second limit | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
+| … refused with an error | 0 | 0 | 0 | 13 | 0 | 0 | 0 |
+| Seconds for all of them | 96 | 406 | 14,729 | 359 | 37 | 349 | 364 |
 
 A document a tool gave no text for counts as an empty text above. On the documents every tool gave text for:
 
@@ -302,9 +309,11 @@ A document a tool gave no text for counts as an empty text above. On the documen
 | Tables (TEDS) | +0.056 (-0.028 to +0.138) | +0.008 (-0.049 to +0.067) | -0.028 (-0.097 to +0.042) | **-0.569 (-0.644 to -0.490)** | **-0.580 (-0.655 to -0.500)** | **-0.458 (-0.531 to -0.383)** |
 | Headings (MHS) | -0.005 (-0.052 to +0.042) | **+0.047 (+0.001 to +0.099)** | -0.018 (-0.063 to +0.026) | **-0.109 (-0.168 to -0.053)** | **-0.202 (-0.252 to -0.153)** | **-0.438 (-0.496 to -0.379)** |
 
-A difference in bold is one the sample is large enough to show; the others may be chance.
+A difference in bold is one whose range does not include zero; the others may be chance. These are 24 comparisons
+read one by one, and a range that ends within 0.005 of zero can fall on either side when the resampling is done again:
+read a bold figure at such an edge as "probably".
 
-**Words.** A second draw takes PDFs of any kind and asks how many of the words `pdftotext` reads on the pages are in
+**Words.** A second draw takes PDFs of any kind (1 to 50 pages, at most 8 MB, with a text layer) and asks how many of the words `pdftotext` reads on the pages are in
 each tool's output:
 
 | 300 PDFs of any kind | kordoc | OpenDocKit | MarkItDown | Unstructured | Kreuzberg | Docling | DocVortex |
@@ -312,6 +321,9 @@ each tool's output:
 | Words of the page in the output | 0.953 (0.940–0.965) | 0.952 (0.937–0.965) | 0.950 (0.932–0.966) | 0.937 (0.916–0.957) | 0.918 (0.900–0.934) | 0.852 (0.818–0.883) | 0.821 (0.785–0.856) |
 | The same, on the 250 every tool gave text for | 0.962 (0.952–0.971) | 0.965 (0.955–0.974) | 0.967 (0.955–0.978) | 0.969 (0.955–0.980) | 0.927 (0.910–0.942) | 0.934 (0.915–0.951) | 0.927 (0.908–0.944) |
 | Documents it gave no text for | 1 | 0 | 0 | 3 | 0 | 22 | 34 |
+| … stopped at the 300-second limit | 0 | 0 | 0 | 3 | 0 | 22 | 0 |
+| … refused with an error | 1 | 0 | 0 | 0 | 0 | 0 | 33 |
+| Seconds for all of them | 259 | 740 | 449 | 2,550 | 55 | 22,027 | 496 |
 
 **The same tools on the public set and on the fresh round:**
 
@@ -319,10 +331,10 @@ each tool's output:
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | The 200 public PDFs (section 3) | 0.965 | 0.907 | 0.892 | 0.891 | 0.697 | 0.689 | 0.589 |
 | Rank there | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-| The fresh round | 0.803 | 0.753 | 0.787 | 0.800 | 0.660 | 0.685 | 0.646 |
-| Rank here | 1 | 4 | 3 | 2 | 6 | 5 | 7 |
+| The fresh round (303 documents every tool gave text for) | 0.806 | 0.787 | 0.804 | 0.804 | 0.664 | 0.689 | 0.646 |
+| Rank here | 1 | 4 | 2 | 3 | 6 | 5 | 7 |
 | Against OpenDocKit on the public PDFs | +0.074 | +0.016 | +0.000 | · | -0.195 | -0.202 | -0.303 |
-| Against OpenDocKit on the fresh round | +0.003 | -0.047 | -0.012 | · | -0.140 | -0.115 | -0.154 |
+| Against OpenDocKit on the fresh round | +0.003 | -0.017 | +0.000 | · | -0.140 | -0.115 | -0.157 |
 
 ![The public PDF benchmark and a round nobody could prepare for](charts/fresh-round.svg)
 
@@ -429,8 +441,9 @@ particular tool. We do not know their correct output, so this section counts wha
   shapes, so "no text" is often the right answer: of the 93 Hangul files OpenDocKit returned text for
   69, and the rest state no text in their own records. kordoc returns a short placeholder for some of the same
   files, which this table counts as text. The word counts below are the fairer comparison.
-- OpenDocKit reads legacy `.doc` and `.ppt` by handing them to LibreOffice, which this machine has: 183 of
-  200 returned text. Without LibreOffice it refuses those two formats.
+- OpenDocKit reads legacy `.doc` and `.ppt` by handing them to LibreOffice where a machine has it, as this one does:
+  183 of 200 returned text. Without LibreOffice it reads them with its own readers, which were not
+  measured here.
 - Kreuzberg accepts `.hwp` files but returned no text for any of them.
 
 ### How many words of the source are in the output?
@@ -536,7 +549,7 @@ not robustness in general.
 | Installed size, MB | **105** | 337 | 5,792 | 6,763 | 6,000 | 670 | 259 |
 | Packages installed | 21 | 48 | 46 | 158 | 128 | 138 | 43 |
 | Runs models on your machine | no | no | OCR (Tesseract) | layout and OCR | layout, tables and OCR | OCR (ONNX) | no |
-| System packages it uses | LibreOffice, only for `.doc` / `.ppt` | none | Tesseract | libmagic, Poppler, Tesseract, LibreOffice, pandoc | LibreOffice for legacy Office files | none | none |
+| System packages it uses | LibreOffice, optional, for `.doc` / `.ppt` | none | Tesseract | libmagic, Poppler, Tesseract, LibreOffice, pandoc | LibreOffice for legacy Office files | none | none |
 | Runtime | Python | Python | Rust core, Python package | Python | Python | Node.js | Rust core, Python package |
 
 Sizes were measured on the runner after installing each tool as above, with every extra the comparison uses; a tool
@@ -549,8 +562,10 @@ run the caches held Docling 1,373 MB, Hugging Face 823 MB, kordoc 18 MB.
 - **Korean office documents (HWP, HWPX)** → OpenDocKit or kordoc. kordoc if you work in Node.js, need OCR on the
   machine, or want to write HWPX as well as read it; OpenDocKit if you work in Python or the same pipeline also takes
   the other formats.
-- **PDFs with hard tables, scanned PDFs and images, without calling a service** → kordoc or Docling. They run models
-  on the machine; OpenDocKit needs a vision-model API for scans and reads tables by rules.
+- **Scanned PDFs and images, without calling a service** → kordoc or Docling. They run models on the machine;
+  OpenDocKit needs a vision-model API for scans.
+- **PDFs like those of the public benchmark, with ruled and hard tables** → kordoc scores highest there; DocVortex is
+  second, without a model and as fast as OpenDocKit. On the fresh round of office PDFs neither is ahead of OpenDocKit.
 - **Sheer throughput** → Kreuzberg.
 - **Audio, video, web URLs, archives, Outlook `.msg`** → MarkItDown or Unstructured; OpenDocKit does not read them.
 
@@ -590,9 +605,10 @@ The container holds the six Python tools. kordoc needs Node.js 20 or newer and t
   would have picked different ones. OpenDocKit was developed with all of them in view, which no other tool here was.
 - **Small and synthetic.** The documents of sections 1 and 2 are 31 files we generated. They are realistic but
   not real, and several tools were not built for the Korean formats that make up part of the set.
-- **Defaults only.** Each tool ran with default options. Docling, Unstructured and kordoc in particular have settings
+- **Defaults only.** Each tool ran with default options. Docling, Unstructured, kordoc and DocVortex in particular have settings
   (OCR engines, table modes, a GPU) that change both quality and speed.
-- **One machine, no GPU.** Timings come from one run on a shared 4-core runner; treat differences under 2× as noise.
+- **One kind of machine, no GPU.** Timings come from one run on a shared 4-core runner (the fresh round from a second
+  one); treat differences under 2× as noise.
   The suite of section 4 was run a second time on another runner and gave the same scores. With a GPU the model-based tools are faster.
 - **Little Korean.** The PDF benchmark is English, and the Hangul files of section 5 are small library samples, not
   the long official documents people actually convert.

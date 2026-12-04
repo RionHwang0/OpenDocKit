@@ -289,7 +289,7 @@ what each format restores is in [docs/formats.md](https://github.com/hyeonsang01
 
 ## How it compares
 
-Seven converters, the same files, one standard GitHub runner: 4 cores, no GPU, no API key. The
+Seven converters, the same files, standard GitHub runners: 4 cores, no GPU, no API key. The
 [full report](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/README.md) has the method, every raw result and the way to rerun it.
 
 <p align="center">
@@ -313,7 +313,7 @@ reads none of one format or falls under 0.95 in one.
 | PDFs nobody could prepare for, 303 files | 0.804 | 0.646 | 0.689 | 0.664 | 0.804 | **0.806** | 0.787 |
 | Public PDF benchmark, 200 files | 0.891 | 0.589 | 0.689 | 0.697 | 0.892 | **0.965** | 0.907 |
 | **Cost** | | | | | | | |
-| Ran a model for those PDFs | no | no | no | no | yes | yes | no |
+| Ran a model for the public PDFs | no | no | no | no | yes | yes | no |
 | Seconds for the 200 public PDFs | 35 | 50 | **4** | 56 | 1,402 | 850 | 30 |
 | Peak memory on them, MB | 220 | 309 | **79** | 2,129 | 3,029 | 1,242 | 167 |
 | Installed size, MB | **105** | 337 | 5,792 | 6,763 | 6,000 | 670 | 259 |
@@ -321,23 +321,24 @@ reads none of one format or falls under 0.95 in one.
 ### A test nobody could study for
 
 A public benchmark publishes its documents and its answers, and a converter tuned on them scores higher there than on
-the files its users have. So we ran a round that cannot be prepared for. 303 PDFs were drawn from the 8,410,703 of a
-public web crawl by a random number that was named before it existed. The answers come from the documents' own tags, and
-every tool was given the files without them. The [rules and every round](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/ROUNDS.md) are public.
+the files its users have. So we ran a round that cannot be prepared for. Office PDFs were drawn from a public web crawl
+of 8,410,703 PDFs by a random number that was named before it existed. The answers come from the documents' own tags,
+and every tool was given the files without them. The scores are on the 303 documents every tool returned text for, and
+the [rules and every round](https://github.com/hyeonsang010716/OpenDocKit/blob/main/benchmarks/ROUNDS.md) are public.
 
 <p align="center">
-  <img alt="Overall score on the public PDF benchmark and on the fresh round: kordoc 0.96 and 0.80, OpenDocKit 0.89 and 0.80, Docling 0.89 and 0.79, DocVortex 0.91 and 0.75"
+  <img alt="Overall score on the public PDF benchmark and on the fresh round: kordoc 0.965 and 0.806, OpenDocKit 0.891 and 0.804, Docling 0.892 and 0.804, DocVortex 0.907 and 0.787"
        src="https://github.com/hyeonsang010716/OpenDocKit/raw/main/benchmarks/charts/fresh-round.svg" width="720">
 </p>
 
-- **Level with the best, without a model.** kordoc 0.806, OpenDocKit 0.804, Docling 0.804: the sample cannot tell the
-  three apart. kordoc and Docling run models. On the 200 public PDFs they took 850 and 1,402 seconds; OpenDocKit took 35.
+- **Level with the best.** kordoc 0.806, OpenDocKit 0.804, Docling 0.804: the sample cannot tell the three apart.
+  OpenDocKit is the only one of the three that ships no model: 105 MB installed, against 670 MB and 6,000 MB.
 - **A lead on the public benchmark is not a lead here.** On the public benchmark kordoc is 0.074 ahead of OpenDocKit and
   DocVortex 0.016 ahead. On the new round kordoc is level and DocVortex is 0.017 behind. Both were developed with the
   public documents at hand ([kordoc](https://github.com/chrisryugj/kordoc/blob/main/docs/benchmarks.md),
   [DocVortex](https://github.com/myhloli/DocVortex/tree/main/tests/unittest/pdfs/flash_review_20261003)).
-- **It answered every time.** The round has 621 documents in two draws. OpenDocKit returned text for every one;
-  DocVortex returned none for 47 and Docling none for 27.
+- **It answered every time.** The round drew 621 documents in all. OpenDocKit, MarkItDown and Kreuzberg returned text
+  for every one; DocVortex returned none for 47 and Docling none for 27.
 
 The round is office documents exported with tags: no scans, few merged cells. The report says what it cannot show.
 
@@ -354,7 +355,9 @@ The round is office documents exported with tags: no scans, few merged cells. Th
   largest process was 97 MB. One of those files pushed 2 of the other tools past 6 GB.
 - **105 MB, no model, no GPU.** The others install between 259 MB and 6,763 MB.
 - **Where it is behind.** kordoc and DocVortex lead the public PDF benchmark (0.965 and 0.907, OpenDocKit 0.891), and
-  tables are OpenDocKit's weakest score there (0.831, against 0.981). It has no OCR: scans and images need a vision
+  tables are OpenDocKit's weakest score there (0.831, against 0.981). On the new round kordoc's tables score higher
+  (0.636 against 0.580), Docling's headings too (0.487 against 0.439), and kordoc read the 321 documents drawn for it
+  in 96 seconds where OpenDocKit took 406. It has no OCR: scans and images need a vision
   model you plug in (OpenAI, Claude or Gemini). Kreuzberg is much faster, Unstructured scores 0.996 on DOCX and ODT
   where OpenDocKit scores 0.992, and the pictures of legacy `.doc` and `.ppt` files need LibreOffice.
 

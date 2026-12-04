@@ -18,7 +18,7 @@ OpenDocKit's maintainers wrote this, so the rules below are made to be checked b
    runner, from that commit or a later one that changes none of those files. OpenDocKit is the code of that commit:
    it too was written before the documents were known.
 3. **Every round that was named is published**, also one that failed or that we would rather not show: its row stays,
-   with the run that drew it. `round.json` lists every document with its SHA-256, how many were passed over and why,
+   with the run that drew it. `fresh-round.json` lists every document with its SHA-256, how many were passed over and why,
    and the versions of Poppler and pikepdf; `fresh-scores.json` holds every tool's score for every document.
 4. **The documents are not ours.** The list is published, the files are fetched by anyone from Digital Corpora with
    `python fresh_draw.py <folder> --seed <hex of the round>`.

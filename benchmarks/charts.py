@@ -116,12 +116,12 @@ def main() -> None:
     if fresh.exists():
         structure = json.loads(fresh.read_text())["structure"]
         ran = [tool for tool in tools if tool in structure]
-        ran.sort(key=lambda tool: -structure[tool]["means"]["overall"]["mean"])
-        documents = structure["opendockit"]["means"]["overall"]["documents"]
+        ran.sort(key=lambda tool: -structure[tool]["means_read_by_all"]["overall"]["mean"])
+        documents = structure["opendockit"]["means_read_by_all"]["overall"]["documents"]
         grid_chart("The public PDF benchmark and a round nobody could prepare for",
-                   f"Fresh round: {documents} PDFs drawn by a public random number. {source}",
+                   f"Fresh round: the {documents} drawn PDFs every tool gave text for. {source}",
                    ["PUBLIC 200", "FRESH ROUND"],
-                   [(tool, [score[tool], structure[tool]["means"]["overall"]["mean"]]) for tool in ran], charts / "fresh-round.svg")
+                   [(tool, [score[tool], structure[tool]["means_read_by_all"]["overall"]["mean"]]) for tool in ran], charts / "fresh-round.svg")
 
     twins = {name: row for name, row in summary["twins"].items() if not name.startswith("pdf")}
     scores = {tool: [row[tool]["means"]["overall"]["mean"] if row.get(tool, {}).get("read") else None for row in twins.values()] for tool in tools}
