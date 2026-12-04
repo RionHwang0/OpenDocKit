@@ -405,6 +405,70 @@ _FONT = "HYSMyeongJo-Medium"
 _ROMAN_NUMERALS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"]
 
 
+class TestRepeatedMarginTables:
+    """A running head set as a small table (the title of the report in one cell, the page number in the other) is in no
+    line of its page: it was written on every page as a table of one row."""
+
+    @staticmethod
+    def _foot(pdf, y: float, cells: list[str]) -> None:
+        edges = [72, 110, 520] if cells[0].isdigit() else [72, 440, 520]
+        pdf.grid(edges, [y, y + 16])
+        for left, cell in zip(edges, cells, strict=False):
+            pdf.drawString(left + 4, y + 4, cell)
+
+    @classmethod
+    def _pages(cls, draw, pages: int = 5) -> str:
+        def page(pdf, index):
+            for line in range(5):
+                pdf.drawString(72, 700 - line * 30, f"Row {index * 5 + line + 1} of the list holds a name and a sum.")
+            draw(pdf, index)
+
+        return convert(_korean_pdf(page, pages=pages), "a.pdf").text
+
+    def test_title_beside_the_page_number_in_a_table_at_the_foot_goes_from_every_page(self):
+        """'| 4 | PUBLIC HOUSING PROGRAMS … |' sixteen times in a report of seventeen pages; the number changes sides with
+        the page."""
+        def draw(pdf, index):
+            if index == 0:
+                pdf.drawString(72, 760, "Harbour programs could gain from more room")
+            title = "HARBOUR PROGRAMS COULD GAIN FROM MORE ROOM"
+            self._foot(pdf, 30, [str(index + 1), title] if index % 2 else [title, str(index + 1)])
+
+        text = self._pages(draw)
+
+        assert "HARBOUR PROGRAMS COULD GAIN" not in text and "| --- |" not in text
+        assert "Row 25 of the list" in text
+
+    def test_first_copy_stays_as_a_line_when_nothing_else_says_it(self):
+        def draw(pdf, index):
+            self._foot(pdf, 30, ["Register of berths, northern quay", str(index + 1)])
+
+        text = self._pages(draw)
+
+        assert text.count("Register of berths, northern quay") == 1 and "| --- |" not in text
+        assert text.index("Row 5 of the list") < text.index("Register of berths") < text.index("<!-- Page 2 -->")
+
+    def test_small_table_at_the_foot_of_two_pages_of_five_stays(self):
+        def draw(pdf, index):
+            if index < 2:
+                self._foot(pdf, 30, ["Berths let this month", "14"])
+
+        text = self._pages(draw)
+
+        assert text.count("| Berths let this month | 14 |") == 2
+
+    def test_small_tables_at_the_foot_that_differ_from_page_to_page_stay(self):
+        """A total under the rows of each page, in a box: the words differ, not only a page number."""
+        names = ["north", "south", "east", "west", "inner"]
+
+        def draw(pdf, index):
+            self._foot(pdf, 30, [f"Total of the {names[index]} quay", f"{index + 3},450,000"])
+
+        text = self._pages(draw)
+
+        assert all(f"| Total of the {name} quay |" in text for name in names)
+
+
 class TestRepeatedLineKeptOnce:
     """A line repeated on every page goes from every page but for one copy, when it says what nothing else in the text says:
     in a document that is one long list the title stands in the page header and nowhere else."""
