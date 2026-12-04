@@ -388,3 +388,35 @@ class TestEmphasisAndScripts:
         record = struct.pack("<IHI", 5, 0, 0) + struct.pack("<IIH", 5, 0x10, 3)
 
         assert _ppt_binary._fonts_of_characters(record, 0, len(record), 4) == [(5, -1, -1, 0)]
+
+    def test_a_paragraph_is_resolved_whole_over_its_line_breaks(self):
+        # the review: a bold line before a break of the line (U+000B) was "bold throughout" and lost its marks; PPTX
+        # resolves the paragraph, and so does this reader. The lines are still written one by one
+        text = "Head\x0bplain line\rAll\x0bbold"
+        runs = [(4, None, None, 1), (12, None, None), (9, None, None, 1)]
+
+        assert self._text([("T", [(4, text)], None)], {text: runs}) == "## Slide 1: T\n\n**Head**\n\nplain line\n\nAll\n\nbold"
+        assert self._text([("T", [(1, text)], None)], {text: runs}) == "## Slide 1: T\n\n- **Head**\n- plain line\n- All\n- bold"
+
+    def test_a_break_of_the_line_in_a_cell_and_in_the_notes(self):
+        text = self._text([("T", [], "one\x0btwo")], {"a\x0bb": [(1, None, None, 2), (3, None, None)]},
+                          tables={0: [(0, 0, 100, 100, "a\x0bb"), (100, 0, 200, 100, "c")]})
+
+        assert "| *a*<br>b | c |" in text
+        assert "> Speaker notes: one\n> two" in text
+
+    def test_no_more_lines_are_marked_than_the_bound(self, monkeypatch):
+        # the review: six million characters in runs of two took 12 seconds and 2 GB, a million lines in one bold run 5 s
+        monkeypatch.setattr(_ppt_binary, "_MARKS_MAX", 2)
+        text = "a 1\rb 2\rc 3\rd 4"
+        runs = [(1, None, None, 2), (3, None, None)] * 4
+        lines = "p\nq\nr\ns t"  # as the reader holds a text: a paragraph ends at a line feed
+
+        assert convert(ppt_bytes([("T", [(4, text)], None)], styles={text: runs}), "a.ppt").text == (
+            "## Slide 1: T\n\n*a* 1\n\n*b* 2\n\nc 3\n\nd 4")
+        marked = _ppt_binary._Records(b"")
+        marked._fonts = {}
+        record = struct.pack("<IHI", len(lines) + 1, 0, 0) + struct.pack("<IIH", 7, 3, 2) + struct.pack("<II", 3, 0)
+        assert marked._with_symbols(lines, 0, len(record)) == lines  # nothing to read: the stream is empty
+        marked = _ppt_binary._Records(record)
+        assert marked._with_symbols(lines, 0, len(record)).count("\x10") == 2

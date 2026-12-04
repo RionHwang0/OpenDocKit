@@ -11,8 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **`.ppt` without LibreOffice: bold, italic, raised and lowered characters.** A presentation read in Python wrote
   `x2` for x squared and `H2O` without its lowered 2, and nothing of what was bold or italic. The look of each run is
   now read and written as from a PPTX (`**bold**`, `*italic*`, `x^2`, `H_2O`; titles and notes stay plain). 136 of 207
-  public presentations change, by marks only; 1,801 of the 1,841 lines that change are now the very line the
-  LibreOffice route writes.
+  public presentations change, by marks only; 1,857 of the 1,892 lines that change are now the line the LibreOffice
+  route writes.
 
 - **`.ppt` without LibreOffice: tables.** A table of a PowerPoint 97-2003 presentation read in Python is written as a
   table: it was a list of its cells from the last to the first. The rows, columns and merged cells come from the places

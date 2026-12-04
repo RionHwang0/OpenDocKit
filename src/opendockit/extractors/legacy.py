@@ -160,6 +160,7 @@ NATIVE_PPT_WARNING = ("The PowerPoint 97-2003 presentation was read without Libr
 
 # A temporary mark of how characters are written, in a text of the reader in Python (`_inline`)
 _PPT_MARK = re.compile(r"[\x02-\x06\x0e-\x14]")
+_PPT_LINE_END = re.compile("[\n\x0b]")
 
 
 class ConversionTimeout(Exception):
@@ -940,7 +941,7 @@ def extract_doc_natively(data: bytes, options: ConvertOptions) -> Extraction:
 def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
     """A PowerPoint 97-2003 presentation read in Python (`_ppt_binary`), for a machine without LibreOffice: each slide's
     title, texts (a body placeholder's paragraphs as a bulleted list), tables and speaker notes, and one warning that names
-    what is not read (pictures, charts, formatting). A file it cannot read gets the advice given before it existed:
+    what is not read (pictures, charts). A file it cannot read gets the advice given before it existed:
     install LibreOffice, or save the file as PPTX (Pinned by: test_legacy_native.py)."""
     try:
         with OleFile(BytesIO(data)) as ole:
@@ -953,10 +954,13 @@ def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
     # The texts come with the temporary marks of their bold, italic, raised and lowered runs (`_ppt_binary._marked`),
     # resolved as a paragraph of PPTX is (`pptx._paragraph_text`): a line bold throughout is left unmarked. A title
     # and the notes come without marks, plain text as in PPTX
-    def written(line: str) -> str:
-        if _PPT_MARK.search(line) is None:  # most lines
-            return line.strip()
-        return resolve_inline(resolve_scripts(merge_emphasis_marks(line)), emphasis=options.keep_emphasis).strip()
+    def written(text: str) -> list[str]:
+        """The lines of a text: a paragraph is resolved whole, then each of its lines is one, as before."""
+        if _PPT_MARK.search(text) is not None:
+            text = "\n".join(
+                resolve_inline(resolve_scripts(merge_emphasis_marks(paragraph.replace("\x0b", "\n"))), emphasis=options.keep_emphasis)
+                if _PPT_MARK.search(paragraph) is not None else paragraph for paragraph in text.split("\n"))
+        return [line.strip() for line in _PPT_LINE_END.split(text) if line.strip()]
 
     for index, slide in enumerate(slides, start=1):
         blocks = []
@@ -967,16 +971,16 @@ def extract_ppt_natively(data: bytes, options: ConvertOptions) -> Extraction:
             if role == "table":
                 grid = TableGrid()
                 for row, column, rows, columns, cell in text.cells:
-                    grid.place_or_next(row, column, "\n".join(written(line) for line in cell.split("\n") if line.strip()),
+                    grid.place_or_next(row, column, "\n".join(written(cell)),
                                        row_span=rows, col_span=columns)
                 blocks.append(grid.render())
                 if grid.omitted_rows():
                     extraction.warnings.append(omitted_rows_warning(grid.omitted_rows()))
                 continue
-            lines = [written(line) for line in text.split("\n") if line.strip()]
+            lines = written(text)
             blocks.append("\n".join(f"- {escape_block_marks(line)}" for line in lines) if role == "body"
                           else "\n\n".join(escape_block_marks(line) for line in lines))
-        notes = [line.strip() for text in slide.notes for line in text.split("\n") if line.strip()]
+        notes = [line.strip() for text in slide.notes for line in _PPT_LINE_END.split(text) if line.strip()]
         if notes and options.include_speaker_notes:
             blocks.append("> Speaker notes: " + "\n> ".join(notes))
         title = slide.title

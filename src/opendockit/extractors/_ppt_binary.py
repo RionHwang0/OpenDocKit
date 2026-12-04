@@ -204,6 +204,9 @@ def _persist_directory(document: bytes, edit: int) -> dict[int, int]:
 
 _BOLD, _ITALIC, _RAISED, _LOWERED = 1, 2, 4, 8
 # The temporary marks of scripts, strikes, emphasis and links (`_inline`)
+_LINE_END = re.compile("([\n\x0b])")
+# Marked lines of runs in one presentation at most (the most in 207 public ones: a few thousand)
+_MARKS_MAX = 50_000
 _MARKS = re.compile(r"[\x02-\x06\x0e-\x14]")
 
 
@@ -326,6 +329,8 @@ class _Records:
         # index → name of the document's fonts, found on the way to the list of slides (`slide_list`), which they precede
         self._fonts: dict[int, str] = {}
         self._symbol: frozenset[int] | None = None  # the indexes of the fonts named Symbol
+        # lines of runs that may still be marked: six million characters in runs of two took 12 seconds and 2 GB
+        self._marks_left = _MARKS_MAX
         # whether the look of the runs is marked in the texts read next: not in notes nor in a title, plain text in PPTX
         self.marks = True
 
@@ -596,9 +601,13 @@ class _Records:
                 if plain in symbol or (font in fonts and _SYMBOL_CODES.search(piece)):
                     name = fonts.get(plain)
                     piece = symbol_font_text(fonts.get(font), piece, ascii_font=name, latin_font=name)
-                if look and piece.strip():
-                    # each line of the run by itself: a line is a paragraph of the slide, and no mark goes over two
-                    piece = "\n".join(_marked(line, look) for line in piece.split("\n"))
+                if look and piece.strip() and self._marks_left > 0:
+                    # each line of the run by itself: no mark goes over the end of a paragraph or a break of the line
+                    lines = _LINE_END.split(piece, self._marks_left)
+                    self._marks_left -= len(lines) // 2 + 1
+                    marked = len(lines) if self._marks_left >= 0 else len(lines) - 1  # what is left after the last is not
+                    piece = "".join(part if number % 2 or number >= marked else _marked(part, look)
+                                    for number, part in enumerate(lines))
                 if piece is not was:
                     pieces.append(text[copied:at])
                     pieces.append(piece)
@@ -615,4 +624,6 @@ class _Records:
         text = raw.decode("utf-16-le", "replace") if record_type == _TEXT_CHARS else raw.decode("cp1252", "replace")
         # a character of the file that is one of the temporary marks is no text (its count then differs from the
         # record of how it is written, which is left unread)
-        return _plain(text.replace("\r", "\n").replace("\x0b", "\n"))
+        # the end of a paragraph is a line feed from here on; a break of the line within one stays U+000B, so that a
+        # paragraph is resolved whole, as one of PPTX is (a bold line before a break is not "bold throughout")
+        return _plain(text.replace("\r", "\n"))
