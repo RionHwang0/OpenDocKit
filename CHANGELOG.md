@@ -25,6 +25,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - PDF: a running head or foot set as a small table (a title beside the page number, as Word and Publisher set it) is no
   longer written as a table of one row on every page. It goes like a repeated line, and its first copy stays as a line
   when nothing else in the text says it.
+- PDF: the labels of a chart or a diagram, the fields of a form, the entries of a contents list and body text set
+  large are no longer written as headings when four or more of them stand in a row with no text of their own. A
+  title set in several centred lines, headings with their text under or beside them and three headings in a row
+  stay as they were.
 - PDF: a page whose text box lies over a coloured band is no longer written as a table of two columns with every line
   cut in two. A column border that letters lie across on most lines is the hidden edge of a frame, not a border.
 

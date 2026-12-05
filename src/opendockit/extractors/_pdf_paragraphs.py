@@ -87,6 +87,8 @@ def _render_page(page: _Page, heading_levels: dict[tuple[float, bool], int], lin
     for index, paragraph in enumerate(paragraphs):
         key = _heading_key(paragraph, heading_levels, body_size, side_by_side, previous, numbered)
         previous = paragraph
+        if id(paragraph.lines[0]) in page.labels:
+            key = None  # one of a row of labels (`_label_runs`, found once for the document by `_heading_levels`)
         level = heading_levels[key] if key else 0
         if all(line.outline_level for line in paragraph.lines):
             level = min(line.outline_level for line in paragraph.lines)  # the author's own heading (`_pdf_outline`)
@@ -1423,6 +1425,187 @@ def _numbered_headings(paragraphs: list[_Paragraph], body_size: float) -> frozen
     return frozenset(found)
 
 
+# How many headings of one size and weight in a row are the labels of a chart, the items of a list or the cells of a
+# table that was not found (`_label_runs`)
+_LABEL_RUN_MIN = 4
+# How far under a heading, in its sizes, what it stands over begins at most
+_HEADED_TEXT_GAP = 3.0
+# How many lines a paragraph beside a heading has at least to be the text the heading stands before: one line beside a
+# label is the value of a field of a form
+_HEADED_TEXT_BESIDE_LINES = 2
+# How far from the top of a heading, in its sizes, the paragraph beside it begins at most
+_HEADED_TEXT_LEVEL = 0.6
+# How many paragraphs about a heading are looked at before it is taken to stand over one of them: a page with more in
+# so little room is not walked for each of its headings
+_HEADED_TEXT_WALK = 100
+# How far the middles of the lines of a title set in several lines lie apart at most, in their sizes (and in points)
+_TITLE_AXIS_SLACK = 0.15
+_TITLE_AXIS_SLACK_POINTS = 2.0
+
+
+def _label_runs(page: _Page, paragraphs: list[_Paragraph], keys: list[_HeadingKey | None]) -> frozenset[int]:
+    """The indexes of the paragraphs that would be headings (`keys`, one for each paragraph, None for body text) and stand
+    in a row with the same key and nothing between them (no paragraph of the text, no heading of another size, no table
+    and no picture), `_LABEL_RUN_MIN` or more of them with nothing of their own. A heading stands over something; a row
+    of them over nothing is the labels of a chart ('Q1', 'Q2', 'Q3', 'Q4'), the names on a diagram or an organisation
+    chart, the fields of a form, the entries of a contents list, the items of a list set large or the cells of a table
+    the page did not find. A title of the author's own (`_Line.outline_level`) is never one of them, and a paragraph
+    none of whose lines is written (`_Line.gone`) is not there.
+
+    Deliberate, each a case where the row is left as it was:
+
+    - One of the row with something of its own (`_heads_something`) is a heading as before, and so is the whole row
+      when fewer than `_LABEL_RUN_MIN` of it are left: the last label of a form's head ('Subject', 'Grade', 'Time',
+      'Purpose') heads the text, and the heads of three columns are read one after the other before the columns under
+      them.
+    - A row whose lines all stand about one axis with different widths (`_one_axis`) is a title set in several lines on
+      a cover ('CITY OF', 'ADVISORY BODIES', 'HANDBOOK'), far enough apart to be paragraphs of their own: labels stand
+      where their marks are, not about the middle of each other.
+
+    The row is found once for the document, by `_heading_levels`, which keeps it on the page (`_Page.labels`) for
+    `_render_page`: found again there, among the keys that are left once a size has lost its level, the rows of labels of
+    two sizes under each other would be the text of each other.
+
+    Known and left: 'between' is by the tops, so a table at the head of the next column is not seen between a heading at
+    the foot of one column and the headings under the table, and a picture beside a column of labels (a chart beside
+    its legend) cuts the column in two, which leaves pieces of fewer than four as the headings they were; the keys are
+    those `_heading_levels` finds, so a line a little larger than the text that is written as a heading only because
+    its size is a heading's elsewhere (`_heading_key`) is text here, never one of a row; a title of several lines set
+    flush to one side is a
+    row of labels like any other; and so are four headings under each other at the foot of a page whose text begins on
+    the next one (a part, its title, a section and its first clause). Counting the last of a page as standing over
+    something, or one about the middle of the page as a title, gave back ten labels for each heading it kept on the
+    same PDFs.
+
+    On 611 PDFs whose authors tagged their headings, the lines written as headings that stood four or more in a row were
+    tagged as headings 7 times in 100 (of the lines standing alone, 51 in 100), the rows about one axis 27 times in 100;
+    three in a row are a chapter's number, its title and its first section, and stay
+    (Pinned by: test_pdf_headings.py::TestRowsOfLabels)."""
+    live = [index for index, paragraph in enumerate(paragraphs) if not all(line.gone for line in paragraph.lines)]
+    blocks = sorted([(table.top, table.x0, table.x1) for table in page.tables]
+                    + [(figure[1], figure[0], figure[2]) for figure in page.figures])
+    block_tops = [block[0] for block in blocks]
+    about: _About | None = None
+    found: set[int] = set()
+    start = 0
+    while start < len(live):
+        key = keys[live[start]]
+        end = start + 1
+        if key is not None and not all(line.outline_level for line in paragraphs[live[start]].lines):
+            while (end < len(live) and keys[live[end]] == key
+                   and not all(line.outline_level for line in paragraphs[live[end]].lines)
+                   and bisect_right(block_tops, paragraphs[live[end]].top) <= bisect_right(block_tops, paragraphs[live[end - 1]].top)):
+                end += 1
+            members = live[start:end]
+            if len(members) >= _LABEL_RUN_MIN and not _one_axis([paragraphs[index] for index in members]):
+                if about is None:  # by their tops: a page of labels alone is searched, not walked
+                    texts = sorted((paragraphs[index].top, *_extent(paragraphs[index]), len(paragraphs[index].lines))
+                                   for index in live if keys[index] is None)
+                    heads = sorted((paragraphs[index].top, *_extent(paragraphs[index]), index) for index in live if keys[index])
+                    about = (texts, heads, blocks, {})
+                bare = [index for index in members if not _heads_something(index, paragraphs, keys, about)]
+                if len(bare) >= _LABEL_RUN_MIN:
+                    found.update(bare)
+        start = end
+    return frozenset(found)
+
+
+# What stands on a page about its headings, each list by the tops: the paragraphs of the text (top, left, right, lines),
+# the would-be headings (top, left, right, index) and the tables and pictures (top, left, right); and what `_stands_over`
+# has answered for a paragraph (by its index), so that a heading asked about by each of its neighbours is looked at once
+_About = tuple[list[tuple[float, float, float, int]], list[tuple[float, float, float, int]], list[tuple[float, float, float]],
+               dict[int, bool]]
+
+
+def _extent(paragraph: _Paragraph) -> tuple[float, float]:
+    return min(line.x0 for line in paragraph.lines), max(line.x1 for line in paragraph.lines)
+
+
+def _one_axis(paragraphs: list[_Paragraph]) -> bool:
+    """Whether the paragraphs are centred on one axis: their middles within `_TITLE_AXIS_SLACK` of their size (and
+    `_TITLE_AXIS_SLACK_POINTS` at least) of each other, while their left edges are not in one line (paragraphs of one
+    width in a column have one middle as well)."""
+    extents = [_extent(paragraph) for paragraph in paragraphs]
+    size = max(line.size for paragraph in paragraphs for line in paragraph.lines)
+    middles = [(x0 + x1) / 2 for x0, x1 in extents]
+    lefts = [x0 for x0, _ in extents]
+    return (max(middles) - min(middles) <= max(_TITLE_AXIS_SLACK_POINTS, size * _TITLE_AXIS_SLACK)
+            and max(lefts) - min(lefts) > size)
+
+
+def _heads_something(index: int, paragraphs: list[_Paragraph], keys: list[_HeadingKey | None], about: _About) -> bool:
+    """Whether the would-be heading stands over or before something of its own:
+
+    - a paragraph of the text, a table or a picture beginning under it (`_stands_over`);
+    - a paragraph of the text beside it, level with its first line (within `_HEADED_TEXT_LEVEL` of its sizes) and of
+      `_HEADED_TEXT_BESIDE_LINES` lines or more: a page set with its headings in the margin, each before its text;
+    - a heading of another key (another size, or the same size and another weight) beside it that stands over something
+      itself: the name of a section in the margin and the first line of its entry in bold ('Education' beside
+      'Research assistant')."""
+    texts, heads, _, _ = about
+    heading = paragraphs[index]
+    if _stands_over(index, paragraphs, about):
+        return True
+    x0, x1 = _extent(heading)
+    reach = max(line.size for line in heading.lines) * _HEADED_TEXT_LEVEL
+    first = bisect_left(texts, (heading.top - reach,))
+    for place in range(first, len(texts)):
+        top, left, right, lines = texts[place]
+        if top > heading.top + reach:
+            break
+        if place - first >= _HEADED_TEXT_WALK:
+            return True
+        if lines >= _HEADED_TEXT_BESIDE_LINES and (left >= x1 - 1 or right <= x0 + 1):
+            return True
+    first = bisect_left(heads, (heading.top - reach,))
+    for place in range(first, len(heads)):
+        top, left, right, other = heads[place]
+        if top > heading.top + reach:
+            break
+        if place - first >= _HEADED_TEXT_WALK:
+            return True
+        if keys[other] != keys[index] and (left >= x1 - 1 or right <= x0 + 1) and _stands_over(other, paragraphs, about):
+            return True
+    return False
+
+
+def _stands_over(index: int, paragraphs: list[_Paragraph], about: _About) -> bool:
+    """Whether a paragraph of the text, a table or a picture begins under the would-be heading: within `_HEADED_TEXT_GAP`
+    of its sizes below its last line, under its width, and before the next would-be heading under it. What stands under
+    the last of a column of labels is the last one's: counted for each label within reach, a column set close kept its
+    last two as headings, and a row of five all of them, where the same labels set wider apart were labels."""
+    texts, heads, blocks, answered = about
+    if index not in answered:
+        answered[index] = _begins_under(paragraphs[index], texts, heads, blocks)
+    return answered[index]
+
+
+def _begins_under(heading: _Paragraph, texts: list[tuple[float, float, float, int]], heads: list[tuple[float, float, float, int]],
+                  blocks: list[tuple[float, float, float]]) -> bool:
+    bottom = heading.lines[-1].bottom
+    x0, x1 = _extent(heading)
+    reach = bottom + max(line.size for line in heading.lines) * _HEADED_TEXT_GAP
+    first = bisect_left(heads, (bottom - 1,))
+    for place in range(first, len(heads)):
+        top, left, right = heads[place][:3]
+        if top > reach:
+            break
+        if place - first >= _HEADED_TEXT_WALK:
+            return True
+        if left < x1 and right > x0 and top > heading.top:  # the next one under it: what follows is that one's
+            reach = top
+            break
+    for under in (texts, blocks):
+        first = bisect_left(under, (bottom - 1,))
+        for place in range(first, len(under)):
+            top, left, right = under[place][:3]
+            if top > reach:
+                break
+            if place - first >= _HEADED_TEXT_WALK or (left < x1 and right > x0):
+                return True
+    return False
+
+
 def _heading_key(paragraph: _Paragraph, heading_levels: dict[_HeadingKey, int], body_size: float,
                  side_by_side: frozenset[int] = frozenset(), previous: _Paragraph | None = None,
                  numbered: frozenset[int] = frozenset()) -> _HeadingKey | None:
@@ -1452,13 +1635,19 @@ def _heading_levels(pages: list[_Page], body_size: float, line_gap: float) -> di
         previous = None
         # a document that sets its body in bold has no headings at the body size: a numbered one would open them to every bold line
         numbered = _numbered_headings(paragraphs, body_size) if bold_allowed else frozenset()
+        found: list[_HeadingKey | None] = []
         for paragraph in paragraphs:
             if _is_heading(paragraph, body_size, side_by_side):
-                keys.add((_heading_size(paragraph), False))
+                found.append((_heading_size(paragraph), False))
             elif (bold_allowed and _is_bold_heading(paragraph, body_size, side_by_side, previous)) or (
                     id(paragraph) in numbered and _heading_shaped(paragraph, body_size) and not _is_numbered_caption(paragraph)
                     and not any(id(line) in side_by_side for line in paragraph.lines)):
-                keys.add((_heading_size(paragraph), True))
+                found.append((_heading_size(paragraph), True))
+            else:
+                found.append(None)
             previous = paragraph
+        labels = _label_runs(page, paragraphs, found)
+        page.labels = frozenset(id(line) for index in labels for line in paragraphs[index].lines)
+        keys.update(key for index, key in enumerate(found) if key and index not in labels)
     ranked = sorted(keys, key=lambda key: (-key[0], key[1]))
     return {key: min(rank, 3) for rank, key in enumerate(ranked, start=1)}
