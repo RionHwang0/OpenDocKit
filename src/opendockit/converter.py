@@ -23,7 +23,7 @@ from opendockit.exceptions import (
 from opendockit.extractors import EXTRACTORS, IMPORT_FAILED_MESSAGE
 from opendockit.extractors._inline import _escape_link_text
 from opendockit.extractors._metafile import metafile_text
-from opendockit.extractors._package import has_password_protected_part, uncompressed_size
+from opendockit.extractors._package import fits_uncompressed, has_password_protected_part
 from opendockit.extractors._xml import own_dictionary
 from opendockit.image import (
     ImageOutOfMemory,
@@ -1084,12 +1084,13 @@ def _cell_text(images: dict[int, DocumentImage], fallbacks: dict[int, str], imag
 
 
 def _guard_zip(data: bytes, options: ConvertOptions) -> None:
-    """Zip-bomb defense: check the total uncompressed size first, from the central directory."""
+    """Zip-bomb defense, before any reader opens the archive: the sizes the central directory states, then what the
+    members can really give (`_package.fits_uncompressed`)."""
     try:
-        total = uncompressed_size(data)
+        fits = fits_uncompressed(data, options.max_uncompressed_bytes)
     except zipfile.BadZipFile as exc:
         raise CorruptedDocumentError("The document's archive structure is corrupted.") from exc
-    if total > options.max_uncompressed_bytes:
+    if not fits:
         raise DocumentTooLargeError("The document becomes too large when decompressed.")
 
 

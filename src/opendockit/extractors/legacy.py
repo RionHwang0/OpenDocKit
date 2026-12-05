@@ -56,7 +56,7 @@ from opendockit.extractors._inline import (
 from opendockit.extractors._lists import DOCX_NUMBER_SHAPES, Numbering, NumberLevel, cell_level_mark, list_item_prefix
 from opendockit.extractors._notation import omitted_rows_warning
 from opendockit.extractors._ole import OleFile, OleStreams
-from opendockit.extractors._package import uncompressed_size
+from opendockit.extractors._package import fits_uncompressed
 from opendockit.extractors._ppt_binary import PptFormatError, read_ppt
 from opendockit.extractors.docx import _HEADING_MAX_CHARS, extract_docx
 from opendockit.extractors.pptx import extract_pptx
@@ -606,14 +606,14 @@ def _kill(process: subprocess.Popen, own_group: bool) -> None:
 
 
 def _guard_converted_zip(data: bytes, options: ConvertOptions) -> None:
-    """Zip-bomb defense for the converted file: the same check as `converter._guard_zip` (both use `_package.uncompressed_size`),
+    """Zip-bomb defense for the converted file: the same check as `converter._guard_zip` (both use `_package.fits_uncompressed`),
     which ran on DOC / PPT detection and so never saw this ZIP. Called here because extractors do not import the converter
     (dependency direction, core.md)."""
     try:
-        total = uncompressed_size(data)
+        fits = fits_uncompressed(data, options.max_uncompressed_bytes)
     except zipfile.BadZipFile as exc:
         raise CorruptedDocumentError(_NO_OUTPUT) from exc
-    if total > options.max_uncompressed_bytes:
+    if not fits:
         raise DocumentTooLargeError(_TOO_LARGE)
 
 

@@ -16,7 +16,7 @@ from typing import Any
 import zipfile
 
 from opendockit.exceptions import ConversionError, CorruptedDocumentError, EncryptedDocumentError, UnsupportedFormatError
-from opendockit.extractors import IMPORT_FAILED_MESSAGE, load
+from opendockit.extractors import IMPORT_FAILED_MESSAGE, load, zipfile_decompresses
 from opendockit.extractors._encoding import decode_text, is_cp949_text, is_utf8_text, unicode_bom_codec, utf16_encoding
 from opendockit.extractors._ole import OleFile
 from opendockit.image import is_image_file
@@ -339,8 +339,10 @@ def _is_encrypted(archive: zipfile.ZipFile, name: str) -> bool:
 def _read_prefix(archive: zipfile.ZipFile, name: str, size: int) -> bytes:
     """Decompress only the first `size` bytes of a part. `archive.read(name)[:size]` decompresses the whole part and then slices it, so a
     1MB file used 2.1GB before the zip-bomb check (`converter._guard_zip`) ran
-    (Pinned by: test_detect.py::TestZipDetectionMemory). A password-protected part reads as nothing (`_detect_zip`)."""
-    if _is_encrypted(archive, name):
+    (Pinned by: test_detect.py::TestZipDetectionMemory). A password-protected part reads as nothing (`_detect_zip`), and so does
+    one in bzip2, LZMA or Zstandard, which zipfile decompresses whole whatever size is asked for (`_package.fits_uncompressed`)."""
+    method = archive.getinfo(name).compress_type
+    if _is_encrypted(archive, name) or (method not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED) and zipfile_decompresses(method)):
         return b""
     with archive.open(name) as member:
         return member.read(size)

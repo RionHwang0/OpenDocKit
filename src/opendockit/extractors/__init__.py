@@ -25,11 +25,14 @@ valid file of that format came out as a corrupted document (Pinned by: test_conv
 """
 
 from collections.abc import Callable
+import functools
 from importlib import import_module
+import io
 import logging  # noqa: F401 — imported before the fork hooks are registered, see `_hold_imports_over_fork`
 import os
 import threading
 from types import ModuleType
+import zipfile
 
 from opendockit.models import ConvertOptions, DocumentFormat, Extraction
 
@@ -83,6 +86,18 @@ def _hold_imports_over_fork() -> None:
 
 _hold_imports_over_fork()
 
+
+@functools.cache
+def zipfile_decompresses(method: int) -> bool:
+    """Whether zipfile reads a member compressed in this method (asked of zipfile itself, so that a method a later Python
+    learns is not taken for one it refuses). Stored and deflated members are read within a limit; for the others, bzip2,
+    LZMA and from Python 3.14 Zstandard, zipfile sets none on what comes out. Here because detection reads parts too and
+    does not import the readers (`_package.fits_uncompressed`, `detect._read_prefix`)."""
+    try:
+        zipfile.ZipFile(io.BytesIO(), "w", compression=method).close()
+    except (NotImplementedError, RuntimeError, ValueError, OverflowError):
+        return False  # not known to zipfile, or its module is missing from this Python: refused before a byte is read
+    return True
 
 IMPORT_FAILED_MESSAGE = ("A library needed to read this file could not be imported. "
                          "The installation of opendockit is incomplete or broken; please reinstall it.")
