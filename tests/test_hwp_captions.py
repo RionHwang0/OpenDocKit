@@ -289,3 +289,19 @@ class TestFloatingObjectsAmongTheWordsTakeLinearTime:
 
         assert convert(large, "a.hwp").text == "끝"
         assert fastest(lambda: convert(large, "a.hwp")) < 8 * fastest(lambda: convert(small, "a.hwp")) + 0.05
+
+    @pytest.mark.timing
+    def test_hwpx_click_here_guides_that_are_dropped(self):
+        """The word found before an object was the guide of an unfilled click-here field, dropped at the field's end: the
+        paragraph was read for a word again from its start at the next object (50 s for 20,000 fields)."""
+        def document(count: int) -> bytes:
+            field = ('<hp:ctrl><hp:fieldBegin id="{0}" type="CLICK_HERE"><hp:parameters><hp:stringParam name="Command">'
+                     "Clickhere:set:1:Direction:wstring:1:G </hp:stringParam></hp:parameters></hp:fieldBegin></hp:ctrl>"
+                     '<hp:t>G</hp:t><hp:rect><hp:pos treatAsChar="0"/></hp:rect><hp:ctrl><hp:fieldEnd beginIDRef="{0}"/></hp:ctrl>')
+            units = "".join("<hp:t> </hp:t>" + field.format(index) for index in range(count))
+            return builder.hwpx_bytes(f"<hp:p><hp:run>{units}<hp:t>끝</hp:t></hp:run></hp:p>")
+
+        small, large = document(5_000), document(20_000)
+
+        assert convert(large, "a.hwpx").text == "끝"
+        assert fastest(lambda: convert(large, "a.hwpx")) < 8 * fastest(lambda: convert(small, "a.hwpx")) + 0.05

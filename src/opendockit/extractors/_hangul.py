@@ -242,8 +242,9 @@ class AfterTheText:
     whether the piece holds a word yet. `flush` is the paragraph's flush to hand on in its place: the text of the piece, then
     these blocks, so a table that splits the paragraph later does not come between a picture and its sentence (an
     independent review). The pieces of the buffer are read for a word once each: read again at every object, a paragraph of
-    20,000 floating shapes after blanks took 35 s (an independent review). Pieces taken out of the buffer (a passed-over
-    `hp:switch` branch, the guide of a click-here field) can leave a word unseen: the object then stays where it stands."""
+    20,000 floating shapes after blanks took 35 s (an independent review). Pieces taken out of the buffer and others put in
+    their place (a passed-over `hp:switch` branch, the guide of a click-here field) can leave a word unseen: the object then
+    stays where it stands."""
 
     def __init__(self, buffer: list[str], flush: Callable[[], None], blocks: list[str]) -> None:
         self.blocks: list[str] = []
@@ -264,7 +265,10 @@ class AfterTheText:
             at, piece = self._word
             if at < len(buffer) and buffer[at] is piece:
                 return True
-            self._read, self._word = 0, None
+            # Pieces leave the buffer only from its end (`drop_unfilled_guide`, a passed-over branch): the ones before the word
+            # are the ones read before, none a word. Read from 0 again, a paragraph of 20,000 unfilled click-here fields each
+            # holding a floating shape took 50 s (an independent review).
+            self._read, self._word = min(at, len(buffer)), None
         for at in range(min(self._read, len(buffer)), len(buffer)):
             if holds_words(buffer[at:at + 1]):
                 self._word = (at, buffer[at])
