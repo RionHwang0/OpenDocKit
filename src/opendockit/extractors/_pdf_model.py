@@ -344,6 +344,9 @@ class _Page:
     view: tuple[float, float, float, float]
     # (x0, top, x1, bottom, original width in pixels / displayed width in pt)
     figures: list[tuple[float, float, float, float, float]] = field(default_factory=list)
+    # The lines (by `id`) of the would-be headings that stand in a row of labels (`_pdf_paragraphs._label_runs`), found by
+    # `_heading_levels` for `_render_page`
+    labels: frozenset[int] = frozenset()
     # Has many curves that look like characters converted to outlines (_OUTLINE_MIN_POINTS).
     has_outlines: bool = False
     # Page read with pdfium's simple extraction. It has no line positions or font sizes, so it is left out of header removal and

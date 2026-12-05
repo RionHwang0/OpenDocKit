@@ -1012,3 +1012,314 @@ class TestDatesAreNoHeadings:
         text = _text([(80, "2023", 16, "Times-Bold"), *_body(110), (180, "2024", 16, "Times-Bold"), *_body(210)])
 
         assert "# 2023" in text
+
+
+class TestRowsOfLabels:
+    """Four or more would-be headings of one size in a row, with nothing between them, are labels
+    (`_pdf_paragraphs._label_runs`)."""
+
+    _LABELS = ("Producing mine", "Development project", "Exploration project", "Closed mine")
+
+    def _labels(self, top: float, count: int, size: float = 14, font: str = "Times-Roman") -> list[tuple[float, str, float, str]]:
+        return [(top + index * 40, self._LABELS[index], size, font) for index in range(count)]
+
+    def test_four_large_lines_in_a_row_are_no_headings(self):
+        text = _text([*_body(80), *self._labels(160, 4), *_body(340)])
+
+        assert "#" not in text
+        assert all(label in text for label in self._LABELS)
+
+    def test_three_in_a_row_stay_headings(self):
+        """A chapter's number, its title and its first section stand in a row."""
+        text = _text([*_body(80), *self._labels(160, 3), *_body(300)])
+
+        assert [line for line in text.splitlines() if line.startswith("#")] == [f"# {label}" for label in self._LABELS[:3]]
+
+    def test_headings_with_their_text_under_them_stay(self):
+        lines = []
+        for index, label in enumerate(self._LABELS):
+            lines += [(80 + index * 110, label, 14, "Times-Roman"), *_body(100 + index * 110)]
+
+        text = _text(lines)
+
+        assert [line for line in text.splitlines() if line.startswith("#")] == [f"# {label}" for label in self._LABELS]
+
+    def test_the_one_with_text_under_it_stays_a_heading(self):
+        """Five in a row and the text right under the last: four labels, and the heading of the text."""
+        labels = [(160 + index * 40, label, 14, "Times-Roman") for index, label in enumerate((*self._LABELS, "Purpose"))]
+
+        text = _text([*_body(80), *labels, *_body(340)])
+
+        assert [line for line in text.splitlines() if line.startswith("#")] == ["# Purpose"]
+
+    def test_fewer_than_four_without_text_under_them_all_stay(self):
+        """The last label of the head of a form heads the text: three are left, and three in a row are headings."""
+        text = _text([*_body(80), *self._labels(160, 4), *_body(300)])
+
+        assert [line for line in text.splitlines() if line.startswith("#")] == [f"# {label}" for label in self._LABELS]
+
+    def test_bold_labels_at_the_body_size(self):
+        text = _text([*_body(80), *self._labels(160, 4, 10, "Times-Bold"), *_body(340)])
+
+        assert "#" not in text
+
+    def test_the_size_of_the_labels_takes_no_level(self):
+        """The labels are larger than the heading of the page: the heading is the first level all the same."""
+        text = _text([(70, "The mines of the company", 12, "Times-Bold"), *_body(90), *self._labels(170, 4, 16), *_body(350)])
+
+        assert [line for line in text.splitlines() if line.startswith("#")] == ["# The mines of the company"]
+
+    def test_a_heading_of_the_same_size_elsewhere_stays(self):
+        text = _text([(70, "The mines of the company", 14, "Times-Roman"), *_body(90), *self._labels(170, 4), *_body(350)])
+
+        assert [line for line in text.splitlines() if line.startswith("#")] == ["# The mines of the company"]
+
+    def test_a_table_or_a_picture_between_them_or_a_title_of_the_author_keeps_them(self):
+        from opendockit.extractors._pdf_model import _Line, _Page, _Paragraph, _Table
+        from opendockit.extractors._pdf_paragraphs import _label_runs
+
+        def paragraphs(outlined: int = -1) -> list[_Paragraph]:
+            return [_Paragraph([_Line(top=100 + index * 40, bottom=114 + index * 40, x0=72, x1=200, text=label, size=14,
+                                      outline_level=int(index == outlined))])
+                    for index, label in enumerate(self._LABELS)]
+
+        def page(**fields) -> _Page:
+            return _Page(number=1, width=595, height=842, lines=[], tables=fields.pop("tables", []), has_images=False,
+                         view=(0, 0, 595, 842), **fields)
+
+        keys = [(14.0, False)] * 4
+        assert _label_runs(page(), paragraphs(), keys) == frozenset(range(4))
+        assert not _label_runs(page(), paragraphs(), [(14.0, False), (14.0, False), (16.0, False), (14.0, False)])
+        assert not _label_runs(page(), paragraphs(), [(14.0, False), (14.0, False), None, (14.0, False)])
+        assert not _label_runs(page(tables=[_Table(top=150, text="", bottom=170, x0=72, x1=300)]), paragraphs(), keys)
+        assert not _label_runs(page(figures=[(72, 190, 300, 210, 1.0)]), paragraphs(), keys)
+        assert not _label_runs(page(), paragraphs(outlined=1), keys)
+
+    def test_a_title_set_in_several_lines_about_one_axis_stays(self):
+        """The lines of a title on a cover are centred on one axis and of different widths; labels of one width in a
+        column have one middle as well, and are labels."""
+        from opendockit.extractors._pdf_model import _Line, _Page, _Paragraph
+        from opendockit.extractors._pdf_paragraphs import _label_runs
+
+        def stack(extents: list[tuple[float, float]]) -> list[_Paragraph]:
+            return [_Paragraph([_Line(top=100 + index * 60, bottom=126 + index * 60, x0=x0, x1=x1, text="Line", size=26)])
+                    for index, (x0, x1) in enumerate(extents)]
+
+        page = _Page(number=1, width=612, height=792, lines=[], tables=[], has_images=False, view=(0, 0, 612, 792))
+        keys = [(26.0, False)] * 4
+
+        assert not _label_runs(page, stack([(174, 444), (189, 430), (232, 387), (278, 341)]), keys)
+        assert _label_runs(page, stack([(174, 444), (174, 444), (174, 444), (174, 444)]), keys) == frozenset(range(4))
+        assert _label_runs(page, stack([(72, 300), (72, 240), (72, 180), (72, 150)]), keys) == frozenset(range(4))
+        # one line of the four off the axis: labels that happen to stand near each other
+        assert _label_runs(page, stack([(174, 444), (189, 430), (232, 387), (300, 420)]), keys) == frozenset(range(4))
+
+    def test_headings_in_the_margin_with_their_text_beside_them_stay(self):
+        """A page set with its headings on the left, each level with the first line of its text; one line beside a label
+        is the value of a field of a form."""
+        from opendockit.extractors._pdf_model import _Line, _Page, _Paragraph
+        from opendockit.extractors._pdf_paragraphs import _label_runs
+
+        def rows(lines_beside: int) -> tuple[list[_Paragraph], list]:
+            heads = [_Paragraph([_Line(top=100 + index * 80, bottom=114 + index * 80, x0=57, x1=180, text=label, size=14)])
+                     for index, label in enumerate(self._LABELS)]
+            texts = [_Paragraph([_Line(top=100 + index * 80 + line * 12, bottom=110 + index * 80 + line * 12, x0=213, x1=520,
+                                       text="Text of the section.", size=10) for line in range(lines_beside)])
+                     for index in range(4)]
+            return heads + texts, [(14.0, False)] * 4 + [None] * 4
+
+        page = _Page(number=1, width=595, height=842, lines=[], tables=[], has_images=False, view=(0, 0, 595, 842))
+
+        assert not _label_runs(page, *rows(3))
+        assert _label_runs(page, *rows(1)) == frozenset(range(4))
+
+    def test_two_rows_of_labels_of_two_sizes_are_both_labels(self):
+        """Found once for the document: the smaller row is no text of the larger one, whether or not its size is the
+        size of a heading elsewhere."""
+        small = [(330 + index * 30, label, 12, "Times-Roman") for index, label in enumerate(("North", "South", "East", "West"))]
+        page = [(70, "The mines of the company", 14, "Times-Roman"), *_body(90), *self._labels(170, 4), *small]
+
+        assert [line for line in _text(page).splitlines() if line.startswith("#")] == ["# The mines of the company"]
+
+        elsewhere = [*page, (480, "Regions served", 12, "Times-Roman"), *_body(500)]
+        assert [line for line in _text(elsewhere).splitlines() if line.startswith("#")] == [
+            "# The mines of the company", "## Regions served"]
+
+    def _row(self, count: int = 4, x0: float = 72, x1: float = 200, **fields):
+        from opendockit.extractors._pdf_model import _Line, _Paragraph
+
+        return [_Paragraph([_Line(top=100 + index * 40, bottom=114 + index * 40, x0=x0, x1=x1, text="Label", size=14, **fields)])
+                for index in range(count)]
+
+    def _found(self, paragraphs, keys, **fields) -> frozenset[int]:
+        from opendockit.extractors._pdf_model import _Page
+        from opendockit.extractors._pdf_paragraphs import _label_runs
+
+        page = _Page(number=1, width=595, height=842, lines=[], tables=fields.pop("tables", []), has_images=False,
+                     view=(0, 0, 595, 842), **fields)
+        return _label_runs(page, paragraphs, keys)
+
+    def _paragraph(self, top: float, x0: float, x1: float, lines: int = 1, size: float = 10, **fields):
+        from opendockit.extractors._pdf_model import _Line, _Paragraph
+
+        return _Paragraph([_Line(top=top + index * 12, bottom=top + index * 12 + size, x0=x0, x1=x1, text="Text.", size=size,
+                                 **fields) for index in range(lines)])
+
+    def test_a_line_that_is_not_written_is_not_there(self):
+        """A running head that goes by its mark is no member of the row, and a page number that goes is no text."""
+        key = (14.0, False)
+        head = self._paragraph(40, 72, 200, size=14, gone=True)
+
+        assert not self._found([head, *self._row(3)], [key] * 4)
+        assert self._found([*self._row(4), self._paragraph(275, 72, 90, gone=True)], [key] * 4 + [None]) == frozenset(range(4))
+
+    def test_what_a_heading_stands_over(self):
+        from opendockit.extractors._pdf_model import _Table
+
+        key = (14.0, False)
+        keys = [key] * 4 + [None]
+        # text under the last of four: three are left, and three in a row are headings
+        assert not self._found([*self._row(4), self._paragraph(264, 72, 400, 3)], keys)
+        # under it but not under its width: the text of another column
+        assert self._found([*self._row(4), self._paragraph(240, 300, 500, 3)], keys) == frozenset(range(4))
+        # too far under it
+        assert self._found([*self._row(4), self._paragraph(300, 72, 400, 3)], keys) == frozenset(range(4))
+        # level with it and across it: neither under it nor beside it
+        rows = [self._paragraph(100 + index * 80, 57, 180, size=14) for index in range(4)]
+        across = [self._paragraph(100 + index * 80, 100, 520, 2) for index in range(4)]
+        assert self._found([*rows, *across], [key] * 4 + [None] * 4) == frozenset(range(4))
+        # a table or a picture under it is what it stands over as well
+        assert not self._found(self._row(4), [key] * 4, tables=[_Table(top=240, text="", bottom=300, x0=72, x1=400)])
+        assert not self._found(self._row(4), [key] * 4, figures=[(72, 240, 400, 300, 1.0)])
+        assert self._found(self._row(4), [key] * 4, figures=[(300, 240, 500, 300, 1.0)]) == frozenset(range(4))
+
+    def test_what_stands_beside_a_heading(self):
+        key = (14.0, False)
+
+        def beside(lines: int, x0: float = 213, x1: float = 520, rows_x0: float = 57, rows_x1: float = 180):
+            rows = self._row(4, rows_x0, rows_x1)
+            return [*rows, *[self._paragraph(100 + index * 40, x0, x1, lines) for index in range(4)]], [key] * 4 + [None] * 4
+
+        assert not self._found(*beside(2))
+        assert self._found(*beside(1)) == frozenset(range(4))
+        # headings in the right margin, or a page read from the right
+        assert not self._found(*beside(2, 57, 400, 420, 540))
+        # not level with it
+        rows = self._row(4, 57, 180)
+        lower = [self._paragraph(120 + index * 40, 213, 520, 2) for index in range(4)]
+        assert self._found([*rows, *lower], [key] * 4 + [None] * 4) == frozenset(range(4))
+
+    def test_a_heading_of_another_size_beside_it_with_text_of_its_own(self):
+        """'Education' in the margin, beside 'Research assistant' in bold over the lines of the entry."""
+        key, other = (14.0, False), (10.0, True)
+        rows = [self._paragraph(100 + index * 80, 57, 180, size=14) for index in range(4)]
+        leads = [self._paragraph(102 + index * 80, 213, 330) for index in range(4)]
+        entries = [self._paragraph(116 + index * 80, 213, 520, 3) for index in range(4)]
+
+        assert not self._found([*rows, *leads, *entries], [key] * 4 + [other] * 4 + [None] * 4)
+        # labels of two sizes side by side, with no text: both rows are labels
+        assert self._found([*rows, *leads], [key] * 4 + [other] * 4) == frozenset(range(8))
+
+    def test_text_under_the_last_of_a_column_set_close_is_the_last_ones(self):
+        """Labels a line apart: the text under the last is within reach of the one before it too, and is not its own."""
+        key = (14.0, False)
+        close = [self._paragraph(100 + index * 22, 72, 200, size=14) for index in range(5)]
+        text = self._paragraph(210, 72, 400, 3)
+
+        assert self._found([*close, text], [key] * 5 + [None]) == frozenset(range(4))
+        # level with the next one under it, the text is the upper one's as well: a heading over a label and its text
+        assert not self._found([*close[:4], self._paragraph(166, 72, 400, 3)], [key] * 4 + [None])
+        # a would-be heading of another size under it ends what is its own just the same
+        other = self._paragraph(205, 72, 200, size=12)
+        assert self._found([*close[:4], other, self._paragraph(225, 72, 400, 3)], [key] * 4 + [(12.0, False), None]) == frozenset(range(4))
+
+    def test_a_table_between_them_that_none_of_them_stands_over(self):
+        from opendockit.extractors._pdf_model import _Table
+
+        key = (14.0, False)
+        apart = [self._paragraph(100 + index * 80, 72, 200, size=14) for index in range(5)]
+
+        assert self._found(apart, [key] * 5) == frozenset(range(5))
+        assert not self._found(apart[:4], [key] * 4, tables=[_Table(top=170, text="", bottom=175, x0=72, x1=500)])
+        assert not self._found(apart[:4], [key] * 4, figures=[(72, 170, 500, 175, 1.0)])
+        # the four under it are a row of their own
+        assert self._found(apart, [key] * 5, tables=[_Table(top=170, text="", bottom=175, x0=72, x1=500)]) == frozenset(range(1, 5))
+
+    def test_a_label_of_two_lines(self):
+        """What it stands over begins under its last line and under the width of all its lines."""
+        from opendockit.extractors._pdf_model import _Line, _Paragraph
+
+        key = (14.0, False)
+        rows = [self._paragraph(100 + index * 80, 72, 200, size=14) for index in range(3)]
+        last = _Paragraph([_Line(top=340, bottom=354, x0=72, x1=200, text="Label", size=14),
+                           _Line(top=356, bottom=370, x0=72, x1=400, text="of two lines", size=14)])
+
+        assert self._found([*rows, last], [key] * 4) == frozenset(range(4))
+        assert not self._found([*rows, last, self._paragraph(405, 72, 190, 3)], [key] * 4 + [None])  # beyond the reach of the first line
+        assert not self._found([*rows, last, self._paragraph(380, 300, 500, 3)], [key] * 4 + [None])  # under the second line alone
+
+    def test_labels_of_two_lines_are_no_headings(self):
+        """Where their size is a heading's elsewhere, too: each is known by its lines."""
+        lines = [(60, "The mines of the company", 14, "Times-Roman"), *_body(80)]
+        for index, label in enumerate(self._LABELS):
+            lines += [(160 + index * 60, label, 14, "Times-Roman"), (176 + index * 60, "of the northern region", 14, "Times-Roman")]
+
+        text = _text([*lines, *_body(460)])
+
+        assert [line for line in text.splitlines() if line.startswith("#")] == ["# The mines of the company"]
+        assert all(label in text for label in self._LABELS)
+
+    def test_a_heading_of_the_same_size_beside_it_is_one_of_the_row(self):
+        """Only a heading of another size or weight beside it makes it the name of a section in the margin."""
+        key = (14.0, False)
+        rows = [self._paragraph(100 + index * 80, 57, 180, size=14) for index in range(4)]
+        leads = [self._paragraph(102 + index * 80, 213, 330, size=14) for index in range(4)]
+        entries = [self._paragraph(120 + index * 80, 213, 520, 3) for index in range(4)]
+
+        assert self._found([*rows, *leads, *entries], [key] * 8 + [None] * 4) == frozenset(range(4))
+
+    def test_a_heading_of_another_size_across_it_is_not_beside_it(self):
+        key, other = (14.0, False), (10.0, True)
+        rows = [self._paragraph(100 + index * 80, 57, 180, size=14) for index in range(4)]
+        leads = [self._paragraph(102 + index * 80, 100, 330) for index in range(4)]
+        entries = [self._paragraph(116 + index * 80, 213, 520, 3) for index in range(4)]
+
+        assert self._found([*rows, *leads, *entries], [key] * 4 + [other] * 4 + [None] * 4) == frozenset(range(4))
+
+    def test_a_label_among_more_headings_or_blocks_than_are_looked_at_stays_a_heading(self):
+        """The same bound (`_HEADED_TEXT_WALK`) for the headings level with a label, and for what begins under it."""
+        key, other = (14.0, False), (10.0, True)
+        rows = [self._paragraph(100 + index * 80, 57, 180, size=14) for index in range(4)]
+
+        def level(count: int):
+            heads = [self._paragraph(100 + index * 80, 213, 330) for index in range(4) for _ in range(count)]
+            return frozenset(range(4)) & self._found([*rows, *heads], [key] * 4 + [other] * len(heads))
+
+        def under(count: int, keyed: bool):
+            # in another column: none of them is under a label
+            more = [self._paragraph(120 + index * 80, 213, 330) for index in range(4) for _ in range(count)]
+            return frozenset(range(4)) & self._found([*rows, *more], [key] * 4 + [other if keyed else None] * len(more))
+
+        assert level(99) == frozenset(range(4)) and not level(100)  # the label is one of those level with it
+        assert under(100, keyed=False) == frozenset(range(4)) and not under(101, keyed=False)
+        assert under(100, keyed=True) == frozenset(range(4)) and not under(101, keyed=True)
+
+    def test_a_title_of_the_author_at_the_head_of_the_row(self):
+        from opendockit.extractors._pdf_model import _Line, _Paragraph
+
+        key = (14.0, False)
+        titled = _Paragraph([_Line(top=60, bottom=74, x0=72, x1=200, text="Title", size=14, outline_level=1)])
+
+        assert not self._found([titled, *self._row(3)], [key] * 4)
+        assert self._found([titled, *self._row(4)], [key] * 5) == frozenset(range(1, 5))
+
+    def test_a_label_among_more_paragraphs_than_are_looked_at_stays_a_heading(self):
+        """A page with hundreds of paragraphs level with each label is not walked for each of them
+        (`_HEADED_TEXT_WALK`): the row is left as it was."""
+        def crowded(count: int):
+            rows = [self._paragraph(100 + index * 80, 57, 180, size=14) for index in range(4)]
+            level = [self._paragraph(100 + index * 80, 100, 520) for index in range(4) for _ in range(count)]
+            return [*rows, *level], [(14.0, False)] * 4 + [None] * len(level)
+
+        assert self._found(*crowded(100)) == frozenset(range(4))
+        assert not self._found(*crowded(101))
