@@ -22,6 +22,7 @@ from opendockit.extractors._equation import render_equation
 from opendockit.extractors._hancom_symbols import framed_number, hancom_symbols
 from opendockit.extractors._hangul import (
     FRAME_MAX_CELLS,
+    AfterTheText,
     CommentRanges,
     ParagraphPieces,
     SizeHeadings,
@@ -31,6 +32,7 @@ from opendockit.extractors._hangul import (
     decorated_text,
     drop_unfilled_guide,
     emphasis_pieces,
+    floating_among_the_words,
     form_caption,
     has_text,
     header_by_default,
@@ -193,6 +195,23 @@ def _bottom_where_tables_stand_under(paragraph: etree._Element, spacing_above: i
     return bottom
 
 
+def _floats(node: etree._Element) -> bool:
+    """Whether an object of a run is not treated as a character (the text flows around it), a table aside: a table placed
+    under its paragraph has a rule of its own (`_is_set_under_its_paragraph`)."""
+    if _local(node) in ("t", "tbl"):
+        return False
+    position = _child(node, "pos")
+    return position is not None and position.get("treatAsChar") == "0"
+
+
+def _before_the_last_word(paragraph: etree._Element) -> set[etree._Element]:
+    """The children of the runs of `paragraph` that stand before its last text other than whitespace."""
+    children = [child for run in _children(paragraph, "run") for child in run]
+    last = next((at for at in range(len(children) - 1, -1, -1)
+                 if _local(children[at]) == "t" and _t_text(children[at]).strip()), 0)
+    return set(children[:last])
+
+
 def _children(element: etree._Element, name: str) -> Iterator[etree._Element]:
     return (child for child in element if _local(child) == name)
 
@@ -311,6 +330,10 @@ class HwpxRenderer:
         # The head goes on the first text piece only, and a paragraph without text keeps its number (`_hangul.ParagraphPieces`).
         pieces = ParagraphPieces(lambda text, plain, heading: self._decorate(paragraph, text, plain, heading))
         blocks, buffer, flush = pieces.blocks, pieces.buffer, pieces.flush
+        # The blocks of floating objects set between its words, written after the text (`floating_among_the_words`), made at
+        # the first floating object: its flush then writes them after the text of the piece
+        after_text: AfterTheText | None = None
+        before_the_last_word: set[etree._Element] | None = None  # read at the first floating object after a word
 
         for run in _children(paragraph, "run"):
             script = self._scripts.get(run.get("charPrIDRef", ""))
@@ -320,7 +343,23 @@ class HwpxRenderer:
             for node in run:
                 # Reading inner paragraphs (table, text box) changes these by the time it returns, so set them again per node
                 self._script, self._struck, self._size, self._bold_italic = script, struck, size, bold_italic
-                self._render_object(node, buffer, blocks, flush)
+                floats = False
+                if _floats(node):
+                    if after_text is None:
+                        after_text = AfterTheText(buffer, pieces.flush, blocks)
+                        flush = after_text.flush
+                    floats = after_text.has_words()
+                if floats:
+                    if before_the_last_word is None:
+                        before_the_last_word = _before_the_last_word(paragraph)
+                    floats = node in before_the_last_word
+                if floats:
+                    floating_among_the_words(lambda *own, node=node: self._render_object(node, *own), buffer,
+                                             after_text.blocks)
+                else:
+                    self._render_object(node, buffer, blocks, flush)
+        if after_text is not None and after_text.blocks:
+            flush()
         if self._under:
             # The tables drawn under the lines of this paragraph, after its text (`_is_set_under_its_paragraph`)
             for table in self._under.pop(paragraph, (None, ()))[1]:

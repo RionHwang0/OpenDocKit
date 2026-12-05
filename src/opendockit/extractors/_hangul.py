@@ -232,6 +232,71 @@ def has_text(pieces: list[str]) -> bool:
     return any(type(piece) is not _LinkMark and piece.strip() for piece in pieces)
 
 
+def holds_words(pieces: list[str]) -> bool:
+    """Whether the text pieces hold anything but whitespace, link marks and object placeholders."""
+    return any(type(piece) is not _LinkMark and _OBJECT_PLACEHOLDERS.sub("", piece).strip() for piece in pieces)
+
+
+class AfterTheText:
+    """The blocks of the floating objects of one paragraph piece, written after its text (`floating_among_the_words`), and
+    whether the piece holds a word yet. `flush` is the paragraph's flush to hand on in its place: the text of the piece, then
+    these blocks, so a table that splits the paragraph later does not come between a picture and its sentence (an
+    independent review). The pieces of the buffer are read for a word once each: read again at every object, a paragraph of
+    20,000 floating shapes after blanks took 35 s (an independent review). Pieces taken out of the buffer and others put in
+    their place (a passed-over `hp:switch` branch, the guide of a click-here field) can leave a word unseen: the object then
+    stays where it stands."""
+
+    def __init__(self, buffer: list[str], flush: Callable[[], None], blocks: list[str]) -> None:
+        self.blocks: list[str] = []
+        self._buffer, self._paragraph_flush, self._paragraph_blocks = buffer, flush, blocks
+        self._read = 0
+        self._word: tuple[int, str] | None = None  # where the first piece with a word stands, and that piece
+
+    def flush(self) -> None:
+        self._paragraph_flush()
+        if self.blocks:
+            self._paragraph_blocks.extend(self.blocks)
+            self.blocks.clear()
+        self._read, self._word = 0, None
+
+    def has_words(self) -> bool:
+        buffer = self._buffer
+        if self._word is not None:
+            at, piece = self._word
+            if at < len(buffer) and buffer[at] is piece:
+                return True
+            # Pieces leave the buffer only from its end (`drop_unfilled_guide`, a passed-over branch): the ones before the word
+            # are the ones read before, none a word. Read from 0 again, a paragraph of 20,000 unfilled click-here fields each
+            # holding a floating shape took 50 s (an independent review).
+            self._read, self._word = min(at, len(buffer)), None
+        for at in range(min(self._read, len(buffer)), len(buffer)):
+            if holds_words(buffer[at:at + 1]):
+                self._word = (at, buffer[at])
+                return True
+        self._read = len(buffer)
+        return False
+
+
+def floating_among_the_words(render: Callable[[list[str], list[str], Callable[[], None]], None], buffer: list[str],
+                             after_text: list[str]) -> None:
+    """Read an object that is not treated as a character and stands between words of its paragraph (`render` is handed a
+    buffer, blocks and flush of its own). When it gives blocks of its own — a caption, the paragraphs of a text box, a chart —
+    they go to `after_text`, which is written after the text of the paragraph; anything else it gives stays where it stands.
+
+    The text flows around such an object, so where its control stands among the characters says nothing about where it is
+    read: the caption under a picture set in the middle of a sentence cut the sentence in two ('… 사과, 배' / picture /
+    caption / '과수원에서 …'). A picture without a caption already goes under its line (the converter). The object is read
+    where it stands, so the numbers of pictures and captions keep the order of the document
+    (Pinned by: test_hwp_captions.py::TestFloatingObjectsAmongTheWords)."""
+    own = ParagraphPieces(lambda text, plain, heading: text)
+    render(own.buffer, own.blocks, own.flush)
+    if own.blocks:
+        own.flush()
+        after_text.extend(own.blocks)
+    else:
+        buffer.extend(own.buffer)
+
+
 def command_link(command: str) -> str | None:
     """The vetted address (`_inline.link_target`: http, https and mailto only) of a Hangul hyperlink field, from its command —
     HWP the command string of the `%hlk` field control, HWPX the `Command` parameter of `hp:fieldBegin type="HYPERLINK"`. The
