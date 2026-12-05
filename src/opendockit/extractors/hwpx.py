@@ -52,7 +52,7 @@ from opendockit.extractors._notation import (
     omitted_rows_warning,
 )
 from opendockit.extractors._package import ZIP_MEMBER_ERRORS, decimal_int, parse_part
-from opendockit.extractors._xml import thread_parser
+from opendockit.extractors._xml import charge_markup, thread_parser
 from opendockit.markdown import TableGrid, join_blocks, render_table, solid_length
 from opendockit.models import ConvertOptions, Extraction, Section, SectionKind
 
@@ -221,6 +221,7 @@ def _child(element: etree._Element, name: str) -> etree._Element | None:
 
 
 def parse_xml(data: bytes) -> etree._Element:
+    charge_markup(data)
     try:
         return etree.fromstring(data, parser=_xml_parser())
     except etree.XMLSyntaxError as exc:
@@ -1311,6 +1312,7 @@ def _parse_member(archive: zipfile.ZipFile, names: Collection[str], name: str) -
     data = _read_member(archive, names, name)
     if data is None:
         return None
+    charge_markup(data)
     try:
         return etree.fromstring(data, parser=_xml_parser())
     except etree.XMLSyntaxError:

@@ -1,9 +1,14 @@
 """XML parsers of lxml, one for each thread, and a string dictionary of its own for each thread that converts."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+import re
 import threading
 
 from lxml import etree
+
+from opendockit.exceptions import DocumentTooLargeError
 
 
 def thread_parser(**options: bool) -> Callable[[], etree.XMLParser]:
@@ -44,3 +49,160 @@ def own_dictionary() -> None:
     if not getattr(_OWNED, "done", False):
         etree.fromstring(b"<x/>", etree.XMLParser())
         _OWNED.done = True
+
+
+# The tags a document may have trees built from (`markup_budget`, `tags_allowed`): a million, and with a decompression limit
+# above the default one for every 512 bytes of it (1,024,000 with the default, 500 MB). Not fewer under a lower limit: what a
+# tag costs does not depend on the bytes allowed, and the styles python-docx writes into every document are 24,000 tags.
+# The largest of 2,956 real DOCX, PPTX, HWPX, OpenDocument and EPUB files has 658,000 in all its parts.
+_FEWEST_TAGS = 1_000_000
+_BYTES_PER_TAG = 512
+# Attributes and entity references are nodes of a tree too, and no `<` introduces them: 200,000 elements of 52 attributes
+# each (a 0.3 MB file) took 2.6 GB, three million references to an empty entity 500 to 740 MB. They have a budget of
+# their own, this many for each tag allowed, counted as the bytes `=` and `&`. Real documents have 0.6 to 2.8 `=` for
+# each `<` (HWPX the most: 810,000 in the largest) and next to no `&`.
+_OTHERS_PER_TAG = 4
+TOO_MUCH_MARKUP = "The document has too much markup to convert."
+# What is left of the conversion's budgets (tags, attributes and references), whether the document was counted whole
+# before it was opened, and what was left before that count (`recount_whole`)
+_markup_left: ContextVar[list | None] = ContextVar("markup_left", default=None)
+_TAGS, _OTHERS, _COUNTED_WHOLE, _TAGS_BEFORE, _OTHERS_BEFORE, _CHARGED_PARTS = range(6)
+# The encodings a part may state for its `<`, `=` and `&` to be counted as their ASCII bytes: ASCII and what extends it,
+# with no other way to write the characters, and UTF-16 and UTF-32, where the bytes are there beside zeros. An escape
+# encoding (ISO-2022, HZ) writes them as themselves and only counts too many. UTF-7 writes `<` as `+ADw-` as well, and
+# libxml2 reads that; an EBCDIC code page (cp037, IBM500) has it at another byte. Named one by one for that reason.
+_PLAIN_ENCODING = re.compile(
+    rb"utf-?8|utf-?16(?:[bl]e)?|utf-?32(?:[bl]e)?|ucs-?[24]|iso-10646-ucs-[24]|us-ascii|ascii|ansi_x3\.4-1968|iso646-us|"
+    rb"iso[-_]?8859[-_]\d+(?:-i)?|iso-ir-100|latin-?\d+|l\d|"
+    rb"(?:x-)?windows-(?:125[0-8]|874|31j|932|936|949|950)|(?:cp|ms)(?:367|437|819|85[0257]|86[0-69]|874|932|936|949|950|125[0-8]|1361)|"
+    rb"ibm(?:367|437|819|85[0257]|86[0-69])|macintosh|mac|macroman|maccyrillic|ks_c_5601-1987|(?:cs)?euc-?kr|uhc|johab|euc-?jp|"
+    rb"shift[_-]jis|sjis|ms_kanji|csshiftjis|(?:cs)?gb2312|cn-gb|gbk|gb18030|euc-?cn|(?:cn-)?big-?5(?:-?hkscs)?|euc-?tw|tis-?620|"
+    rb"koi8-(?:ru?|u)|iso-2022-(?:jp(?:-[12])?|kr|cn)|hz(?:-gb-2312)?",
+    re.IGNORECASE)
+_STATED_ENCODING = re.compile(rb"""encoding\s*=\s*["']\s*([^"'\s]*)""")
+_EBCDIC_START = b"\x4c\x6f\xa7\x94"  # `<?xm` in EBCDIC, which libxml2 looks for
+_BLANK = b"\xef\xbb\xbf\xff\xfe\x00 \t\r\n"  # byte order marks, the zeros of UTF-16 and UTF-32, white space
+# Where the XML declaration of a part is looked for. White space is allowed inside one, as much as its writer likes: a
+# declaration that does not end in here is taken for one that hides its encoding.
+HEAD_BYTES = 4096
+
+
+def tags_allowed(max_uncompressed_bytes: int) -> int:
+    """The budget of tags for a conversion with this decompression limit."""
+    return max(_FEWEST_TAGS, max_uncompressed_bytes // _BYTES_PER_TAG)
+
+
+@contextmanager
+def markup_budget(tags: int | None) -> Iterator[None]:
+    """Give the parts read inside this block (one conversion, `converter._converted`) one budget of tags that trees may be
+    built from, and one of attributes and entity references (`charge_markup`).
+
+    `max_chars` counts text and `max_uncompressed_bytes` counts bytes; neither counts what a parser builds. A million
+    tags with no text between them are 4 MB of a part and a few KB of a file, and cost 150 MB to 1 GB of memory and up
+    to 70 s once they are a tree with the objects the readers hang on it: a `content.xml` of 120 MB of `<text:s/>` (a
+    0.23 MB file) took 3.6 GB, a DOCX of 9 million empty paragraphs passed 2 GB in a second. The budget makes that a
+    `DocumentTooLargeError` before the tree is built (Pinned by: test_markup_budget.py). None is no budget (a workbook,
+    `converter._converted`)."""
+    if tags is None:
+        token = _markup_left.set(None)
+    else:
+        tags = max(tags, 0)
+        token = _markup_left.set([tags, tags * _OTHERS_PER_TAG, 0, tags, tags * _OTHERS_PER_TAG, {}])
+    try:
+        yield
+    finally:
+        _markup_left.reset(token)
+
+
+def is_plain(head: bytes) -> bool:
+    """Whether the `<`, `=` and `&` of a part that starts with `head` are those bytes: False when it starts as EBCDIC, or
+    its XML declaration states an encoding outside `_PLAIN_ENCODING` or does not end within `head`. The encoding is read
+    from the declaration only (`encoding="application/x-tex"` of an element further on is not one)."""
+    start = head.lstrip(_BLANK)
+    if start.startswith(_EBCDIC_START):
+        return False
+    start = start.replace(b"\x00", b"")
+    if not start.startswith(b"<?xml"):
+        return True
+    end = start.find(b"?>")
+    if end < 0:
+        return False
+    stated = _STATED_ENCODING.search(start, 0, end)
+    return stated is None or _PLAIN_ENCODING.fullmatch(stated.group(1)) is not None
+
+
+def charge_markup(data: bytes | str, *, counted_whole: bool = False) -> None:
+    """Take the tags, attributes and entity references of a part that is about to be parsed off the conversion's budgets;
+    `DocumentTooLargeError` when one is spent. A part in an encoding that hides them (`is_plain`) costs its size. Nothing
+    outside a conversion. Nothing either for a document counted whole before it was opened
+    (`_package.charge_package_markup`), unless `counted_whole` says this is content that count could not see: text
+    decoded out of a part, as the HTML of a MIME-encoded `afchunk.mht` is."""
+    left = _markup_left.get()
+    if left is None or bool(left[_COUNTED_WHOLE]) != counted_whole:
+        return
+    if isinstance(data, str):
+        spend_markup(data.count("<"), data.count("=") + data.count("&"))
+    elif is_plain(bytes(data[:HEAD_BYTES])):
+        spend_markup(data.count(b"<"), data.count(b"=") + data.count(b"&"))
+    else:
+        spend_markup(len(data), len(data))
+
+
+def spend_markup(tags: int, others: int) -> None:
+    left = _markup_left.get()
+    if left is None:
+        return
+    left[_TAGS] -= tags
+    left[_OTHERS] -= others
+    if left[_TAGS] < 0 or left[_OTHERS] < 0:
+        raise DocumentTooLargeError(TOO_MUCH_MARKUP)
+
+
+def markup_left() -> tuple[int, int] | None:
+    """What is left of the conversion's budgets (tags; attributes and references); None outside a conversion."""
+    left = _markup_left.get()
+    return None if left is None else (left[_TAGS], left[_OTHERS])
+
+
+def restore_markup(left: tuple[int, int] | None) -> None:
+    """Put the conversion's budgets back to `left` (from `markup_left`), when the same content is parsed again from its
+    start (the growing front parts of a large HTML page, `html._extract_front`): charged for each attempt, imported HTML
+    of half the budget was refused that the whole conversion reads."""
+    now = _markup_left.get()
+    if now is not None and left is not None:
+        now[_TAGS], now[_OTHERS] = left
+
+
+def recount_whole() -> bool:
+    """Start the count of a package that is about to be opened: the budgets go back to what they were before the last
+    such count, so that a package opened again from a copy (the Transitional copy of a Strict document, a repaired
+    package) is charged for the copy, which is what is parsed, and not for both. False outside a conversion."""
+    left = _markup_left.get()
+    if left is None:
+        return False
+    left[_CHARGED_PARTS] = {}
+    if left[_COUNTED_WHOLE]:
+        left[_TAGS], left[_OTHERS] = left[_TAGS_BEFORE], left[_OTHERS_BEFORE]
+    else:
+        left[_TAGS_BEFORE], left[_OTHERS_BEFORE] = left[_TAGS], left[_OTHERS]
+        left[_COUNTED_WHOLE] = 1
+    return True
+
+
+def spend_for_part(name: str, tags: int, others: int) -> None:
+    """`spend_markup` for a part counted from the archive, remembered by its name (`refund_part`)."""
+    left = _markup_left.get()
+    if left is not None:
+        left[_CHARGED_PARTS][name] = (tags, others)
+    spend_markup(tags, others)
+
+
+def refund_part(name: str) -> None:
+    """Give back what the count of the archive charged for the part of that name, because it is about to be charged
+    where it is parsed (imported HTML, `_html_base.parse_html`): charged for both, a chunk of half the budget was
+    refused. Nothing when the part was not charged, or already given back."""
+    left = _markup_left.get()
+    if left is not None:
+        tags, others = left[_CHARGED_PARTS].pop(name, (0, 0))
+        left[_TAGS] += tags
+        left[_OTHERS] += others

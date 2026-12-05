@@ -3,7 +3,7 @@ limits, reading a part without entities or network access, finding the main part
 integer attribute.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from io import BytesIO
 import lzma
 import posixpath
@@ -16,7 +16,17 @@ import zlib
 from lxml import etree
 
 from opendockit.extractors import zipfile_decompresses
-from opendockit.extractors._xml import thread_parser
+from opendockit.extractors._xml import (
+    _BLANK,
+    _EBCDIC_START,
+    HEAD_BYTES,
+    charge_markup,
+    is_plain,
+    markup_left,
+    recount_whole,
+    spend_for_part,
+    thread_parser,
+)
 
 
 _xml_parser = thread_parser(resolve_entities=False, no_network=True)
@@ -151,14 +161,30 @@ def _inflated_size(data: memoryview, info: zipfile.ZipInfo, most: int) -> int:
     `most`. The bytes are found the way zipfile finds them (after the local header, its name and its extra field), and a
     stream that breaks counts for what it gave before the piece it broke in: a reader fails there too and keeps nothing.
     A local header that cannot be read gives 0, as zipfile then reads nothing."""
+    size = 0
+    for piece in _member_pieces(data, info):
+        size += len(piece)
+        if size > most:
+            break
+    return size
+
+
+def _member_pieces(data: memoryview, info: zipfile.ZipInfo) -> Iterator[bytes]:
+    """What a stored or deflated member decompresses to, in pieces of at most `_CHECK_CHUNK` bytes, to its end or to where its
+    stream breaks. Nothing for a member whose local header cannot be read."""
     start = info.header_offset
+    if start < 0:
+        return
     header = bytes(data[start:start + _LOCAL_HEADER_BYTES])
     if len(header) < _LOCAL_HEADER_BYTES or header[:4] != b"PK\x03\x04":
-        return 0
+        return
     start += _LOCAL_HEADER_BYTES + int.from_bytes(header[26:28], "little") + int.from_bytes(header[28:30], "little")
     end = min(start + info.compress_size, len(data))
+    if info.compress_type == zipfile.ZIP_STORED:
+        for at in range(start, end, _CHECK_CHUNK):
+            yield bytes(data[at:min(at + _CHECK_CHUNK, end)])
+        return
     inflater = zlib.decompressobj(-zlib.MAX_WBITS)
-    size = 0
     try:
         while start < end and not inflater.eof:
             piece = data[start:min(start + _FEED_CHUNK, end)]
@@ -166,16 +192,80 @@ def _inflated_size(data: memoryview, info: zipfile.ZipInfo, most: int) -> int:
                 break
             start += len(piece)
             while True:
-                given = len(inflater.decompress(piece, _CHECK_CHUNK))
-                size += given
-                if size > most:
-                    return size
+                given = inflater.decompress(piece, _CHECK_CHUNK)
+                if given:
+                    yield given
                 piece = inflater.unconsumed_tail
-                if not piece and given < _CHECK_CHUNK:
+                if not piece and len(given) < _CHECK_CHUNK:
                     break
     except zlib.error:
         pass
-    return size
+
+
+def charge_package_markup(data: bytes) -> None:
+    """Count the markup of every part of a package against the conversion's budgets (`_xml.markup_budget`) before a
+    library opens it: python-docx and python-pptx parse the parts themselves, all of them on opening, so there is no
+    later place to count. Parts of ours parsed afterwards are not counted again (`_xml.charge_markup`). A package opened
+    a second time, from a copy, is counted in place of the first (`_xml.recount_whole`): the Transitional copy of a
+    Strict document holds elements its entities were expanded into.
+
+    A part gives at most the bytes its entry states (after `fits_uncompressed`, zipfile's cut is all that is left of an
+    understated size), and no more tags, attributes or references than bytes: when the stated sizes fit what is left of
+    the budgets together, which is every document under a megabyte, nothing is read. Otherwise the parts are counted
+    from the largest down, each decompressed in pieces that are dropped, until the rest fit. A part that does not start
+    as markup, a bitmap, counts nothing and is not read past its white space. Known accepted gap: a part that starts as
+    markup counts whether or not a reader parses it, so an SVG picture or custom XML data of more than a million tags
+    refuses the document; which parts a library and our readers parse is decided by content types and relationships
+    together, and a count that followed one of them could be led past the other
+    (Pinned by: test_markup_budget.py::TestPackagesCountedBeforeTheyAreOpened)."""
+    if not recount_whole():
+        return
+    with zipfile.ZipFile(BytesIO(data)) as archive:
+        infos = [info for info in archive.infolist()
+                 if info.file_size and not info.flag_bits & 0x1 and info.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)]
+    rest = sum(info.file_size for info in infos)
+    if rest <= min(markup_left() or (0, 0)):
+        return
+    view = memoryview(data)
+    for info in sorted(infos, key=lambda info: -info.file_size):
+        rest -= info.file_size
+        spend_for_part(info.filename, *_member_markup(view, info))
+        if rest <= min(markup_left() or (0, 0)):
+            break
+
+
+def _member_markup(data: memoryview, info: zipfile.ZipInfo) -> tuple[int, int]:
+    """What the member costs the markup budgets (tags; attributes and references): nothing when it does not start as
+    markup after its white space, its stated size when its encoding hides them (`_xml.is_plain`). Counted as far as the
+    size its entry states, where zipfile cuts it."""
+    left = info.file_size
+    start = b""  # the part from its first byte that is not white space, gathered until it can be judged
+    started = False
+    tags = others = 0
+    for piece in _member_pieces(data, info):
+        if len(piece) > left:
+            piece = piece[:left]
+        left -= len(piece)
+        if not started:
+            # Judged on `HEAD_BYTES` or the whole part, not on the first piece: a deflate stream can be written to give
+            # four bytes first, `<?xm`, which is no declaration yet, and the UTF-7 it goes on to state was not seen
+            # (Pinned by: test_markup_budget.py::TestContentTheArchiveCountCannotSee::test_part_is_judged_on_its_head_not_its_first_piece).
+            start = (start + piece).lstrip(_BLANK) if not start else start + piece
+            if len(start) < HEAD_BYTES and left > 0:
+                continue  # white space so far, or too little: libxml2 reads on to the root, however far that is
+            if not start.startswith((b"<", _EBCDIC_START)):
+                return 0, 0
+            if not is_plain(start[:HEAD_BYTES]):
+                return info.file_size, info.file_size
+            started = True
+            piece = start
+        tags += piece.count(b"<")
+        others += piece.count(b"=") + piece.count(b"&")
+        if left <= 0:
+            break
+    if not started and start.startswith((b"<", _EBCDIC_START)):  # a stream that ended before its stated size
+        return (start.count(b"<"), start.count(b"=") + start.count(b"&")) if is_plain(start[:HEAD_BYTES]) else (info.file_size, info.file_size)
+    return tags, others
 
 
 def has_password_protected_part(data: bytes) -> bool:
@@ -190,6 +280,7 @@ def has_password_protected_part(data: bytes) -> bool:
 
 def parse_part(data: bytes) -> etree._Element | None:
     """Read part XML without entities or network access. A broken part gives None (only that object is skipped)."""
+    charge_markup(data)
     try:
         return etree.fromstring(data, parser=_xml_parser())
     except etree.XMLSyntaxError:
@@ -239,6 +330,7 @@ def open_package[T](opener: Callable[[BytesIO], T], data: bytes, warnings: list[
     `errors` are further exceptions of `opener` that mean the same (python-pptx's InvalidXmlError).
     """
     open_errors = (*_OPEN_ERRORS, *errors)
+    charge_package_markup(data)
     try:
         return opener(BytesIO(data))
     except open_errors:
@@ -944,9 +1036,10 @@ def named_part(name: str, exists: Callable[[str], bool]) -> str:
 def _parse_member(archive: zipfile.ZipFile, name: str) -> etree._Element | None:
     """Root of an XML member. None when it does not parse or cannot be read out of the archive."""
     try:
-        return etree.fromstring(archive.read(name), parser=_xml_parser())
-    except (etree.XMLSyntaxError, *ZIP_MEMBER_ERRORS):
+        data = archive.read(name)
+    except ZIP_MEMBER_ERRORS:
         return None
+    return parse_part(data)
 
 
 def _member_reads(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> bool:

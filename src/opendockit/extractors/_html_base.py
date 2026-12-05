@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup, Tag, XMLParsedAsHTMLWarning
 from bs4.element import NavigableString, PageElement, Script, Stylesheet
 from lxml import etree
 
+from opendockit.extractors._xml import charge_markup
 from opendockit.models import quiet_warnings
 
 
@@ -140,6 +141,10 @@ def parse_html(markup: str, *, lenient: bool = False) -> BeautifulSoup:
     content, which is right for rendering and wrong for noticing that a saved page keeps its body in a frame (Pinned by:
     test_audit_html_text.py::TestFrameCheckOfASavedPageWithoutFrames::test_body_inside_a_frame_is_still_reported).
     """
+    # Inside a package that was counted from its archive before it was opened (a DOCX: imported content, w:altChunk), the
+    # text parsed here is what that count could not see: a chunk that starts with a letter is no markup to it, and the
+    # HTML of an `afchunk.mht` is MIME-encoded (Pinned by: test_markup_budget.py::TestContentTheArchiveCountCannotSee).
+    charge_markup(markup, counted_whole=True)
     if lenient:
         builder = "lxml"
     else:   # the document's builder; outside a document (a lone call) decided from this markup alone

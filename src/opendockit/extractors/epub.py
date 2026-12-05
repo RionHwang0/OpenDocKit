@@ -23,7 +23,7 @@ from lxml import etree
 from opendockit.exceptions import CorruptedDocumentError, EncryptedDocumentError
 from opendockit.extractors._encoding import decode_text, decoding_warning
 from opendockit.extractors._package import parse_part
-from opendockit.extractors._xml import thread_parser
+from opendockit.extractors._xml import charge_markup, markup_left, spend_markup, thread_parser
 from opendockit.extractors.html import extract_html
 from opendockit.markdown import solid_length
 from opendockit.models import ConvertOptions, Extraction, Section, SectionKind, renumber_image_markers
@@ -411,6 +411,8 @@ class _Book:
 def _parse_chapter(data: bytes, warnings: list[str]) -> etree._Element | None:
     """The chapter as a tree: XML when it is well-formed, otherwise what the HTML parser makes of it (as reading systems do
     for `&nbsp;` without a DTD or an unclosed `<p>`). None when even that gives nothing."""
+    before = markup_left()
+    charge_markup(data)
     try:
         return etree.fromstring(data, parser=_chapter_parser())
     except etree.XMLSyntaxError:
@@ -418,6 +420,9 @@ def _parse_chapter(data: bytes, warnings: list[str]) -> etree._Element | None:
     match = _DECLARED_CHARSET.search(data[:_CHARSET_PRESCAN_BYTES])
     declared = (match.group(1) or match.group(2)).decode("ascii", errors="replace") if match else None
     text, encoding = decode_text(data, declared, markup=True)
+    if before is not None:  # read as HTML, in the encoding found for it: what it holds there, when more than the bytes showed
+        now = markup_left() or before
+        spend_markup(max(0, text.count("<") - (before[0] - now[0])), max(0, text.count("=") + text.count("&") - (before[1] - now[1])))
     try:
         root = etree.fromstring(_without_prolog(text), parser=etree.HTMLParser(no_network=True, remove_comments=True, remove_pis=True,
                                                                                huge_tree=True))

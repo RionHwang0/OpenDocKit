@@ -91,6 +91,7 @@ from opendockit.extractors._package import (
     related_part,
     transitional_package,
 )
+from opendockit.extractors._xml import refund_part
 from opendockit.markdown import (
     CellHeading,
     TableGrid,
@@ -419,6 +420,9 @@ class _DocxRenderer:
         if part in self._chunks:
             imported = self._chunks[part]
         elif content_type in _HTML_CHUNK_TYPES or (content_type in _MHT_CHUNK_TYPES and is_mhtml(blob)):
+            # Charged to the markup budget where its HTML is parsed, decoded (`_html_base.parse_html`): not also for what the
+            # count of the archive saw of it (Pinned by: test_markup_budget.py::TestContentTheArchiveCountCannotSee).
+            refund_part(str(part.partname).lstrip("/"))
             imported = extract_html(blob, self._chunk_options())
         elif content_type in _TEXT_CHUNK_TYPES:
             imported = extract_text(blob, self._chunk_options())
