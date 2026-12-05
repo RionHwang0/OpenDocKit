@@ -15,7 +15,7 @@ import zlib
 
 from lxml import etree
 
-from opendockit.extractors import UNBOUNDED_ZIP_METHODS
+from opendockit.extractors import zipfile_decompresses
 from opendockit.extractors._xml import thread_parser
 
 
@@ -80,7 +80,7 @@ def fits_uncompressed(data: bytes, limit: int) -> bool:
 
     The sizes of the central directory are checked first, and they are not believed. zipfile cuts a member to the size
     the directory states only after it has decompressed everything the member holds (`ZipExtFile._read1`: `archive.read`
-    asks the decompressor for up to 2 GB at once), so a 2 MB document whose directory said 100 bytes for a part of
+    asks the decompressor for up to 2 GB at once, python/cpython#163190), so a 2 MB document whose directory said 100 bytes for a part of
     1.9 GB passed the check on the directory and took the 1.9 GB in every reader that calls `archive.read`: python-docx,
     python-pptx, openpyxl and our own. What a member can at most give is therefore taken from its compressed bytes:
     a stored member its bytes, a deflated one 1,032 times as many (`_DEFLATE_MOST`). Where those bounds stay within the
@@ -90,9 +90,10 @@ def fits_uncompressed(data: bytes, limit: int) -> bool:
     (Pinned by: test_zip_limits.py::TestSizesTheDirectoryUnderstates).
 
     An archive with a bzip2, LZMA or Zstandard member is refused: OOXML, OpenDocument, EPUB and HWPX use stored and
-    deflated members only, and zipfile gives those three decompressors no output limit even when a member is read in
-    pieces, so a part of 1.6 KB that detection reads took 3 GB. A method zipfile does not know stays what it was, a
-    member the readers skip: it is refused before a byte is read (Pinned by: test_zip_limits.py::TestOtherCompressionMethods).
+    deflated members only, and zipfile gave those decompressors no output limit even when a member is read in pieces
+    (before gh-156002), so a part of 1.6 KB that detection reads took 3 GB. A method zipfile does not know stays what it
+    was, a member the readers skip: it is refused before a byte is read
+    (`extractors.zipfile_decompresses`; Pinned by: test_zip_limits.py::TestOtherCompressionMethods).
     """
     with zipfile.ZipFile(BytesIO(data)) as archive:
         infos = archive.infolist()
@@ -104,15 +105,20 @@ def fits_uncompressed(data: bytes, limit: int) -> bool:
     for info in infos:
         if info.flag_bits & 0x1:  # password-protected: zipfile refuses it before reading
             continue
+        if info.header_offset < 0:
+            # An end record that overstates where the directory starts moves every entry back, some to before the file:
+            # zipfile cannot seek there and the readers skip the member. Read from the end of the file instead, as a
+            # negative index is, the count never ended (Pinned by: test_zip_limits.py::TestMembersZipfileCannotReach).
+            continue
         held = max(0, min(info.compress_size, len(data) - info.header_offset - _LOCAL_HEADER_BYTES))
         if info.compress_type == zipfile.ZIP_STORED:
             known += held
         elif info.compress_type == zipfile.ZIP_DEFLATED:
             bounded.append((held * _DEFLATE_MOST, info))
             unread += held * _DEFLATE_MOST
-        elif info.compress_type in UNBOUNDED_ZIP_METHODS:
+        elif zipfile_decompresses(info.compress_type):
             raise zipfile.BadZipFile("a member in a compression method the document formats do not use")
-        # Any other method zipfile refuses before it reads: the readers skip that member (hwp.md)
+        # A method zipfile does not know it refuses before it reads: the readers skip that member (hwp.md)
     if known > limit:
         return False
     if known + unread <= limit:
@@ -143,8 +149,8 @@ def fits_uncompressed(data: bytes, limit: int) -> bool:
 def _inflated_size(data: memoryview, info: zipfile.ZipInfo, most: int) -> int:
     """How many bytes the deflated member gives, counted in pieces that are dropped. Counting stops once it has passed
     `most`. The bytes are found the way zipfile finds them (after the local header, its name and its extra field), and a
-    stream that breaks counts for what it gave before: that much a reader decompresses before it fails. A local header
-    that cannot be read gives 0, as zipfile then reads nothing."""
+    stream that breaks counts for what it gave before the piece it broke in: a reader fails there too and keeps nothing.
+    A local header that cannot be read gives 0, as zipfile then reads nothing."""
     start = info.header_offset
     header = bytes(data[start:start + _LOCAL_HEADER_BYTES])
     if len(header) < _LOCAL_HEADER_BYTES or header[:4] != b"PK\x03\x04":
@@ -156,6 +162,8 @@ def _inflated_size(data: memoryview, info: zipfile.ZipInfo, most: int) -> int:
     try:
         while start < end and not inflater.eof:
             piece = data[start:min(start + _FEED_CHUNK, end)]
+            if not piece:
+                break
             start += len(piece)
             while True:
                 given = len(inflater.decompress(piece, _CHECK_CHUNK))

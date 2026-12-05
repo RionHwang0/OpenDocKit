@@ -4,7 +4,6 @@ does not say what their members hold."""
 from io import BytesIO
 import random
 import struct
-import sys
 import tracemalloc
 import zipfile
 import zlib
@@ -14,7 +13,7 @@ import pytest
 from opendockit import ConvertOptions, convert
 from opendockit.detect import detect_format
 from opendockit.exceptions import CorruptedDocumentError, DocumentTooLargeError
-from opendockit.extractors import _package
+from opendockit.extractors import _package, zipfile_decompresses
 from opendockit.extractors._package import fits_uncompressed
 from opendockit.extractors.legacy import _guard_converted_zip
 from tests import builder
@@ -81,6 +80,18 @@ def _archive(*members: tuple[str, bytes, int]) -> bytes:
     return buffer.getvalue()
 
 
+def _entries_over(stream: bytes, lengths: list[int], *, directory_at: int = 0) -> bytes:
+    """An archive written by hand: one deflated member `x.xml` that states 10 bytes, and an entry of the directory for each
+    of `lengths`, the compressed size it states. `directory_at` is added to where the end record says the directory starts."""
+    name = b"x.xml"
+    local = struct.pack("<4sHHHHHIIIHH", b"PK\x03\x04", 20, 0, 8, 0, 0, 0, len(stream), 10, len(name), 0) + name + stream
+    directory = b"".join(
+        struct.pack("<4sHHHHHHIIIHHHHHII", b"PK\x01\x02", 20, 20, 0, 8, 0, 0, 0, length, 10, len(name), 0, 0, 0, 0, 0, 0) + name
+        for length in lengths)
+    end = struct.pack("<4sHHHHIIH", b"PK\x05\x06", 0, 0, len(lengths), len(lengths), len(directory), len(local) + directory_at, 0)
+    return local + directory + end
+
+
 class TestSizesTheDirectoryUnderstates:
     """zipfile cuts a member to the size the central directory states after it has decompressed all the member holds. A
     document of 2 MB that stated 100 bytes for a part of 1.9 GB passed the check on the directory and took 1.9 GB in
@@ -143,14 +154,20 @@ class TestSizesTheDirectoryUnderstates:
         assert read == ["big.bin"]
 
     def test_stream_that_breaks_counts_for_what_it_gave(self):
-        data = bytearray(_stating(_with_member(builder.docx_bytes(), "word/document.xml", 24), "word/document.xml", 100))
-        with zipfile.ZipFile(BytesIO(bytes(data))) as archive:
-            info = archive.getinfo("word/document.xml")
-        middle = info.header_offset + 30 + len(info.filename) + info.compress_size // 2
-        data[middle:middle + 64] = b"\xff" * 64
+        """12 MB, then a block of a type deflate does not have: zipfile gives up there too, after it has decompressed them."""
+        deflater = zlib.compressobj(9, zlib.DEFLATED, -zlib.MAX_WBITS)
+        stream = deflater.compress(b"A" * (12 * MB)) + deflater.flush(zlib.Z_SYNC_FLUSH) + b"\x06" + bytes(16)
+        data = _entries_over(stream, [len(stream)])
+        with pytest.raises(zlib.error), zipfile.ZipFile(BytesIO(data)) as archive:
+            archive.read("x.xml")
+        with zipfile.ZipFile(BytesIO(data)) as archive:
+            info = archive.getinfo("x.xml")
 
-        assert fits_uncompressed(bytes(data), 8 * MB) is False  # 12 MB came out before the damage
-        assert fits_uncompressed(bytes(data), 64 * MB) is True
+        counted = _package._inflated_size(memoryview(data), info, 64 * MB)
+
+        assert 11 * MB <= counted <= 12 * MB  # all but the piece it broke in
+        assert fits_uncompressed(data, 8 * MB) is False
+        assert fits_uncompressed(data, 12 * MB) is True
 
     def test_member_without_a_local_header_gives_nothing(self):
         data = bytearray(_with_member(builder.docx_bytes(), "word/media/extra.bin", 4))
@@ -178,7 +195,7 @@ class TestOtherCompressionMethods:
     """zipfile gives the bzip2, LZMA and Zstandard decompressors no limit on what comes out, in `read(n)` either: a part of
     1.6 KB that detection reads took 3 GB. The document formats use stored and deflated members only."""
 
-    _METHODS = [zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA, *([93] if sys.version_info >= (3, 14) else [])]
+    _METHODS = [zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA, *([93] if zipfile_decompresses(93) else [])]  # Zstandard: Python 3.14
 
     @pytest.mark.parametrize("method", _METHODS)
     @pytest.mark.parametrize(("build", "member", "filename"), _MAIN_PARTS)
@@ -205,6 +222,10 @@ class TestOtherCompressionMethods:
 
         assert peak < 6 * MB
 
+    def test_methods_are_asked_of_zipfile(self):
+        """Not a list of ours: a method a later Python learns to read is refused, not taken for one zipfile refuses."""
+        assert [zipfile_decompresses(method) for method in (0, 8, 12, 14, 9, 99)] == [True, True, True, True, False, False]
+
     def test_method_zipfile_does_not_know_is_no_reason_to_refuse(self):
         """Refused by zipfile before it reads: the readers skip that member, as they did."""
         data = bytearray(_archive(("a.xml", b"<a/>", zipfile.ZIP_DEFLATED)))
@@ -220,14 +241,7 @@ class TestMembersOverEachOther:
     @staticmethod
     def _entries_over_one_stream(count: int, megabytes: int, *, lengths_differ: bool = False) -> bytes:
         stream = zlib.compress(b"A" * (megabytes * MB), 9)[2:-4]
-        name = b"x.xml"
-        local = struct.pack("<4sHHHHHIIIHH", b"PK\x03\x04", 20, 0, 8, 0, 0, 0, len(stream), 10, len(name), 0) + name + stream
-        directory = b"".join(
-            struct.pack("<4sHHHHHHIIIHHHHHII", b"PK\x01\x02", 20, 20, 0, 8, 0, 0, 0, len(stream) - (index if lengths_differ else 0),
-                        10, len(name), 0, 0, 0, 0, 0, 0) + name
-            for index in range(count))
-        end = struct.pack("<4sHHHHIIH", b"PK\x05\x06", 0, 0, count, count, len(directory), len(local), 0)
-        return local + directory + end
+        return _entries_over(stream, [len(stream) - (index if lengths_differ else 0) for index in range(count)])
 
     def test_same_stream_is_decompressed_once_and_counted_each_time(self, monkeypatch):
         data = self._entries_over_one_stream(50, 1)
@@ -247,3 +261,25 @@ class TestMembersOverEachOther:
             fits_uncompressed(data, 100 * MB)
         with pytest.raises(CorruptedDocumentError):
             _guard_converted_zip(data, ConvertOptions(max_uncompressed_bytes=100 * MB))
+
+
+class TestMembersZipfileCannotReach:
+    def test_member_before_the_start_of_the_file_is_not_counted(self):
+        """An end record that says the directory starts later than it does moves the members back, here to 100 bytes before
+        the file. zipfile cannot seek there. Counted from the end of the file, as a negative index reads, the count of such
+        a member never ended: `convert` did not return."""
+        stream = zlib.compress(b"A" * MB, 9)[2:-4]
+        data = _entries_over(stream, [len(stream)], directory_at=100)
+        with zipfile.ZipFile(BytesIO(data)) as archive:
+            assert archive.getinfo("x.xml").header_offset == -100
+            with pytest.raises(ValueError):
+                archive.read("x.xml")
+
+        assert fits_uncompressed(data, 200_000) is True
+
+    def test_compressed_bytes_that_end_early_end_the_count(self):
+        stream = zlib.compress(b"A" * MB, 9)[2:-4]
+        data = _entries_over(stream[:len(stream) // 2], [len(stream) + 5000])
+
+        assert fits_uncompressed(data, 200_000) is False  # half of the megabyte came out
+        assert fits_uncompressed(data, MB) is True
