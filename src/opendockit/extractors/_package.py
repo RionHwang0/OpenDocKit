@@ -15,6 +15,7 @@ import zlib
 
 from lxml import etree
 
+from opendockit.extractors import UNBOUNDED_ZIP_METHODS
 from opendockit.extractors._xml import thread_parser
 
 
@@ -31,8 +32,14 @@ ZIP_MEMBER_ERRORS: tuple[type[Exception], ...] = (zipfile.BadZipFile, zlib.error
 # (python-pptx's InvalidXmlError is added by the PPTX reader, `open_package(errors=...)`: imported here, it loaded python-pptx
 # for every document)
 _OPEN_ERRORS: tuple[type[Exception], ...] = (KeyError, etree.XMLSyntaxError, TypeError, AttributeError, *ZIP_MEMBER_ERRORS)
-# Chunk size for reading a member through to check it (`_member_reads`)
+# Chunk size for reading a member through to check it (`_member_reads`, `_inflated_size`)
 _CHECK_CHUNK = 1 << 20
+# The most deflate gives for one byte: 258 bytes for a length and a distance that take one bit each (`fits_uncompressed`)
+_DEFLATE_MOST = 1032
+# Compressed bytes given to the decompressor at a time there: what it has not used yet is copied on every call
+_FEED_CHUNK = 1 << 16
+# Size of a local file header without its name and extra field (`fits_uncompressed`)
+_LOCAL_HEADER_BYTES = 30
 
 
 # Namespaces of OOXML package relationships (.rels) and content types ([Content_Types].xml), and the main-part relationship type
@@ -65,12 +72,102 @@ def decimal_int[T](value: str | None, default: T, *, signed: bool = False) -> in
         return default
 
 
-def uncompressed_size(data: bytes) -> int:
-    """Total uncompressed size of a ZIP archive's members, from its central directory (the zip-bomb check of `converter._guard_zip`
-    and of the file LibreOffice writes, `legacy._guard_converted_zip` — one function so the two checks cannot drift apart).
-    Raises zipfile.BadZipFile when the archive cannot be opened."""
+def fits_uncompressed(data: bytes, limit: int) -> bool:
+    """Whether the members of a ZIP archive stay within `limit` bytes together once decompressed: the zip-bomb check of
+    `converter._guard_zip` and of the file LibreOffice writes, `legacy._guard_converted_zip` (one function, so the two
+    cannot drift apart). Raises zipfile.BadZipFile when the archive cannot be opened, when a member is compressed in a
+    method the document formats do not use, or when its members lie over each other.
+
+    The sizes of the central directory are checked first, and they are not believed. zipfile cuts a member to the size
+    the directory states only after it has decompressed everything the member holds (`ZipExtFile._read1`: `archive.read`
+    asks the decompressor for up to 2 GB at once), so a 2 MB document whose directory said 100 bytes for a part of
+    1.9 GB passed the check on the directory and took the 1.9 GB in every reader that calls `archive.read`: python-docx,
+    python-pptx, openpyxl and our own. What a member can at most give is therefore taken from its compressed bytes:
+    a stored member its bytes, a deflated one 1,032 times as many (`_DEFLATE_MOST`). Where those bounds stay within the
+    limit together, which is every document under about 480 KB of compressed parts with the default limit, nothing
+    more is done. Otherwise the largest members are decompressed here, in pieces that are counted and dropped
+    (`_inflated_size`), until the bounds of the others fit or the total passes the limit
+    (Pinned by: test_zip_limits.py::TestSizesTheDirectoryUnderstates).
+
+    An archive with a bzip2, LZMA or Zstandard member is refused: OOXML, OpenDocument, EPUB and HWPX use stored and
+    deflated members only, and zipfile gives those three decompressors no output limit even when a member is read in
+    pieces, so a part of 1.6 KB that detection reads took 3 GB. A method zipfile does not know stays what it was, a
+    member the readers skip: it is refused before a byte is read (Pinned by: test_zip_limits.py::TestOtherCompressionMethods).
+    """
     with zipfile.ZipFile(BytesIO(data)) as archive:
-        return sum(info.file_size for info in archive.infolist())
+        infos = archive.infolist()
+    if sum(info.file_size for info in infos) > limit:
+        return False
+    known = 0  # bytes of the stored members and of the members decompressed here
+    unread = 0  # what the other deflated members can give at most
+    bounded: list[tuple[int, zipfile.ZipInfo]] = []
+    for info in infos:
+        if info.flag_bits & 0x1:  # password-protected: zipfile refuses it before reading
+            continue
+        held = max(0, min(info.compress_size, len(data) - info.header_offset - _LOCAL_HEADER_BYTES))
+        if info.compress_type == zipfile.ZIP_STORED:
+            known += held
+        elif info.compress_type == zipfile.ZIP_DEFLATED:
+            bounded.append((held * _DEFLATE_MOST, info))
+            unread += held * _DEFLATE_MOST
+        elif info.compress_type in UNBOUNDED_ZIP_METHODS:
+            raise zipfile.BadZipFile("a member in a compression method the document formats do not use")
+        # Any other method zipfile refuses before it reads: the readers skip that member (hwp.md)
+    if known > limit:
+        return False
+    if known + unread <= limit:
+        return True
+
+    view = memoryview(data)
+    fed = 0  # compressed bytes decompressed here
+    sizes: dict[tuple[int, int], int] = {}
+    for bound, info in sorted(bounded, key=lambda entry: -entry[0]):
+        unread -= bound
+        place = (info.header_offset, info.compress_size)
+        if place not in sizes:
+            # Members of a sound archive share no bytes, so together they hold no more than the file. Past twice that,
+            # members lie over each other: 100,000 entries over one stream that gives nothing would each be read to its end
+            # (Pinned by: test_zip_limits.py::TestMembersOverEachOther).
+            fed += bound // _DEFLATE_MOST
+            if fed > 2 * len(data):
+                raise zipfile.BadZipFile("members lie over each other")
+            sizes[place] = _inflated_size(view, info, limit - known)
+        known += sizes[place]
+        if known > limit:
+            return False
+        if known + unread <= limit:
+            return True
+    return known <= limit
+
+
+def _inflated_size(data: memoryview, info: zipfile.ZipInfo, most: int) -> int:
+    """How many bytes the deflated member gives, counted in pieces that are dropped. Counting stops once it has passed
+    `most`. The bytes are found the way zipfile finds them (after the local header, its name and its extra field), and a
+    stream that breaks counts for what it gave before: that much a reader decompresses before it fails. A local header
+    that cannot be read gives 0, as zipfile then reads nothing."""
+    start = info.header_offset
+    header = bytes(data[start:start + _LOCAL_HEADER_BYTES])
+    if len(header) < _LOCAL_HEADER_BYTES or header[:4] != b"PK\x03\x04":
+        return 0
+    start += _LOCAL_HEADER_BYTES + int.from_bytes(header[26:28], "little") + int.from_bytes(header[28:30], "little")
+    end = min(start + info.compress_size, len(data))
+    inflater = zlib.decompressobj(-zlib.MAX_WBITS)
+    size = 0
+    try:
+        while start < end and not inflater.eof:
+            piece = data[start:min(start + _FEED_CHUNK, end)]
+            start += len(piece)
+            while True:
+                given = len(inflater.decompress(piece, _CHECK_CHUNK))
+                size += given
+                if size > most:
+                    return size
+                piece = inflater.unconsumed_tail
+                if not piece and given < _CHECK_CHUNK:
+                    break
+    except zlib.error:
+        pass
+    return size
 
 
 def has_password_protected_part(data: bytes) -> bool:

@@ -84,6 +84,11 @@ def _hold_imports_over_fork() -> None:
 _hold_imports_over_fork()
 
 
+# The ZIP compression methods zipfile decompresses without a limit on what comes out: bzip2, LZMA and Zstandard (93, known to
+# zipfile from Python 3.14). Here because detection reads parts too and does not import the readers
+# (`_package.fits_uncompressed`, `detect._read_prefix`).
+UNBOUNDED_ZIP_METHODS = frozenset({12, 14, 93})
+
 IMPORT_FAILED_MESSAGE = ("A library needed to read this file could not be imported. "
                          "The installation of opendockit is incomplete or broken; please reinstall it.")
 

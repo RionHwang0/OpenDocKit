@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- Limits: `max_uncompressed_bytes` now holds for a DOCX, PPTX, XLSX, HWPX, OpenDocument or EPUB file whose ZIP directory
+  states a smaller size for a part than the part decompresses to. Such a file of 2 MB took more than 3 GB of memory in
+  under a second; it is now refused as too large before any part is read. A ZIP document with a bzip2, LZMA or Zstandard
+  part, which no document format uses and which could not be read within a limit, is refused as corrupted.
 - HWP and HWPX: the caption of a picture, or a text box, that floats beside the text with its anchor in the middle of a
   sentence no longer cuts the sentence in two. The sentence is written whole and the picture with its caption after it.
 - PDF: a running head or foot set as a small table (a title beside the page number, as Word and Publisher set it) is no
