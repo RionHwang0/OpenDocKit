@@ -22,6 +22,7 @@ from opendockit.extractors._equation import render_equation
 from opendockit.extractors._hancom_symbols import framed_number, hancom_symbols
 from opendockit.extractors._hangul import (
     FRAME_MAX_CELLS,
+    AfterTheText,
     CommentRanges,
     ParagraphPieces,
     SizeHeadings,
@@ -35,7 +36,6 @@ from opendockit.extractors._hangul import (
     form_caption,
     has_text,
     header_by_default,
-    holds_words,
     is_frame,
     link_end,
     link_start,
@@ -330,7 +330,9 @@ class HwpxRenderer:
         # The head goes on the first text piece only, and a paragraph without text keeps its number (`_hangul.ParagraphPieces`).
         pieces = ParagraphPieces(lambda text, plain, heading: self._decorate(paragraph, text, plain, heading))
         blocks, buffer, flush = pieces.blocks, pieces.buffer, pieces.flush
-        after_text: list[str] = []  # the blocks of floating objects set between its words (`floating_among_the_words`)
+        # The blocks of floating objects set between its words, written after the text (`floating_among_the_words`), made at
+        # the first floating object: its flush then writes them after the text of the piece
+        after_text: AfterTheText | None = None
         before_the_last_word: set[etree._Element] | None = None  # read at the first floating object after a word
 
         for run in _children(paragraph, "run"):
@@ -341,19 +343,23 @@ class HwpxRenderer:
             for node in run:
                 # Reading inner paragraphs (table, text box) changes these by the time it returns, so set them again per node
                 self._script, self._struck, self._size, self._bold_italic = script, struck, size, bold_italic
-                if _floats(node) and holds_words(buffer):
+                floats = False
+                if _floats(node):
+                    if after_text is None:
+                        after_text = AfterTheText(buffer, pieces.flush, blocks)
+                        flush = after_text.flush
+                    floats = after_text.has_words()
+                if floats:
                     if before_the_last_word is None:
                         before_the_last_word = _before_the_last_word(paragraph)
                     floats = node in before_the_last_word
-                else:
-                    floats = False
                 if floats:
-                    floating_among_the_words(lambda *own, node=node: self._render_object(node, *own), buffer, after_text)
+                    floating_among_the_words(lambda *own, node=node: self._render_object(node, *own), buffer,
+                                             after_text.blocks)
                 else:
                     self._render_object(node, buffer, blocks, flush)
-        if after_text:
+        if after_text is not None and after_text.blocks:
             flush()
-            blocks.extend(after_text)
         if self._under:
             # The tables drawn under the lines of this paragraph, after its text (`_is_set_under_its_paragraph`)
             for table in self._under.pop(paragraph, (None, ()))[1]:

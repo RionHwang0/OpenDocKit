@@ -27,6 +27,7 @@ from opendockit.extractors._equation import render_equation
 from opendockit.extractors._hancom_symbols import FRAME_GLYPHS, framed_number, hancom_symbols, unfold
 from opendockit.extractors._hangul import (
     FRAME_MAX_CELLS,
+    AfterTheText,
     CommentRanges,
     ParagraphPieces,
     SizeHeadings,
@@ -39,7 +40,6 @@ from opendockit.extractors._hangul import (
     floating_among_the_words,
     form_caption,
     header_by_default,
-    holds_words,
     is_frame,
     link_end,
     link_start,
@@ -503,12 +503,14 @@ class HwpRenderer:
         # The head goes on the first text piece only, and a paragraph without text keeps its number (`_hangul.ParagraphPieces`).
         pieces = ParagraphPieces(lambda text, plain, heading: self._decorate(paragraph, text, plain, heading, text_record, size_pairs))
         blocks, buffer, flush = pieces.blocks, pieces.buffer, pieces.flush
+        # The blocks of floating objects set between its words, written after the text (`floating_among_the_words`), made at
+        # the first floating object: its flush then writes them after the text of the piece
+        after_text: AfterTheText | None = None
         if not self._memo_depth:
             self._memo_ranges.add(" ")  # between paragraphs of a comment range that spans several paragraphs
         # None until a table that is not treated as a character is met. Then: how far under the top of the paragraph its
         # lines end (`_bottom_where_tables_stand_under`), and behind it the tables drawn under them, written after its text
         under: list | None = None
-        after_text: list[str] = []  # the blocks of floating objects set between its words (`floating_among_the_words`)
         last_word: int | None = None  # where the last text of the paragraph stands, read at the first floating object after a word
 
         for at, part in enumerate(parts):
@@ -553,16 +555,20 @@ class HwpRenderer:
             elif kind in ("head", "foot"):
                 self._collect_header_footer(control, self.headers if kind == "head" else self.footers)
             elif kind == "gso ":
-                if len(control.payload) >= 5 and not control.payload[4] & _AS_CHARACTER and holds_words(buffer):
+                floats = False
+                if len(control.payload) >= 5 and not control.payload[4] & _AS_CHARACTER:
+                    if after_text is None:
+                        after_text = AfterTheText(buffer, pieces.flush, blocks)
+                        flush = after_text.flush
+                    floats = after_text.has_words()
+                if floats:
                     if last_word is None:
                         last_word = next((index for index in range(len(parts) - 1, -1, -1)
                                           if isinstance(parts[index], str) and parts[index].strip()), -1)
                     floats = at < last_word
-                else:
-                    floats = False
                 if floats:
                     floating_among_the_words(lambda *own, control=control: self._render_drawing(control, *own), buffer,
-                                             after_text)
+                                             after_text.blocks)
                 else:
                     self._render_drawing(control, buffer, blocks, flush)
             elif kind == "eqed":
@@ -582,9 +588,8 @@ class HwpRenderer:
                 buffer.append(f" {value} " if value else "")
             elif kind.startswith("%"):
                 self._start_field(kind, control, buffer)
-        if after_text:
+        if after_text is not None and after_text.blocks:
             flush()
-            blocks.extend(after_text)
         if under is not None:
             for control in under[1:]:
                 flush()

@@ -237,6 +237,42 @@ def holds_words(pieces: list[str]) -> bool:
     return any(type(piece) is not _LinkMark and _OBJECT_PLACEHOLDERS.sub("", piece).strip() for piece in pieces)
 
 
+class AfterTheText:
+    """The blocks of the floating objects of one paragraph piece, written after its text (`floating_among_the_words`), and
+    whether the piece holds a word yet. `flush` is the paragraph's flush to hand on in its place: the text of the piece, then
+    these blocks, so a table that splits the paragraph later does not come between a picture and its sentence (an
+    independent review). The pieces of the buffer are read for a word once each: read again at every object, a paragraph of
+    20,000 floating shapes after blanks took 35 s (an independent review). Pieces taken out of the buffer (a passed-over
+    `hp:switch` branch, the guide of a click-here field) can leave a word unseen: the object then stays where it stands."""
+
+    def __init__(self, buffer: list[str], flush: Callable[[], None], blocks: list[str]) -> None:
+        self.blocks: list[str] = []
+        self._buffer, self._paragraph_flush, self._paragraph_blocks = buffer, flush, blocks
+        self._read = 0
+        self._word: tuple[int, str] | None = None  # where the first piece with a word stands, and that piece
+
+    def flush(self) -> None:
+        self._paragraph_flush()
+        if self.blocks:
+            self._paragraph_blocks.extend(self.blocks)
+            self.blocks.clear()
+        self._read, self._word = 0, None
+
+    def has_words(self) -> bool:
+        buffer = self._buffer
+        if self._word is not None:
+            at, piece = self._word
+            if at < len(buffer) and buffer[at] is piece:
+                return True
+            self._read, self._word = 0, None
+        for at in range(min(self._read, len(buffer)), len(buffer)):
+            if holds_words(buffer[at:at + 1]):
+                self._word = (at, buffer[at])
+                return True
+        self._read = len(buffer)
+        return False
+
+
 def floating_among_the_words(render: Callable[[list[str], list[str], Callable[[], None]], None], buffer: list[str],
                              after_text: list[str]) -> None:
     """Read an object that is not treated as a character and stands between words of its paragraph (`render` is handed a

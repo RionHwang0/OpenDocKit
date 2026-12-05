@@ -23,6 +23,7 @@ from opendockit.extractors.hwp import (
 from tests import builder
 from tests.test_hwp import TAG_BIN_DATA, _fake_hwp
 from tests.test_hwp_heads_and_shapes import _HWP_PICTURE, _hwpx_picture
+from tests.timing import fastest
 
 
 _SIDES = {"TOP": 2, "BOTTOM": 3, "LEFT": 0, "RIGHT": 1}   # the side of an HWPX caption and the direction of an HWP one
@@ -248,3 +249,43 @@ class TestFloatingObjectsAmongTheWords:
         picture = _hwpx_picture().replace("<hp:pic>", '<hp:pic><hp:pos treatAsChar="0"/>')
 
         assert convert(_hwpx_between_words(picture), "a.hwpx").text == f"{self.WHOLE}\n\n[Image]\n\n뒤 문단."
+
+    def test_a_table_later_in_the_paragraph_does_not_come_between_the_picture_and_its_sentence(self):
+        cells = f"<hp:tr>{builder._hwpx_cell(0, 0, '셀')}{builder._hwpx_cell(0, 1, '값')}</hp:tr>"  # one row: written as a line
+        objects = _hwpx_floating_picture("사진 1. 전정가지") + f'<hp:t>가운데 글 </hp:t><hp:tbl rowCnt="1" colCnt="2">{cells}</hp:tbl>'
+
+        assert convert(_hwpx_between_words(objects, before="앞 글 ", after="뒤 글."), "a.hwpx").text == (
+            "앞 글 가운데 글\n\n[Image]\n\n사진 1. 전정가지\n\n셀 값\n\n뒤 글.\n\n뒤 문단.")
+
+
+class TestFloatingObjectsAmongTheWordsTakeLinearTime:
+    """Whether a word stood before a floating object was read over the whole paragraph at every object: a paragraph of
+    20,000 floating shapes after blanks took 35 s in HWPX and 18 s in HWP (an independent review)."""
+
+    @staticmethod
+    def _hwpx(count: int) -> bytes:
+        shapes = '<hp:t> </hp:t><hp:rect><hp:pos treatAsChar="0"/></hp:rect>' * count
+        return builder.hwpx_bytes(f"<hp:p><hp:run>{shapes}<hp:t>끝</hp:t></hp:run></hp:p>")
+
+    @staticmethod
+    def _hwp(monkeypatch, count: int) -> bytes:
+        record = builder.hwp_record
+        control = "gso "[::-1].encode("latin-1") + struct.pack("<I", 0)
+        text = builder.hwp_text(*[part for _ in range(count) for part in (" ", (11, "gso "))], "끝")
+        section = (record(TAG_PARA_HEADER, 0, builder.hwp_para_header()) + record(TAG_PARA_TEXT, 1, text)
+                   + record(TAG_CTRL_HEADER, 1, control) * count)
+        return _fake_hwp(monkeypatch, sections=[section])
+
+    @pytest.mark.timing
+    def test_hwpx(self):
+        small, large = self._hwpx(5_000), self._hwpx(20_000)
+
+        assert convert(large, "a.hwpx").text == "끝"
+        assert fastest(lambda: convert(large, "a.hwpx")) < 8 * fastest(lambda: convert(small, "a.hwpx")) + 0.05
+
+    @pytest.mark.timing
+    def test_hwp(self, monkeypatch):
+        small, large = self._hwp(monkeypatch, 5_000), self._hwp(monkeypatch, 20_000)
+
+        assert convert(large, "a.hwp").text == "끝"
+        assert fastest(lambda: convert(large, "a.hwp")) < 8 * fastest(lambda: convert(small, "a.hwp")) + 0.05
