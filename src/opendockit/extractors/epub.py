@@ -420,8 +420,9 @@ def _parse_chapter(data: bytes, warnings: list[str]) -> etree._Element | None:
     match = _DECLARED_CHARSET.search(data[:_CHARSET_PRESCAN_BYTES])
     declared = (match.group(1) or match.group(2)).decode("ascii", errors="replace") if match else None
     text, encoding = decode_text(data, declared, markup=True)
-    if before is not None:  # read as HTML, in the encoding found for it: its tags there, when more than the bytes showed
-        spend_markup(max(0, text.count("<") - (before - (markup_left() or 0))))
+    if before is not None:  # read as HTML, in the encoding found for it: what it holds there, when more than the bytes showed
+        now = markup_left() or before
+        spend_markup(max(0, text.count("<") - (before[0] - now[0])), max(0, text.count("=") + text.count("&") - (before[1] - now[1])))
     try:
         root = etree.fromstring(_without_prolog(text), parser=etree.HTMLParser(no_network=True, remove_comments=True, remove_pis=True,
                                                                                huge_tree=True))

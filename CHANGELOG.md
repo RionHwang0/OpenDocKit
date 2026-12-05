@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 
 - Limits: a DOCX, PPTX, HWPX, OpenDocument or EPUB file may hold about a million tags (one for every 512 bytes of
-  `max_uncompressed_bytes` above the default). A file past that is refused as too large. Markup without text was bounded
+  `max_uncompressed_bytes` above the default), and four attributes or entity references for each. A file past that is refused as too large. Markup without text was bounded
   only by its decompressed size: a 300 KB DOCX of nine million empty paragraphs took more than 2 GB of memory. The
   largest of 2,956 real documents has 658,000 tags. A document past the budget that was cut at `max_chars` before, such
   as a DOCX table of more than about 100,000 cells, is now refused; raise `max_uncompressed_bytes` to read it.

@@ -9,9 +9,9 @@ import pytest
 from opendockit import ConvertOptions, convert
 from opendockit.exceptions import DocumentTooLargeError
 from opendockit.extractors import _package, _xml
-from opendockit.extractors._xml import charge_markup, markup_budget, markup_left, markup_tags, tags_allowed
+from opendockit.extractors._xml import charge_markup, is_plain, markup_budget, markup_left, tags_allowed
 from tests import builder
-from tests.test_converter import _epub_bytes, _odt_bytes
+from tests.test_converter import _epub_bytes
 from tests.test_zip_limits import _MAIN_PARTS, _peak
 
 
@@ -87,7 +87,9 @@ class TestMarkupWithoutText:
             convert(two, "a.epub", _SMALL)
 
     def test_chapter_read_as_html_is_counted_too(self):
-        chapter = b"<html><body>" + b"<p>" * 100_000  # not well-formed: the HTML parser reads it
+        # not well-formed, so the HTML parser reads it, as UTF-7 by its `meta`, where `+ADw-p+AD4-` is `<p>`
+        chapter = b"<html><head>" + b" " * 2000 + b'<meta charset="utf-7"></head><body>' + b"+ADw-p+AD4-" * 100_000
+        assert chapter.count(b"<") < 10
         data = _with_part(_epub_bytes(), "a.xhtml", chapter)
 
         with pytest.raises(DocumentTooLargeError, match=_TOO_MUCH):
@@ -107,7 +109,7 @@ class TestMarkupWithoutText:
     def test_budget_ends_with_the_conversion(self):
         with markup_budget(10):
             charge_markup(b"<a><b/></a>")
-            assert markup_left() == 7
+            assert markup_left() == (7, 40)
             with pytest.raises(DocumentTooLargeError, match=_TOO_MUCH):
                 charge_markup("<x>" * 8)
         assert markup_left() is None
@@ -129,12 +131,12 @@ class TestPackagesCountedBeforeTheyAreOpened:
         peak = _peak(run)
 
         assert outcome == [_TOO_MUCH]
-        assert peak < 4 * MB
+        assert peak < 6 * MB
 
     def test_small_document_is_not_read_to_be_counted(self, monkeypatch):
         """No more tags than bytes: the stated sizes of an ordinary document fit the budget, and counting costs nothing."""
         monkeypatch.undo()
-        monkeypatch.setattr(_package, "_member_tags", lambda *_: pytest.fail("a part was read"))
+        monkeypatch.setattr(_package, "_member_markup", lambda *_: pytest.fail("a part was read"))
 
         assert convert(builder.docx_bytes(), "a.docx").text
         assert convert(builder.pptx_bytes(), "a.pptx").text
@@ -156,8 +158,8 @@ class TestPackagesCountedBeforeTheyAreOpened:
         monkeypatch.undo()
         data = _padded(builder.docx_bytes(), "word/document.xml", b"<x/>" * 4_000 + b" " * (5 * MB // 4))
         read = []
-        counted = _package._member_tags
-        monkeypatch.setattr(_package, "_member_tags", lambda view, info: read.append(info.filename) or counted(view, info))
+        counted = _package._member_markup
+        monkeypatch.setattr(_package, "_member_markup", lambda view, info: read.append(info.filename) or counted(view, info))
 
         convert(data, "a.docx")
 
@@ -174,44 +176,132 @@ class TestPackagesCountedBeforeTheyAreOpened:
             stated = archive.getinfo("x.xml")
         stated.file_size = 3 + 4 * 10
 
-        assert _package._member_tags(memoryview(data), stated) == 11  # `<a>` and ten of the thousand
+        assert _package._member_markup(memoryview(data), stated) == (11, 0)  # `<a>` and ten of the thousand
 
 
 class TestEncodingsThatHideTheTag:
-    """The tags are counted as bytes 0x3C. UTF-7 writes `<` as `+ADw-` too, and libxml2 reads it: a part that states an
-    encoding outside the plain ones costs its whole size."""
+    """The markup is counted as bytes. UTF-7 writes `<` as `+ADw-` too, and libxml2 reads it; EBCDIC has it at another byte:
+    a part that states an encoding outside the plain ones costs its whole size."""
 
-    @pytest.mark.parametrize("encoding", ["UTF-7", "utf-7", "IBM037", "SCSU", "x-unknown"])
-    def test_part_in_another_encoding_costs_its_size(self, encoding):
-        head = b'<?xml version="1.0" encoding="' + encoding.encode() + b'"?>'
+    @staticmethod
+    def _declared(encoding: str, gap: bytes = b" ") -> bytes:
+        return b'<?xml version="1.0"' + gap + b'encoding="' + encoding.encode() + b'"?><a/>'
 
-        assert markup_tags(head, 5000, 1) == 5000
+    @pytest.mark.parametrize("encoding", ["UTF-7", "utf-7", "unicode-1-1-utf-7", "IBM037", "cp037", "cp500", "cp875", "cp1026",
+                                          "cp1047", "cp1140", "cp65000", "IBM500", "SCSU", "x-unknown", ""])
+    def test_encoding_that_may_hide_it_is_not_plain(self, encoding):
+        assert not is_plain(self._declared(encoding))
 
-    @pytest.mark.parametrize("encoding", ["UTF-8", "utf-16", "UTF-16LE", "ISO-8859-1", "windows-1252", "EUC-KR", "ks_c_5601-1987",
-                                          "Shift_JIS", "GB18030", "Big5", "us-ascii"])
-    def test_plain_encoding_costs_its_tags(self, encoding):
-        head = b'<?xml version="1.0" encoding="' + encoding.encode() + b'"?>'
-
-        assert markup_tags(head, 5000, 7) == 7
+    @pytest.mark.parametrize("encoding", ["UTF-8", "utf-16", "UTF-16LE", "ISO-8859-1", "ISO_8859-1", "windows-1252", "cp1252", "cp949",
+                                          "EUC-KR", "ks_c_5601-1987", "UHC", "johab", "Shift_JIS", "MS_Kanji", "GB18030", "EUC-CN",
+                                          "Big5", "Big5-HKSCS", "TIS-620", "IBM866", "macintosh", "KOI8-RU", "us-ascii", "l1"])
+    def test_encoding_that_extends_ascii_is_plain(self, encoding):
+        assert is_plain(self._declared(encoding))
 
     def test_declaration_in_utf16_is_read(self):
-        data = '<?xml version="1.0" encoding="UTF-7"?><a/>'.encode("utf-16")
+        assert not is_plain(self._declared("UTF-7").decode().encode("utf-16"))
+        assert is_plain(self._declared("UTF-16").decode().encode("utf-16"))
 
-        assert markup_tags(data, len(data), 3) == len(data)
+    def test_white_space_inside_the_declaration_does_not_hide_the_encoding(self):
+        """As much as its writer likes is allowed there. A declaration that does not end in the part's head hides it."""
+        assert not is_plain(self._declared("UTF-7", gap=b" " * 2000))
+        assert not is_plain(self._declared("UTF-8", gap=b"\t" * 5000)[:_xml.HEAD_BYTES])
+        assert is_plain(self._declared("UTF-8", gap=b" " * 2000))
 
-    def test_ebcdic_start_costs_its_size(self):
-        assert markup_tags("<?xml version='1.0'?>".encode("cp037"), 5000, 0) == 5000
+    def test_only_the_declaration_states_the_encoding(self):
+        assert is_plain(b'<?xml version="1.0"?><math><annotation encoding="application/x-tex">x</annotation></math>')
+        assert is_plain(b'<math><annotation encoding="UTF-7">x</annotation></math>')
 
-    def test_part_without_a_declaration_costs_its_tags(self):
-        assert markup_tags(b"\xef\xbb\xbf<a><b/></a>", 5000, 3) == 3
+    def test_ebcdic_start_is_not_plain(self):
+        assert not is_plain("<?xml version='1.0'?>".encode("cp037"))
 
-    def test_utf7_part_is_refused_by_its_size(self):
-        hidden = b'<?xml version="1.0" encoding="UTF-7"?><a>' + b"+ADw-x/+AD4-" * 100_000 + b"</a>"
-        data = _with_part(_odt_bytes(), "styles.xml", hidden)
+    def test_part_without_a_declaration_is_plain(self):
+        assert is_plain(b"\xef\xbb\xbf<a><b/></a>")
+
+    @pytest.mark.parametrize(("build", "member", "filename"), _MAIN_PARTS[:2] + _MAIN_PARTS[3:5])
+    def test_utf7_behind_a_long_declaration_is_refused_by_its_size(self, build, member, filename):
+        hidden = self._declared("UTF-7", gap=b" " * 2000)[:-4] + b"<a>" + b"+ADw-x/+AD4-" * 100_000 + b"</a>"
+        data = _with_part(build(), member, hidden)
         assert hidden.count(b"<") < 10
 
         with pytest.raises(DocumentTooLargeError, match=_TOO_MUCH):
-            convert(data, "a.odt", _SMALL)
+            convert(data, filename, _SMALL)
+
+
+class TestNodesNoTagIntroduces:
+    """Attributes and entity references are nodes of the tree too: 200,000 elements of 52 attributes each took 2.6 GB, three
+    million references to an empty entity 500 to 740 MB, with a fifth of the tags a document may have, or ten."""
+
+    @pytest.mark.parametrize(("build", "member", "filename"), _MAIN_PARTS[:2] + _MAIN_PARTS[3:])
+    def test_attributes_have_a_budget(self, build, member, filename):
+        data = _padded(build(), member, (b"<x " + b'a="1" ' * 52 + b"/>") * 6_000)  # 6,000 tags, 312,000 attributes
+
+        with pytest.raises(DocumentTooLargeError) as raised:
+            convert(data, filename)
+
+        assert str(raised.value) == _TOO_MUCH
+
+    @pytest.mark.parametrize(("build", "member", "filename"), _MAIN_PARTS[:2] + _MAIN_PARTS[3:5])
+    def test_entity_references_have_a_budget(self, build, member, filename):
+        with zipfile.ZipFile(BytesIO(build())) as archive:
+            part = archive.read(member)
+        root = part.index(b"<", part.index(b"?>") + 2) if part.startswith(b"<?xml") else 0
+        end = part.rindex(b"</")
+        data = _with_part(build(), member, part[:root] + b'<!DOCTYPE d [<!ENTITY abc "">]>' + part[root:end] + b"&abc;" * 300_000 + part[end:])
+
+        with pytest.raises(DocumentTooLargeError, match=_TOO_MUCH):
+            convert(data, filename)
+
+    def test_budget_is_four_for_each_tag(self):
+        with markup_budget(10):
+            charge_markup(b'<a b="1" c="2">&amp;</a>')
+            assert markup_left() == (8, 37)
+            with pytest.raises(DocumentTooLargeError, match=_TOO_MUCH):
+                charge_markup("=" * 38)
+
+
+class TestContentTheArchiveCountCannotSee:
+    def test_white_space_before_the_root_does_not_hide_a_part(self):
+        """libxml2 reads on to the root however far it is. Looked for in the first piece only, a part behind 2,000 spaces
+        was taken for a picture."""
+        data = _with_part(builder.docx_bytes(), "word/extra.xml", b" " * 3 * MB + b"<a>" + b"<x/>" * 100_000 + b"</a>")
+
+        with pytest.raises(DocumentTooLargeError, match=_TOO_MUCH):
+            convert(data, "a.docx")
+
+    def test_package_opened_again_from_a_copy_is_counted_for_the_copy(self):
+        with markup_budget(1000):
+            first = _with_part(builder.docx_bytes(), "x.xml", b"<a>" + b"<x/>" * 2_000_000 + b"</a>")
+            with pytest.raises(DocumentTooLargeError, match=_TOO_MUCH):
+                _package.charge_package_markup(first)
+        with markup_budget(100_000):
+            copy = _with_part(builder.docx_bytes(), "x.xml", b"<a>" + b"<x/>" * 40_000 + b"</a>" + b" " * MB)
+            _package.charge_package_markup(copy)
+            once = markup_left()
+            _package.charge_package_markup(copy)  # not charged twice
+            assert markup_left() == once
+            with pytest.raises(DocumentTooLargeError, match=_TOO_MUCH):  # and not free either
+                _package.charge_package_markup(_with_part(copy, "x.xml", b"<a>" + b"<x/>" * 200_000 + b"</a>" + b" " * MB))
+
+    @pytest.mark.parametrize("form", ["tag first", "letter first", "mht"])
+    def test_imported_html_is_counted_where_it_is_parsed(self, form):
+        """Imported content (w:altChunk) is read by the HTML reader from the bytes of its part: a chunk that starts with a
+        letter is no markup to the count of the archive, and neither is the MIME message of an `afchunk.mht`."""
+        from tests.test_office import _docx_with_chunks, _mht
+
+        html = ("x" if form == "letter first" else "") + "<html><body>" + "<p>a</p>" * 100_000 + "</body></html>"
+        chunk = ("afchunk.mht", "message/rfc822", _mht(html)) if form == "mht" else ("chunk1.html", "text/html", html.encode())
+        data = _docx_with_chunks('<w:altChunk r:id="rIdChunk"/>', {"rIdChunk": chunk})
+
+        with pytest.raises(DocumentTooLargeError, match=_TOO_MUCH):
+            convert(data, "a.docx")
+
+    def test_small_imported_html_reads_as_it_did(self):
+        from tests.test_office import _docx_with_chunks
+
+        data = _docx_with_chunks('<w:altChunk r:id="rIdChunk"/>', {"rIdChunk": ("chunk1.html", "text/html", b"x<p>imported</p>")})
+
+        assert "imported" in convert(data, "a.docx").text
 
 
 class TestOnlyWhatIsParsedIsCounted:

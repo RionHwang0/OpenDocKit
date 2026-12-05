@@ -17,12 +17,13 @@ from lxml import etree
 
 from opendockit.extractors import zipfile_decompresses
 from opendockit.extractors._xml import (
+    _BLANK,
     _EBCDIC_START,
-    _HEAD_BYTES,
+    HEAD_BYTES,
     charge_markup,
-    markup_counted_whole,
+    is_plain,
     markup_left,
-    markup_tags,
+    recount_whole,
     spend_markup,
     thread_parser,
 )
@@ -202,50 +203,64 @@ def _member_pieces(data: memoryview, info: zipfile.ZipInfo) -> Iterator[bytes]:
 
 
 def charge_package_markup(data: bytes) -> None:
-    """Count the tags of every part of a package against the conversion's budget (`_xml.markup_budget`) before a library
-    opens it: python-docx and python-pptx parse the parts themselves, all of them on opening, so there is no later place
-    to count. Parts of ours parsed afterwards are not counted again (`_xml.charge_markup`).
+    """Count the markup of every part of a package against the conversion's budgets (`_xml.markup_budget`) before a
+    library opens it: python-docx and python-pptx parse the parts themselves, all of them on opening, so there is no
+    later place to count. Parts of ours parsed afterwards are not counted again (`_xml.charge_markup`). A package opened
+    a second time, from a copy, is counted in place of the first (`_xml.recount_whole`): the Transitional copy of a
+    Strict document holds elements its entities were expanded into.
 
     A part gives at most the bytes its entry states (after `fits_uncompressed`, zipfile's cut is all that is left of an
-    understated size), and no more tags than bytes: when the stated sizes fit what is left of the budget together, which
-    is every document under a megabyte, nothing is read. Otherwise the parts are counted from the largest down, each
-    decompressed in pieces that are dropped, until the rest fit. A part that does not start as markup, a picture, counts
-    nothing and is not read past its first piece: a library does not build a tree from it whatever its name says
+    understated size), and no more tags, attributes or references than bytes: when the stated sizes fit what is left of
+    the budgets together, which is every document under a megabyte, nothing is read. Otherwise the parts are counted
+    from the largest down, each decompressed in pieces that are dropped, until the rest fit. A part that does not start
+    as markup, a bitmap, counts nothing and is not read past its white space. Known accepted gap: a part that starts as
+    markup counts whether or not a reader parses it, so an SVG picture or custom XML data of more than a million tags
+    refuses the document; which parts a library and our readers parse is decided by content types and relationships
+    together, and a count that followed one of them could be led past the other
     (Pinned by: test_markup_budget.py::TestPackagesCountedBeforeTheyAreOpened)."""
-    left = markup_left()
-    if left is None:
+    if not recount_whole():
         return
     with zipfile.ZipFile(BytesIO(data)) as archive:
         infos = [info for info in archive.infolist()
                  if info.file_size and not info.flag_bits & 0x1 and info.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)]
     rest = sum(info.file_size for info in infos)
-    if rest > left:
-        view = memoryview(data)
-        for info in sorted(infos, key=lambda info: -info.file_size):
-            rest -= info.file_size
-            spend_markup(_member_tags(view, info))
-            if rest <= (markup_left() or 0):
-                break
-    markup_counted_whole()
+    if rest <= min(markup_left() or (0, 0)):
+        return
+    view = memoryview(data)
+    for info in sorted(infos, key=lambda info: -info.file_size):
+        rest -= info.file_size
+        spend_markup(*_member_markup(view, info))
+        if rest <= min(markup_left() or (0, 0)):
+            break
 
 
-def _member_tags(data: memoryview, info: zipfile.ZipInfo) -> int:
-    """What the member costs the markup budget (`_xml.markup_tags`), 0 when it does not start as markup. Counted as far as
-    the size its entry states, where zipfile cuts it."""
+def _member_markup(data: memoryview, info: zipfile.ZipInfo) -> tuple[int, int]:
+    """What the member costs the markup budgets (tags; attributes and references): nothing when it does not start as
+    markup after its white space, its stated size when its encoding hides them (`_xml.is_plain`). Counted as far as the
+    size its entry states, where zipfile cuts it."""
     left = info.file_size
-    head = None
-    count = 0
+    started = False
+    tags = others = 0
     for piece in _member_pieces(data, info):
-        if head is None:
-            head = piece[:_HEAD_BYTES]
-            start = head.lstrip(b"\xef\xbb\xbf\xff\xfe\x00 \t\r\n")
-            if not start.startswith((b"<", _EBCDIC_START)):
-                return 0
-        count += piece[:left].count(b"<")
+        if len(piece) > left:
+            piece = piece[:left]
         left -= len(piece)
+        if not started:
+            start = piece.lstrip(_BLANK)
+            if not start:
+                if left <= 0:
+                    break
+                continue  # white space so far: libxml2 reads on to the root, however far that is
+            if not start.startswith((b"<", _EBCDIC_START)):
+                return 0, 0
+            if not is_plain(start[:HEAD_BYTES]):
+                return info.file_size, info.file_size
+            started = True
+        tags += piece.count(b"<")
+        others += piece.count(b"=") + piece.count(b"&")
         if left <= 0:
             break
-    return 0 if head is None else markup_tags(head, info.file_size, count)
+    return tags, others
 
 
 def has_password_protected_part(data: bytes) -> bool:
