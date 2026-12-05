@@ -167,7 +167,8 @@ class TestCharacterLimitInsideOneTable:
         39 s and 2.0 GB); stopped at the limit it is the time of parsing the XML — the time the same table takes in the body,
         where it always was stopped (measured against that, so the speed of the machine does not matter: rendered to the end
         the header table took 5 to 7 times as long)."""
-        options = ConvertOptions(include_headers_footers=True)
+        # 60,000 rows are more tags than a document may have by default: read with the budget of a 4 GB limit (`_xml.tags_allowed`)
+        options = ConvertOptions(include_headers_footers=True, max_uncompressed_bytes=4 << 30)
 
         def best(kind: str) -> float:
             data = _docx_big_header_table(kind, 60_000, cell="cell text abcdefghij")
@@ -457,8 +458,11 @@ class TestPptxCharacterLimitInsideOneTable:
     """A PPTX table was the only one not checked per cell (`_notation.TableBudget`): counted per slide, a table of 1,000,000 rows
     (587 KB) was rendered to the end before the slide was found to be over the limit (20 s, 3.2 GB)."""
 
+    # 15,000 rows: the slide of 20,000 has more tags than a document may (1,084,000; `_xml.markup_budget`) and is refused
+    _PPTX_ROWS = _ROWS * 3 // 4
+
     def test_pptx_stops_reading_rows_of_a_huge_table(self):
-        result = convert(_pptx_big_table(_ROWS), "a.pptx", ConvertOptions(max_chars=_LIMIT))
+        result = convert(_pptx_big_table(self._PPTX_ROWS), "a.pptx", ConvertOptions(max_chars=_LIMIT))
 
         assert result.exceeded
         assert result.char_count < _LIMIT * 3  # drawn to the end it would be over 500,000 characters
@@ -475,7 +479,7 @@ class TestPptxCharacterLimitInsideOneTable:
     def test_characters_of_the_earlier_slides_are_charged_to_the_table(self):
         """The table stops as soon as the earlier slides and the cells read pass the limit together, not after its own cells
         alone have."""
-        data = _pptx_big_table(_ROWS, lead="x" * (_LIMIT - 10))
+        data = _pptx_big_table(self._PPTX_ROWS, lead="x" * (_LIMIT - 10))
 
         result = convert(data, "a.pptx", ConvertOptions(max_chars=_LIMIT))
 
@@ -488,7 +492,8 @@ class TestPptxCharacterLimitInsideOneTable:
         table hidden (parsed, not rendered), so the speed of the machine does not matter."""
         def best(hidden: bool) -> float:
             data = _pptx_big_table(60_000, hidden=hidden)
-            return fastest(lambda: convert(data, "a.pptx", ConvertOptions(max_chars=_LIMIT)), runs=2)
+            # 60,000 rows are 3.2 million tags: read with the budget of a 4 GB limit (`_xml.tags_allowed`)
+            return fastest(lambda: convert(data, "a.pptx", ConvertOptions(max_chars=_LIMIT, max_uncompressed_bytes=4 << 30)), runs=2)
 
         assert best(hidden=False) < best(hidden=True) * 2 + 0.3
 
@@ -723,7 +728,8 @@ class TestChartValuesPastTheLimit:
             for _ in timer:
                 reading[0] = drawing[0] = 0.0
                 with timer:
-                    convert(data, "a.pptx", ConvertOptions(max_chars=limit))
+                    # 200,000 scatter points are 1.6 million tags: read with the budget of a 4 GB limit (`_xml.tags_allowed`)
+                    convert(data, "a.pptx", ConvertOptions(max_chars=limit, max_uncompressed_bytes=4 << 30))
                 best = min(best, drawing[0] - reading[0])
             return best
 

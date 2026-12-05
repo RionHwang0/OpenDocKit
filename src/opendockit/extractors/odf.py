@@ -51,7 +51,7 @@ from opendockit.extractors._package import decimal_int
 # Pinned by: test_odf.py::TestSpreadsheet::test_two_tables_on_one_sheet_are_split_like_xlsx).
 from opendockit.extractors._sheet_format import format_cell
 from opendockit.extractors._sheet_layout import _append_sheet, _collect_rows, _warn_once
-from opendockit.extractors._xml import thread_parser
+from opendockit.extractors._xml import charge_markup, thread_parser
 from opendockit.markdown import CellHeading, TableGrid, join_blocks, merged_copy, render_table, solid_length
 from opendockit.models import ConvertOptions, Extraction, Section, SectionKind, name_in_warning
 
@@ -474,6 +474,7 @@ class _Package:
 
 
 def _parse(data: bytes) -> etree._Element | None:
+    charge_markup(data)
     try:
         return etree.fromstring(data, parser=_xml_parser())
     except (etree.XMLSyntaxError, ValueError):
