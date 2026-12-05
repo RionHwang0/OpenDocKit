@@ -24,7 +24,7 @@ from opendockit.extractors._xml import (
     is_plain,
     markup_left,
     recount_whole,
-    spend_markup,
+    spend_for_part,
     thread_parser,
 )
 
@@ -229,7 +229,7 @@ def charge_package_markup(data: bytes) -> None:
     view = memoryview(data)
     for info in sorted(infos, key=lambda info: -info.file_size):
         rest -= info.file_size
-        spend_markup(*_member_markup(view, info))
+        spend_for_part(info.filename, *_member_markup(view, info))
         if rest <= min(markup_left() or (0, 0)):
             break
 
@@ -239,6 +239,7 @@ def _member_markup(data: memoryview, info: zipfile.ZipInfo) -> tuple[int, int]:
     markup after its white space, its stated size when its encoding hides them (`_xml.is_plain`). Counted as far as the
     size its entry states, where zipfile cuts it."""
     left = info.file_size
+    start = b""  # the part from its first byte that is not white space, gathered until it can be judged
     started = False
     tags = others = 0
     for piece in _member_pieces(data, info):
@@ -246,20 +247,24 @@ def _member_markup(data: memoryview, info: zipfile.ZipInfo) -> tuple[int, int]:
             piece = piece[:left]
         left -= len(piece)
         if not started:
-            start = piece.lstrip(_BLANK)
-            if not start:
-                if left <= 0:
-                    break
-                continue  # white space so far: libxml2 reads on to the root, however far that is
+            # Judged on `HEAD_BYTES` or the whole part, not on the first piece: a deflate stream can be written to give
+            # four bytes first, `<?xm`, which is no declaration yet, and the UTF-7 it goes on to state was not seen
+            # (Pinned by: test_markup_budget.py::TestContentTheArchiveCountCannotSee::test_part_is_judged_on_its_head_not_its_first_piece).
+            start = (start + piece).lstrip(_BLANK) if not start else start + piece
+            if len(start) < HEAD_BYTES and left > 0:
+                continue  # white space so far, or too little: libxml2 reads on to the root, however far that is
             if not start.startswith((b"<", _EBCDIC_START)):
                 return 0, 0
             if not is_plain(start[:HEAD_BYTES]):
                 return info.file_size, info.file_size
             started = True
+            piece = start
         tags += piece.count(b"<")
         others += piece.count(b"=") + piece.count(b"&")
         if left <= 0:
             break
+    if not started and start.startswith((b"<", _EBCDIC_START)):  # a stream that ended before its stated size
+        return (start.count(b"<"), start.count(b"=") + start.count(b"&")) if is_plain(start[:HEAD_BYTES]) else (info.file_size, info.file_size)
     return tags, others
 
 

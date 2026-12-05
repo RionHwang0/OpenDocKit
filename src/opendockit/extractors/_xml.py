@@ -65,17 +65,19 @@ _OTHERS_PER_TAG = 4
 TOO_MUCH_MARKUP = "The document has too much markup to convert."
 # What is left of the conversion's budgets (tags, attributes and references), whether the document was counted whole
 # before it was opened, and what was left before that count (`recount_whole`)
-_markup_left: ContextVar[list[int] | None] = ContextVar("markup_left", default=None)
-_TAGS, _OTHERS, _COUNTED_WHOLE, _TAGS_BEFORE, _OTHERS_BEFORE = range(5)
+_markup_left: ContextVar[list | None] = ContextVar("markup_left", default=None)
+_TAGS, _OTHERS, _COUNTED_WHOLE, _TAGS_BEFORE, _OTHERS_BEFORE, _CHARGED_PARTS = range(6)
 # The encodings a part may state for its `<`, `=` and `&` to be counted as their ASCII bytes: ASCII and what extends it,
 # with no other way to write the characters, and UTF-16 and UTF-32, where the bytes are there beside zeros. An escape
 # encoding (ISO-2022, HZ) writes them as themselves and only counts too many. UTF-7 writes `<` as `+ADw-` as well, and
 # libxml2 reads that; an EBCDIC code page (cp037, IBM500) has it at another byte. Named one by one for that reason.
 _PLAIN_ENCODING = re.compile(
-    rb"utf-?8|utf-?16(?:[bl]e)?|utf-?32(?:[bl]e)?|ucs-?[24]|iso-10646-ucs-[24]|us-ascii|ascii|iso[-_]?8859[-_]\d+(?:-i)?|latin-?\d+|l\d|"
-    rb"windows-(?:125[0-8]|874|31j|932|936|949|950)|cp(?:437|85[0257]|86[0-69]|874|932|936|949|950|125[0-8]|1361)|"
-    rb"ibm(?:437|85[0257]|86[0-69])|macintosh|ks_c_5601-1987|euc-kr|uhc|johab|euc-jp|shift[_-]jis|sjis|ms_kanji|csshiftjis|"
-    rb"gb2312|gbk|gb18030|euc-cn|big5(?:-hkscs)?|euc-tw|tis-620|koi8-(?:ru?|u)|iso-2022-(?:jp|kr)|hz-gb-2312",
+    rb"utf-?8|utf-?16(?:[bl]e)?|utf-?32(?:[bl]e)?|ucs-?[24]|iso-10646-ucs-[24]|us-ascii|ascii|ansi_x3\.4-1968|iso646-us|"
+    rb"iso[-_]?8859[-_]\d+(?:-i)?|iso-ir-100|latin-?\d+|l\d|"
+    rb"(?:x-)?windows-(?:125[0-8]|874|31j|932|936|949|950)|(?:cp|ms)(?:367|437|819|85[0257]|86[0-69]|874|932|936|949|950|125[0-8]|1361)|"
+    rb"ibm(?:367|437|819|85[0257]|86[0-69])|macintosh|mac|macroman|maccyrillic|ks_c_5601-1987|(?:cs)?euc-?kr|uhc|johab|euc-?jp|"
+    rb"shift[_-]jis|sjis|ms_kanji|csshiftjis|(?:cs)?gb2312|cn-gb|gbk|gb18030|euc-?cn|(?:cn-)?big-?5(?:-?hkscs)?|euc-?tw|tis-?620|"
+    rb"koi8-(?:ru?|u)|iso-2022-(?:jp(?:-[12])?|kr|cn)|hz(?:-gb-2312)?",
     re.IGNORECASE)
 _STATED_ENCODING = re.compile(rb"""encoding\s*=\s*["']\s*([^"'\s]*)""")
 _EBCDIC_START = b"\x4c\x6f\xa7\x94"  # `<?xm` in EBCDIC, which libxml2 looks for
@@ -105,7 +107,7 @@ def markup_budget(tags: int | None) -> Iterator[None]:
         token = _markup_left.set(None)
     else:
         tags = max(tags, 0)
-        token = _markup_left.set([tags, tags * _OTHERS_PER_TAG, 0, tags, tags * _OTHERS_PER_TAG])
+        token = _markup_left.set([tags, tags * _OTHERS_PER_TAG, 0, tags, tags * _OTHERS_PER_TAG, {}])
     try:
         yield
     finally:
@@ -162,6 +164,15 @@ def markup_left() -> tuple[int, int] | None:
     return None if left is None else (left[_TAGS], left[_OTHERS])
 
 
+def restore_markup(left: tuple[int, int] | None) -> None:
+    """Put the conversion's budgets back to `left` (from `markup_left`), when the same content is parsed again from its
+    start (the growing front parts of a large HTML page, `html._extract_front`): charged for each attempt, imported HTML
+    of half the budget was refused that the whole conversion reads."""
+    now = _markup_left.get()
+    if now is not None and left is not None:
+        now[_TAGS], now[_OTHERS] = left
+
+
 def recount_whole() -> bool:
     """Start the count of a package that is about to be opened: the budgets go back to what they were before the last
     such count, so that a package opened again from a copy (the Transitional copy of a Strict document, a repaired
@@ -169,9 +180,29 @@ def recount_whole() -> bool:
     left = _markup_left.get()
     if left is None:
         return False
+    left[_CHARGED_PARTS] = {}
     if left[_COUNTED_WHOLE]:
         left[_TAGS], left[_OTHERS] = left[_TAGS_BEFORE], left[_OTHERS_BEFORE]
     else:
         left[_TAGS_BEFORE], left[_OTHERS_BEFORE] = left[_TAGS], left[_OTHERS]
         left[_COUNTED_WHOLE] = 1
     return True
+
+
+def spend_for_part(name: str, tags: int, others: int) -> None:
+    """`spend_markup` for a part counted from the archive, remembered by its name (`refund_part`)."""
+    left = _markup_left.get()
+    if left is not None:
+        left[_CHARGED_PARTS][name] = (tags, others)
+    spend_markup(tags, others)
+
+
+def refund_part(name: str) -> None:
+    """Give back what the count of the archive charged for the part of that name, because it is about to be charged
+    where it is parsed (imported HTML, `_html_base.parse_html`): charged for both, a chunk of half the budget was
+    refused. Nothing when the part was not charged, or already given back."""
+    left = _markup_left.get()
+    if left is not None:
+        tags, others = left[_CHARGED_PARTS].pop(name, (0, 0))
+        left[_TAGS] += tags
+        left[_OTHERS] += others

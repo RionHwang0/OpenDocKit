@@ -2,7 +2,9 @@
 `max_chars` nor, in any useful way, `max_uncompressed_bytes`."""
 
 from io import BytesIO
+import struct
 import zipfile
+import zlib
 
 import pytest
 
@@ -131,7 +133,7 @@ class TestPackagesCountedBeforeTheyAreOpened:
         peak = _peak(run)
 
         assert outcome == [_TOO_MUCH]
-        assert peak < 6 * MB
+        assert peak < 10 * MB  # 5 MB when it is the first conversion of the process
 
     def test_small_document_is_not_read_to_be_counted(self, monkeypatch):
         """No more tags than bytes: the stated sizes of an ordinary document fit the budget, and counting costs nothing."""
@@ -270,7 +272,8 @@ class TestContentTheArchiveCountCannotSee:
             convert(data, "a.docx")
 
     def test_package_opened_again_from_a_copy_is_counted_for_the_copy(self):
-        with markup_budget(1000):
+        with markup_budget(100_000):
+            _package.charge_package_markup(builder.docx_bytes())  # the document as it is fits
             first = _with_part(builder.docx_bytes(), "x.xml", b"<a>" + b"<x/>" * 2_000_000 + b"</a>")
             with pytest.raises(DocumentTooLargeError, match=_TOO_MUCH):
                 _package.charge_package_markup(first)
@@ -295,6 +298,37 @@ class TestContentTheArchiveCountCannotSee:
 
         with pytest.raises(DocumentTooLargeError, match=_TOO_MUCH):
             convert(data, "a.docx")
+
+    def test_imported_html_is_charged_once(self, monkeypatch):
+        """Not for the count of the archive and again where it is parsed, and not for each front part of a large page
+        (`html._extract_front`): a chunk of half the budget was refused that the whole conversion reads."""
+        from tests.test_office import _docx_with_chunks
+
+        monkeypatch.undo()
+        html = b"<html><body>" + b"<p>word</p>" * 260_000 + b"</body></html>"  # 520,000 tags of 1,024,000; 2.9 million characters
+        data = _docx_with_chunks('<w:altChunk r:id="rIdChunk"/>', {"rIdChunk": ("chunk1.html", "text/html", html)})
+
+        result = convert(data, "a.docx")
+
+        assert result.exceeded and "word" in result.text
+
+    def test_part_is_judged_on_its_head_not_its_first_piece(self):
+        """A deflate stream written to give four bytes first, `<?xm`, then 64 KB of empty blocks: no declaration yet, and
+        the UTF-7 it goes on to state was not seen. 12 million tags were read at a count of one."""
+        rest = b'l version="1.0" encoding="UTF-7"?><a>' + b"+ADw-x/+AD4-" * 1000 + b"</a>"
+        deflater = zlib.compressobj(9, zlib.DEFLATED, -zlib.MAX_WBITS)
+        stream = b"\x00\x04\x00\xfb\xff<?xm" + b"\x00\x00\x00\xff\xff" * 13_108 + deflater.compress(rest) + deflater.flush()
+        size, crc = 4 + len(rest), zlib.crc32(b"<?xm" + rest)
+        name = b"x.xml"
+        local = struct.pack("<4sHHHHHIIIHH", b"PK\x03\x04", 20, 0, 8, 0, 0, crc, len(stream), size, len(name), 0) + name + stream
+        entry = struct.pack("<4sHHHHHHIIIHHHHHII", b"PK\x01\x02", 20, 20, 0, 8, 0, 0, crc, len(stream), size, len(name), 0, 0, 0, 0, 0, 0) + name
+        data = local + entry + struct.pack("<4sHHHHIIH", b"PK\x05\x06", 0, 0, 1, 1, len(entry), len(local), 0)
+        with zipfile.ZipFile(BytesIO(data)) as archive:
+            assert archive.read("x.xml") == b"<?xm" + rest
+            info = archive.getinfo("x.xml")
+        assert len(next(_package._member_pieces(memoryview(data), info))) == 4
+
+        assert _package._member_markup(memoryview(data), info) == (size, size)
 
     def test_small_imported_html_reads_as_it_did(self):
         from tests.test_office import _docx_with_chunks
