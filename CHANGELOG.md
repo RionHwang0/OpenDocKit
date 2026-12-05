@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- HWP and HWPX: the caption of a picture, or a text box, that floats beside the text with its anchor in the middle of a
+  sentence no longer cuts the sentence in two. The sentence is written whole and the picture with its caption after it.
 - PDF: a running head or foot set as a small table (a title beside the page number, as Word and Publisher set it) is no
   longer written as a table of one row on every page. It goes like a repeated line, and its first copy stays as a line
   when nothing else in the text says it.

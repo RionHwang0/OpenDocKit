@@ -152,3 +152,99 @@ class TestPictureCaptions:
         body = f"<hp:p><hp:run><hp:t>조직은 다음과 같다.</hp:t>{_hwpx_picture()}<hp:t>이상이다.</hp:t></hp:run></hp:p>"
 
         assert convert(builder.hwpx_with_picture(body), "a.hwpx").text == "조직은 다음과 같다. 이상이다.\n\n[Image]"
+
+
+def _hwpx_between_words(objects: str, before: str = "농촌진흥청은 사과, 배 ", after: str = "과수원에서 가지를 모았다.") -> bytes:
+    body = (f"<hp:p><hp:run><hp:t>{before}</hp:t>{objects}<hp:t>{after}</hp:t></hp:run></hp:p>"
+            "<hp:p><hp:run><hp:t>뒤 문단.</hp:t></hp:run></hp:p>")
+    return builder.hwpx_with_picture(body)
+
+
+def _hwpx_floating_picture(caption: str, side: str = "BOTTOM", as_character: bool = False) -> str:
+    position = f'<hp:pos treatAsChar="{int(as_character)}"/>'
+    return _hwpx_picture().replace("<hp:pic>", f"<hp:pic>{position}").replace("</hp:pic>", _hwpx_caption(caption, side) + "</hp:pic>")
+
+
+def _hwp_between_words(monkeypatch, caption: str, direction: int, *, as_character: bool = False,
+                       before: str = "농촌진흥청은 사과, 배 ", after: str = "과수원에서 가지를 모았다.") -> bytes:
+    """A paragraph whose picture (a drawing object, gso) stands between its words: floating unless `as_character` (bit 0 of the
+    attribute after the control id)."""
+    record = builder.hwp_record
+    picture = b"\x00" * 71 + struct.pack("<H", 1) + b"\x00" * 18
+    control = "gso "[::-1].encode("latin-1") + struct.pack("<I", int(as_character))
+    section = (record(TAG_PARA_HEADER, 0, builder.hwp_para_header())
+               + record(TAG_PARA_TEXT, 1, builder.hwp_text(before, (11, "gso "), after))
+               + record(TAG_CTRL_HEADER, 1, control) + _hwp_caption(caption, direction)
+               + record(TAG_SHAPE_PICTURE, 2, picture) + _hwp_paragraph(0, "뒤 문단."))
+    return _fake_hwp(monkeypatch, sections=[section], docinfo_extra=record(TAG_BIN_DATA, 0, _HWP_PICTURE),
+                     extra={"BinData/BIN0001.png": builder.png_bytes(seed=11)})
+
+
+class TestFloatingObjectsAmongTheWords:
+    """An object the text flows around (not treated as a character) whose control stands between words of its paragraph is
+    written after the text of the paragraph: its caption cut the sentence in two ('… 사과, 배' / picture / caption /
+    '과수원에서 …', a press release of the Rural Development Administration)."""
+
+    WHOLE = "농촌진흥청은 사과, 배 과수원에서 가지를 모았다."
+
+    def test_hwpx_caption_under_a_floating_picture_goes_after_the_sentence(self):
+        text = convert(_hwpx_between_words(_hwpx_floating_picture("사진 1. 전정가지")), "a.hwpx").text
+
+        assert text == f"{self.WHOLE}\n\n[Image]\n\n사진 1. 전정가지\n\n뒤 문단."
+
+    def test_hwpx_caption_above_a_floating_picture_stays_above_it(self):
+        text = convert(_hwpx_between_words(_hwpx_floating_picture("사진 1. 전정가지", "TOP")), "a.hwpx").text
+
+        assert text == f"{self.WHOLE}\n\n사진 1. 전정가지\n\n[Image]\n\n뒤 문단."
+
+    def test_hwp_caption_under_a_floating_picture_goes_after_the_sentence(self, monkeypatch):
+        text = convert(_hwp_between_words(monkeypatch, "사진 1. 전정가지", _SIDES["BOTTOM"]), "a.hwp").text
+
+        assert text == f"{self.WHOLE}\n\n[Image]\n\n사진 1. 전정가지\n\n뒤 문단."
+
+    @pytest.mark.parametrize("side", ["TOP", "BOTTOM", "LEFT", "RIGHT"])
+    def test_hwp_and_hwpx_write_it_alike(self, monkeypatch, side):
+        hwp = convert(_hwp_between_words(monkeypatch, "사진 1. 전정가지\n출처: 농촌진흥청", _SIDES[side]), "a.hwp").text
+
+        assert hwp == convert(_hwpx_between_words(_hwpx_floating_picture("사진 1. 전정가지\n출처: 농촌진흥청", side)), "a.hwpx").text
+        assert hwp.startswith(self.WHOLE)
+
+    def test_hwpx_picture_treated_as_a_character_stays_where_it_stands(self):
+        text = convert(_hwpx_between_words(_hwpx_floating_picture("사진 1. 전정가지", as_character=True)), "a.hwpx").text
+
+        assert text == "농촌진흥청은 사과, 배\n\n[Image]\n\n사진 1. 전정가지\n\n과수원에서 가지를 모았다.\n\n뒤 문단."
+
+    def test_hwp_picture_treated_as_a_character_stays_where_it_stands(self, monkeypatch):
+        text = convert(_hwp_between_words(monkeypatch, "사진 1. 전정가지", _SIDES["BOTTOM"], as_character=True), "a.hwp").text
+
+        assert text == "농촌진흥청은 사과, 배\n\n[Image]\n\n사진 1. 전정가지\n\n과수원에서 가지를 모았다.\n\n뒤 문단."
+
+    def test_floating_picture_before_the_first_word_stays_where_it_stands(self, monkeypatch):
+        hwpx = convert(_hwpx_between_words(_hwpx_floating_picture("사진 1. 전정가지"), before=""), "a.hwpx").text
+        hwp = convert(_hwp_between_words(monkeypatch, "사진 1. 전정가지", _SIDES["BOTTOM"], before=""), "a.hwp").text
+
+        assert hwpx == hwp == "[Image]\n\n사진 1. 전정가지\n\n과수원에서 가지를 모았다.\n\n뒤 문단."
+
+    def test_floating_picture_after_the_last_word_stays_where_it_stands(self, monkeypatch):
+        hwpx = convert(_hwpx_between_words(_hwpx_floating_picture("사진 1. 전정가지"), after=" "), "a.hwpx").text
+        hwp = convert(_hwp_between_words(monkeypatch, "사진 1. 전정가지", _SIDES["BOTTOM"], after=" "), "a.hwp").text
+
+        assert hwpx == hwp == "농촌진흥청은 사과, 배\n\n[Image]\n\n사진 1. 전정가지\n\n뒤 문단."
+
+    def test_hwpx_floating_text_box_between_words_goes_after_the_sentence(self):
+        box = ('<hp:rect><hp:pos treatAsChar="0"/><hp:drawText><hp:subList>'
+               "<hp:p><hp:run><hp:t>상자 안의 글.</hp:t></hp:run></hp:p></hp:subList></hp:drawText></hp:rect>")
+
+        assert convert(_hwpx_between_words(box), "a.hwpx").text == f"{self.WHOLE}\n\n상자 안의 글.\n\n뒤 문단."
+
+    def test_two_floating_pictures_keep_their_order(self):
+        objects = _hwpx_floating_picture("사진 1. 전정가지") + "<hp:t>그리고 </hp:t>" + _hwpx_floating_picture("사진 2. 팽이버섯")
+        text = convert(_hwpx_between_words(objects), "a.hwpx").text
+
+        assert text == ("농촌진흥청은 사과, 배 그리고 과수원에서 가지를 모았다.\n\n[Image]\n\n사진 1. 전정가지\n\n[Image]\n\n사진 2. 팽이버섯"
+                               "\n\n뒤 문단.")
+
+    def test_floating_picture_without_a_caption_is_written_as_before(self):
+        picture = _hwpx_picture().replace("<hp:pic>", '<hp:pic><hp:pos treatAsChar="0"/>')
+
+        assert convert(_hwpx_between_words(picture), "a.hwpx").text == f"{self.WHOLE}\n\n[Image]\n\n뒤 문단."

@@ -36,8 +36,10 @@ from opendockit.extractors._hangul import (
     decorated_text,
     drop_unfilled_guide,
     emphasis_pieces,
+    floating_among_the_words,
     form_caption,
     header_by_default,
+    holds_words,
     is_frame,
     link_end,
     link_start,
@@ -506,8 +508,10 @@ class HwpRenderer:
         # None until a table that is not treated as a character is met. Then: how far under the top of the paragraph its
         # lines end (`_bottom_where_tables_stand_under`), and behind it the tables drawn under them, written after its text
         under: list | None = None
+        after_text: list[str] = []  # the blocks of floating objects set between its words (`floating_among_the_words`)
+        last_word: int | None = None  # where the last text of the paragraph stands, read at the first floating object after a word
 
-        for part in parts:
+        for at, part in enumerate(parts):
             if isinstance(part, str):
                 buffer.append(part)
                 if not self._memo_depth:
@@ -549,25 +553,18 @@ class HwpRenderer:
             elif kind in ("head", "foot"):
                 self._collect_header_footer(control, self.headers if kind == "head" else self.footers)
             elif kind == "gso ":
-                # Text art text is a separate block, like hp:textart in HWPX. It was not read and was dropped entirely (Pinned by:
-                # test_hwp_heads_and_shapes.py::
-                # TestHwpTextArt).
-                markers, charts = self._object_markers(control)
-                # The caption of the object is the LIST_HEADER right under the control and the paragraphs beside it (a text
-                # box keeps its own under the shape). A top or left caption is written above the object, as HWPX writes it;
-                # it came after the picture whatever its side (Pinned by: test_hwp_captions.py::TestPictureCaptions).
-                rest = control.children
-                if _caption_before(control):
-                    rest = [child for child in control.children if child.tag != TAG_PARA_HEADER]
-                    caption = self.render([child for child in control.children if child.tag == TAG_PARA_HEADER])
-                    if caption:
-                        flush()
-                        blocks.extend(caption)
-                buffer.extend(markers)
-                inner = [*charts, *_text_arts(control), *self.render(rest)]
-                if inner:
-                    flush()
-                    blocks.extend(inner)
+                if len(control.payload) >= 5 and not control.payload[4] & _AS_CHARACTER and holds_words(buffer):
+                    if last_word is None:
+                        last_word = next((index for index in range(len(parts) - 1, -1, -1)
+                                          if isinstance(parts[index], str) and parts[index].strip()), -1)
+                    floats = at < last_word
+                else:
+                    floats = False
+                if floats:
+                    floating_among_the_words(lambda *own, control=control: self._render_drawing(control, *own), buffer,
+                                             after_text)
+                else:
+                    self._render_drawing(control, buffer, blocks, flush)
             elif kind == "eqed":
                 buffer.append(self._equation_with_caption(control))
             elif kind == "tdut":
@@ -585,12 +582,36 @@ class HwpRenderer:
                 buffer.append(f" {value} " if value else "")
             elif kind.startswith("%"):
                 self._start_field(kind, control, buffer)
+        if after_text:
+            flush()
+            blocks.extend(after_text)
         if under is not None:
             for control in under[1:]:
                 flush()
                 blocks.append(self._render_table(control))
         self._read_memos(paragraph)
         return pieces.finish(lambda: self._paragraph_head(paragraph), in_cell=bool(self._cell_depth))
+
+    def _render_drawing(self, control: Record, buffer: list[str], blocks: list[str], flush: Callable[[], None]) -> None:
+        """A drawing object (gso): its pictures as placeholders in the text, and its caption, charts, text art and the
+        paragraphs of its text boxes as blocks of their own. Text art text is a separate block, like hp:textart in HWPX. It
+        was not read and was dropped entirely (Pinned by: test_hwp_heads_and_shapes.py::TestHwpTextArt)."""
+        markers, charts = self._object_markers(control)
+        # The caption of the object is the LIST_HEADER right under the control and the paragraphs beside it (a text
+        # box keeps its own under the shape). A top or left caption is written above the object, as HWPX writes it;
+        # it came after the picture whatever its side (Pinned by: test_hwp_captions.py::TestPictureCaptions).
+        rest = control.children
+        if _caption_before(control):
+            rest = [child for child in control.children if child.tag != TAG_PARA_HEADER]
+            caption = self.render([child for child in control.children if child.tag == TAG_PARA_HEADER])
+            if caption:
+                flush()
+                blocks.extend(caption)
+        buffer.extend(markers)
+        inner = [*charts, *_text_arts(control), *self.render(rest)]
+        if inner:
+            flush()
+            blocks.extend(inner)
 
     def _read_memos(self, paragraph: Record) -> None:
         """The text of the comments kept among the children of a paragraph (Hangul puts them under the last paragraph of the section):
